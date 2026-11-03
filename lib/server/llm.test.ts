@@ -50,7 +50,7 @@ describe("routing", () => {
     expect(chooseRoute(user("What is photosynthesis?"))!.primary.id).toBe("sarvam");
     const hard = "Evaluate the integral ∫ x^2 sin x dx from 0 to π and derive the result using integration by parts";
     expect(isHardQuery(hard)).toBe(true);
-    expect(chooseRoute(user(hard))!.primary.id).toBe("reasoning");
+    expect(chooseRoute(user(hard), { mode: "simple" })!.primary.id).toBe("reasoning");
     // Photos go to Sarvam's hosted vision model first; the reasoning provider (if it can see) is the fallback.
     const photo = chooseRoute(user("solve", "data:image/png;base64,AA"))!;
     expect(photo.primary.id).toBe("sarvam-vision");
@@ -153,8 +153,8 @@ describe("Sarvam-only routing", () => {
     expect(r.primary.model).toBe("sarvam-105b-conversations");
     expect(r.fallback).toBeNull();
   });
-  it("uses the reasoning model for hard problems, falling back to the fast one", () => {
-    const r = chooseRoute([{ role: "user", content: "A solid sphere of mass 2 kg and radius 0.5 m rolls without slipping down a 30 degree incline of length 4.5 m. Using the moment of inertia, find its speed at the bottom." }])!;
+  it("ROUTER_MODE=simple: uses the reasoning model for keyword-hard problems, falling back to the fast one", () => {
+    const r = chooseRoute([{ role: "user", content: "A solid sphere of mass 2 kg and radius 0.5 m rolls without slipping down a 30 degree incline of length 4.5 m. Using the moment of inertia, find its speed at the bottom." }], { mode: "simple" })!;
     expect(r.primary.model).toBe("sarvam-105b");
     expect(r.primary.extra).toMatchObject({ reasoning_effort: "low" });
     expect(r.fallback?.model).toBe("sarvam-105b-conversations");

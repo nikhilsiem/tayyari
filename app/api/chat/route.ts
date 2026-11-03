@@ -1,5 +1,6 @@
 import { buildMessages } from "@/lib/prompts";
 import { getProviderConfig, LLMError, streamChat } from "@/lib/server/llm";
+import { routerMode } from "@/lib/server/router";
 import { retrieve } from "@/lib/server/retrieval";
 import { preconnectSarvam } from "@/lib/server/sarvam";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
@@ -34,7 +35,10 @@ export async function POST(req: Request): Promise<Response> {
 
   let result: Awaited<ReturnType<typeof streamChat>>;
   try {
-    result = await streamChat(messages, { signal: req.signal, mode: parsed.mode });
+    // x-vigya-student is an opaque id for the per-student daily budget guard (lib/server/router.ts);
+    // there are no accounts yet, so it is optional and the default guard allows everything.
+    const studentId = req.headers.get("x-vigya-student")?.slice(0, 64) || undefined;
+    result = await streamChat(messages, { signal: req.signal, mode: parsed.mode, studentId });
   } catch (e) {
     const err = e instanceof LLMError ? e : new LLMError(String(e));
     console.error("[chat]", err.message);
@@ -64,6 +68,7 @@ export async function POST(req: Request): Promise<Response> {
       "Cache-Control": "no-store, no-transform",
       "X-Accel-Buffering": "no",
       "X-Vigya-Provider": result.provider.id,
+      "X-Vigya-Router": voice ? "voice" : routerMode(),
     },
   });
 }

@@ -110,7 +110,7 @@ describe("voice routing", () => {
   it("uses the fast model even for hard problems, with a low max_tokens", () => {
     process.env.SARVAM_API_KEY = "k";
     const hard = [{ role: "user" as const, content: "Derive the moment of inertia of a solid sphere using ∫ r^2 dm" }];
-    expect(chooseRoute(hard)!.primary.id).toBe("sarvam-deep");
+    expect(chooseRoute(hard, { mode: "simple" })!.primary.id).toBe("sarvam-deep");
     expect(chooseRoute(hard, { voice: true })!.primary.id).toBe("sarvam");
     expect(buildRequestBody(sarvamProvider("fast")!, hard, VOICE_MAX_TOKENS)).toMatchObject({ max_tokens: VOICE_MAX_TOKENS, model: "sarvam-105b-conversations" });
     expect(VOICE_MAX_TOKENS).toBeLessThanOrEqual(800);
