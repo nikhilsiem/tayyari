@@ -49,7 +49,7 @@ export interface ProviderConfig {
   vision: boolean;
 }
 
-/** POST /api/tts body. Response: audio/wav bytes. 503 if not configured. */
+/** POST /api/tts body. Response: audio/mpeg (MP3) bytes. 503 if not configured. */
 export interface TTSRequest {
   text: string;
   language: LanguageCode;

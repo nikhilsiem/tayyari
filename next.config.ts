@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // WebLLM uses SharedArrayBuffer-free WebGPU paths; no special headers required.
   reactStrictMode: true,
+  // Curriculum JSON is read from disk at runtime by retrieval and practice mode.
+  outputFileTracingIncludes: {
+    "/api/chat": ["./content/**"],
+    "/practice": ["./content/**"],
+  },
 };
 
 export default nextConfig;

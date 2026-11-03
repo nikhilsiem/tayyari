@@ -1,0 +1,37 @@
+import type { STTResponse } from "@/lib/types";
+import { getProviderConfig } from "@/lib/server/llm";
+import { SarvamError, transcribe } from "@/lib/server/sarvam";
+import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+/** POST /api/stt multipart {audio, language} -> {text, language}. Sarvam saaras:v3, clips < 30 s. */
+export async function POST(req: Request): Promise<Response> {
+  if (!getProviderConfig().serverSTT) return jsonError("no_server_stt", 503);
+  if (!rateLimit(`stt:${clientIp(req)}`, 20, 10)) return tooManyRequests();
+  if (Number(req.headers.get("content-length") ?? 0) > LIMITS.maxAudioBytes + 100_000) return jsonError("audio_too_large", 413);
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return jsonError("invalid_form", 400);
+  }
+  const audio = form.get("audio");
+  const language = form.get("language");
+  if (!(audio instanceof Blob) || audio.size === 0) return jsonError("no_audio", 400);
+  if (audio.size > LIMITS.maxAudioBytes) return jsonError("audio_too_large", 413);
+  if (!isLanguage(language)) return jsonError("invalid_language", 400);
+  const type = audio.type || "audio/webm";
+  const ext = type.includes("wav") ? "wav" : type.includes("ogg") ? "ogg" : type.includes("mp4") || type.includes("m4a") ? "m4a" : type.includes("mpeg") ? "mp3" : "webm";
+  const name = (audio as File).name && (audio as File).name !== "blob" ? (audio as File).name : `speech.${ext}`;
+  try {
+    const out: STTResponse = await transcribe(audio, name, language, req.signal);
+    return Response.json(out, { headers: { "Cache-Control": "no-store" } });
+  } catch (e) {
+    const status = e instanceof SarvamError ? e.status : 502;
+    console.error("[stt]", (e as Error).message);
+    return jsonError("stt_failed", status === 429 || status === 503 ? status : 502);
+  }
+}
