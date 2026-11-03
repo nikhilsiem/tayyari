@@ -8,6 +8,8 @@ export const LIMITS = {
   /** Max decoded image size (bytes) for a photographed question. */
   maxImageBytes: 4 * 1024 * 1024,
   maxTtsChars: 5000,
+  /** GET /api/tts/stream: one or two sentences of a voice reply. */
+  maxTtsStreamChars: 500,
   maxAudioBytes: 10 * 1024 * 1024,
 } as const;
 
@@ -102,6 +104,7 @@ export function parseChatRequest(body: unknown): ChatRequest | string {
       seenImage = true;
     }
   }
-  return { messages, language: b.language, exam, level };
+  const mode = b.mode === "voice" ? "voice" : "text";
+  return { messages, language: b.language, exam, level, mode };
 }
 

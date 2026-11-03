@@ -10,7 +10,7 @@ export const maxDuration = 60;
 /** POST /api/stt multipart {audio, language} -> {text, language}. Sarvam saaras:v3, clips < 30 s. */
 export async function POST(req: Request): Promise<Response> {
   if (!getProviderConfig().serverSTT) return jsonError("no_server_stt", 503);
-  if (!rateLimit(`stt:${clientIp(req)}`, 20, 10)) return tooManyRequests();
+  if (!rateLimit(`stt:${clientIp(req)}`, 40, 15)) return tooManyRequests();
   if (Number(req.headers.get("content-length") ?? 0) > LIMITS.maxAudioBytes + 100_000) return jsonError("audio_too_large", 413);
   let form: FormData;
   try {

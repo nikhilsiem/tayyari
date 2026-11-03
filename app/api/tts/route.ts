@@ -8,7 +8,7 @@ export const maxDuration = 60;
 
 /**
  * POST /api/tts {text, language} -> audio/mpeg.
- * Sarvam bulbul:v3 (female speaker from persona) returns base64 MP3; text longer than the
+ * Sarvam voice from ttsVoice() (persona default bulbul:v3 + simran, env-overridable) returns base64 MP3; text longer than the
  * 2500-char per-request limit is split by sentence and the MP3 chunks are concatenated into
  * one response (MP3 frames are self-contained, so the result plays as one file).
  */

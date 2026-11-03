@@ -114,7 +114,12 @@ export interface Route {
   imagesDropped: boolean;
 }
 
-export function chooseRoute(messages: ChatMessage[]): Route | null {
+export interface RouteOptions {
+  /** Voice mode: speed beats depth on a call, so always the fast model first (except photos). */
+  voice?: boolean;
+}
+
+export function chooseRoute(messages: ChatMessage[], opts: RouteOptions = {}): Route | null {
   const fast = sarvamProvider("fast");
   const deep = sarvamProvider("deep");
   const reasoning = reasoningProvider();
@@ -124,6 +129,7 @@ export function chooseRoute(messages: ChatMessage[]): Route | null {
 
   if (hasImage && reasoning?.vision) return { primary: reasoning, fallback: fast, imagesDropped: false };
   const imagesDropped = hasImage;
+  if (opts.voice && fast) return { primary: fast, fallback: reasoning, imagesDropped };
   const hard = isHardQuery(lastUser);
   if (fast && reasoning) {
     return hard ? { primary: reasoning, fallback: fast, imagesDropped } : { primary: fast, fallback: reasoning, imagesDropped };
@@ -157,12 +163,15 @@ export function toOpenAIMessages(messages: ChatMessage[], allowImages: boolean):
   });
 }
 
-export function buildRequestBody(p: Provider, messages: ChatMessage[], maxTokens = 4096): Record<string, unknown> {
+/** Voice replies are 1-4 spoken sentences plus brief notes; a low cap keeps them short and fast. */
+export const VOICE_MAX_TOKENS = 600;
+
+export function buildRequestBody(p: Provider, messages: ChatMessage[], maxTokens = 4096, temperature = 0.4): Record<string, unknown> {
   return {
     model: p.model,
     messages: toOpenAIMessages(messages, p.vision),
     stream: true,
-    temperature: 0.4,
+    temperature,
     max_tokens: maxTokens,
     ...(p.extra ?? {}),
   };
@@ -202,12 +211,20 @@ export async function* parseSSE(body: ReadableStream<Uint8Array>): AsyncGenerato
   }
 }
 
-async function openStream(p: Provider, messages: ChatMessage[], signal?: AbortSignal): Promise<ReadableStream<Uint8Array>> {
+export interface StreamChatOptions {
+  signal?: AbortSignal;
+  /** "voice": fast model, VOICE_MAX_TOKENS, slightly warmer temperature. */
+  mode?: "text" | "voice";
+}
+
+async function openStream(p: Provider, messages: ChatMessage[], opts: StreamChatOptions): Promise<ReadableStream<Uint8Array>> {
+  const signal = opts.signal;
+  const voice = opts.mode === "voice";
   const timeout = AbortSignal.timeout(90_000);
   const res = await fetch(p.url, {
     method: "POST",
     headers: { ...p.headers, "Content-Type": "application/json", Accept: "text/event-stream" },
-    body: JSON.stringify(buildRequestBody(p, messages)),
+    body: JSON.stringify(voice ? buildRequestBody(p, messages, VOICE_MAX_TOKENS, 0.5) : buildRequestBody(p, messages)),
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   });
   if (!res.ok || !res.body) {
@@ -223,15 +240,15 @@ async function openStream(p: Provider, messages: ChatMessage[], signal?: AbortSi
  */
 export async function streamChat(
   messages: ChatMessage[],
-  opts: { signal?: AbortSignal } = {},
+  opts: StreamChatOptions = {},
 ): Promise<{ provider: Provider; stream: AsyncGenerator<string> }> {
-  const route = chooseRoute(messages);
+  const route = chooseRoute(messages, { voice: opts.mode === "voice" });
   if (!route) throw new LLMError("no_server_llm", 503);
   let lastErr: unknown;
   for (const p of [route.primary, route.fallback]) {
     if (!p) continue;
     try {
-      const body = await openStream(p, messages, opts.signal);
+      const body = await openStream(p, messages, opts);
       const stream = await nonEmpty(stripThink(parseSSE(body)));
       if (!stream) throw new LLMError(`${p.id} returned no answer text`, 502);
       return { provider: p, stream };

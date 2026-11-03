@@ -5,6 +5,9 @@
 //        output_audio_codec} -> {request_id, audios: [base64]}. bulbul:v3 allows <= 2500 chars.
 //   STT: POST /speech-to-text  multipart {file, model, mode, language_code} -> {transcript, language_code}.
 //        REST is for clips under 30 s.
+//   TTS stream: POST /text-to-speech/stream JSON {text, target_language_code, model, speaker, pace,
+//        output_audio_codec:"mp3"} -> audio/mpeg chunks (first bytes ~0.5 s on bulbul:v3). Used by
+//        /api/tts/stream for voice mode, one sentence per request.
 import type { LanguageCode, STTResponse } from "../types";
 import { VIGYA } from "../persona";
 import { SARVAM_BASE } from "./llm";
@@ -66,16 +69,75 @@ export function chunkText(text: string, max = TTS_MAX_CHARS): string[] {
   return chunks;
 }
 
+export interface TtsVoice {
+  model: string;
+  speaker: string;
+  pace: number;
+}
+
+function envStr(name: string): string | undefined {
+  const v = process.env[name]?.trim();
+  return v ? v : undefined;
+}
+
+export const isV4Model = (model: string) => /^bulbul:v4/.test(model);
+
+/**
+ * The Sarvam voice for a language: persona defaults (bulbul:v3 + simran, pace 1.15) with env
+ * overrides. For bulbul:v4* models the speaker must be a v4 persona id, picked per language from
+ * VIGYA.voice.v4Speakers; Tamil (no female v4 voice) falls back to bulbul:v3 + simran.
+ * An explicit SARVAM_TTS_SPEAKER wins for every language.
+ */
+export function ttsVoice(language: LanguageCode): TtsVoice {
+  const v = VIGYA.voice;
+  const paceEnv = Number(envStr("SARVAM_TTS_PACE"));
+  const pace = Number.isFinite(paceEnv) && paceEnv > 0 ? Math.min(2, Math.max(0.5, paceEnv)) : v.pace;
+  const model = envStr("SARVAM_TTS_MODEL") ?? v.model;
+  const speakerEnv = envStr("SARVAM_TTS_SPEAKER");
+  if (speakerEnv) return { model, speaker: speakerEnv, pace };
+  if (isV4Model(model)) {
+    const persona = v.v4Speakers[language];
+    if (persona) return { model, speaker: persona, pace };
+    return { model: v.v4Fallback.model, speaker: v.v4Fallback.speaker, pace };
+  }
+  return { model, speaker: v.speaker, pace };
+}
+
 export function ttsRequestBody(text: string, language: LanguageCode) {
+  const { model, speaker, pace } = ttsVoice(language);
   return {
     text,
     language_code: language,
-    model: process.env.SARVAM_TTS_MODEL?.trim() || TTS_MODEL,
-    speaker: process.env.SARVAM_TTS_SPEAKER?.trim() || VIGYA.sarvamSpeaker,
-    pace: 1.0,
+    model,
+    speaker,
+    pace,
     speech_sample_rate: 24000,
     output_audio_codec: "mp3",
   };
+}
+
+/** Body for POST /text-to-speech/stream (note: target_language_code). */
+export function ttsStreamRequestBody(text: string, language: LanguageCode) {
+  const { model, speaker, pace } = ttsVoice(language);
+  return { text, target_language_code: language, model, speaker, pace, output_audio_codec: "mp3" };
+}
+
+/**
+ * Open Sarvam's streaming TTS and return the upstream audio/mpeg body unbuffered. Throws
+ * SarvamError (503 when not configured) before any bytes if the upstream request fails.
+ */
+export async function ttsStream(text: string, language: LanguageCode, signal?: AbortSignal): Promise<ReadableStream<Uint8Array>> {
+  const res = await fetch(`${SARVAM_BASE}/text-to-speech/stream`, {
+    method: "POST",
+    headers: { "api-subscription-key": key(), "Content-Type": "application/json", Accept: "audio/mpeg" },
+    body: JSON.stringify(ttsStreamRequestBody(text, language)),
+    signal,
+  });
+  if (!res.ok || !res.body) {
+    const detail = await res.text().catch(() => "");
+    throw new SarvamError(`tts_stream_failed: ${res.status} ${detail.slice(0, 200)}`, res.status === 429 ? 429 : 502);
+  }
+  return res.body;
 }
 
 /** Strip a leading ID3v2 tag so concatenated MP3 chunks don't carry tags mid-stream. */

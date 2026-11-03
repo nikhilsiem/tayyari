@@ -40,7 +40,7 @@ describe("TTS", () => {
     expect(url).toBe("https://api.sarvam.ai/text-to-speech");
     expect((init.headers as Record<string, string>)["api-subscription-key"]).toBe("sk-test");
     const body = JSON.parse(init.body as string);
-    expect(body).toMatchObject({ language_code: "hi-IN", model: "bulbul:v3", speaker: "priya", output_audio_codec: "mp3", speech_sample_rate: 24000 });
+    expect(body).toMatchObject({ language_code: "hi-IN", model: "bulbul:v3", speaker: "simran", pace: 1.15, output_audio_codec: "mp3", speech_sample_rate: 24000 });
     expect(body.text.length).toBeLessThanOrEqual(2500);
     // First chunk keeps its ID3 tag, the second has it stripped.
     expect(Array.from(audio)).toEqual([...id3, 0xff, 0xfb]);
