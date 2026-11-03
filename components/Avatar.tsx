@@ -167,75 +167,92 @@ export default function Avatar(props: AvatarProps) {
       const mh = m.h * ih;
       const lvl = clamp(L * 1.1);
       const jitter = speaking && !reduce ? 1 + 0.06 * Math.sin(t * 23) : 1;
-      const drop = lvl * mh * 1.15 * jitter;
-      const lift = drop * 0.16;
+      const drop = lvl * mh * 0.85 * jitter;
+      const lift = drop * 0.12;
       if (drop > 0.15) {
-        const hw = mw * 0.5 * (0.9 - 0.12 * lvl);
-        // Interior lens.
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(mx - hw, my);
-        ctx.bezierCurveTo(mx - hw * 0.5, my - lift * 1.4, mx + hw * 0.5, my - lift * 1.4, mx + hw, my);
-        ctx.bezierCurveTo(mx + hw * 0.55, my + drop * 1.38, mx - hw * 0.55, my + drop * 1.38, mx - hw, my);
-        ctx.closePath();
-        const g = ctx.createRadialGradient(mx, my + drop * 0.45, 0, mx, my + drop * 0.45, hw);
-        g.addColorStop(0, "#1c0606");
-        g.addColorStop(0.55, "#330d0c");
-        g.addColorStop(1, "#5a2320");
-        ctx.fillStyle = g;
-        ctx.fill();
-        ctx.clip();
-        // Upper teeth hint.
-        const ta = clamp((lvl - 0.2) * 1.6) * 0.75;
-        if (ta > 0) {
-          const tg = ctx.createLinearGradient(0, my - lift, 0, my - lift + drop * 0.32);
-          tg.addColorStop(0, `rgba(242,236,228,${ta})`);
-          tg.addColorStop(1, `rgba(200,190,180,${ta * 0.2})`);
-          ctx.fillStyle = tg;
-          ctx.beginPath();
-          ctx.ellipse(mx, my - lift, hw * 0.62, drop * 0.3, 0, 0, Math.PI);
-          ctx.fill();
-        }
-        // Tongue hint.
-        ctx.fillStyle = `rgba(150,60,56,${0.55 * clamp(lvl * 1.5)})`;
-        ctx.beginPath();
-        ctx.ellipse(mx, my + drop * 1.05, hw * 0.55, drop * 0.38, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Columns: upper lip compressed upward; jaw pushed down.
+        // 1) Warp: thin columns (about 2 source px) so the displacement is smooth with no visible
+        //    steps. Upper lip is lifted a little, lips + chin move down with the jaw, and the
+        //    neck strip below is compressed back to its original edge so nothing tears.
+        const hw = mw * 0.5 * (0.92 - 0.1 * lvl);
         const jw = mw * 2.3;
         const x0 = mx - jw / 2;
-        const N = 30;
+        const N = Math.max(40, Math.min(220, Math.round(jw / 2)));
         const cw = jw / N;
         const ulH = mh * 1.3;
         const chinH = mh * 2.9;
         const jawH = mh * 5.0;
+        // Per column: the interior opening [top, bot] (zero height outside the lips, tapering to
+        // the corners). Everything else is stretched or compressed to meet it, so there are no gaps.
+        const gx = (i: number) => x0 + (i + 0.5) * cw;
+        const gapTop: number[] = new Array(N);
+        const gapBot: number[] = new Array(N);
         for (let i = 0; i < N; i++) {
           const cx0 = x0 + i * cw;
           const u = Math.abs((cx0 + cw / 2 - mx) / (jw / 2));
           const f = 1 - smooth(0.36, 1, u);
-          if (f <= 0.001) continue;
           const d = drop * f;
           const l = lift * f;
-          const ww = cw + 0.6;
-          // upper lip: [my-ulH, my] -> [my-ulH, my-l]
-          ctx.drawImage(src, cx0, my - ulH, ww, ulH, cx0, my - ulH, ww, ulH - l);
-          // jaw (lips + chin): [my, my+chinH] -> [my+d, my+chinH+d]
-          ctx.drawImage(src, cx0, my, ww, chinH, cx0, my + d, ww, chinH);
+          const um = Math.abs(gx(i) - mx) / hw;
+          const k = um >= 1 ? 0 : 1 - Math.pow(um, 2.4);
+          const mid = my + (d - l) / 2;
+          const half = ((d + l) / 2) * k;
+          gapTop[i] = mid - half;
+          gapBot[i] = mid + half;
+          if (f <= 0.001) continue;
+          const ww = cw + 0.75;
+          // upper lip + philtrum: [my-ulH, my] -> [my-ulH, top]
+          ctx.drawImage(src, cx0, my - ulH, ww, ulH, cx0, my - ulH, ww, gapTop[i] - (my - ulH));
+          // lower lip + chin: [my, my+chinH] -> [bot, my+chinH+d]
+          ctx.drawImage(src, cx0, my, ww, chinH, cx0, gapBot[i], ww, my + chinH + d - gapBot[i]);
           // under chin: [my+chinH, my+jawH] -> [my+chinH+d, my+jawH]
           ctx.drawImage(src, cx0, my + chinH, ww, jawH - chinH, cx0, my + chinH + d, ww, jawH - chinH - d);
         }
-        // Soft shadow along the inner lower lip.
-        ctx.save();
-        ctx.globalAlpha = 0.25 * clamp(lvl * 2);
-        ctx.strokeStyle = "#2a0a08";
-        ctx.lineWidth = Math.max(1, mh * 0.08);
-        ctx.beginPath();
-        ctx.moveTo(mx - hw * 0.8, my + drop * 0.35);
-        ctx.quadraticCurveTo(mx, my + drop * 1.05, mx + hw * 0.8, my + drop * 0.35);
-        ctx.stroke();
-        ctx.restore();
+
+        // 2) Mouth interior fills exactly the gap the warp opened, narrowed towards the corners
+        //    with a soft edge, so it never spills over the lips.
+        const pts: Array<[number, number, number]> = [];
+        for (let i = 0; i < N; i++) {
+          if (gapBot[i] - gapTop[i] > 0.05) pts.push([gx(i), gapTop[i], gapBot[i]]);
+        }
+        if (pts.length > 2) {
+          ctx.save();
+          const soft = Math.max(0.6, mh * 0.05);
+          try {
+            ctx.filter = `blur(${soft * s}px)`;
+          } catch {
+            /* older Safari: no canvas filter, hard edge is acceptable */
+          }
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], (pts[0][1] + pts[0][2]) / 2);
+          for (const [x, top] of pts) ctx.lineTo(x, top);
+          ctx.lineTo(pts[pts.length - 1][0], (pts[pts.length - 1][1] + pts[pts.length - 1][2]) / 2);
+          for (let j = pts.length - 1; j >= 0; j--) ctx.lineTo(pts[j][0], pts[j][2]);
+          ctx.closePath();
+          const g = ctx.createLinearGradient(0, my - lift, 0, my + drop);
+          g.addColorStop(0, "rgba(40,14,12,0.96)");
+          g.addColorStop(0.5, "rgba(26,8,8,0.97)");
+          g.addColorStop(1, "rgba(70,26,24,0.95)");
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.filter = "none";
+          ctx.clip();
+          // Upper teeth: a faint band just under the upper lip, only when fairly open.
+          const ta = clamp((lvl - 0.35) * 1.4) * 0.55;
+          if (ta > 0) {
+            const tg = ctx.createLinearGradient(0, my - lift, 0, my - lift + drop * 0.35);
+            tg.addColorStop(0, `rgba(236,228,218,${ta})`);
+            tg.addColorStop(1, "rgba(236,228,218,0)");
+            ctx.fillStyle = tg;
+            ctx.fillRect(mx - hw, my - lift - 1, hw * 2, drop * 0.4);
+          }
+          // Tongue: a soft warm glow low in the mouth.
+          const tr = ctx.createRadialGradient(mx, my + drop * 0.95, 0, mx, my + drop * 0.95, hw * 0.6);
+          tr.addColorStop(0, `rgba(140,58,54,${0.5 * clamp(lvl * 1.4)})`);
+          tr.addColorStop(1, "rgba(140,58,54,0)");
+          ctx.fillStyle = tr;
+          ctx.fillRect(mx - hw, my - lift, hw * 2, drop * 1.4);
+          ctx.restore();
+        }
       }
 
       // ---- Blinks ----

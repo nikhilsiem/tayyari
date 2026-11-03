@@ -22,13 +22,12 @@ export const VIGYA: Persona = {
   id: "vigya",
   name: "Vigya",
   tagline: "Your personal tutor for JEE, NEET and school",
-  // Placeholder illustration (svg); replace with a consented/AI-generated photo (jpg/png/webp
-  // also work) and recalibrate the boxes at /avatar-lab.
-  portrait: "/avatar/vigya.svg",
-  mouth: { cx: 0.5, cy: 0.546, w: 0.11, h: 0.03 },
+  // AI-generated portrait (no real person). Boxes calibrated at /avatar-lab.
+  portrait: "/avatar/vigya.jpg",
+  mouth: { cx: 0.523, cy: 0.481, w: 0.17, h: 0.032 },
   eyes: {
-    left: { cx: 0.418, cy: 0.41, w: 0.07, h: 0.024 },
-    right: { cx: 0.582, cy: 0.41, w: 0.07, h: 0.024 },
+    left: { cx: 0.419, cy: 0.326, w: 0.095, h: 0.026 },
+    right: { cx: 0.631, cy: 0.326, w: 0.095, h: 0.026 },
   },
   sarvamSpeaker: "priya",
   browserVoiceHints: ["female", "Heera", "Kalpana", "Swara", "Google हिन्दी", "en-IN"],
