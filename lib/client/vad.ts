@@ -103,14 +103,14 @@ export const DEFAULT_VAD: VadConfig = {
   minEnergy: 0.006,
   endRatio: 1.8,
   minEndEnergy: 0.004,
-  bargeInRatio: 5,
-  bargeInMinEnergy: 0.02,
-  bargeInMinSpeechMs: 280,
+  bargeInRatio: 7,
+  bargeInMinEnergy: 0.035,
+  bargeInMinSpeechMs: 450,
   minBandRatio: 0.25,
   floorWindowMs: 1500,
   speechFloorWindowMs: 3000,
   floorBias: 1.5,
-  maxUtteranceMs: 25_000,
+  maxUtteranceMs: 15_000,
 };
 
 export type VadState = "silence" | "maybe" | "speech";

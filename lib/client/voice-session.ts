@@ -1,3 +1,4 @@
+import { dlog } from "./debug-log";
 // Browser-only: the hands-free voice conversation engine (a "phone call" with Vigya).
 //
 //   mic (getUserMedia, AEC/NS/AGC) -> AudioWorklet frames (~20 ms) -> energy VAD (vad.ts)
@@ -668,6 +669,7 @@ class Session implements VoiceSession {
     if (this.ended && s !== "connecting") return;
     if (s === this.state && !detail) return;
     this.state = s;
+    dlog(`state:${s}`, detail);
     this.opts.onState(s, detail);
   }
 
@@ -769,6 +771,7 @@ class Session implements VoiceSession {
       if (this.turn) {
         // Barge-in: the student talks over Vigya (or keeps talking while we transcribe/think).
         console.debug("[voice] barge-in during", this.turn.stage);
+        dlog("barge-in", `${this.turn.stage} floor=${this.vad.noiseFloor.toFixed(4)}`);
         this.cancelTurn(true);
       }
       this.setState("hearing");
@@ -821,6 +824,7 @@ class Session implements VoiceSession {
       if (!res.ok) throw new Error(`stt ${res.status}`);
       text = ((await res.json()) as { text?: string }).text?.trim() ?? "";
     } catch (e) {
+      dlog("error", (e as Error)?.name + ": " + (e as Error)?.message);
       if (turn.ctl.signal.aborted || this.turn !== turn) return;
       console.debug("[voice] STT failed", (e as Error).message);
       return this.failTurn(turn, "stt_failed");
@@ -874,6 +878,7 @@ class Session implements VoiceSession {
       }
       parser.end().forEach(onSentence);
     } catch (e) {
+      dlog("error", (e as Error)?.name + ": " + (e as Error)?.message);
       if (turn.ctl.signal.aborted || this.turn !== turn) return;
       console.debug("[voice] LLM failed", (e as Error).message);
       speaker.stop();

@@ -1,3 +1,4 @@
+import DebugOverlay from "@/components/DebugOverlay";
 import type { Metadata, Viewport } from "next";
 import {
   Noto_Sans,
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh antialiased">
         {children}
+        <DebugOverlay />
         <SWRegister />
       </body>
     </html>

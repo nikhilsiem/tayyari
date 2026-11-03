@@ -69,7 +69,7 @@ describe("energy VAD state machine", () => {
     v.reset();
     run(v, quiet, 1000);
     const ev = run(v, voice, 600, true);
-    expect(ev).toEqual([[13, "start"]]); // 14 frames = 280 ms
+    expect(ev).toEqual([[22, "start"]]); // 23 frames = 460 ms (bargeInMinSpeechMs 450)
     const n = new Vad({ frameMs: F });
     run(n, quiet, 1000);
     expect(run(n, { energy: 0.015, bandRatio: 0.8 }, 400)).toEqual([[9, "start"]]);

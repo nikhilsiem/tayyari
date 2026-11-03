@@ -12,6 +12,7 @@ export const maxDuration = 60;
  * (voice mode requests one sentence at a time; see lib/client/voice-session.ts).
  */
 export async function GET(req: Request): Promise<Response> {
+  console.info("[tts/stream] request");
   if (!getProviderConfig().serverTTS) return jsonError("no_server_tts", 503);
   // Sentence-level calls: a single voice reply makes 2-5 requests.
   if (!rateLimit(`ttss:${clientIp(req)}`, 120, 40)) return tooManyRequests();
