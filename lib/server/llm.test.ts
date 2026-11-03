@@ -81,7 +81,7 @@ describe("streamChat with mocked fetch", () => {
     expect(url).toBe("https://api.sarvam.ai/v1/chat/completions");
     expect((init.headers as Record<string, string>)["api-subscription-key"]).toBe("sk-test");
     const body = JSON.parse(init.body as string);
-    expect(body).toMatchObject({ model: "sarvam-105b", stream: true });
+    expect(body).toMatchObject({ model: "sarvam-105b-conversations", stream: true });
     expect(body.messages).toEqual([{ role: "system", content: "sys" }, { role: "user", content: "What is a mole?" }]);
   });
   it("sends images as OpenAI image_url parts to the reasoning provider with a Bearer token", async () => {
@@ -132,5 +132,27 @@ describe("nonEmpty", () => {
     let out = "";
     for await (const c of s!) out += c;
     expect(out).toBe("ab");
+  });
+});
+
+describe("Sarvam-only routing", () => {
+  const saved = { ...process.env };
+  beforeEach(() => {
+    for (const k of KEYS) delete process.env[k];
+    process.env.SARVAM_API_KEY = "test";
+  });
+  afterEach(() => {
+    process.env = { ...saved };
+  });
+  it("uses the fast conversations model for ordinary doubts", () => {
+    const r = chooseRoute([{ role: "user", content: "Newton ka doosra niyam kya hai?" }])!;
+    expect(r.primary.model).toBe("sarvam-105b-conversations");
+    expect(r.fallback).toBeNull();
+  });
+  it("uses the reasoning model for hard problems, falling back to the fast one", () => {
+    const r = chooseRoute([{ role: "user", content: "A solid sphere of mass 2 kg and radius 0.5 m rolls without slipping down a 30 degree incline of length 4.5 m. Using the moment of inertia, find its speed at the bottom." }])!;
+    expect(r.primary.model).toBe("sarvam-105b");
+    expect(r.primary.extra).toMatchObject({ reasoning_effort: "low" });
+    expect(r.fallback?.model).toBe("sarvam-105b-conversations");
   });
 });

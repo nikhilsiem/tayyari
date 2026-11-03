@@ -16,7 +16,7 @@ export { createThinkStripper };
 export const SARVAM_BASE = "https://api.sarvam.ai";
 
 export interface Provider {
-  id: "sarvam" | "reasoning";
+  id: "sarvam" | "sarvam-deep" | "reasoning";
   url: string;
   model: string;
   headers: Record<string, string>;
@@ -39,21 +39,27 @@ function env(name: string): string | undefined {
   return v && v.trim() ? v.trim() : undefined;
 }
 
-export function sarvamProvider(): Provider | null {
+/**
+ * Sarvam chat. Two flavours, measured on Vigya's real prompt (Nov 2026):
+ *  - "fast": sarvam-105b-conversations, no reasoning trace, ~2 s. Default for conversation.
+ *  - "deep": sarvam-105b with reasoning_effort "low", ~25 s and ~2k reasoning tokens. Used for hard
+ *    problems. Its reasoning counts against max_tokens, so an answer can come back empty; the
+ *    caller treats that as a failure and falls back to "fast".
+ * reasoning_effort accepts only low | medium | high.
+ */
+export function sarvamProvider(kind: "fast" | "deep" = "fast"): Provider | null {
   const key = env("SARVAM_API_KEY");
   if (!key) return null;
-  const extra: Record<string, unknown> = {};
-  // sarvam-105b reasons by default and those tokens count against max_tokens, so a long
-  // derivation could leave no answer text. Default to low effort; override via env.
-  extra.reasoning_effort = env("SARVAM_REASONING_EFFORT") ?? "low"; // low | medium | high | none
-  return {
-    id: "sarvam",
-    url: `${SARVAM_BASE}/v1/chat/completions`,
-    model: env("SARVAM_CHAT_MODEL") ?? "sarvam-105b",
-    headers: { "api-subscription-key": key },
-    vision: false,
-    extra,
-  };
+  const base = { url: `${SARVAM_BASE}/v1/chat/completions`, headers: { "api-subscription-key": key }, vision: false };
+  if (kind === "deep") {
+    return {
+      ...base,
+      id: "sarvam-deep",
+      model: env("SARVAM_REASONING_MODEL") ?? "sarvam-105b",
+      extra: { reasoning_effort: env("SARVAM_REASONING_EFFORT") ?? "low" },
+    };
+  }
+  return { ...base, id: "sarvam", model: env("SARVAM_CHAT_MODEL") ?? "sarvam-105b-conversations", extra: {} };
 }
 
 /** REASONING_VISION=true/false wins; otherwise assume vision unless the model is a known text-only family. */
@@ -109,20 +115,23 @@ export interface Route {
 }
 
 export function chooseRoute(messages: ChatMessage[]): Route | null {
-  const sarvam = sarvamProvider();
+  const fast = sarvamProvider("fast");
+  const deep = sarvamProvider("deep");
   const reasoning = reasoningProvider();
-  if (!sarvam && !reasoning) return null;
+  if (!fast && !reasoning) return null;
   const hasImage = messages.some((m) => m.role === "user" && !!m.image);
   const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
 
-  if (hasImage && reasoning?.vision) return { primary: reasoning, fallback: null, imagesDropped: false };
+  if (hasImage && reasoning?.vision) return { primary: reasoning, fallback: fast, imagesDropped: false };
   const imagesDropped = hasImage;
-  if (sarvam && reasoning) {
-    return isHardQuery(lastUser)
-      ? { primary: reasoning, fallback: sarvam, imagesDropped }
-      : { primary: sarvam, fallback: reasoning, imagesDropped };
+  const hard = isHardQuery(lastUser);
+  if (fast && reasoning) {
+    return hard ? { primary: reasoning, fallback: fast, imagesDropped } : { primary: fast, fallback: reasoning, imagesDropped };
   }
-  return { primary: (sarvam ?? reasoning)!, fallback: null, imagesDropped };
+  if (fast && deep) {
+    return hard ? { primary: deep, fallback: fast, imagesDropped } : { primary: fast, fallback: null, imagesDropped };
+  }
+  return { primary: reasoning!, fallback: null, imagesDropped };
 }
 
 type OpenAIContent = string | ({ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } })[];
