@@ -28,9 +28,9 @@ describe("provider config", () => {
     expect(getProviderConfig()).toEqual({ serverLLM: false, serverSTT: false, serverTTS: false, vision: false });
     expect(chooseRoute(user("hi"))).toBeNull();
   });
-  it("Sarvam enables LLM, STT and TTS but not vision", () => {
+  it("Sarvam enables LLM, STT, TTS and photo reading (hosted vision model)", () => {
     process.env.SARVAM_API_KEY = "k";
-    expect(getProviderConfig()).toEqual({ serverLLM: true, serverSTT: true, serverTTS: true, vision: false });
+    expect(getProviderConfig()).toEqual({ serverLLM: true, serverSTT: true, serverTTS: true, vision: true });
   });
   it("reasoning provider enables LLM and vision", () => {
     Object.assign(process.env, { REASONING_API_BASE: "https://api.groq.com/openai/v1/", REASONING_API_KEY: "g", REASONING_MODEL: "openai/gpt-oss-120b" });
@@ -51,10 +51,14 @@ describe("routing", () => {
     const hard = "Evaluate the integral ∫ x^2 sin x dx from 0 to π and derive the result using integration by parts";
     expect(isHardQuery(hard)).toBe(true);
     expect(chooseRoute(user(hard))!.primary.id).toBe("reasoning");
-    expect(chooseRoute(user("solve", "data:image/png;base64,AA"))!.primary.id).toBe("reasoning");
+    // Photos go to Sarvam's hosted vision model first; the reasoning provider (if it can see) is the fallback.
+    const photo = chooseRoute(user("solve", "data:image/png;base64,AA"))!;
+    expect(photo.primary.id).toBe("sarvam-vision");
+    expect(photo.imagesDropped).toBe(false);
   });
-  it("drops images when no vision provider exists", () => {
-    delete process.env.REASONING_API_BASE;
+  it("drops images only when there is no vision provider at all", () => {
+    delete process.env.SARVAM_API_KEY;
+    Object.assign(process.env, { REASONING_API_BASE: "https://api.groq.com/openai/v1/", REASONING_API_KEY: "g", REASONING_MODEL: "openai/gpt-oss-120b" });
     expect(chooseRoute(user("solve", "data:image/png;base64,AA"))).toMatchObject({ imagesDropped: true });
   });
 });
@@ -154,5 +158,26 @@ describe("Sarvam-only routing", () => {
     expect(r.primary.model).toBe("sarvam-105b");
     expect(r.primary.extra).toMatchObject({ reasoning_effort: "low" });
     expect(r.fallback?.model).toBe("sarvam-105b-conversations");
+  });
+});
+
+describe("photo routing", () => {
+  const saved = { ...process.env };
+  beforeEach(() => {
+    for (const k of KEYS) delete process.env[k];
+    process.env.SARVAM_API_KEY = "test";
+  });
+  afterEach(() => {
+    process.env = { ...saved };
+  });
+  it("sends photos to Sarvam's hosted vision model on the same key", () => {
+    const r = chooseRoute([{ role: "user", content: "Solve this", image: "data:image/jpeg;base64,AAAA" }])!;
+    expect(r.primary.id).toBe("sarvam-vision");
+    expect(r.primary.model).toBe("glm5.3-flash");
+    expect(r.primary.url).toContain("/v2/chat/completions");
+    expect(r.imagesDropped).toBe(false);
+  });
+  it("reports vision as available when only a Sarvam key is set", () => {
+    expect(getProviderConfig().vision).toBe(true);
   });
 });

@@ -16,7 +16,7 @@ export { createThinkStripper };
 export const SARVAM_BASE = "https://api.sarvam.ai";
 
 export interface Provider {
-  id: "sarvam" | "sarvam-deep" | "reasoning";
+  id: "sarvam" | "sarvam-deep" | "sarvam-vision" | "reasoning";
   url: string;
   model: string;
   headers: Record<string, string>;
@@ -47,9 +47,21 @@ function env(name: string): string | undefined {
  *    caller treats that as a failure and falls back to "fast".
  * reasoning_effort accepts only low | medium | high.
  */
-export function sarvamProvider(kind: "fast" | "deep" = "fast"): Provider | null {
+export function sarvamProvider(kind: "fast" | "deep" | "vision" = "fast"): Provider | null {
   const key = env("SARVAM_API_KEY");
   if (!key) return null;
+  if (kind === "vision") {
+    // Token Factory (/v2) hosts open models that read images on the same key. Checked Nov 2026:
+    // glm5.3-flash, gemma4 and deepseekv4.1-flash-1017 all returned correct answers for an image.
+    return {
+      id: "sarvam-vision",
+      url: `${SARVAM_BASE}/v2/chat/completions`,
+      model: env("SARVAM_VISION_MODEL") ?? "glm5.3-flash",
+      headers: { Authorization: `Bearer ${key}` },
+      vision: true,
+      extra: {},
+    };
+  }
   const base = { url: `${SARVAM_BASE}/v1/chat/completions`, headers: { "api-subscription-key": key }, vision: false };
   if (kind === "deep") {
     return {
@@ -90,7 +102,7 @@ export function getProviderConfig(): ProviderConfig {
     serverLLM: sarvam || !!reasoning,
     serverSTT: sarvam,
     serverTTS: sarvam,
-    vision: !!reasoning?.vision,
+    vision: !!reasoning?.vision || sarvam,
   };
 }
 
@@ -127,6 +139,10 @@ export function chooseRoute(messages: ChatMessage[], opts: RouteOptions = {}): R
   const hasImage = messages.some((m) => m.role === "user" && !!m.image);
   const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
 
+  // Photos: Sarvam's hosted vision model first (same key, no extra setup), then the optional
+  // reasoning provider if it can see images.
+  const vision = sarvamProvider("vision");
+  if (hasImage && vision) return { primary: vision, fallback: reasoning?.vision ? reasoning : null, imagesDropped: false };
   if (hasImage && reasoning?.vision) return { primary: reasoning, fallback: fast, imagesDropped: false };
   const imagesDropped = hasImage;
   if (opts.voice && fast) return { primary: fast, fallback: reasoning, imagesDropped };
