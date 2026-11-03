@@ -9,7 +9,8 @@ export const maxDuration = 120;
 
 export async function POST(req: Request): Promise<Response> {
   if (!getProviderConfig().serverLLM) return jsonError("no_server_llm", 503);
-  if (!rateLimit(`chat:${clientIp(req)}`, 12, 6)) return tooManyRequests();
+  // A voice call sends a turn every few seconds (and barge-ins abort and resend), so allow bursts.
+  if (!rateLimit(`chat:${clientIp(req)}`, 20, 10)) return tooManyRequests();
 
   const len = Number(req.headers.get("content-length") ?? 0);
   if (len > LIMITS.maxImageBytes * 1.5 + 200_000) return jsonError("body_too_large", 413);
@@ -23,12 +24,14 @@ export async function POST(req: Request): Promise<Response> {
   if (typeof parsed === "string") return jsonError(parsed, 400);
 
   const lastUser = parsed.messages[parsed.messages.length - 1]!.content;
-  const context = await retrieve(lastUser, 4);
+  const voice = parsed.mode === "voice";
+  // Voice mode: fewer reference snippets keep the prompt short and the first token fast.
+  const context = await retrieve(lastUser, voice ? 2 : 4);
   const messages = buildMessages(parsed, context);
 
   let result: Awaited<ReturnType<typeof streamChat>>;
   try {
-    result = await streamChat(messages, { signal: req.signal });
+    result = await streamChat(messages, { signal: req.signal, mode: parsed.mode });
   } catch (e) {
     const err = e instanceof LLMError ? e : new LLMError(String(e));
     console.error("[chat]", err.message);

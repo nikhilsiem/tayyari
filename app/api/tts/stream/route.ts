@@ -1,0 +1,41 @@
+import { getProviderConfig } from "@/lib/server/llm";
+import { SarvamError, ttsStream } from "@/lib/server/sarvam";
+import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+/**
+ * GET /api/tts/stream?text=&lang= -> audio/mpeg, streamed straight from Sarvam's
+ * /text-to-speech/stream with no buffering. GET so that `<audio src>` can play it progressively
+ * (voice mode requests one sentence at a time; see lib/client/voice-session.ts).
+ */
+export async function GET(req: Request): Promise<Response> {
+  if (!getProviderConfig().serverTTS) return jsonError("no_server_tts", 503);
+  // Sentence-level calls: a single voice reply makes 2-5 requests.
+  if (!rateLimit(`ttss:${clientIp(req)}`, 120, 40)) return tooManyRequests();
+  const url = new URL(req.url);
+  const text = (url.searchParams.get("text") ?? "").replace(/\s+/g, " ").trim();
+  const lang = url.searchParams.get("lang");
+  if (!text) return jsonError("empty_text", 400);
+  if (text.length > LIMITS.maxTtsStreamChars) return jsonError("text_too_long", 400);
+  if (!isLanguage(lang)) return jsonError("invalid_language", 400);
+
+  let body: ReadableStream<Uint8Array>;
+  try {
+    body = await ttsStream(text, lang, req.signal);
+  } catch (e) {
+    if (req.signal.aborted) return new Response(null, { status: 499 });
+    const status = e instanceof SarvamError ? e.status : 502;
+    console.error("[tts/stream]", (e as Error).message);
+    return jsonError("tts_failed", status === 429 || status === 503 ? status : 502);
+  }
+  return new Response(body, {
+    headers: {
+      "Content-Type": "audio/mpeg",
+      "Cache-Control": "no-store, no-transform",
+      "X-Accel-Buffering": "no",
+    },
+  });
+}

@@ -29,7 +29,18 @@ export interface ChatRequest {
   exam?: Exam;
   /** Learner profile hint, e.g. "Class 11", used to pitch the explanation. */
   level?: string;
+  /**
+   * "text" (default): answer markdown, then SPEAK_MARKER and a short spoken summary.
+   * "voice": a conversational spoken reply FIRST (plain sentences, maths in words, 1-4 short
+   * sentences, ends with a question back when teaching), then NOTES_MARKER and optional short
+   * markdown notes (key formula / steps) saved to the chat history only. The client streams the
+   * spoken part sentence by sentence into TTS so Vigya starts talking within ~1-2 s.
+   */
+  mode?: "text" | "voice";
 }
+
+/** Separates the spoken reply from the optional on-record notes in voice mode. */
+export const NOTES_MARKER = "<<NOTES>>";
 
 /**
  * /api/chat responds with a text/plain stream of the answer markdown (LaTeX in $...$ / $$...$$).
@@ -83,4 +94,62 @@ export interface Concept {
   title: string;
   body: string;
   keyFormulas: string[];
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Conversation history shared by Text and Voice modes (lib/ui/history.ts persists it on-device).
+ * Voice turns are written here so a student can read them later in Text mode.
+ * ---------------------------------------------------------------------------------------- */
+export interface HistoryItem {
+  id: string;
+  role: "user" | "assistant";
+  /** Markdown shown in Text mode. For voice assistant turns: spoken text + notes. */
+  content: string;
+  /** Plain text Vigya says (assistant turns). */
+  speak?: string;
+  via: "text" | "voice";
+  image?: string;
+  at: number;
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Voice session engine (lib/client/voice-session.ts). Hands-free, full-duplex-feeling loop:
+ * listen (VAD) -> STT -> streamed LLM (mode "voice") -> sentence-pipelined streaming TTS,
+ * with barge-in: if the student starts talking while Vigya speaks, she stops and listens.
+ * ---------------------------------------------------------------------------------------- */
+export type VoiceState =
+  | "connecting" // asking for mic / warming up
+  | "listening" // waiting for the student to speak
+  | "hearing" // student is speaking (VAD active)
+  | "transcribing"
+  | "thinking" // waiting for the first sentence of the reply
+  | "speaking" // Vigya is talking (student can interrupt by speaking)
+  | "paused" // mic muted by the student
+  | "error";
+
+export interface VoiceSessionOptions {
+  language: LanguageCode;
+  exam?: Exam;
+  level?: string;
+  /** Prior turns for context (most recent last). */
+  history: HistoryItem[];
+  onState: (s: VoiceState, detail?: string) => void;
+  /** Vigya's mouth level 0..1 per animation frame (drives the avatar). */
+  onVigyaLevel: (level: number) => void;
+  /** Student mic level 0..1 per frame (drives the listening ring). */
+  onUserLevel?: (level: number) => void;
+  /** A completed turn, to append to the shared history. */
+  onTurn: (item: HistoryItem) => void;
+  /** Optional live caption of what Vigya is currently saying (UI may ignore it). */
+  onCaption?: (text: string) => void;
+}
+
+export interface VoiceSession {
+  /** Stop everything and release the mic. */
+  end(): void;
+  /** Stop Vigya mid-sentence and go back to listening. */
+  interrupt(): void;
+  setMuted(muted: boolean): void;
+  /** Send typed text into the voice conversation (e.g. a hard-to-say formula). */
+  sendText(text: string): void;
 }
