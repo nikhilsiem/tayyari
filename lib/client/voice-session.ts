@@ -7,6 +7,13 @@ import { dlog } from "./debug-log";
 //   -> per-sentence GET /api/tts/stream played by a pool of <audio> elements (next sentence prefetched
 //      while the current one plays) -> AnalyserNode -> onVigyaLevel (lip-sync)
 //
+// Streaming STT (optional, NEXT_PUBLIC_STREAMING_STT=1 + the voice relay, see services/voice-relay): while the
+// student speaks, 16 kHz PCM frames go over a WebSocket to Sarvam saaras:v3-realtime. Sarvam's server VAD ends
+// the utterance, the final transcript arrives ~130 ms later, and endpointing.ts decides when the *turn* is over
+// (a short grace for finished-sounding text, a long one after a comma, filler or conjunction). While that grace
+// runs the reply is started speculatively and its audio is held, so waiting costs nothing. If the relay is
+// unavailable or drops mid-turn, the REST path below is used automatically.
+//
 // Barge-in: while Vigya speaks the VAD runs with a stricter threshold; sustained speech stops
 // playback, aborts in-flight chat/TTS, records the interrupted reply and captures the new utterance.
 // Without server keys it falls back to SpeechRecognition + speechSynthesis + the in-browser LLM.
@@ -22,6 +29,9 @@ import { chooseVoice } from "./speech";
 import { FeatureExtractor, Vad, type FrameFeatures } from "./vad";
 import { encodeWav, framesToWav } from "./wav";
 import { createVoiceReplyParser, historyToMessages } from "./voice-text";
+import { DEFAULT_ENDPOINT, hasSpeech, TurnDetector } from "./endpointing";
+import { floatToPcm16, PcmChunker, StreamResampler } from "./pcm-stream";
+import { speculationEnabled, streamingEnabled, SttStream } from "./stt-stream";
 
 /* ------------------------------------------------------------------------------------------ */
 /* Latency instrumentation                                                                     */
@@ -33,12 +43,30 @@ export interface VoiceLatency {
   input: "speech" | "text";
   engine: "server" | "browser";
   /** performance.now() marks. speechEnd = last voiced frame; vadEnd = VAD declared end of turn. */
-  marks: { speechEnd: number; vadEnd: number; transcript?: number; firstSentence?: number; firstAudio?: number };
+  marks: {
+    speechEnd: number;
+    vadEnd: number;
+    transcript?: number;
+    firstSentence?: number;
+    firstAudio?: number;
+    /** Streaming STT only: Sarvam's vad.speech_end, transcript.final and the end-of-turn decision. */
+    serverEnd?: number;
+    final?: number;
+    commit?: number;
+  };
+  /** "stream" = WebSocket STT with server VAD; "rest" = record, upload, transcribe. */
+  sttMode?: "stream" | "rest";
+  /** The reply was started before the end-of-turn decision (its audio was held until the commit). */
+  speculative?: boolean
   /** Derived durations in ms. */
   vadHangoverMs?: number;
   sttMs?: number;
   llmFirstSentenceMs?: number;
   ttsFirstAudioMs?: number;
+  /** Streaming: last voiced frame -> Sarvam's vad.speech_end, -> transcript.final, and last final -> commit. */
+  serverVadMs?: number;
+  finalMs?: number;
+  graceMs?: number;
   /** vadEnd -> first audio playing. */
   totalMs?: number;
   /** last voiced frame -> first audio playing (what the student feels). */
@@ -57,8 +85,15 @@ function finalizeLatency(l: VoiceLatency): VoiceLatency {
   const d = (a?: number, b?: number) => (a !== undefined && b !== undefined ? Math.round(a - b) : undefined);
   l.vadHangoverMs = d(m.vadEnd, m.speechEnd);
   l.sttMs = d(m.transcript, m.vadEnd);
-  l.llmFirstSentenceMs = d(m.firstSentence, m.transcript);
-  l.ttsFirstAudioMs = d(m.firstAudio, m.firstSentence);
+  // With a speculative reply the first sentence can exist before the commit: count the LLM from the commit
+  // and the TTS from whichever came last, so the stages still add up to the total.
+  const llmFrom = m.transcript;
+  const sentenceAt = m.firstSentence !== undefined && m.commit !== undefined ? Math.max(m.firstSentence, m.commit) : m.firstSentence;
+  l.llmFirstSentenceMs = sentenceAt !== undefined && llmFrom !== undefined ? Math.round(sentenceAt - llmFrom) : undefined;
+  l.ttsFirstAudioMs = d(m.firstAudio, sentenceAt);
+  l.serverVadMs = d(m.serverEnd, m.speechEnd);
+  l.finalMs = d(m.final, m.speechEnd);
+  if (m.commit !== undefined && m.final !== undefined) l.graceMs = Math.round(m.commit - m.final);
   l.totalMs = d(m.firstAudio, m.vadEnd);
   l.totalFromSpeechEndMs = d(m.firstAudio, m.speechEnd);
   return l;
@@ -188,6 +223,11 @@ interface Speaker {
   close(): void;
   /** Stop immediately; `done` resolves. */
   stop(): void;
+  /**
+   * While held, sentences are accepted and their audio is prefetched but nothing plays (a speculative
+   * reply waiting for the end-of-turn decision). `hold(false)` releases playback.
+   */
+  hold(on: boolean): void;
   /** Resolves when everything enqueued has been spoken (after close) or on stop. */
   done: Promise<void>;
   /** Current mouth level 0..1. */
@@ -216,6 +256,8 @@ class BrowserSpeaker implements Speaker {
   private closed = false;
   private stopped = false;
   private speaking = false;
+  private held = false;
+  private heldTexts: string[] = [];
   private resolve!: () => void;
   done = new Promise<void>((r) => (this.resolve = r));
 
@@ -224,8 +266,19 @@ class BrowserSpeaker implements Speaker {
     private cb: SpeakerCallbacks,
   ) {}
 
+  hold(on: boolean): void {
+    this.held = on;
+    if (on) return;
+    for (const t of this.heldTexts.splice(0)) this.enqueue(t);
+    this.check();
+  }
+
   enqueue(text: string): void {
     if (this.stopped) return;
+    if (this.held) {
+      this.heldTexts.push(text);
+      return;
+    }
     if (typeof speechSynthesis === "undefined") return;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = this.language;
@@ -260,7 +313,7 @@ class BrowserSpeaker implements Speaker {
     this.resolve();
   }
   private check() {
-    if (this.closed && this.pending <= 0) {
+    if (this.closed && !this.held && this.pending <= 0 && !this.heldTexts.length) {
       this.stopped = true;
       this.resolve();
     }
@@ -296,6 +349,7 @@ class ServerSpeaker implements Speaker {
   private closed = false;
   private stopped = false;
   private fallback: BrowserSpeaker | null = null;
+  private held = false;
   private smoothed = 0;
   private buf: Float32Array<ArrayBuffer> | null = null;
   private resolve!: () => void;
@@ -306,6 +360,11 @@ class ServerSpeaker implements Speaker {
     private language: LanguageCode,
     private cb: SpeakerCallbacks,
   ) {}
+
+  hold(on: boolean): void {
+    this.held = on;
+    if (!on) this.pump();
+  }
 
   enqueue(text: string): void {
     if (this.stopped) return;
@@ -350,7 +409,7 @@ class ServerSpeaker implements Speaker {
       p.el.load();
       // A load error before its turn is handled when it becomes current.
       p.el.onerror = () => {
-        if (this.items[this.cur] === it) this.fail(it);
+        if (this.items[this.cur] === it && !this.held) this.fail(it);
         else (it as QueueItem & { failed?: boolean }).failed = true;
       };
     }
@@ -359,7 +418,7 @@ class ServerSpeaker implements Speaker {
       if (this.closed && !this.fallback) this.finish();
       return;
     }
-    if (this.fallback || it.playRequested || !it.p) return;
+    if (this.fallback || it.playRequested || !it.p || this.held) return;
     if ((it as QueueItem & { failed?: boolean }).failed) return this.fail(it);
     it.playRequested = true;
     const el = it.p.el;
@@ -553,6 +612,10 @@ interface Turn {
   latency: VoiceLatency;
   /** Fallback/error line: never recorded as a reply. */
   system?: boolean;
+  /** Streaming STT: the reply runs (audio held) before the end-of-turn decision. Not yet in the history. */
+  speculative?: boolean;
+  userText?: string;
+  pendingUser?: HistoryItem;
 }
 
 /** AbortSignal.any with a fallback for older Android WebViews. */
@@ -614,6 +677,32 @@ class Session implements VoiceSession {
   private srText = { final: "", interim: "" };
   private srTimer: ReturnType<typeof setTimeout> | undefined;
   private onVisibility = () => this.handleVisibility();
+  // --- streaming STT (see the header comment) ---
+  private stt: SttStream | null = null;
+  private streamWanted = false;
+  private streamRetry = 0;
+  private streamRetryTimer: ReturnType<typeof setTimeout> | undefined;
+  private td = new TurnDetector({ ...DEFAULT_ENDPOINT, speculate: speculationEnabled() });
+  private tdTimer: ReturnType<typeof setTimeout> | undefined;
+  private rs: StreamResampler | null = null;
+  private chunker = new PcmChunker();
+  private frameSeq = 0;
+  private lastSentSeq = -1;
+  /** Frames are being streamed to Sarvam. */
+  private sending = false;
+  /** This utterance runs on the streaming path (the socket was ready when the student started). */
+  private streamTurn = false;
+  /** The socket died mid-turn: when the client VAD ends, transcribe over REST instead. */
+  private restAtEnd = false;
+  private clientEndAt = 0;
+  private srvStarted = false;
+  private firstPartialLogged = false;
+  private sendStartAt = 0;
+  private turnFrames: Float32Array[] = [];
+  private lastVoicedAt = 0;
+  private lastFrameSentAt = 0;
+  private serverEndAt = 0;
+  private finalAt = 0;
 
   constructor(private opts: VoiceSessionOptions) {
     this.audio = getSharedAudio(); // synchronous: we are still inside the user's tap
@@ -632,6 +721,11 @@ class Session implements VoiceSession {
       this.extractor = new FeatureExtractor(this.mic.sampleRate);
       this.vad = new Vad({ frameMs: this.frameMs });
       this.ringMax = Math.ceil((PREROLL_MS + BARGE_LOOKBACK_MS + this.vad.cfg.bargeInMinSpeechMs + this.vad.cfg.startGapMs + 200) / this.frameMs);
+      if (streamingEnabled()) {
+        this.rs = new StreamResampler(this.mic.sampleRate);
+        this.streamWanted = true;
+        void this.connectStream(); // in the background: until it is ready every utterance uses REST
+      }
     } else if (srCtor()) {
       this.srWanted = true;
     } else {
@@ -653,6 +747,11 @@ class Session implements VoiceSession {
   private release(): void {
     cancelAnimationFrame(this.raf);
     clearTimeout(this.srTimer);
+    clearTimeout(this.tdTimer);
+    clearTimeout(this.streamRetryTimer);
+    this.streamWanted = false;
+    this.stt?.close();
+    this.stt = null;
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.mic?.close();
     this.mic = null;
@@ -692,6 +791,13 @@ class Session implements VoiceSession {
     const t = this.turn;
     this.opts.onVigyaLevel(t?.speaker ? t.speaker.level() : 0);
     this.opts.onUserLevel?.(this.muted ? 0 : this.userLevel);
+    // Streaming: the server says the student is speaking but frames stopped (muted, tab hidden, stalled
+    // mic). Declare the utterance over so the turn does not hang.
+    if (this.td.isSpeaking && !this.sending && performance.now() - this.lastFrameSentAt > 2500) {
+      dlog("srv:stall", "no audio sent for 2.5 s while server VAD in speech");
+      this.td.speechEnd(performance.now());
+      this.tdSchedule();
+    }
     this.raf = requestAnimationFrame(this.loop);
   };
 
@@ -700,6 +806,7 @@ class Session implements VoiceSession {
   interrupt(): void {
     if (this.ended) return;
     this.cancelTurn(true);
+    this.resetStreamTurn();
     this.toIdle();
   }
 
@@ -711,6 +818,7 @@ class Session implements VoiceSession {
       this.utter = null;
       this.vad?.reset();
       this.userLevel = 0;
+      this.endSend();
       // Let Vigya finish her sentence; only an idle/listening session shows "paused".
       if (this.state === "listening" || this.state === "hearing") this.toIdle();
       if (this.srWanted) this.stopRecognition();
@@ -723,6 +831,7 @@ class Session implements VoiceSession {
     const clean = text.trim();
     if (this.ended || !clean) return;
     this.cancelTurn(true);
+    this.resetStreamTurn();
     const now = performance.now();
     const turn = this.newTurn({ speechEnd: now, vadEnd: now, transcript: now }, "text");
     this.userTurn(clean);
@@ -736,6 +845,7 @@ class Session implements VoiceSession {
     if (this.muted || this.hidden) return;
     const f: FrameFeatures = this.extractor.process(frame);
     this.userLevel = Math.min(1, f.rms * 8);
+    this.frameSeq++;
     this.ring.push(frame);
     this.ringEnergy.push(f.energy);
     if (this.ring.length > this.ringMax) {
@@ -744,11 +854,17 @@ class Session implements VoiceSession {
     }
     if (this.utter) {
       this.utter.push(frame);
+      if (this.restAtEnd) this.turnFrames.push(frame);
       warmServer(); // throttled: keeps upstream sockets warm for the whole utterance
+    }
+    if (this.sending) {
+      this.streamPush(frame);
+      this.checkStopSending();
     }
 
     const speaking = this.state === "speaking";
     const ev = this.vad.process(f, speaking);
+    if (this.vad.state !== "silence" && this.vad.silenceMs === 0) this.lastVoicedAt = performance.now();
     if (ev === "start") {
       const pre = Math.round(PREROLL_MS / this.frameMs);
       let first = Math.max(0, this.ring.length - this.vad.utteranceFrames);
@@ -768,19 +884,43 @@ class Session implements VoiceSession {
       }
       this.utter = this.ring.slice(Math.max(0, first - pre));
       warmServer();
-      if (this.turn) {
+      if (this.turn?.speculative) {
+        // The student kept talking after a pause: the speculative reply was premature. The transcript so
+        // far stays in the turn detector and merges with what comes next.
+        this.abortSpeculation("client_vad_start");
+      } else if (this.turn) {
         // Barge-in: the student talks over Vigya (or keeps talking while we transcribe/think).
         console.debug("[voice] barge-in during", this.turn.stage);
         dlog("barge-in", `${this.turn.stage} floor=${this.vad.noiseFloor.toFixed(4)}`);
         this.cancelTurn(true);
+        this.resetStreamTurn();
       }
       this.setState("hearing");
+      if (this.stt?.isReady) {
+        this.streamTurn = true;
+        this.restAtEnd = false;
+        this.beginSend(this.utter);
+      } else if (this.streamWanted && !this.td.active) {
+        dlog("stt:rest-utterance", this.stt ? "socket not ready" : "no socket");
+      }
+    } else if (ev === "end" && this.utter && this.streamTurn && !this.restAtEnd) {
+      // Streaming: the server decides when the utterance ended. Keep sending (silence) until it says so.
+      this.utter = null;
+      this.clientEndAt = performance.now();
+      dlog("client-vad:end", `voiced=${Math.round(this.vad.voicedMs)}ms srvStarted=${this.srvStarted}`);
+      this.checkStopSending();
     } else if (ev === "end" && this.utter) {
       const vad = this.vad;
       const now = performance.now();
       const speechEnd = now - vad.silenceMs;
       const dropFrames = Math.max(0, Math.floor((vad.silenceMs - TRAILING_KEEP_MS) / this.frameMs));
       let frames = this.utter.slice(0, Math.max(0, this.utter.length - dropFrames));
+      if (this.streamTurn) {
+        // The socket died mid-turn: transcribe everything captured for this turn over REST.
+        frames = this.turnFrames.slice(0, Math.max(0, this.turnFrames.length - dropFrames));
+        this.endSend();
+        this.resetStreamTurn();
+      }
       const voicedMs = vad.voicedMs;
       this.utter = null;
       if (voicedMs < MIN_UTTERANCE_MS) {
@@ -799,6 +939,264 @@ class Session implements VoiceSession {
     }
   }
 
+
+  /* ---------- streaming STT (WebSocket via the voice relay) ---------- */
+
+  private async connectStream(): Promise<void> {
+    if (this.ended || !this.streamWanted || this.stt) return;
+    dlog("stt:connect");
+    const t0 = performance.now();
+    const stt: SttStream = new SttStream(this.opts.language, {
+      onSpeechStart: () => this.onSrvSpeechStart(stt),
+      onSpeechEnd: () => this.onSrvSpeechEnd(stt),
+      onPartial: (t) => this.onSrvPartial(stt, t),
+      onFinal: (t) => this.onSrvFinal(stt, t),
+      onClose: (info) => this.onStreamClosed(stt, info),
+    });
+    this.stt = stt;
+    if (await stt.connect()) {
+      this.streamRetry = 0;
+      dlog("stt:open", `${Math.round(performance.now() - t0)}ms`);
+    }
+  }
+
+  private onStreamClosed(stt: SttStream, info: { code: number; reason: string; wasReady: boolean; permanent: boolean }): void {
+    if (this.stt !== stt) return;
+    this.stt = null;
+    dlog("stt:closed", `code=${info.code} ${info.reason} ready=${info.wasReady} permanent=${info.permanent}`);
+    console.debug("[voice] streaming STT closed", info.code, info.reason);
+    if (info.permanent) this.streamWanted = false;
+    if (this.td.active || this.sending || (this.utter && this.streamTurn)) this.streamFallback("socket_closed");
+    if (!this.streamWanted || this.ended) return;
+    // Sarvam/relay session limit (4002) is routine: reconnect at once. Anything else backs off.
+    const delay = info.code === 4002 ? 150 : [1000, 3000, 10_000, 30_000][Math.min(this.streamRetry++, 3)]!;
+    clearTimeout(this.streamRetryTimer);
+    this.streamRetryTimer = setTimeout(() => void this.connectStream(), delay);
+  }
+
+  /** Start streaming this utterance: the pre-roll goes out first (as a burst), then every frame. */
+  private beginSend(frames: Float32Array[]): void {
+    this.sending = true;
+    this.srvStarted = false;
+    this.clientEndAt = 0;
+    this.firstPartialLogged = false;
+    this.sendStartAt = performance.now();
+    const n = frames.length;
+    dlog("stream:send", `preroll=${n} frames`);
+    for (let i = 0; i < n; i++) {
+      const seq = this.frameSeq - (n - 1 - i);
+      if (seq > this.lastSentSeq) this.streamPush(frames[i]!, seq);
+    }
+  }
+
+  private streamPush(frame: Float32Array, seq = this.frameSeq): void {
+    if (!this.rs) return;
+    this.turnFrames.push(frame);
+    if (this.turnFrames.length > 3000) this.turnFrames.shift(); // ~60 s: more than any turn
+    const pcm = floatToPcm16(this.rs.push(frame));
+    for (const c of this.chunker.push(pcm)) if (!this.stt?.sendPcm(c)) break;
+    this.lastSentSeq = seq;
+    this.lastFrameSentAt = performance.now();
+  }
+
+  private endSend(): void {
+    this.sending = false;
+    this.clientEndAt = 0;
+    this.rs?.reset();
+    this.chunker.reset();
+  }
+
+  /**
+   * After the client VAD ends the utterance, keep sending (silence) until Sarvam's VAD has ended it too,
+   * or give up after 1.5 s (and, if the server never heard speech, transcribe over REST instead).
+   */
+  private checkStopSending(): void {
+    if (!this.sending || !this.clientEndAt) return;
+    if (this.srvStarted && !this.td.isSpeaking) {
+      dlog("stream:stop", "server ended the utterance");
+      this.endSend();
+    } else if (performance.now() - this.clientEndAt > 1500) {
+      dlog("stream:stop", this.srvStarted ? "timeout, server still in speech" : "server never heard speech");
+      const heard = this.srvStarted;
+      this.endSend();
+      if (!heard && !this.td.active) this.streamFallback("no_server_speech");
+    }
+  }
+
+  /** Forget the in-flight streaming turn (audio, transcripts, timers). */
+  private resetStreamTurn(): void {
+    this.endSend();
+    this.td.reset();
+    clearTimeout(this.tdTimer);
+    this.turnFrames = [];
+    this.streamTurn = false;
+    this.restAtEnd = false;
+  }
+
+  private onSrvSpeechStart(stt: SttStream): void {
+    if (this.stt !== stt || this.ended) return;
+    if (this.turn && !this.turn.speculative) return; // a committed reply is running: stale event
+    this.td.speechStart();
+    this.srvStarted = true;
+    dlog("srv:speech_start");
+    if (this.turn?.speculative) this.abortSpeculation("server_speech_start");
+    if (this.state === "transcribing" || this.state === "listening") this.setState("hearing");
+    this.tdSchedule();
+  }
+
+  private onSrvPartial(stt: SttStream, text: string): void {
+    if (this.stt !== stt || this.ended || (this.turn && !this.turn.speculative)) return;
+    this.td.partialText(text);
+    if (!this.firstPartialLogged && text) {
+      this.firstPartialLogged = true;
+      dlog("srv:first_partial", `${Math.round(performance.now() - this.sendStartAt)}ms after streaming began, len=${text.length}`);
+    }
+  }
+
+  private onSrvSpeechEnd(stt: SttStream): void {
+    if (this.stt !== stt || this.ended || (this.turn && !this.turn.speculative)) return;
+    const now = performance.now();
+    this.serverEndAt = now;
+    this.td.speechEnd(now);
+    dlog("srv:speech_end", `+${Math.round(now - this.lastVoicedAt)}ms after last voiced frame`);
+    if (this.state === "hearing") this.setState("transcribing");
+    this.checkStopSending();
+    this.tdPoll();
+  }
+
+  private onSrvFinal(stt: SttStream, text: string): void {
+    if (this.stt !== stt || this.ended || (this.turn && !this.turn.speculative)) return;
+    const now = performance.now();
+    this.finalAt = now;
+    this.td.final(text, now);
+    dlog("srv:final", `len=${text.length} +${Math.round(now - this.lastVoicedAt)}ms after last voiced frame`);
+    this.tdPoll();
+  }
+
+  private tdSchedule(): void {
+    clearTimeout(this.tdTimer);
+    const d = this.td.nextDeadline();
+    if (d !== null) this.tdTimer = setTimeout(() => this.tdPoll(), Math.max(0, d - performance.now()));
+  }
+
+  private tdPoll(): void {
+    if (this.ended) return;
+    const a = this.td.poll(performance.now());
+    switch (a.action) {
+      case "speculate":
+        this.startSpeculation(a.text);
+        break;
+      case "commit":
+        this.commitStream(a.text, a.reason, a.completeness, a.graceMs);
+        break;
+      case "final_timeout":
+        dlog("srv:final_timeout", `partialLen=${a.text.length}`);
+        if (hasSpeech(a.text)) this.commitStream(a.text, "final_timeout", "ambiguous", 0);
+        else this.streamFallback("final_timeout");
+        break;
+      case "empty":
+        dlog("srv:empty_final");
+        this.abortSpeculation("empty");
+        this.resetStreamTurn();
+        if (!this.turn) this.toIdle();
+        break;
+      default:
+        break;
+    }
+    this.tdSchedule();
+  }
+
+  /** The transcript does not look unfinished: start the reply now, hold its audio until the commit. */
+  private startSpeculation(text: string): void {
+    if (this.turn && !this.turn.speculative) return;
+    this.abortSpeculation("new_text");
+    const turn = this.newTurn({ speechEnd: this.lastVoicedAt || performance.now(), vadEnd: this.serverEndAt || performance.now() }, "speech");
+    turn.speculative = true;
+    turn.userText = text;
+    turn.pendingUser = { id: newId(), role: "user", content: text, via: "voice", at: Date.now() };
+    turn.latency.sttMode = "stream";
+    turn.latency.speculative = true;
+    dlog("spec:start", `len=${text.length}`);
+    void this.reply(turn);
+  }
+
+  private abortSpeculation(why = "?"): void {
+    const t = this.turn;
+    if (!t?.speculative) return;
+    dlog("spec:abort", why);
+    this.cancelTurn(false);
+  }
+
+  /** A speculative reply that failed is dropped silently; the commit then starts a normal reply. */
+  private dropSpeculation(turn: Turn, why: string): void {
+    dlog("spec:drop", why);
+    turn.speaker?.stop();
+    turn.stage = "done";
+    if (this.turn === turn) this.turn = null;
+  }
+
+  /** End of turn: the student is done. Adopt the speculative reply if its text matches, else start one. */
+  private commitStream(text: string, reason: string, completeness: string, graceMs: number): void {
+    const now = performance.now();
+    let turn = this.turn?.speculative && this.turn.userText === text ? this.turn : null;
+    if (!turn && this.turn?.speculative) this.abortSpeculation("text_changed");
+    if (!turn && this.turn) return; // a committed reply is already running
+    const user: HistoryItem = turn?.pendingUser ?? { id: newId(), role: "user", content: text, via: "voice", at: Date.now() };
+    const speechEnd = this.lastVoicedAt || now;
+    dlog("turn:commit", `${reason} ${completeness} grace=${graceMs}ms spec=${!!turn} len=${text.length} +${Math.round(now - speechEnd)}ms after last voiced frame`);
+    console.debug(`[voice] commit (${reason}, ${completeness}) ${Math.round(now - speechEnd)} ms after speech end, speculative=${!!turn}:`, text);
+    // Reset the capture side first: the next sound is a new utterance (or a barge-in).
+    this.endSend();
+    this.td.reset();
+    clearTimeout(this.tdTimer);
+    this.turnFrames = [];
+    this.streamTurn = false;
+    this.restAtEnd = false;
+    this.utter = null;
+    this.vad?.reset();
+    this.history.push(user);
+    this.opts.onTurn(user);
+    const marks = { speechEnd, vadEnd: now, transcript: now, serverEnd: this.serverEndAt || undefined, final: this.finalAt || undefined, commit: now };
+    if (turn) {
+      turn.speculative = false;
+      turn.pendingUser = undefined;
+      Object.assign(turn.latency.marks, marks);
+      this.setState("thinking");
+      turn.speaker?.hold(false);
+    } else {
+      turn = this.newTurn(marks, "speech");
+      turn.latency.sttMode = "stream";
+      void this.reply(turn);
+    }
+  }
+
+  /**
+   * The streaming path cannot finish this turn (socket died, no final, or the server never heard speech):
+   * transcribe the audio captured for the turn over REST, exactly like the non-streaming path.
+   */
+  private streamFallback(reason: string): void {
+    dlog("stt:fallback-rest", reason);
+    console.debug("[voice] streaming STT fallback to REST:", reason);
+    const clientSpeaking = this.utter !== null;
+    this.abortSpeculation("fallback");
+    this.endSend();
+    this.td.reset();
+    clearTimeout(this.tdTimer);
+    if (clientSpeaking) {
+      this.restAtEnd = true; // the student is still talking: the client VAD end will transcribe turnFrames
+      return;
+    }
+    const frames = this.turnFrames;
+    this.turnFrames = [];
+    this.streamTurn = false;
+    if (this.turn) return;
+    if (frames.length * this.frameMs < MIN_UTTERANCE_MS + 200) return this.toIdle();
+    const now = performance.now();
+    const turn = this.newTurn({ speechEnd: this.lastVoicedAt || now, vadEnd: now }, "speech");
+    turn.frames = frames;
+    void this.transcribe(turn, frames);
+  }
+
   private newTurn(marks: VoiceLatency["marks"], input: VoiceLatency["input"]): Turn {
     const turn: Turn = {
       id: ++turnSeq,
@@ -806,7 +1204,7 @@ class Session implements VoiceSession {
       stage: "transcribing",
       speaker: null,
       spoken: [],
-      latency: { at: Date.now(), input, engine: this.cfg?.serverTTS ? "server" : "browser", marks },
+      latency: { at: Date.now(), input, engine: this.cfg?.serverTTS ? "server" : "browser", marks, sttMode: input === "speech" ? "rest" : undefined },
     };
     this.turn = turn;
     return turn;
@@ -852,10 +1250,11 @@ class Session implements VoiceSession {
   private async reply(turn: Turn): Promise<void> {
     if (this.turn !== turn || this.ended) return;
     turn.stage = "thinking";
-    this.setState("thinking");
+    if (!turn.speculative) this.setState("thinking");
     const parser = createVoiceReplyParser({ minChars: 12, maxChars: 220 });
     const speaker = this.makeSpeaker(turn);
     turn.speaker = speaker;
+    if (turn.speculative) speaker.hold(true);
     const onSentence = (s: string) => {
       if (this.turn !== turn) return;
       if (turn.latency.marks.firstSentence === undefined) {
@@ -865,7 +1264,7 @@ class Session implements VoiceSession {
       speaker.enqueue(s);
     };
     const req: ChatRequest = {
-      messages: historyToMessages(this.history, 10),
+      messages: historyToMessages(turn.pendingUser ? [...this.history, turn.pendingUser] : this.history, 10),
       language: this.opts.language,
       exam: this.opts.exam,
       level: this.opts.level,
@@ -881,11 +1280,13 @@ class Session implements VoiceSession {
       dlog("error", (e as Error)?.name + ": " + (e as Error)?.message);
       if (turn.ctl.signal.aborted || this.turn !== turn) return;
       console.debug("[voice] LLM failed", (e as Error).message);
+      if (turn.speculative) return this.dropSpeculation(turn, "llm_failed");
       speaker.stop();
       return this.failTurn(turn, "llm_failed");
     }
     if (this.turn !== turn) return;
     if (!parser.sentences.length) {
+      if (turn.speculative) return this.dropSpeculation(turn, "empty_reply");
       speaker.stop();
       return this.failTurn(turn, "empty_reply");
     }
@@ -1009,6 +1410,7 @@ class Session implements VoiceSession {
     if (document.visibilityState === "hidden") {
       this.hidden = true;
       this.cancelTurn(true);
+      this.resetStreamTurn();
       this.toIdle();
     } else {
       this.hidden = false;

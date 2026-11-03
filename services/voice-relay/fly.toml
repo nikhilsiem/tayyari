@@ -1,0 +1,27 @@
+# Fly.io (Mumbai). Deploy: fly launch --no-deploy --copy-config  &&  fly secrets set ... && fly deploy
+# Replace the app name; see README.md.
+app = "tayyari-voice-relay"
+primary_region = "bom"
+
+[build]
+
+[env]
+  PORT = "8080"
+  STT_SILENCE_MS = "300"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"   # a cold start would add seconds to the first turn
+  auto_start_machines = true
+  min_machines_running = 1
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 200
+    hard_limit = 300
+
+[[http_service.checks]]
+  method = "GET"
+  path = "/healthz"
+  interval = "30s"
+  timeout = "3s"

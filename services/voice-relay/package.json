@@ -1,0 +1,17 @@
+{
+  "name": "tayyari-voice-relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stateless WebSocket relay between the Tayyari browser client and Sarvam streaming speech-to-text",
+  "type": "module",
+  "main": "src/server.mjs",
+  "scripts": {
+    "start": "node src/server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "8.22.1"
+  }
+}
