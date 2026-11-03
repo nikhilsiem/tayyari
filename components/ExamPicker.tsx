@@ -10,7 +10,7 @@ const EXAMS: { id: Exam; key: DictKey }[] = [
 
 export default function ExamPicker({ lang, exam, onExam }: { lang: LanguageCode; exam: Exam; onExam: (e: Exam) => void }) {
   return (
-    <div role="radiogroup" aria-label={t(lang, "exam")} className="inline-flex rounded-full border border-border bg-card p-1">
+    <div role="radiogroup" aria-label={t(lang, "exam")} className="inline-flex rounded-full bg-surface-2 p-1 ring-1 ring-border">
       {EXAMS.map((e) => (
         <button
           key={e.id}
@@ -18,8 +18,8 @@ export default function ExamPicker({ lang, exam, onExam }: { lang: LanguageCode;
           role="radio"
           aria-checked={exam === e.id}
           onClick={() => onExam(e.id)}
-          className={`min-h-10 rounded-full px-4 text-sm font-bold transition-colors ${
-            exam === e.id ? "bg-accent-2 text-white dark:text-[#06201c]" : "text-muted hover:text-fg"
+          className={`press min-h-10 rounded-full px-4 text-sm font-bold ${
+            exam === e.id ? "bg-accent-2 text-on-accent-2 shadow-sm" : "text-muted hover:text-fg"
           }`}
         >
           {t(lang, e.key)}

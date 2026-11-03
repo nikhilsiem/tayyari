@@ -12,7 +12,17 @@ export interface Profile {
   consentAt: string;
 }
 
-const KEYS = { lang: "tayyari.lang", exam: "tayyari.exam", profile: "tayyari.profile" } as const;
+export type Mode = "text" | "voice";
+export type Theme = "system" | "light" | "dark";
+
+const KEYS = {
+  lang: "tayyari.lang",
+  exam: "tayyari.exam",
+  profile: "tayyari.profile",
+  mode: "tayyari.mode",
+  readAloud: "tayyari.readAloud",
+  theme: "tayyari.theme",
+} as const;
 
 function read<T>(key: string): T | null {
   try {
@@ -48,6 +58,9 @@ export function usePrefs() {
   const [lang, setLangState] = useState<LanguageCode>("en-IN");
   const [exam, setExamState] = useState<Exam>("jee");
   const [profile, setProfileState] = useState<Profile | null>(null);
+  const [mode, setModeState] = useState<Mode>("voice");
+  const [readAloud, setReadAloudState] = useState(true);
+  const [theme, setThemeState] = useState<Theme>("system");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -58,6 +71,11 @@ export function usePrefs() {
       const p = read<Profile>(KEYS.profile);
       setExamState(isExam(e) ? e : p?.exam ?? "jee");
       setProfileState(p);
+      const m = read<string>(KEYS.mode);
+      setModeState(m === "text" || m === "voice" ? m : "voice");
+      setReadAloudState(read<boolean>(KEYS.readAloud) ?? true);
+      const th = read<string>(KEYS.theme);
+      setThemeState(th === "light" || th === "dark" ? th : "system");
       setReady(true);
     };
     load();
@@ -80,7 +98,37 @@ export function usePrefs() {
     write(KEYS.exam, p.exam);
   }, []);
 
-  return { lang, exam, profile, ready, setLang, setExam, setProfile };
+  const setMode = useCallback((m: Mode) => write(KEYS.mode, m), []);
+  const setReadAloud = useCallback((v: boolean) => write(KEYS.readAloud, v), []);
+  const setTheme = useCallback((th: Theme) => {
+    write(KEYS.theme, th);
+    applyTheme(th);
+  }, []);
+
+  return { lang, exam, profile, mode, readAloud, theme, ready, setLang, setExam, setProfile, setMode, setReadAloud, setTheme };
+}
+
+export function applyTheme(th: Theme) {
+  const el = document.documentElement;
+  if (th === "system") el.removeAttribute("data-theme");
+  else el.setAttribute("data-theme", th);
+}
+
+
+/** Small per-device counters/flags (first-run primer, hint impressions). */
+export function readFlag(key: string): number {
+  try {
+    return Number(localStorage.getItem("tayyari.flag." + key) ?? 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+export function writeFlag(key: string, v: number) {
+  try {
+    localStorage.setItem("tayyari.flag." + key, String(v));
+  } catch {
+    /* ignore */
+  }
 }
 
 export function levelHint(p: Profile | null): string | undefined {

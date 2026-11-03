@@ -1,6 +1,7 @@
 import { buildMessages } from "@/lib/prompts";
 import { getProviderConfig, LLMError, streamChat } from "@/lib/server/llm";
 import { retrieve } from "@/lib/server/retrieval";
+import { preconnectSarvam } from "@/lib/server/sarvam";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -25,6 +26,7 @@ export async function POST(req: Request): Promise<Response> {
 
   const lastUser = parsed.messages[parsed.messages.length - 1]!.content;
   const voice = parsed.mode === "voice";
+  if (voice) preconnectSarvam(1); // the first TTS request follows within ~0.5 s
   // Voice mode: fewer reference snippets keep the prompt short and the first token fast.
   const context = await retrieve(lastUser, voice ? 2 : 4);
   const messages = buildMessages(parsed, context);
