@@ -20,7 +20,7 @@ export interface EndpointConfig {
   incompleteMs: number;
   /** After vad.speech_end, how long to wait for transcript.final before giving up on the stream. */
   finalTimeoutMs: number;
-  /** Never hold a turn longer than this after its first final, however incomplete it looks. */
+  /** Never wait longer than this after the last final, however incomplete it looks. */
   maxHoldMs: number;
   /** Start the reply early when the text does not look incomplete. */
   speculate: boolean;
@@ -105,7 +105,6 @@ export class TurnDetector {
   private speaking = false;
   private awaitingFinalSince: number | null = null;
   private lastPartial = "";
-  private firstFinalAt = 0;
   private lastFinalAt = 0;
   private speculatedText: string | null = null;
   /** A noise-only final ended an utterance and nothing else is pending: poll() reports "empty" once. */
@@ -118,7 +117,6 @@ export class TurnDetector {
     this.speaking = false;
     this.awaitingFinalSince = null;
     this.lastPartial = "";
-    this.firstFinalAt = 0;
     this.lastFinalAt = 0;
     this.speculatedText = null;
     this.emptyPending = false;
@@ -168,7 +166,6 @@ export class TurnDetector {
       this.emptyPending = !this.finals.length;
       return;
     }
-    if (!this.finals.length) this.firstFinalAt = now;
     this.finals.push(text.trim());
     this.lastFinalAt = now;
   }
@@ -183,7 +180,7 @@ export class TurnDetector {
     if (this.awaitingFinalSince !== null) return this.awaitingFinalSince + this.cfg.finalTimeoutMs;
     if (!this.finals.length) return null;
     const grace = this.graceFor(classifyTranscript(this.text));
-    return Math.min(this.lastFinalAt + grace, this.firstFinalAt + this.cfg.maxHoldMs);
+    return this.lastFinalAt + Math.min(grace, this.cfg.maxHoldMs);
   }
 
   poll(now: number): TurnAction {
@@ -207,7 +204,7 @@ export class TurnDetector {
     const completeness = classifyTranscript(text);
     const grace = this.graceFor(completeness);
     const byGrace = now >= this.lastFinalAt + grace;
-    const byMax = now >= this.firstFinalAt + this.cfg.maxHoldMs;
+    const byMax = now >= this.lastFinalAt + this.cfg.maxHoldMs;
     if (byGrace || byMax) return { action: "commit", text, completeness, graceMs: Math.round(now - this.lastFinalAt), reason: byGrace ? "grace" : "max_hold" };
     if (this.cfg.speculate && completeness !== "incomplete" && this.speculatedText !== text) {
       this.speculatedText = text;

@@ -1,3 +1,10 @@
+// Streaming (verified against sarvamai@1.1.15 and probes, Nov 2026; used by services/voice-relay, not by this file):
+//   STT: wss://api.sarvam.ai/speech-to-text-realtime/ws, model saaras:v3-realtime (or saaras:v4), header
+//        Api-Subscription-Key (query param rejected; also accepted as subprotocol `api-subscription-key.<KEY>`),
+//        linear16 16 kHz base64 JSON audio_input, server VAD (silence_duration_ms), 60 s inactivity timeout,
+//        silence is billed. No ephemeral tokens exist, hence the relay.
+//   TTS WebSocket (/text-to-speech/ws): first audio ~480 ms after text vs ~500 ms for the HTTP stream above,
+//        so it is NOT used (no measurable gain; min_buffer_size must be >= 30).
 // Sarvam speech APIs. Request/response shapes verified against the official `sarvamai@1.1.14`
 // SDK (generated from Sarvam's OpenAPI spec): auth header `api-subscription-key`, base
 // https://api.sarvam.ai.

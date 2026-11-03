@@ -95,7 +95,7 @@ describe("TurnDetector", () => {
     expect(d.poll(3130 + cfg.completeMs)).toMatchObject({ action: "commit", text: "न्यूटन का दूसरा नियम क्या होता है? थोड़ा आसान भाषा में समझाइए।" });
   });
 
-  it("never holds beyond maxHoldMs after the first final", () => {
+  it("never waits beyond maxHoldMs after the last final", () => {
     const d = new TurnDetector({ ...cfg, maxHoldMs: 1000, incompleteMs: 5000 });
     d.speechStart();
     d.speechEnd(0);
