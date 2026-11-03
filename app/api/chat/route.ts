@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 export async function POST(req: Request): Promise<Response> {
+  console.info("[chat] request");
   if (!getProviderConfig().serverLLM) return jsonError("no_server_llm", 503);
   // A voice call sends a turn every few seconds (and barge-ins abort and resend), so allow bursts.
   if (!rateLimit(`chat:${clientIp(req)}`, 20, 10)) return tooManyRequests();
