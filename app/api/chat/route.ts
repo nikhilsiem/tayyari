@@ -1,0 +1,63 @@
+import { buildMessages } from "@/lib/prompts";
+import { getProviderConfig, LLMError, streamChat } from "@/lib/server/llm";
+import { retrieve } from "@/lib/server/retrieval";
+import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 120;
+
+export async function POST(req: Request): Promise<Response> {
+  if (!getProviderConfig().serverLLM) return jsonError("no_server_llm", 503);
+  if (!rateLimit(`chat:${clientIp(req)}`, 12, 6)) return tooManyRequests();
+
+  const len = Number(req.headers.get("content-length") ?? 0);
+  if (len > LIMITS.maxImageBytes * 1.5 + 200_000) return jsonError("body_too_large", 413);
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return jsonError("invalid_json", 400);
+  }
+  const parsed = parseChatRequest(body);
+  if (typeof parsed === "string") return jsonError(parsed, 400);
+
+  const lastUser = parsed.messages[parsed.messages.length - 1]!.content;
+  const context = await retrieve(lastUser, 4);
+  const messages = buildMessages(parsed, context);
+
+  let result: Awaited<ReturnType<typeof streamChat>>;
+  try {
+    result = await streamChat(messages, { signal: req.signal });
+  } catch (e) {
+    const err = e instanceof LLMError ? e : new LLMError(String(e));
+    console.error("[chat]", err.message);
+    return jsonError(err.status === 503 ? "no_server_llm" : "llm_unavailable", err.status === 429 ? 429 : err.status === 503 ? 503 : 502);
+  }
+
+  const encoder = new TextEncoder();
+  const iter = result.stream;
+  const stream = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const { value, done } = await iter.next();
+        if (done) controller.close();
+        else controller.enqueue(encoder.encode(value));
+      } catch (e) {
+        console.error("[chat] stream error", (e as Error).message);
+        controller.close();
+      }
+    },
+    async cancel() {
+      await iter.return(undefined);
+    },
+  });
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store, no-transform",
+      "X-Accel-Buffering": "no",
+      "X-Vigya-Provider": result.provider.id,
+    },
+  });
+}

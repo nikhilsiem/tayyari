@@ -1,0 +1,1685 @@
+{
+  "version": "2026-11-03",
+  "notes": [
+    "Unit ids are stable per subject and shared across exams (phy-*, che-*, mat-*, bio-*). JEE Main and NEET-UG Physics and Chemistry use the same 20-unit structure; NEET names Physics unit 1 'Physics and Measurement'. NEET tests only the Physics/Chemistry topics that fall within the NMC list; differences at topic level are minor.",
+    "JEE Main: NTA's revised syllabus first applied to JEE Main 2024 (Physics 20, Chemistry 20, Mathematics 14 units). Secondary reports say the JEE Main 2026 and 2027 bulletins (2027 bulletin reportedly published 24 Oct 2026) carry it unchanged.",
+    "NEET-UG: NMC's revised syllabus first applied to NEET-UG 2024 (Physics 20, Chemistry 20, Biology 10 units); NMC finalised the 2026 syllabus in Dec 2025 with no chapters removed (secondary reports).",
+    "Topic strings are condensed paraphrases of the official syllabus lines, not verbatim copies.",
+    "VERIFICATION STATUS: the official NTA/NMC/NCERT hosts (*.nic.in, nmc.org.in) were not reachable from the build environment. Unit lists were cross-checked against secondary reporting only. Before launch, a human must diff this file against the official PDFs linked in 'sources'.",
+    "JEE Advanced (IIT) has its own syllabus published by the organising IIT at jeeadv.ac.in; it is not included here."
+  ],
+  "sources": {
+    "jee_main_portal": "https://jeemain.nta.nic.in/",
+    "jee_main_information_bulletin": "https://jeemain.nta.nic.in/information-bulletin/ (syllabus is an annexure of the bulletin; path may change each cycle)",
+    "nta_home": "https://nta.ac.in/",
+    "neet_ug_portal": "https://neet.nta.nic.in/",
+    "nmc_neet_ug_syllabus": "https://www.nmc.org.in/neet/neet-ug/",
+    "ncert_textbooks": "https://ncert.nic.in/textbook.php",
+    "jee_advanced": "https://jeeadv.ac.in/",
+    "secondary_crosschecks": [
+      "https://news.careers360.com/neet-ug-2026-syllabus-out-nmc-finalised-no-chapters-removed-in-physics-chemistry-biology-download-pdf-link-mbbs-nta-exam-date",
+      "https://www.pw.live/iit-jee/exams/jee-main-2027-information-bulletin",
+      "https://medicine.careers360.com/articles/neet-2026-biology-syllabus"
+    ]
+  },
+  "exams": [
+    {
+      "id": "jee-main",
+      "name": "JEE Main (Paper 1, B.E./B.Tech)",
+      "conductedBy": "NTA",
+      "subjects": [
+        {
+          "id": "physics",
+          "name": "Physics",
+          "units": [
+            {
+              "id": "phy-01",
+              "name": "Units and Measurements",
+              "topics": [
+                "SI units, fundamental and derived units",
+                "Least count, significant figures",
+                "Errors in measurement",
+                "Dimensions of physical quantities and dimensional analysis"
+              ]
+            },
+            {
+              "id": "phy-02",
+              "name": "Kinematics",
+              "topics": [
+                "Frame of reference, motion in a straight line",
+                "Position-time and velocity-time graphs",
+                "Uniformly accelerated motion",
+                "Scalars and vectors, vector addition, resolution",
+                "Relative velocity",
+                "Projectile motion",
+                "Uniform circular motion"
+              ]
+            },
+            {
+              "id": "phy-03",
+              "name": "Laws of Motion",
+              "topics": [
+                "Newton's laws of motion",
+                "Momentum and impulse",
+                "Conservation of linear momentum",
+                "Equilibrium of concurrent forces",
+                "Static and kinetic friction, rolling friction",
+                "Dynamics of uniform circular motion, banked roads"
+              ]
+            },
+            {
+              "id": "phy-04",
+              "name": "Work, Energy and Power",
+              "topics": [
+                "Work done by constant and variable force",
+                "Kinetic and potential energy, work-energy theorem",
+                "Power",
+                "Potential energy of a spring",
+                "Conservation of mechanical energy, conservative and non-conservative forces",
+                "Elastic and inelastic collisions in one and two dimensions"
+              ]
+            },
+            {
+              "id": "phy-05",
+              "name": "Rotational Motion",
+              "topics": [
+                "Centre of mass of a two-particle system and rigid body",
+                "Moment of a force, torque, angular momentum",
+                "Conservation of angular momentum",
+                "Moment of inertia, radius of gyration",
+                "Parallel and perpendicular axes theorems",
+                "Equilibrium of rigid bodies, rotational dynamics, rolling"
+              ]
+            },
+            {
+              "id": "phy-06",
+              "name": "Gravitation",
+              "topics": [
+                "Universal law of gravitation",
+                "Variation of g with height and depth",
+                "Kepler's laws of planetary motion",
+                "Gravitational potential energy and potential",
+                "Escape velocity, orbital velocity, satellites"
+              ]
+            },
+            {
+              "id": "phy-07",
+              "name": "Properties of Solids and Liquids",
+              "topics": [
+                "Elastic behaviour, stress-strain, Hooke's law, Young's, bulk and shear moduli",
+                "Pressure due to a fluid column, Pascal's law",
+                "Viscosity, Stokes' law, terminal velocity, streamline and turbulent flow",
+                "Bernoulli's principle and applications",
+                "Surface energy and surface tension, angle of contact, capillary rise",
+                "Heat, temperature, thermal expansion, specific heat, calorimetry, latent heat",
+                "Heat transfer: conduction, convection, radiation"
+              ]
+            },
+            {
+              "id": "phy-08",
+              "name": "Thermodynamics",
+              "topics": [
+                "Thermal equilibrium, zeroth law",
+                "Heat, work and internal energy",
+                "First law of thermodynamics",
+                "Isothermal and adiabatic processes",
+                "Second law of thermodynamics, reversible and irreversible processes"
+              ]
+            },
+            {
+              "id": "phy-09",
+              "name": "Kinetic Theory of Gases",
+              "topics": [
+                "Equation of state of a perfect gas, work done on compressing a gas",
+                "Kinetic theory assumptions, concept of pressure",
+                "Kinetic interpretation of temperature, rms speed",
+                "Degrees of freedom, law of equipartition of energy, specific heats",
+                "Mean free path, Avogadro's number"
+              ]
+            },
+            {
+              "id": "phy-10",
+              "name": "Oscillations and Waves",
+              "topics": [
+                "Periodic motion, time period, frequency, displacement as a function of time",
+                "Simple harmonic motion and its equation, phase",
+                "Spring-mass oscillations, energy in SHM",
+                "Simple pendulum",
+                "Wave motion, longitudinal and transverse waves, speed of a wave",
+                "Displacement relation for a progressive wave",
+                "Superposition, reflection, standing waves in strings and organ pipes, fundamental mode and harmonics, beats"
+              ]
+            },
+            {
+              "id": "phy-11",
+              "name": "Electrostatics",
+              "topics": [
+                "Electric charges, conservation of charge, Coulomb's law",
+                "Superposition principle, electric field, field lines",
+                "Electric dipole, torque on a dipole in a uniform field",
+                "Electric flux, Gauss's law and applications (wire, plane sheet, spherical shell)",
+                "Electric potential, potential difference, potential due to point charge and dipole",
+                "Equipotential surfaces, potential energy of a system of charges",
+                "Conductors and insulators, dielectrics and polarisation",
+                "Capacitors, series and parallel combination, parallel plate capacitor with and without dielectric, energy stored"
+              ]
+            },
+            {
+              "id": "phy-12",
+              "name": "Current Electricity",
+              "topics": [
+                "Electric current, drift velocity, mobility",
+                "Ohm's law, resistance, I-V characteristics",
+                "Electrical energy and power, resistivity and conductivity",
+                "Series and parallel combinations of resistors, temperature dependence of resistance",
+                "Internal resistance, emf of a cell, combination of cells",
+                "Kirchhoff's laws and applications",
+                "Wheatstone bridge, metre bridge"
+              ]
+            },
+            {
+              "id": "phy-13",
+              "name": "Magnetic Effects of Current and Magnetism",
+              "topics": [
+                "Biot-Savart law, field on axis of a circular loop",
+                "Ampere's law and applications to straight wire and solenoid",
+                "Force on a moving charge in uniform magnetic and electric fields",
+                "Force on a current-carrying conductor, force between two parallel currents, definition of ampere",
+                "Torque on a current loop, moving-coil galvanometer and conversion to ammeter and voltmeter",
+                "Current loop as a magnetic dipole, bar magnet, magnetic field lines",
+                "Para-, dia- and ferromagnetic substances"
+              ]
+            },
+            {
+              "id": "phy-14",
+              "name": "Electromagnetic Induction and Alternating Currents",
+              "topics": [
+                "Faraday's law, induced emf and current, Lenz's law",
+                "Eddy currents, self and mutual inductance",
+                "Alternating currents, peak and rms values, reactance and impedance",
+                "LCR series circuit, resonance, power in AC circuits, wattless current",
+                "AC generator and transformer"
+              ]
+            },
+            {
+              "id": "phy-15",
+              "name": "Electromagnetic Waves",
+              "topics": [
+                "Displacement current",
+                "Characteristics of electromagnetic waves, transverse nature",
+                "Electromagnetic spectrum and uses"
+              ]
+            },
+            {
+              "id": "phy-16",
+              "name": "Optics",
+              "topics": [
+                "Reflection of light, spherical mirrors, mirror formula",
+                "Refraction at plane and spherical surfaces, thin lens formula, lens maker's formula",
+                "Total internal reflection and applications",
+                "Magnification, power of a lens, combination of thin lenses in contact",
+                "Refraction through a prism",
+                "Microscope and astronomical telescope, magnifying powers",
+                "Wave optics: wavefront, Huygens' principle",
+                "Interference, Young's double-slit experiment, fringe width, coherent sources",
+                "Diffraction due to a single slit, width of central maximum",
+                "Polarisation, plane polarised light, Brewster's law, Polaroids"
+              ]
+            },
+            {
+              "id": "phy-17",
+              "name": "Dual Nature of Matter and Radiation",
+              "topics": [
+                "Dual nature of radiation",
+                "Photoelectric effect, Hertz and Lenard's observations",
+                "Einstein's photoelectric equation, particle nature of light",
+                "Matter waves, de Broglie relation"
+              ]
+            },
+            {
+              "id": "phy-18",
+              "name": "Atoms and Nuclei",
+              "topics": [
+                "Alpha-particle scattering experiment, Rutherford's model",
+                "Bohr model, energy levels, hydrogen spectrum",
+                "Composition and size of nucleus, atomic masses",
+                "Mass-energy relation, mass defect, binding energy per nucleon",
+                "Nuclear fission and fusion"
+              ]
+            },
+            {
+              "id": "phy-19",
+              "name": "Electronic Devices",
+              "topics": [
+                "Semiconductors, semiconductor diode, I-V characteristics in forward and reverse bias",
+                "Diode as a rectifier",
+                "LED, photodiode, solar cell, Zener diode as voltage regulator",
+                "Logic gates (OR, AND, NOT, NAND, NOR)"
+              ]
+            },
+            {
+              "id": "phy-20",
+              "name": "Experimental Skills",
+              "topics": [
+                "Vernier callipers and screw gauge",
+                "Simple pendulum, metre scale moments",
+                "Young's modulus by Searle's method, surface tension by capillary rise, viscosity by terminal velocity",
+                "Speed of sound using resonance tube, specific heat by method of mixtures",
+                "Resistivity by metre bridge, Ohm's law, galvanometer resistance and figure of merit",
+                "Focal length of mirrors and lenses, angle of minimum deviation of a prism, refractive index of glass slab",
+                "Characteristic curves of p-n junction and Zener diode, identification of electronic components"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chemistry",
+          "name": "Chemistry",
+          "units": [
+            {
+              "id": "che-01",
+              "name": "Some Basic Concepts in Chemistry",
+              "topics": [
+                "Matter and its nature, Dalton's atomic theory",
+                "Atomic and molecular masses, mole concept, molar mass",
+                "Percentage composition, empirical and molecular formulae",
+                "Chemical equations and stoichiometry"
+              ]
+            },
+            {
+              "id": "che-02",
+              "name": "Atomic Structure",
+              "topics": [
+                "Electromagnetic radiation, photoelectric effect",
+                "Spectrum of hydrogen atom, Bohr model",
+                "Dual nature of matter, de Broglie relation, Heisenberg uncertainty principle",
+                "Quantum mechanical model, quantum numbers, shapes of s, p, d orbitals",
+                "Aufbau principle, Pauli exclusion principle, Hund's rule, electronic configuration"
+              ]
+            },
+            {
+              "id": "che-03",
+              "name": "Chemical Bonding and Molecular Structure",
+              "topics": [
+                "Ionic bond, lattice enthalpy",
+                "Covalent bond, electronegativity, Fajans' rule, dipole moment",
+                "VSEPR theory and shapes of molecules",
+                "Valence bond theory, hybridisation involving s, p and d orbitals, resonance",
+                "Molecular orbital theory, bond order, magnetic behaviour",
+                "Metallic bonding, hydrogen bonding"
+              ]
+            },
+            {
+              "id": "che-04",
+              "name": "Chemical Thermodynamics",
+              "topics": [
+                "System, surroundings, extensive and intensive properties, state functions",
+                "First law, work, heat, internal energy and enthalpy, heat capacity",
+                "Hess's law, enthalpies of bond dissociation, combustion, formation, atomisation, sublimation, phase transition, hydration, ionisation and solution",
+                "Second law, spontaneity, entropy, Gibbs energy",
+                "Gibbs energy change and equilibrium constant"
+              ]
+            },
+            {
+              "id": "che-05",
+              "name": "Solutions",
+              "topics": [
+                "Methods of expressing concentration",
+                "Vapour pressure, Raoult's law, ideal and non-ideal solutions",
+                "Colligative properties: relative lowering of vapour pressure, depression of freezing point, elevation of boiling point, osmotic pressure",
+                "Determination of molecular mass, abnormal molar mass, van't Hoff factor"
+              ]
+            },
+            {
+              "id": "che-06",
+              "name": "Equilibrium",
+              "topics": [
+                "Equilibria in physical and chemical processes",
+                "Law of chemical equilibrium, Kp and Kc, significance of delta G and delta G standard",
+                "Le Chatelier's principle",
+                "Ionic equilibrium: acids and bases (Arrhenius, Bronsted-Lowry, Lewis), ionisation of weak acids and bases, ionisation of water",
+                "pH scale, common ion effect, hydrolysis of salts, buffer solutions, solubility product"
+              ]
+            },
+            {
+              "id": "che-07",
+              "name": "Redox Reactions and Electrochemistry",
+              "topics": [
+                "Oxidation and reduction, oxidation number, balancing redox reactions",
+                "Electrolytic and metallic conduction, conductance, specific and molar conductivity, Kohlrausch's law",
+                "Electrochemical cells, electrode potentials, standard hydrogen electrode",
+                "Nernst equation, relation between Gibbs energy and EMF",
+                "Dry cell, lead accumulator, fuel cells"
+              ]
+            },
+            {
+              "id": "che-08",
+              "name": "Chemical Kinetics",
+              "topics": [
+                "Rate of reaction, factors affecting rate",
+                "Elementary and complex reactions, order and molecularity, rate law, rate constant",
+                "Integrated rate equations and half-lives for zero and first order reactions",
+                "Effect of temperature, Arrhenius theory, activation energy, collision theory"
+              ]
+            },
+            {
+              "id": "che-09",
+              "name": "Classification of Elements and Periodicity in Properties",
+              "topics": [
+                "Modern periodic law and present form of periodic table",
+                "s, p, d and f block elements",
+                "Periodic trends: atomic and ionic radii, ionisation enthalpy, electron gain enthalpy, valence, oxidation states",
+                "Chemical reactivity"
+              ]
+            },
+            {
+              "id": "che-10",
+              "name": "p-Block Elements",
+              "topics": [
+                "Group 13 to Group 18 elements: general introduction",
+                "Electronic configuration and general trends in physical and chemical properties",
+                "Unique behaviour of the first element in each group"
+              ]
+            },
+            {
+              "id": "che-11",
+              "name": "d- and f-Block Elements",
+              "topics": [
+                "Transition elements: general introduction, electronic configuration, occurrence and characteristics",
+                "General trends: metallic character, ionisation enthalpy, oxidation states, ionic radii, colour, catalytic behaviour, magnetic properties, complex formation, interstitial compounds, alloys",
+                "Preparation, properties and uses of K2Cr2O7 and KMnO4",
+                "Lanthanoids: electronic configuration, oxidation states, lanthanoid contraction",
+                "Actinoids: electronic configuration and oxidation states"
+              ]
+            },
+            {
+              "id": "che-12",
+              "name": "Co-ordination Compounds",
+              "topics": [
+                "Werner's theory, ligands, coordination number, denticity, chelation",
+                "IUPAC nomenclature of mononuclear coordination compounds, isomerism",
+                "Bonding: valence bond approach and basic ideas of crystal field theory, colour and magnetic properties",
+                "Importance of coordination compounds in qualitative analysis, extraction of metals and biological systems"
+              ]
+            },
+            {
+              "id": "che-13",
+              "name": "Purification and Characterisation of Organic Compounds",
+              "topics": [
+                "Purification: crystallisation, sublimation, distillation, differential extraction, chromatography",
+                "Qualitative analysis: detection of nitrogen, sulphur, phosphorus and halogens",
+                "Quantitative analysis: estimation of carbon, hydrogen, nitrogen, halogens, sulphur, phosphorus",
+                "Calculations of empirical and molecular formulae"
+              ]
+            },
+            {
+              "id": "che-14",
+              "name": "Some Basic Principles of Organic Chemistry",
+              "topics": [
+                "Tetravalency of carbon, shapes of simple molecules, hybridisation",
+                "Classification of organic compounds, functional groups, homologous series",
+                "Isomerism: structural and stereoisomerism",
+                "Nomenclature (trivial and IUPAC)",
+                "Covalent bond fission, free radicals, carbocations, carbanions, electrophiles and nucleophiles",
+                "Electronic displacement: inductive effect, electromeric effect, resonance and hyperconjugation",
+                "Common types of organic reactions: substitution, addition, elimination and rearrangement"
+              ]
+            },
+            {
+              "id": "che-15",
+              "name": "Hydrocarbons",
+              "topics": [
+                "Classification, isomerism, IUPAC nomenclature, general methods of preparation, properties and reactions",
+                "Alkanes: conformations (Sawhorse and Newman projections) of ethane, mechanism of halogenation",
+                "Alkenes: geometrical isomerism, mechanism of electrophilic addition (H2, halogens, water, HX, Markovnikov's and peroxide effect), ozonolysis, polymerisation",
+                "Alkynes: acidic character, addition of hydrogen, halogens, water and hydrogen halides, polymerisation",
+                "Aromatic hydrocarbons: nomenclature, benzene structure and aromaticity, mechanism of electrophilic substitution, directive influence of substituents"
+              ]
+            },
+            {
+              "id": "che-16",
+              "name": "Organic Compounds Containing Halogens",
+              "topics": [
+                "General methods of preparation, properties and reactions",
+                "Nature of C-X bond, mechanisms of substitution reactions (SN1, SN2)",
+                "Uses and environmental effects of chloroform, iodoform, freons and DDT"
+              ]
+            },
+            {
+              "id": "che-17",
+              "name": "Organic Compounds Containing Oxygen",
+              "topics": [
+                "Alcohols: identification of primary, secondary and tertiary alcohols, mechanism of dehydration",
+                "Phenols: acidic nature, electrophilic substitution (halogenation, nitration, sulphonation), Reimer-Tiemann reaction",
+                "Ethers: structure",
+                "Aldehydes and ketones: nature of carbonyl group, nucleophilic addition to C=O (HCN, NH3 and derivatives, Grignard reagent), oxidation, reduction (Wolff-Kishner and Clemmensen), acidity of alpha-hydrogen, aldol condensation, Cannizzaro reaction, haloform reaction",
+                "Chemical tests to distinguish aldehydes and ketones",
+                "Carboxylic acids: acidic strength and factors affecting it"
+              ]
+            },
+            {
+              "id": "che-18",
+              "name": "Organic Compounds Containing Nitrogen",
+              "topics": [
+                "Amines: nomenclature, classification, structure, basic character and identification of primary, secondary and tertiary amines",
+                "Diazonium salts: importance in synthetic organic chemistry"
+              ]
+            },
+            {
+              "id": "che-19",
+              "name": "Biomolecules",
+              "topics": [
+                "Carbohydrates: classification, monosaccharides (glucose, fructose), constituent monosaccharides of oligosaccharides (sucrose, lactose, maltose)",
+                "Proteins: elementary idea of amino acids, peptide bond, polypeptides, primary, secondary, tertiary and quaternary structure, denaturation",
+                "Vitamins: classification and functions",
+                "Nucleic acids: chemical constitution of DNA and RNA, biological functions",
+                "Hormones (general introduction)"
+              ]
+            },
+            {
+              "id": "che-20",
+              "name": "Principles Related to Practical Chemistry",
+              "topics": [
+                "Detection of extra elements (N, S, halogens) in organic compounds",
+                "Detection of functional groups: hydroxyl (alcoholic and phenolic), carbonyl (aldehyde and ketone), carboxyl and amino groups",
+                "Preparation of inorganic compounds: Mohr's salt, potash alum; organic compounds: acetanilide, p-nitroacetanilide, aniline yellow, iodoform",
+                "Chemistry involved in titrimetric exercises: acids, bases, indicators, oxalic acid vs KMnO4, Mohr's salt vs KMnO4",
+                "Chemical principles of qualitative salt analysis (cations and anions)",
+                "Enthalpy of solution, enthalpy of neutralisation, kinetic study of reaction of iodide with H2O2, lyophilic and lyophobic sols"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mathematics",
+          "name": "Mathematics",
+          "units": [
+            {
+              "id": "mat-01",
+              "name": "Sets, Relations and Functions",
+              "topics": [
+                "Sets and their representation, union, intersection, complement, power set",
+                "Relations, types of relations, equivalence relations",
+                "Functions: one-one, into and onto functions, composition of functions"
+              ]
+            },
+            {
+              "id": "mat-02",
+              "name": "Complex Numbers and Quadratic Equations",
+              "topics": [
+                "Complex numbers as ordered pairs, representation in a + ib form and in a plane (Argand diagram)",
+                "Algebra of complex numbers, modulus and argument, conjugate",
+                "Quadratic equations in real and complex number systems and their solutions",
+                "Relations between roots and coefficients, nature of roots, formation of quadratic equations with given roots"
+              ]
+            },
+            {
+              "id": "mat-03",
+              "name": "Matrices and Determinants",
+              "topics": [
+                "Matrices, algebra of matrices, types of matrices",
+                "Determinants of order two and three, evaluation, area of triangles using determinants",
+                "Adjoint and inverse of a square matrix",
+                "Test of consistency and solution of simultaneous linear equations in two or three variables using matrices"
+              ]
+            },
+            {
+              "id": "mat-04",
+              "name": "Permutations and Combinations",
+              "topics": [
+                "Fundamental principle of counting",
+                "Permutation as an arrangement and combination as selection",
+                "Meaning of P(n, r) and C(n, r), simple applications"
+              ]
+            },
+            {
+              "id": "mat-05",
+              "name": "Binomial Theorem and its Simple Applications",
+              "topics": [
+                "Binomial theorem for a positive integral index",
+                "General term and middle term",
+                "Simple applications"
+              ]
+            },
+            {
+              "id": "mat-06",
+              "name": "Sequence and Series",
+              "topics": [
+                "Arithmetic and geometric progressions",
+                "Insertion of arithmetic and geometric means between two given numbers",
+                "Relation between AM and GM"
+              ]
+            },
+            {
+              "id": "mat-07",
+              "name": "Limit, Continuity and Differentiability",
+              "topics": [
+                "Real-valued functions, algebra of functions, polynomial, rational, trigonometric, logarithmic and exponential functions, inverse functions, graphs of simple functions",
+                "Limits, continuity and differentiability",
+                "Differentiation of sum, difference, product and quotient of two functions; trigonometric, inverse trigonometric, logarithmic, exponential, composite and implicit functions; derivatives up to order two",
+                "Applications of derivatives: rate of change, monotonic functions, maxima and minima of functions of one variable"
+              ]
+            },
+            {
+              "id": "mat-08",
+              "name": "Integral Calculus",
+              "topics": [
+                "Integral as an antiderivative, fundamental integrals of algebraic, trigonometric, exponential and logarithmic functions",
+                "Integration by substitution, by parts and by partial fractions",
+                "Integration using trigonometric identities and standard forms",
+                "Fundamental theorem of calculus, properties of definite integrals",
+                "Evaluation of definite integrals, determining areas of regions bounded by simple curves in standard form"
+              ]
+            },
+            {
+              "id": "mat-09",
+              "name": "Differential Equations",
+              "topics": [
+                "Ordinary differential equations, order and degree",
+                "Solution of differential equations by the method of separation of variables",
+                "Solution of homogeneous and linear differential equations of the form dy/dx + p(x) y = q(x)"
+              ]
+            },
+            {
+              "id": "mat-10",
+              "name": "Co-ordinate Geometry",
+              "topics": [
+                "Cartesian system of rectangular coordinates, distance formula, section formula, locus and its equation, slope of a line, parallel and perpendicular lines, intercepts",
+                "Straight line: various forms of equations, intersection of lines, angles between two lines, conditions for concurrence, distance of a point from a line, coordinates of centroid, orthocentre and circumcentre of a triangle",
+                "Circle: standard form, general form, equation of a circle when the endpoints of a diameter are given, intersection of a line with a circle",
+                "Conic sections: parabola, ellipse and hyperbola in standard forms"
+              ]
+            },
+            {
+              "id": "mat-11",
+              "name": "Three Dimensional Geometry",
+              "topics": [
+                "Coordinates of a point in space, distance between two points, section formula",
+                "Direction ratios and direction cosines, angle between two intersecting lines",
+                "Skew lines, shortest distance between them and its equation",
+                "Equations of a line"
+              ]
+            },
+            {
+              "id": "mat-12",
+              "name": "Vector Algebra",
+              "topics": [
+                "Vectors and scalars, addition of vectors, components of a vector in two and three dimensions",
+                "Scalar and vector products"
+              ]
+            },
+            {
+              "id": "mat-13",
+              "name": "Statistics and Probability",
+              "topics": [
+                "Measures of dispersion: mean, median, mode of grouped and ungrouped data, standard deviation, variance and mean deviation",
+                "Probability of an event, addition and multiplication theorems, Bayes' theorem",
+                "Probability distribution of a random variable"
+              ]
+            },
+            {
+              "id": "mat-14",
+              "name": "Trigonometry",
+              "topics": [
+                "Trigonometric identities and trigonometric functions",
+                "Inverse trigonometric functions and their properties"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neet-ug",
+      "name": "NEET-UG",
+      "conductedBy": "NTA (syllabus prescribed by NMC)",
+      "subjects": [
+        {
+          "id": "physics",
+          "name": "Physics",
+          "units": [
+            {
+              "id": "phy-01",
+              "name": "Physics and Measurement",
+              "topics": [
+                "SI units, fundamental and derived units",
+                "Least count, significant figures",
+                "Errors in measurement",
+                "Dimensions of physical quantities and dimensional analysis"
+              ]
+            },
+            {
+              "id": "phy-02",
+              "name": "Kinematics",
+              "topics": [
+                "Frame of reference, motion in a straight line",
+                "Position-time and velocity-time graphs",
+                "Uniformly accelerated motion",
+                "Scalars and vectors, vector addition, resolution",
+                "Relative velocity",
+                "Projectile motion",
+                "Uniform circular motion"
+              ]
+            },
+            {
+              "id": "phy-03",
+              "name": "Laws of Motion",
+              "topics": [
+                "Newton's laws of motion",
+                "Momentum and impulse",
+                "Conservation of linear momentum",
+                "Equilibrium of concurrent forces",
+                "Static and kinetic friction, rolling friction",
+                "Dynamics of uniform circular motion, banked roads"
+              ]
+            },
+            {
+              "id": "phy-04",
+              "name": "Work, Energy and Power",
+              "topics": [
+                "Work done by constant and variable force",
+                "Kinetic and potential energy, work-energy theorem",
+                "Power",
+                "Potential energy of a spring",
+                "Conservation of mechanical energy, conservative and non-conservative forces",
+                "Elastic and inelastic collisions in one and two dimensions"
+              ]
+            },
+            {
+              "id": "phy-05",
+              "name": "Rotational Motion",
+              "topics": [
+                "Centre of mass of a two-particle system and rigid body",
+                "Moment of a force, torque, angular momentum",
+                "Conservation of angular momentum",
+                "Moment of inertia, radius of gyration",
+                "Parallel and perpendicular axes theorems",
+                "Equilibrium of rigid bodies, rotational dynamics, rolling"
+              ]
+            },
+            {
+              "id": "phy-06",
+              "name": "Gravitation",
+              "topics": [
+                "Universal law of gravitation",
+                "Variation of g with height and depth",
+                "Kepler's laws of planetary motion",
+                "Gravitational potential energy and potential",
+                "Escape velocity, orbital velocity, satellites"
+              ]
+            },
+            {
+              "id": "phy-07",
+              "name": "Properties of Solids and Liquids",
+              "topics": [
+                "Elastic behaviour, stress-strain, Hooke's law, Young's, bulk and shear moduli",
+                "Pressure due to a fluid column, Pascal's law",
+                "Viscosity, Stokes' law, terminal velocity, streamline and turbulent flow",
+                "Bernoulli's principle and applications",
+                "Surface energy and surface tension, angle of contact, capillary rise",
+                "Heat, temperature, thermal expansion, specific heat, calorimetry, latent heat",
+                "Heat transfer: conduction, convection, radiation"
+              ]
+            },
+            {
+              "id": "phy-08",
+              "name": "Thermodynamics",
+              "topics": [
+                "Thermal equilibrium, zeroth law",
+                "Heat, work and internal energy",
+                "First law of thermodynamics",
+                "Isothermal and adiabatic processes",
+                "Second law of thermodynamics, reversible and irreversible processes"
+              ]
+            },
+            {
+              "id": "phy-09",
+              "name": "Kinetic Theory of Gases",
+              "topics": [
+                "Equation of state of a perfect gas, work done on compressing a gas",
+                "Kinetic theory assumptions, concept of pressure",
+                "Kinetic interpretation of temperature, rms speed",
+                "Degrees of freedom, law of equipartition of energy, specific heats",
+                "Mean free path, Avogadro's number"
+              ]
+            },
+            {
+              "id": "phy-10",
+              "name": "Oscillations and Waves",
+              "topics": [
+                "Periodic motion, time period, frequency, displacement as a function of time",
+                "Simple harmonic motion and its equation, phase",
+                "Spring-mass oscillations, energy in SHM",
+                "Simple pendulum",
+                "Wave motion, longitudinal and transverse waves, speed of a wave",
+                "Displacement relation for a progressive wave",
+                "Superposition, reflection, standing waves in strings and organ pipes, fundamental mode and harmonics, beats"
+              ]
+            },
+            {
+              "id": "phy-11",
+              "name": "Electrostatics",
+              "topics": [
+                "Electric charges, conservation of charge, Coulomb's law",
+                "Superposition principle, electric field, field lines",
+                "Electric dipole, torque on a dipole in a uniform field",
+                "Electric flux, Gauss's law and applications (wire, plane sheet, spherical shell)",
+                "Electric potential, potential difference, potential due to point charge and dipole",
+                "Equipotential surfaces, potential energy of a system of charges",
+                "Conductors and insulators, dielectrics and polarisation",
+                "Capacitors, series and parallel combination, parallel plate capacitor with and without dielectric, energy stored"
+              ]
+            },
+            {
+              "id": "phy-12",
+              "name": "Current Electricity",
+              "topics": [
+                "Electric current, drift velocity, mobility",
+                "Ohm's law, resistance, I-V characteristics",
+                "Electrical energy and power, resistivity and conductivity",
+                "Series and parallel combinations of resistors, temperature dependence of resistance",
+                "Internal resistance, emf of a cell, combination of cells",
+                "Kirchhoff's laws and applications",
+                "Wheatstone bridge, metre bridge"
+              ]
+            },
+            {
+              "id": "phy-13",
+              "name": "Magnetic Effects of Current and Magnetism",
+              "topics": [
+                "Biot-Savart law, field on axis of a circular loop",
+                "Ampere's law and applications to straight wire and solenoid",
+                "Force on a moving charge in uniform magnetic and electric fields",
+                "Force on a current-carrying conductor, force between two parallel currents, definition of ampere",
+                "Torque on a current loop, moving-coil galvanometer and conversion to ammeter and voltmeter",
+                "Current loop as a magnetic dipole, bar magnet, magnetic field lines",
+                "Para-, dia- and ferromagnetic substances"
+              ]
+            },
+            {
+              "id": "phy-14",
+              "name": "Electromagnetic Induction and Alternating Currents",
+              "topics": [
+                "Faraday's law, induced emf and current, Lenz's law",
+                "Eddy currents, self and mutual inductance",
+                "Alternating currents, peak and rms values, reactance and impedance",
+                "LCR series circuit, resonance, power in AC circuits, wattless current",
+                "AC generator and transformer"
+              ]
+            },
+            {
+              "id": "phy-15",
+              "name": "Electromagnetic Waves",
+              "topics": [
+                "Displacement current",
+                "Characteristics of electromagnetic waves, transverse nature",
+                "Electromagnetic spectrum and uses"
+              ]
+            },
+            {
+              "id": "phy-16",
+              "name": "Optics",
+              "topics": [
+                "Reflection of light, spherical mirrors, mirror formula",
+                "Refraction at plane and spherical surfaces, thin lens formula, lens maker's formula",
+                "Total internal reflection and applications",
+                "Magnification, power of a lens, combination of thin lenses in contact",
+                "Refraction through a prism",
+                "Microscope and astronomical telescope, magnifying powers",
+                "Wave optics: wavefront, Huygens' principle",
+                "Interference, Young's double-slit experiment, fringe width, coherent sources",
+                "Diffraction due to a single slit, width of central maximum",
+                "Polarisation, plane polarised light, Brewster's law, Polaroids"
+              ]
+            },
+            {
+              "id": "phy-17",
+              "name": "Dual Nature of Matter and Radiation",
+              "topics": [
+                "Dual nature of radiation",
+                "Photoelectric effect, Hertz and Lenard's observations",
+                "Einstein's photoelectric equation, particle nature of light",
+                "Matter waves, de Broglie relation"
+              ]
+            },
+            {
+              "id": "phy-18",
+              "name": "Atoms and Nuclei",
+              "topics": [
+                "Alpha-particle scattering experiment, Rutherford's model",
+                "Bohr model, energy levels, hydrogen spectrum",
+                "Composition and size of nucleus, atomic masses",
+                "Mass-energy relation, mass defect, binding energy per nucleon",
+                "Nuclear fission and fusion"
+              ]
+            },
+            {
+              "id": "phy-19",
+              "name": "Electronic Devices",
+              "topics": [
+                "Semiconductors, semiconductor diode, I-V characteristics in forward and reverse bias",
+                "Diode as a rectifier",
+                "LED, photodiode, solar cell, Zener diode as voltage regulator",
+                "Logic gates (OR, AND, NOT, NAND, NOR)"
+              ]
+            },
+            {
+              "id": "phy-20",
+              "name": "Experimental Skills",
+              "topics": [
+                "Vernier callipers and screw gauge",
+                "Simple pendulum, metre scale moments",
+                "Young's modulus by Searle's method, surface tension by capillary rise, viscosity by terminal velocity",
+                "Speed of sound using resonance tube, specific heat by method of mixtures",
+                "Resistivity by metre bridge, Ohm's law, galvanometer resistance and figure of merit",
+                "Focal length of mirrors and lenses, angle of minimum deviation of a prism, refractive index of glass slab",
+                "Characteristic curves of p-n junction and Zener diode, identification of electronic components"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chemistry",
+          "name": "Chemistry",
+          "units": [
+            {
+              "id": "che-01",
+              "name": "Some Basic Concepts in Chemistry",
+              "topics": [
+                "Matter and its nature, Dalton's atomic theory",
+                "Atomic and molecular masses, mole concept, molar mass",
+                "Percentage composition, empirical and molecular formulae",
+                "Chemical equations and stoichiometry"
+              ]
+            },
+            {
+              "id": "che-02",
+              "name": "Atomic Structure",
+              "topics": [
+                "Electromagnetic radiation, photoelectric effect",
+                "Spectrum of hydrogen atom, Bohr model",
+                "Dual nature of matter, de Broglie relation, Heisenberg uncertainty principle",
+                "Quantum mechanical model, quantum numbers, shapes of s, p, d orbitals",
+                "Aufbau principle, Pauli exclusion principle, Hund's rule, electronic configuration"
+              ]
+            },
+            {
+              "id": "che-03",
+              "name": "Chemical Bonding and Molecular Structure",
+              "topics": [
+                "Ionic bond, lattice enthalpy",
+                "Covalent bond, electronegativity, Fajans' rule, dipole moment",
+                "VSEPR theory and shapes of molecules",
+                "Valence bond theory, hybridisation involving s, p and d orbitals, resonance",
+                "Molecular orbital theory, bond order, magnetic behaviour",
+                "Metallic bonding, hydrogen bonding"
+              ]
+            },
+            {
+              "id": "che-04",
+              "name": "Chemical Thermodynamics",
+              "topics": [
+                "System, surroundings, extensive and intensive properties, state functions",
+                "First law, work, heat, internal energy and enthalpy, heat capacity",
+                "Hess's law, enthalpies of bond dissociation, combustion, formation, atomisation, sublimation, phase transition, hydration, ionisation and solution",
+                "Second law, spontaneity, entropy, Gibbs energy",
+                "Gibbs energy change and equilibrium constant"
+              ]
+            },
+            {
+              "id": "che-05",
+              "name": "Solutions",
+              "topics": [
+                "Methods of expressing concentration",
+                "Vapour pressure, Raoult's law, ideal and non-ideal solutions",
+                "Colligative properties: relative lowering of vapour pressure, depression of freezing point, elevation of boiling point, osmotic pressure",
+                "Determination of molecular mass, abnormal molar mass, van't Hoff factor"
+              ]
+            },
+            {
+              "id": "che-06",
+              "name": "Equilibrium",
+              "topics": [
+                "Equilibria in physical and chemical processes",
+                "Law of chemical equilibrium, Kp and Kc, significance of delta G and delta G standard",
+                "Le Chatelier's principle",
+                "Ionic equilibrium: acids and bases (Arrhenius, Bronsted-Lowry, Lewis), ionisation of weak acids and bases, ionisation of water",
+                "pH scale, common ion effect, hydrolysis of salts, buffer solutions, solubility product"
+              ]
+            },
+            {
+              "id": "che-07",
+              "name": "Redox Reactions and Electrochemistry",
+              "topics": [
+                "Oxidation and reduction, oxidation number, balancing redox reactions",
+                "Electrolytic and metallic conduction, conductance, specific and molar conductivity, Kohlrausch's law",
+                "Electrochemical cells, electrode potentials, standard hydrogen electrode",
+                "Nernst equation, relation between Gibbs energy and EMF",
+                "Dry cell, lead accumulator, fuel cells"
+              ]
+            },
+            {
+              "id": "che-08",
+              "name": "Chemical Kinetics",
+              "topics": [
+                "Rate of reaction, factors affecting rate",
+                "Elementary and complex reactions, order and molecularity, rate law, rate constant",
+                "Integrated rate equations and half-lives for zero and first order reactions",
+                "Effect of temperature, Arrhenius theory, activation energy, collision theory"
+              ]
+            },
+            {
+              "id": "che-09",
+              "name": "Classification of Elements and Periodicity in Properties",
+              "topics": [
+                "Modern periodic law and present form of periodic table",
+                "s, p, d and f block elements",
+                "Periodic trends: atomic and ionic radii, ionisation enthalpy, electron gain enthalpy, valence, oxidation states",
+                "Chemical reactivity"
+              ]
+            },
+            {
+              "id": "che-10",
+              "name": "p-Block Elements",
+              "topics": [
+                "Group 13 to Group 18 elements: general introduction",
+                "Electronic configuration and general trends in physical and chemical properties",
+                "Unique behaviour of the first element in each group"
+              ]
+            },
+            {
+              "id": "che-11",
+              "name": "d- and f-Block Elements",
+              "topics": [
+                "Transition elements: general introduction, electronic configuration, occurrence and characteristics",
+                "General trends: metallic character, ionisation enthalpy, oxidation states, ionic radii, colour, catalytic behaviour, magnetic properties, complex formation, interstitial compounds, alloys",
+                "Preparation, properties and uses of K2Cr2O7 and KMnO4",
+                "Lanthanoids: electronic configuration, oxidation states, lanthanoid contraction",
+                "Actinoids: electronic configuration and oxidation states"
+              ]
+            },
+            {
+              "id": "che-12",
+              "name": "Co-ordination Compounds",
+              "topics": [
+                "Werner's theory, ligands, coordination number, denticity, chelation",
+                "IUPAC nomenclature of mononuclear coordination compounds, isomerism",
+                "Bonding: valence bond approach and basic ideas of crystal field theory, colour and magnetic properties",
+                "Importance of coordination compounds in qualitative analysis, extraction of metals and biological systems"
+              ]
+            },
+            {
+              "id": "che-13",
+              "name": "Purification and Characterisation of Organic Compounds",
+              "topics": [
+                "Purification: crystallisation, sublimation, distillation, differential extraction, chromatography",
+                "Qualitative analysis: detection of nitrogen, sulphur, phosphorus and halogens",
+                "Quantitative analysis: estimation of carbon, hydrogen, nitrogen, halogens, sulphur, phosphorus",
+                "Calculations of empirical and molecular formulae"
+              ]
+            },
+            {
+              "id": "che-14",
+              "name": "Some Basic Principles of Organic Chemistry",
+              "topics": [
+                "Tetravalency of carbon, shapes of simple molecules, hybridisation",
+                "Classification of organic compounds, functional groups, homologous series",
+                "Isomerism: structural and stereoisomerism",
+                "Nomenclature (trivial and IUPAC)",
+                "Covalent bond fission, free radicals, carbocations, carbanions, electrophiles and nucleophiles",
+                "Electronic displacement: inductive effect, electromeric effect, resonance and hyperconjugation",
+                "Common types of organic reactions: substitution, addition, elimination and rearrangement"
+              ]
+            },
+            {
+              "id": "che-15",
+              "name": "Hydrocarbons",
+              "topics": [
+                "Classification, isomerism, IUPAC nomenclature, general methods of preparation, properties and reactions",
+                "Alkanes: conformations (Sawhorse and Newman projections) of ethane, mechanism of halogenation",
+                "Alkenes: geometrical isomerism, mechanism of electrophilic addition (H2, halogens, water, HX, Markovnikov's and peroxide effect), ozonolysis, polymerisation",
+                "Alkynes: acidic character, addition of hydrogen, halogens, water and hydrogen halides, polymerisation",
+                "Aromatic hydrocarbons: nomenclature, benzene structure and aromaticity, mechanism of electrophilic substitution, directive influence of substituents"
+              ]
+            },
+            {
+              "id": "che-16",
+              "name": "Organic Compounds Containing Halogens",
+              "topics": [
+                "General methods of preparation, properties and reactions",
+                "Nature of C-X bond, mechanisms of substitution reactions (SN1, SN2)",
+                "Uses and environmental effects of chloroform, iodoform, freons and DDT"
+              ]
+            },
+            {
+              "id": "che-17",
+              "name": "Organic Compounds Containing Oxygen",
+              "topics": [
+                "Alcohols: identification of primary, secondary and tertiary alcohols, mechanism of dehydration",
+                "Phenols: acidic nature, electrophilic substitution (halogenation, nitration, sulphonation), Reimer-Tiemann reaction",
+                "Ethers: structure",
+                "Aldehydes and ketones: nature of carbonyl group, nucleophilic addition to C=O (HCN, NH3 and derivatives, Grignard reagent), oxidation, reduction (Wolff-Kishner and Clemmensen), acidity of alpha-hydrogen, aldol condensation, Cannizzaro reaction, haloform reaction",
+                "Chemical tests to distinguish aldehydes and ketones",
+                "Carboxylic acids: acidic strength and factors affecting it"
+              ]
+            },
+            {
+              "id": "che-18",
+              "name": "Organic Compounds Containing Nitrogen",
+              "topics": [
+                "Amines: nomenclature, classification, structure, basic character and identification of primary, secondary and tertiary amines",
+                "Diazonium salts: importance in synthetic organic chemistry"
+              ]
+            },
+            {
+              "id": "che-19",
+              "name": "Biomolecules",
+              "topics": [
+                "Carbohydrates: classification, monosaccharides (glucose, fructose), constituent monosaccharides of oligosaccharides (sucrose, lactose, maltose)",
+                "Proteins: elementary idea of amino acids, peptide bond, polypeptides, primary, secondary, tertiary and quaternary structure, denaturation",
+                "Vitamins: classification and functions",
+                "Nucleic acids: chemical constitution of DNA and RNA, biological functions",
+                "Hormones (general introduction)"
+              ]
+            },
+            {
+              "id": "che-20",
+              "name": "Principles Related to Practical Chemistry",
+              "topics": [
+                "Detection of extra elements (N, S, halogens) in organic compounds",
+                "Detection of functional groups: hydroxyl (alcoholic and phenolic), carbonyl (aldehyde and ketone), carboxyl and amino groups",
+                "Preparation of inorganic compounds: Mohr's salt, potash alum; organic compounds: acetanilide, p-nitroacetanilide, aniline yellow, iodoform",
+                "Chemistry involved in titrimetric exercises: acids, bases, indicators, oxalic acid vs KMnO4, Mohr's salt vs KMnO4",
+                "Chemical principles of qualitative salt analysis (cations and anions)",
+                "Enthalpy of solution, enthalpy of neutralisation, kinetic study of reaction of iodide with H2O2, lyophilic and lyophobic sols"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "biology",
+          "name": "Biology",
+          "units": [
+            {
+              "id": "bio-01",
+              "name": "Diversity in Living World",
+              "topics": [
+                "What is living, biodiversity, need for classification, taxonomy and systematics, concept of species and taxonomical hierarchy, binomial nomenclature",
+                "Five kingdom classification: Monera, Protista and Fungi; lichens; viruses and viroids",
+                "Plant kingdom: algae, bryophytes, pteridophytes, gymnosperms (salient features and examples)",
+                "Animal kingdom: salient features and classification of non-chordates up to phyla and chordates up to class level"
+              ]
+            },
+            {
+              "id": "bio-02",
+              "name": "Structural Organisation in Animals and Plants",
+              "topics": [
+                "Morphology of flowering plants: root, stem, leaf, inflorescence, flower, fruit and seed",
+                "Families: Malvaceae, Cruciferae, Leguminosae, Compositae, Gramineae (as per syllabus)",
+                "Anatomy and functions of tissues and tissue systems in flowering plants",
+                "Animal tissues; morphology, anatomy and functions of organ systems of an insect (cockroach)"
+              ]
+            },
+            {
+              "id": "bio-03",
+              "name": "Cell Structure and Function",
+              "topics": [
+                "Cell theory, prokaryotic and eukaryotic cells, plant and animal cells",
+                "Cell envelope, cell membrane, cell wall, cell organelles: structure and function",
+                "Biomolecules: proteins, carbohydrates, lipids, nucleic acids; enzymes: types, properties, enzyme action, classification and nomenclature",
+                "Cell division: cell cycle, mitosis, meiosis and their significance"
+              ]
+            },
+            {
+              "id": "bio-04",
+              "name": "Plant Physiology",
+              "topics": [
+                "Photosynthesis: site, pigments, photochemical and biosynthetic phases, cyclic and non-cyclic photophosphorylation, chemiosmotic hypothesis, photorespiration, C3 and C4 pathways, factors affecting photosynthesis",
+                "Respiration: exchange of gases, glycolysis, fermentation, TCA cycle, electron transport system, energy relations, amphibolic pathways, respiratory quotient",
+                "Plant growth and development: phases of growth, growth rate, differentiation, dedifferentiation, redifferentiation, plant growth regulators (auxin, gibberellin, cytokinin, ethylene, ABA)"
+              ]
+            },
+            {
+              "id": "bio-05",
+              "name": "Human Physiology",
+              "topics": [
+                "Breathing and respiration: respiratory organs in animals, human respiratory system, mechanism of breathing, exchange and transport of gases, regulation, respiratory volumes and disorders",
+                "Body fluids and circulation: blood composition, blood groups, coagulation, lymph, human heart and blood vessels, cardiac cycle, cardiac output, ECG, double circulation, disorders",
+                "Excretory products and their elimination: human excretory system, urine formation, osmoregulation, regulation of kidney function, role of other organs, disorders, dialysis",
+                "Locomotion and movement: types of movement, skeletal muscle, contractile proteins, muscle contraction, skeletal system, joints, disorders",
+                "Neural control and coordination: neuron and nerves, nervous system in humans, generation and conduction of nerve impulse",
+                "Chemical coordination and regulation: endocrine glands and hormones, mechanism of hormone action, hypo- and hyperactivity disorders"
+              ]
+            },
+            {
+              "id": "bio-06",
+              "name": "Reproduction",
+              "topics": [
+                "Sexual reproduction in flowering plants: flower structure, development of gametophytes, pollination, outbreeding devices, pollen-pistil interaction, double fertilisation, endosperm and embryo development, seed and fruit, apomixis, parthenocarpy, polyembryony",
+                "Human reproduction: male and female reproductive systems, gametogenesis, menstrual cycle, fertilisation, embryo development up to blastocyst, implantation, pregnancy and placenta, parturition, lactation",
+                "Reproductive health: need, STDs, birth control, MTP, amniocentesis, infertility and assisted reproductive technologies"
+              ]
+            },
+            {
+              "id": "bio-07",
+              "name": "Genetics and Evolution",
+              "topics": [
+                "Mendelian inheritance, deviations: incomplete dominance, co-dominance, multiple alleles (ABO blood groups), pleiotropy, polygenic inheritance",
+                "Chromosome theory of inheritance, linkage and crossing over, sex determination, sex-linked inheritance (haemophilia, colour blindness), Mendelian and chromosomal disorders",
+                "Molecular basis: DNA as genetic material, structure of DNA and RNA, DNA packaging, replication, central dogma, transcription, genetic code, translation, lac operon, Human Genome Project, DNA fingerprinting",
+                "Evolution: origin of life, evidences, Darwin's contribution, modern synthetic theory, mechanism of evolution, gene flow and genetic drift, Hardy-Weinberg principle, adaptive radiation, human evolution"
+              ]
+            },
+            {
+              "id": "bio-08",
+              "name": "Biology and Human Welfare",
+              "topics": [
+                "Health and disease: pathogens and parasites causing human diseases (malaria, dengue, chikungunya, filariasis, ascariasis, typhoid, pneumonia, common cold, amoebiasis, ringworm), basic concepts of immunology, vaccines, cancer, HIV and AIDS, adolescence, drug and alcohol abuse",
+                "Microbes in human welfare: household food processing, industrial production, sewage treatment, energy generation, biocontrol agents and biofertilisers"
+              ]
+            },
+            {
+              "id": "bio-09",
+              "name": "Biotechnology and Its Applications",
+              "topics": [
+                "Principles and processes of biotechnology: genetic engineering (recombinant DNA technology)",
+                "Application of biotechnology in health and agriculture: human insulin and vaccine production, gene therapy, genetically modified organisms, Bt crops, transgenic animals, biosafety issues, biopiracy and patents"
+              ]
+            },
+            {
+              "id": "bio-10",
+              "name": "Ecology and Environment",
+              "topics": [
+                "Organisms and environment: population interactions (mutualism, competition, predation, parasitism), population ecology (growth, birth rate, death rate, age distribution)",
+                "Ecosystem: patterns, components, productivity, decomposition, energy flow, pyramids of number, biomass and energy",
+                "Biodiversity and its conservation: concept, patterns, importance, loss, conservation, hotspots, endangered organisms, extinction, Red Data Book, biosphere reserves, national parks, sanctuaries, Ramsar sites"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ncert": [
+    {
+      "class": 11,
+      "subject": "Physics",
+      "edition": "Rationalised (2023-24 onwards)",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Units and Measurements"
+        },
+        {
+          "number": 2,
+          "title": "Motion in a Straight Line"
+        },
+        {
+          "number": 3,
+          "title": "Motion in a Plane"
+        },
+        {
+          "number": 4,
+          "title": "Laws of Motion"
+        },
+        {
+          "number": 5,
+          "title": "Work, Energy and Power"
+        },
+        {
+          "number": 6,
+          "title": "System of Particles and Rotational Motion"
+        },
+        {
+          "number": 7,
+          "title": "Gravitation"
+        },
+        {
+          "number": 8,
+          "title": "Mechanical Properties of Solids"
+        },
+        {
+          "number": 9,
+          "title": "Mechanical Properties of Fluids"
+        },
+        {
+          "number": 10,
+          "title": "Thermal Properties of Matter"
+        },
+        {
+          "number": 11,
+          "title": "Thermodynamics"
+        },
+        {
+          "number": 12,
+          "title": "Kinetic Theory"
+        },
+        {
+          "number": 13,
+          "title": "Oscillations"
+        },
+        {
+          "number": 14,
+          "title": "Waves"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Physics",
+      "edition": "Rationalised (2023-24 onwards)",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Electric Charges and Fields"
+        },
+        {
+          "number": 2,
+          "title": "Electrostatic Potential and Capacitance"
+        },
+        {
+          "number": 3,
+          "title": "Current Electricity"
+        },
+        {
+          "number": 4,
+          "title": "Moving Charges and Magnetism"
+        },
+        {
+          "number": 5,
+          "title": "Magnetism and Matter"
+        },
+        {
+          "number": 6,
+          "title": "Electromagnetic Induction"
+        },
+        {
+          "number": 7,
+          "title": "Alternating Current"
+        },
+        {
+          "number": 8,
+          "title": "Electromagnetic Waves"
+        },
+        {
+          "number": 9,
+          "title": "Ray Optics and Optical Instruments"
+        },
+        {
+          "number": 10,
+          "title": "Wave Optics"
+        },
+        {
+          "number": 11,
+          "title": "Dual Nature of Radiation and Matter"
+        },
+        {
+          "number": 12,
+          "title": "Atoms"
+        },
+        {
+          "number": 13,
+          "title": "Nuclei"
+        },
+        {
+          "number": 14,
+          "title": "Semiconductor Electronics: Materials, Devices and Simple Circuits"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "Chemistry",
+      "edition": "Rationalised (2023-24 onwards)",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Some Basic Concepts of Chemistry"
+        },
+        {
+          "number": 2,
+          "title": "Structure of Atom"
+        },
+        {
+          "number": 3,
+          "title": "Classification of Elements and Periodicity in Properties"
+        },
+        {
+          "number": 4,
+          "title": "Chemical Bonding and Molecular Structure"
+        },
+        {
+          "number": 5,
+          "title": "Thermodynamics"
+        },
+        {
+          "number": 6,
+          "title": "Equilibrium"
+        },
+        {
+          "number": 7,
+          "title": "Redox Reactions"
+        },
+        {
+          "number": 8,
+          "title": "Organic Chemistry: Some Basic Principles and Techniques"
+        },
+        {
+          "number": 9,
+          "title": "Hydrocarbons"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Chemistry",
+      "edition": "Rationalised (2023-24 onwards)",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Solutions"
+        },
+        {
+          "number": 2,
+          "title": "Electrochemistry"
+        },
+        {
+          "number": 3,
+          "title": "Chemical Kinetics"
+        },
+        {
+          "number": 4,
+          "title": "The d- and f-Block Elements"
+        },
+        {
+          "number": 5,
+          "title": "Coordination Compounds"
+        },
+        {
+          "number": 6,
+          "title": "Haloalkanes and Haloarenes"
+        },
+        {
+          "number": 7,
+          "title": "Alcohols, Phenols and Ethers"
+        },
+        {
+          "number": 8,
+          "title": "Aldehydes, Ketones and Carboxylic Acids"
+        },
+        {
+          "number": 9,
+          "title": "Amines"
+        },
+        {
+          "number": 10,
+          "title": "Biomolecules"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "Mathematics",
+      "edition": "Rationalised (2023-24 onwards)",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Sets"
+        },
+        {
+          "number": 2,
+          "title": "Relations and Functions"
+        },
+        {
+          "number": 3,
+          "title": "Trigonometric Functions"
+        },
+        {
+          "number": 4,
+          "title": "Complex Numbers and Quadratic Equations"
+        },
+        {
+          "number": 5,
+          "title": "Linear Inequalities"
+        },
+        {
+          "number": 6,
+          "title": "Permutations and Combinations"
+        },
+        {
+          "number": 7,
+          "title": "Binomial Theorem"
+        },
+        {
+          "number": 8,
+          "title": "Sequences and Series"
+        },
+        {
+          "number": 9,
+          "title": "Straight Lines"
+        },
+        {
+          "number": 10,
+          "title": "Conic Sections"
+        },
+        {
+          "number": 11,
+          "title": "Introduction to Three Dimensional Geometry"
+        },
+        {
+          "number": 12,
+          "title": "Limits and Derivatives"
+        },
+        {
+          "number": 13,
+          "title": "Statistics"
+        },
+        {
+          "number": 14,
+          "title": "Probability"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Mathematics",
+      "edition": "Rationalised (2023-24 onwards)",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Relations and Functions"
+        },
+        {
+          "number": 2,
+          "title": "Inverse Trigonometric Functions"
+        },
+        {
+          "number": 3,
+          "title": "Matrices"
+        },
+        {
+          "number": 4,
+          "title": "Determinants"
+        },
+        {
+          "number": 5,
+          "title": "Continuity and Differentiability"
+        },
+        {
+          "number": 6,
+          "title": "Application of Derivatives"
+        },
+        {
+          "number": 7,
+          "title": "Integrals"
+        },
+        {
+          "number": 8,
+          "title": "Application of Integrals"
+        },
+        {
+          "number": 9,
+          "title": "Differential Equations"
+        },
+        {
+          "number": 10,
+          "title": "Vector Algebra"
+        },
+        {
+          "number": 11,
+          "title": "Three Dimensional Geometry"
+        },
+        {
+          "number": 12,
+          "title": "Linear Programming"
+        },
+        {
+          "number": 13,
+          "title": "Probability"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "Biology",
+      "edition": "Rationalised (2023-24 onwards)",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Living World"
+        },
+        {
+          "number": 2,
+          "title": "Biological Classification"
+        },
+        {
+          "number": 3,
+          "title": "Plant Kingdom"
+        },
+        {
+          "number": 4,
+          "title": "Animal Kingdom"
+        },
+        {
+          "number": 5,
+          "title": "Morphology of Flowering Plants"
+        },
+        {
+          "number": 6,
+          "title": "Anatomy of Flowering Plants"
+        },
+        {
+          "number": 7,
+          "title": "Structural Organisation in Animals"
+        },
+        {
+          "number": 8,
+          "title": "Cell: The Unit of Life"
+        },
+        {
+          "number": 9,
+          "title": "Biomolecules"
+        },
+        {
+          "number": 10,
+          "title": "Cell Cycle and Cell Division"
+        },
+        {
+          "number": 11,
+          "title": "Photosynthesis in Higher Plants"
+        },
+        {
+          "number": 12,
+          "title": "Respiration in Plants"
+        },
+        {
+          "number": 13,
+          "title": "Plant Growth and Development"
+        },
+        {
+          "number": 14,
+          "title": "Breathing and Exchange of Gases"
+        },
+        {
+          "number": 15,
+          "title": "Body Fluids and Circulation"
+        },
+        {
+          "number": 16,
+          "title": "Excretory Products and their Elimination"
+        },
+        {
+          "number": 17,
+          "title": "Locomotion and Movement"
+        },
+        {
+          "number": 18,
+          "title": "Neural Control and Coordination"
+        },
+        {
+          "number": 19,
+          "title": "Chemical Coordination and Integration"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Biology",
+      "edition": "Rationalised (2023-24 onwards)",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Sexual Reproduction in Flowering Plants"
+        },
+        {
+          "number": 2,
+          "title": "Human Reproduction"
+        },
+        {
+          "number": 3,
+          "title": "Reproductive Health"
+        },
+        {
+          "number": 4,
+          "title": "Principles of Inheritance and Variation"
+        },
+        {
+          "number": 5,
+          "title": "Molecular Basis of Inheritance"
+        },
+        {
+          "number": 6,
+          "title": "Evolution"
+        },
+        {
+          "number": 7,
+          "title": "Human Health and Disease"
+        },
+        {
+          "number": 8,
+          "title": "Microbes in Human Welfare"
+        },
+        {
+          "number": 9,
+          "title": "Biotechnology: Principles and Processes"
+        },
+        {
+          "number": 10,
+          "title": "Biotechnology and its Applications"
+        },
+        {
+          "number": 11,
+          "title": "Organisms and Populations"
+        },
+        {
+          "number": 12,
+          "title": "Ecosystem"
+        },
+        {
+          "number": 13,
+          "title": "Biodiversity and Conservation"
+        }
+      ]
+    }
+  ]
+}

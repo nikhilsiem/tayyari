@@ -1,0 +1,119 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ChatMessage } from "../types";
+import { chooseRoute, getProviderConfig, isHardQuery, parseSSE, streamChat } from "./llm";
+
+const KEYS = ["SARVAM_API_KEY", "REASONING_API_BASE", "REASONING_API_KEY", "REASONING_MODEL", "REASONING_VISION", "SARVAM_CHAT_MODEL"];
+beforeEach(() => KEYS.forEach((k) => delete process.env[k]));
+afterEach(() => vi.unstubAllGlobals());
+
+function sse(lines: string[]): ReadableStream<Uint8Array> {
+  const enc = new TextEncoder();
+  const text = lines.map((l) => `data: ${l}\n\n`).join("");
+  // Split mid-line to exercise buffering.
+  const a = text.slice(0, 37);
+  const b = text.slice(37);
+  return new ReadableStream({
+    start(c) {
+      c.enqueue(enc.encode(a));
+      c.enqueue(enc.encode(b));
+      c.close();
+    },
+  });
+}
+const chunk = (content: string, extra: Record<string, unknown> = {}) => JSON.stringify({ object: "chat.completion.chunk", choices: [{ index: 0, delta: { content, ...extra } }] });
+const user = (content: string, image?: string): ChatMessage[] => [{ role: "system", content: "sys" }, { role: "user", content, ...(image ? { image } : {}) }];
+
+describe("provider config", () => {
+  it("reports all false with no keys", () => {
+    expect(getProviderConfig()).toEqual({ serverLLM: false, serverSTT: false, serverTTS: false, vision: false });
+    expect(chooseRoute(user("hi"))).toBeNull();
+  });
+  it("Sarvam enables LLM, STT and TTS but not vision", () => {
+    process.env.SARVAM_API_KEY = "k";
+    expect(getProviderConfig()).toEqual({ serverLLM: true, serverSTT: true, serverTTS: true, vision: false });
+  });
+  it("reasoning provider enables LLM and vision", () => {
+    Object.assign(process.env, { REASONING_API_BASE: "https://api.groq.com/openai/v1/", REASONING_API_KEY: "g", REASONING_MODEL: "openai/gpt-oss-120b" });
+    expect(getProviderConfig()).toEqual({ serverLLM: true, serverSTT: false, serverTTS: false, vision: false }); // gpt-oss is text-only
+    process.env.REASONING_MODEL = "gemini-2.5-flash";
+    expect(getProviderConfig().vision).toBe(true);
+    process.env.REASONING_VISION = "false";
+    expect(getProviderConfig().vision).toBe(false);
+  });
+});
+
+describe("routing", () => {
+  beforeEach(() => {
+    Object.assign(process.env, { SARVAM_API_KEY: "k", REASONING_API_BASE: "https://r.example/v1", REASONING_API_KEY: "g", REASONING_MODEL: "m" });
+  });
+  it("uses Sarvam for normal questions, reasoning for hard ones and images", () => {
+    expect(chooseRoute(user("What is photosynthesis?"))!.primary.id).toBe("sarvam");
+    const hard = "Evaluate the integral ∫ x^2 sin x dx from 0 to π and derive the result using integration by parts";
+    expect(isHardQuery(hard)).toBe(true);
+    expect(chooseRoute(user(hard))!.primary.id).toBe("reasoning");
+    expect(chooseRoute(user("solve", "data:image/png;base64,AA"))!.primary.id).toBe("reasoning");
+  });
+  it("drops images when no vision provider exists", () => {
+    delete process.env.REASONING_API_BASE;
+    expect(chooseRoute(user("solve", "data:image/png;base64,AA"))).toMatchObject({ imagesDropped: true });
+  });
+});
+
+describe("parseSSE", () => {
+  it("yields content and ignores reasoning fields and [DONE]", async () => {
+    const out: string[] = [];
+    for await (const c of parseSSE(sse([chunk("", { reasoning_content: "hmm" }), chunk("Hello"), chunk(" world"), "[DONE]", chunk("after")]))) out.push(c);
+    expect(out.join("")).toBe("Hello world");
+  });
+});
+
+describe("streamChat with mocked fetch", () => {
+  it("sends the Sarvam request shape and strips <think>", async () => {
+    process.env.SARVAM_API_KEY = "sk-test";
+    const fetchMock = vi.fn(async () => new Response(sse([chunk("<think>plan"), chunk("</think>Answer"), chunk(" here"), "[DONE]"]), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { provider, stream } = await streamChat(user("What is a mole?"));
+    let text = "";
+    for await (const t of stream) text += t;
+    expect(text).toBe("Answer here");
+    expect(provider.id).toBe("sarvam");
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.sarvam.ai/v1/chat/completions");
+    expect((init.headers as Record<string, string>)["api-subscription-key"]).toBe("sk-test");
+    const body = JSON.parse(init.body as string);
+    expect(body).toMatchObject({ model: "sarvam-105b", stream: true });
+    expect(body.messages).toEqual([{ role: "system", content: "sys" }, { role: "user", content: "What is a mole?" }]);
+  });
+  it("sends images as OpenAI image_url parts to the reasoning provider with a Bearer token", async () => {
+    Object.assign(process.env, { REASONING_API_BASE: "https://api.groq.com/openai/v1", REASONING_API_KEY: "g", REASONING_MODEL: "meta-llama/llama-4-scout-17b-16e-instruct" });
+    const fetchMock = vi.fn(async () => new Response(sse([chunk("ok"), "[DONE]"])));
+    vi.stubGlobal("fetch", fetchMock);
+    const { stream } = await streamChat(user("solve this", "data:image/jpeg;base64,AAAA"));
+    for await (const _ of stream) void _;
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");
+    expect(JSON.parse(init.body as string).model).toBe("meta-llama/llama-4-scout-17b-16e-instruct");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer g");
+    const body = JSON.parse(init.body as string);
+    expect(body.messages[1].content).toEqual([
+      { type: "text", text: "solve this" },
+      { type: "image_url", image_url: { url: "data:image/jpeg;base64,AAAA" } },
+    ]);
+  });
+  it("falls back to the second provider when the first fails", async () => {
+    Object.assign(process.env, { SARVAM_API_KEY: "k", REASONING_API_BASE: "https://r.example/v1", REASONING_API_KEY: "g", REASONING_MODEL: "m" });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("down", { status: 500 }))
+      .mockResolvedValueOnce(new Response(sse([chunk("from fallback"), "[DONE]"])));
+    vi.stubGlobal("fetch", fetchMock);
+    const { provider, stream } = await streamChat(user("What is a mole?"));
+    let text = "";
+    for await (const t of stream) text += t;
+    expect(provider.id).toBe("reasoning");
+    expect(text).toBe("from fallback");
+  });
+  it("throws a 503 LLMError when nothing is configured", async () => {
+    await expect(streamChat(user("hi"))).rejects.toMatchObject({ status: 503 });
+  });
+});

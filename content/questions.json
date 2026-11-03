@@ -1,0 +1,4272 @@
+{
+  "version": "2026-11-03",
+  "license": "Original content written for this project.",
+  "count": 185,
+  "questions": [
+    {
+      "id": "phy-q001",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-01",
+      "topic": "Dimensions of physical quantities and dimensional analysis",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Using $E = h\\nu$, find the dimensional formula of Planck's constant $h$.",
+      "options": [
+        {
+          "key": "A",
+          "text": "$[ML^2T^{-2}]$"
+        },
+        {
+          "key": "B",
+          "text": "$[ML^2T]$"
+        },
+        {
+          "key": "C",
+          "text": "$[ML^2T^{-1}]$"
+        },
+        {
+          "key": "D",
+          "text": "$[MLT^{-1}]$"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. $h = E/\\nu$.\n2. $[E] = [ML^2T^{-2}]$ and $[\\nu] = [T^{-1}]$.\n3. $[h] = [ML^2T^{-2}]/[T^{-1}] = [ML^2T^{-1}]$ (same as angular momentum)."
+    },
+    {
+      "id": "phy-q002",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-01",
+      "topic": "Errors in measurement",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "The acceleration due to gravity is found from $g = \\dfrac{4\\pi^2 L}{T^2}$. If $L$ is measured with a $1\\%$ error and $T$ with a $2\\%$ error, what is the maximum percentage error in $g$?",
+      "answer": 5,
+      "tolerance": 0.0,
+      "solution": "1. For $g \\propto L\\,T^{-2}$, relative errors add with powers as weights.\n2. $\\dfrac{\\Delta g}{g} = \\dfrac{\\Delta L}{L} + 2\\dfrac{\\Delta T}{T}$.\n3. $= 1\\% + 2(2\\%) = 5\\%$.",
+      "answerUnit": "%"
+    },
+    {
+      "id": "phy-q003",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-01",
+      "topic": "Least count, significant figures",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "A length $2.50\\ \\text{cm}$ is multiplied by a width $1.2\\ \\text{cm}$. The area expressed with correct significant figures is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$3\\ \\text{cm}^2$"
+        },
+        {
+          "key": "B",
+          "text": "$3.0\\ \\text{cm}^2$"
+        },
+        {
+          "key": "C",
+          "text": "$3.00\\ \\text{cm}^2$"
+        },
+        {
+          "key": "D",
+          "text": "$3.000\\ \\text{cm}^2$"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. $2.50 \\times 1.2 = 3.000$.\n2. In multiplication the result keeps the least number of significant figures among the factors: $1.2$ has 2.\n3. Area $= 3.0\\ \\text{cm}^2$."
+    },
+    {
+      "id": "phy-q004",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-02",
+      "topic": "Uniformly accelerated motion",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "A scooter starts from rest, accelerates uniformly at $2\\ \\text{m s}^{-2}$ for $5\\ \\text{s}$, then moves at constant velocity for another $10\\ \\text{s}$. Find the total distance covered (in m).",
+      "answer": 125,
+      "tolerance": 0.0,
+      "solution": "1. Phase 1: $s_1 = \\tfrac12 a t^2 = \\tfrac12(2)(5^2) = 25$ m; speed reached $v = at = 10\\ \\text{m s}^{-1}$.\n2. Phase 2: $s_2 = v t = 10 \\times 10 = 100$ m.\n3. Total $= 125$ m.",
+      "answerUnit": "m"
+    },
+    {
+      "id": "phy-q005",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-02",
+      "topic": "Projectile motion",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "A ball is projected at $20\\ \\text{m s}^{-1}$ at $30^\\circ$ above the horizontal. Taking $g = 10\\ \\text{m s}^{-2}$, find its maximum height (in m).",
+      "answer": 5,
+      "tolerance": 1e-06,
+      "solution": "1. $H = \\dfrac{u^2 \\sin^2\\theta}{2g}$.\n2. $\\sin 30^\\circ = \\tfrac12$, so $H = \\dfrac{400 \\times \\tfrac14}{20}$.\n3. $H = 5$ m.",
+      "answerUnit": "m"
+    },
+    {
+      "id": "phy-q006",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-02",
+      "topic": "Relative velocity",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Rain falls vertically at $6\\ \\text{m s}^{-1}$. A girl cycles east at $8\\ \\text{m s}^{-1}$. The speed of the rain relative to her is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$7\\ \\text{m s}^{-1}$"
+        },
+        {
+          "key": "B",
+          "text": "$14\\ \\text{m s}^{-1}$"
+        },
+        {
+          "key": "C",
+          "text": "$2\\ \\text{m s}^{-1}$"
+        },
+        {
+          "key": "D",
+          "text": "$10\\ \\text{m s}^{-1}$"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. $\\vec v_{r/g} = \\vec v_r - \\vec v_g$: components $8$ (west) and $6$ (down).\n2. $|\\vec v_{r/g}| = \\sqrt{8^2 + 6^2} = 10\\ \\text{m s}^{-1}$."
+    },
+    {
+      "id": "phy-q007",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-02",
+      "topic": "Uniformly accelerated motion",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A stone is thrown vertically upward at $15\\ \\text{m s}^{-1}$ from the top of a $20\\ \\text{m}$ tall building. After how many seconds does it hit the ground? ($g = 10\\ \\text{m s}^{-2}$)",
+      "answer": 4,
+      "tolerance": 0.0,
+      "solution": "1. Take upward positive, origin at the top: $-20 = 15t - 5t^2$.\n2. $5t^2 - 15t - 20 = 0 \\Rightarrow t^2 - 3t - 4 = 0 \\Rightarrow (t-4)(t+1) = 0$.\n3. Physical root: $t = 4$ s.",
+      "answerUnit": "s"
+    },
+    {
+      "id": "phy-q008",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-03",
+      "topic": "Newton's laws of motion",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Blocks of mass $2\\ \\text{kg}$ and $3\\ \\text{kg}$ touch each other on a frictionless floor. A horizontal force of $10\\ \\text{N}$ pushes the $2\\ \\text{kg}$ block. Find the contact force between the blocks (in N).",
+      "answer": 6,
+      "tolerance": 0.0,
+      "solution": "1. Common acceleration $a = \\dfrac{10}{2+3} = 2\\ \\text{m s}^{-2}$.\n2. The only horizontal force on the $3$ kg block is the contact force: $N = 3 \\times 2 = 6$ N.",
+      "answerUnit": "N"
+    },
+    {
+      "id": "phy-q009",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-03",
+      "topic": "Newton's laws of motion",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Masses $3\\ \\text{kg}$ and $5\\ \\text{kg}$ hang on either side of a light string over a smooth, massless pulley. Find the tension in the string (in N), with $g = 10\\ \\text{m s}^{-2}$.",
+      "answer": 37.5,
+      "tolerance": 0.0,
+      "solution": "1. $a = \\dfrac{(m_2 - m_1)g}{m_1 + m_2} = \\dfrac{2 \\times 10}{8} = 2.5\\ \\text{m s}^{-2}$.\n2. For the $3$ kg block moving up: $T - 30 = 3(2.5) \\Rightarrow T = 37.5$ N.\n3. Check: $T = \\dfrac{2m_1m_2 g}{m_1+m_2} = \\dfrac{2(15)(10)}{8} = 37.5$ N.",
+      "answerUnit": "N"
+    },
+    {
+      "id": "phy-q010",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-03",
+      "topic": "Static and kinetic friction, rolling friction",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A $5\\ \\text{kg}$ block is placed on a rough incline of angle $37^\\circ$ ($\\sin 37^\\circ = 0.6$, $\\cos 37^\\circ = 0.8$). The coefficient of friction is $0.5$ (take static = kinetic). Find its acceleration down the incline (in $\\text{m s}^{-2}$), $g = 10\\ \\text{m s}^{-2}$.",
+      "answer": 2,
+      "tolerance": 0.0,
+      "solution": "1. Component of weight along incline: $mg\\sin\\theta = 50(0.6) = 30$ N.\n2. Maximum friction: $\\mu mg\\cos\\theta = 0.5(50)(0.8) = 20$ N $< 30$ N, so the block slides.\n3. $a = \\dfrac{30 - 20}{5} = 2\\ \\text{m s}^{-2}$.",
+      "answerUnit": "m s^-2"
+    },
+    {
+      "id": "phy-q011",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-03",
+      "topic": "Dynamics of uniform circular motion, banked roads",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "A road of radius $90\\ \\text{m}$ is banked so that a car moving at $15\\ \\text{m s}^{-1}$ needs no friction. With $g = 10\\ \\text{m s}^{-2}$, the banking angle $\\theta$ satisfies",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\sin\\theta = 0.25$"
+        },
+        {
+          "key": "B",
+          "text": "$\\tan\\theta = 0.25$"
+        },
+        {
+          "key": "C",
+          "text": "$\\tan\\theta = 1.5$"
+        },
+        {
+          "key": "D",
+          "text": "$\\tan\\theta = 0.5$"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. Without friction, $N\\sin\\theta = mv^2/r$ and $N\\cos\\theta = mg$.\n2. Dividing: $\\tan\\theta = \\dfrac{v^2}{rg} = \\dfrac{225}{900} = 0.25$."
+    },
+    {
+      "id": "phy-q012",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-04",
+      "topic": "Potential energy of a spring",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "A spring of constant $200\\ \\text{N m}^{-1}$ is compressed by $10\\ \\text{cm}$ and released, pushing a $0.5\\ \\text{kg}$ block along a frictionless floor. Find the block's speed (in $\\text{m s}^{-1}$) after it leaves the spring.",
+      "answer": 2,
+      "tolerance": 1e-09,
+      "solution": "1. Energy conservation: $\\tfrac12 kx^2 = \\tfrac12 mv^2$.\n2. $v = x\\sqrt{k/m} = 0.1\\sqrt{200/0.5} = 0.1 \\times 20 = 2\\ \\text{m s}^{-1}$.",
+      "answerUnit": "m s^-1"
+    },
+    {
+      "id": "phy-q013",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-04",
+      "topic": "Elastic and inelastic collisions in one and two dimensions",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A $2\\ \\text{kg}$ trolley moving at $6\\ \\text{m s}^{-1}$ collides with and sticks to a $4\\ \\text{kg}$ trolley at rest. How much kinetic energy (in J) is lost?",
+      "answer": 24,
+      "tolerance": 0.0,
+      "solution": "1. Momentum: $2(6) = 6v \\Rightarrow v = 2\\ \\text{m s}^{-1}$.\n2. $K_i = \\tfrac12(2)(36) = 36$ J; $K_f = \\tfrac12(6)(4) = 12$ J.\n3. Loss $= 24$ J.",
+      "answerUnit": "J"
+    },
+    {
+      "id": "phy-q014",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-04",
+      "topic": "Power",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "A motor lifts $600\\ \\text{kg}$ of water to a tank $10\\ \\text{m}$ high in $1$ minute. Neglecting losses, find its power output (in W). ($g = 10\\ \\text{m s}^{-2}$)",
+      "answer": 1000,
+      "tolerance": 0.0,
+      "solution": "1. Work $= mgh = 600 \\times 10 \\times 10 = 6.0\\times10^4$ J.\n2. $P = W/t = 6.0\\times10^4/60 = 1000$ W.",
+      "answerUnit": "W"
+    },
+    {
+      "id": "phy-q015",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-05",
+      "topic": "Moment of inertia, radius of gyration",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "The moment of inertia of a thin uniform rod of mass $M$ and length $L$ about an axis through one end, perpendicular to the rod, is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\dfrac{ML^2}{12}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\dfrac{ML^2}{2}$"
+        },
+        {
+          "key": "C",
+          "text": "$ML^2$"
+        },
+        {
+          "key": "D",
+          "text": "$\\dfrac{ML^2}{3}$"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. About the centre: $I_c = \\dfrac{ML^2}{12}$.\n2. Parallel axes theorem with $d = L/2$: $I = \\dfrac{ML^2}{12} + M\\dfrac{L^2}{4} = \\dfrac{ML^2}{3}$."
+    },
+    {
+      "id": "phy-q016",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-05",
+      "topic": "Equilibrium of rigid bodies, rotational dynamics, rolling",
+      "difficulty": 3,
+      "type": "numerical",
+      "question": "A solid sphere rolls without slipping from rest down an incline through a vertical height of $1.4\\ \\text{m}$. Find its speed at the bottom (in $\\text{m s}^{-1}$, to two decimals). ($g = 10\\ \\text{m s}^{-2}$)",
+      "answer": 4.47,
+      "tolerance": 0.01,
+      "solution": "1. $mgh = \\tfrac12 mv^2 + \\tfrac12 I\\omega^2$ with $I = \\tfrac25 mR^2$, $\\omega = v/R$.\n2. $mgh = \\tfrac12 mv^2(1 + \\tfrac25) = \\tfrac{7}{10}mv^2$.\n3. $v = \\sqrt{\\tfrac{10gh}{7}} = \\sqrt{20} \\approx 4.47\\ \\text{m s}^{-1}$.",
+      "answerUnit": "m s^-1"
+    },
+    {
+      "id": "phy-q017",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-05",
+      "topic": "Conservation of angular momentum",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "A skater spinning at $2\\ \\text{rad s}^{-1}$ pulls in her arms, reducing her moment of inertia from $4\\ \\text{kg m}^2$ to $1\\ \\text{kg m}^2$. Find her new angular speed (in $\\text{rad s}^{-1}$).",
+      "answer": 8,
+      "tolerance": 0.0,
+      "solution": "1. No external torque, so $I_1\\omega_1 = I_2\\omega_2$.\n2. $\\omega_2 = \\dfrac{4 \\times 2}{1} = 8\\ \\text{rad s}^{-1}$.",
+      "answerUnit": "rad s^-1"
+    },
+    {
+      "id": "phy-q018",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-06",
+      "topic": "Variation of g with height and depth",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "At a height $h = R/2$ above Earth's surface ($R$ = Earth's radius), the acceleration due to gravity is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\dfrac{4g}{9}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\dfrac{g}{2}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\dfrac{g}{4}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\dfrac{2g}{3}$"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. $g_h = g\\left(\\dfrac{R}{R+h}\\right)^2$ (exact form; the approximation $1 - 2h/R$ fails for large $h$).\n2. $g_h = g\\left(\\dfrac{R}{3R/2}\\right)^2 = \\dfrac{4g}{9}$."
+    },
+    {
+      "id": "phy-q019",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-06",
+      "topic": "Escape velocity, orbital velocity, satellites",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "A planet has the same average density as Earth but twice its radius. Its escape velocity compared with Earth's is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$2$ times"
+        },
+        {
+          "key": "B",
+          "text": "$\\sqrt{2}$ times"
+        },
+        {
+          "key": "C",
+          "text": "$4$ times"
+        },
+        {
+          "key": "D",
+          "text": "the same"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. $v_e = \\sqrt{\\dfrac{2GM}{R}}$ and $M = \\tfrac43\\pi R^3\\rho$.\n2. So $v_e = R\\sqrt{\\tfrac83\\pi G\\rho} \\propto R$ at fixed $\\rho$.\n3. Doubling $R$ doubles $v_e$."
+    },
+    {
+      "id": "phy-q020",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-07",
+      "topic": "Bernoulli's principle and applications",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Water flows through a horizontal pipe whose cross-section narrows from $4\\ \\text{cm}^2$ to $1\\ \\text{cm}^2$. The speed in the wide part is $2\\ \\text{m s}^{-1}$. Find the pressure difference between the wide and narrow parts (in kPa). (Density of water $= 1000\\ \\text{kg m}^{-3}$)",
+      "answer": 30,
+      "tolerance": 0.0,
+      "solution": "1. Continuity: $A_1v_1 = A_2v_2 \\Rightarrow v_2 = \\dfrac{4 \\times 2}{1} = 8\\ \\text{m s}^{-1}$.\n2. Bernoulli (horizontal): $P_1 - P_2 = \\tfrac12\\rho(v_2^2 - v_1^2) = 500(64 - 4)$.\n3. $= 30000$ Pa $= 30$ kPa.",
+      "answerUnit": "kPa"
+    },
+    {
+      "id": "phy-q021",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-07",
+      "topic": "Viscosity, Stokes' law, terminal velocity, streamline and turbulent flow",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "If the radius of a small rain drop falling through air doubles, its terminal velocity becomes",
+      "options": [
+        {
+          "key": "A",
+          "text": "double"
+        },
+        {
+          "key": "B",
+          "text": "eight times"
+        },
+        {
+          "key": "C",
+          "text": "four times"
+        },
+        {
+          "key": "D",
+          "text": "half"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. At terminal velocity, weight minus buoyancy equals Stokes drag: $\\tfrac43\\pi r^3(\\rho - \\sigma)g = 6\\pi\\eta r v_t$.\n2. $v_t = \\dfrac{2r^2(\\rho-\\sigma)g}{9\\eta} \\propto r^2$.\n3. Doubling $r$ multiplies $v_t$ by $4$."
+    },
+    {
+      "id": "phy-q022",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-07",
+      "topic": "Heat, temperature, thermal expansion, specific heat, calorimetry, latent heat",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "$100\\ \\text{g}$ of water at $80^\\circ\\text{C}$ is mixed with $200\\ \\text{g}$ of water at $20^\\circ\\text{C}$. Ignoring heat losses, find the final temperature (in $^\\circ$C).",
+      "answer": 40,
+      "tolerance": 0.0,
+      "solution": "1. Heat lost by hot water = heat gained by cold water: $100\\,c\\,(80 - T) = 200\\,c\\,(T - 20)$.\n2. $8000 - 100T = 200T - 4000 \\Rightarrow 300T = 12000$.\n3. $T = 40^\\circ\\text{C}$.",
+      "answerUnit": "degC"
+    },
+    {
+      "id": "phy-q023",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-08",
+      "topic": "First law of thermodynamics",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Two moles of a monatomic ideal gas are heated at constant pressure so that the temperature rises by $10\\ \\text{K}$. Find the heat supplied (in J). Take $R = 8.314\\ \\text{J mol}^{-1}\\text{K}^{-1}$.",
+      "answer": 415.7,
+      "tolerance": 0.1,
+      "solution": "1. For a monatomic gas $C_v = \\tfrac32R$, so $C_p = \\tfrac52R$.\n2. $Q = nC_p\\Delta T = 2 \\times \\tfrac52 \\times 8.314 \\times 10$.\n3. $Q = 415.7$ J.",
+      "answerUnit": "J"
+    },
+    {
+      "id": "phy-q024",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-08",
+      "topic": "Second law of thermodynamics, reversible and irreversible processes",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "A Carnot engine works between $500\\ \\text{K}$ and $300\\ \\text{K}$. What is its efficiency (in %)?",
+      "answer": 40,
+      "tolerance": 1e-09,
+      "solution": "1. $\\eta = 1 - \\dfrac{T_2}{T_1}$.\n2. $\\eta = 1 - \\dfrac{300}{500} = 0.4 = 40\\%$.",
+      "answerUnit": "%"
+    },
+    {
+      "id": "phy-q025",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-09",
+      "topic": "Kinetic interpretation of temperature, rms speed",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "At the same temperature, the ratio $v_{\\text{rms}}(\\text{O}_2) : v_{\\text{rms}}(\\text{H}_2)$ is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$1:16$"
+        },
+        {
+          "key": "B",
+          "text": "$4:1$"
+        },
+        {
+          "key": "C",
+          "text": "$1:\\sqrt{2}$"
+        },
+        {
+          "key": "D",
+          "text": "$1:4$"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. $v_{\\text{rms}} = \\sqrt{\\dfrac{3RT}{M}} \\propto \\dfrac{1}{\\sqrt M}$.\n2. Ratio $= \\sqrt{\\dfrac{M_{H_2}}{M_{O_2}}} = \\sqrt{\\dfrac{2}{32}} = \\dfrac14$."
+    },
+    {
+      "id": "phy-q026",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-10",
+      "topic": "Spring-mass oscillations, energy in SHM",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "A $1\\ \\text{kg}$ mass attached to a spring of constant $100\\ \\text{N m}^{-1}$ oscillates on a smooth floor. Find its period (in s, to two decimals).",
+      "answer": 0.63,
+      "tolerance": 0.01,
+      "solution": "1. $T = 2\\pi\\sqrt{m/k}$.\n2. $T = 2\\pi\\sqrt{1/100} = 2\\pi(0.1) = 0.628 \\approx 0.63$ s.",
+      "answerUnit": "s"
+    },
+    {
+      "id": "phy-q027",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-10",
+      "topic": "Superposition, reflection, standing waves in strings and organ pipes, fundamental mode and harmonics, beats",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A pipe of length $85\\ \\text{cm}$ is closed at one end. Speed of sound is $340\\ \\text{m s}^{-1}$. Find its fundamental frequency (in Hz).",
+      "answer": 100,
+      "tolerance": 1e-09,
+      "solution": "1. A closed pipe's fundamental has a node at the closed end and an antinode at the open end: $L = \\lambda/4$.\n2. $f_1 = \\dfrac{v}{4L} = \\dfrac{340}{4 \\times 0.85} = 100$ Hz.",
+      "answerUnit": "Hz"
+    },
+    {
+      "id": "phy-q028",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-10",
+      "topic": "Superposition, reflection, standing waves in strings and organ pipes, fundamental mode and harmonics, beats",
+      "difficulty": 3,
+      "type": "mcq",
+      "question": "Tuning fork A ($256\\ \\text{Hz}$) gives $4$ beats per second with fork B. When B is loaded with a little wax, the beat frequency becomes $6$ per second. The original frequency of B is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$252\\ \\text{Hz}$"
+        },
+        {
+          "key": "B",
+          "text": "$262\\ \\text{Hz}$"
+        },
+        {
+          "key": "C",
+          "text": "$250\\ \\text{Hz}$"
+        },
+        {
+          "key": "D",
+          "text": "$260\\ \\text{Hz}$"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. Possible values of $f_B$: $256 \\pm 4 = 260$ or $252$ Hz.\n2. Wax lowers $f_B$. If $f_B = 260$, lowering it would reduce beats (toward $256$). If $f_B = 252$, lowering it increases the difference, so beats rise to $6$.\n3. Hence $f_B = 252$ Hz."
+    },
+    {
+      "id": "phy-q029",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-11",
+      "topic": "Electric charges, conservation of charge, Coulomb's law",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Point charges $1\\ \\mu\\text{C}$ and $4\\ \\mu\\text{C}$ are $30\\ \\text{cm}$ apart in air. Find the force between them (in N). Use $\\dfrac{1}{4\\pi\\varepsilon_0} = 9\\times10^9\\ \\text{N m}^2\\text{C}^{-2}$.",
+      "answer": 0.4,
+      "tolerance": 1e-09,
+      "solution": "1. $F = k\\dfrac{q_1q_2}{r^2} = 9\\times10^9 \\times \\dfrac{(1\\times10^{-6})(4\\times10^{-6})}{(0.3)^2}$.\n2. $= \\dfrac{3.6\\times10^{-2}}{0.09} = 0.4$ N (repulsive).",
+      "answerUnit": "N"
+    },
+    {
+      "id": "phy-q030",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-11",
+      "topic": "Capacitors, series and parallel combination, parallel plate capacitor with and without dielectric, energy stored",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Capacitors of $2\\ \\mu\\text{F}$ and $3\\ \\mu\\text{F}$ are joined in series across a $10\\ \\text{V}$ battery. Find the charge on each (in $\\mu$C).",
+      "answer": 12,
+      "tolerance": 1e-09,
+      "solution": "1. Series: $C_{eq} = \\dfrac{2 \\times 3}{2 + 3} = 1.2\\ \\mu\\text{F}$.\n2. Series capacitors carry the same charge: $Q = C_{eq}V = 1.2 \\times 10 = 12\\ \\mu\\text{C}$.",
+      "answerUnit": "uC"
+    },
+    {
+      "id": "phy-q031",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-11",
+      "topic": "Electric flux, Gauss's law and applications (wire, plane sheet, spherical shell)",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "A point charge $q$ sits at the centre of a cube. The electric flux through any one face is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\dfrac{q}{8\\varepsilon_0}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\dfrac{q}{\\varepsilon_0}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\dfrac{q}{4\\varepsilon_0}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\dfrac{q}{6\\varepsilon_0}$"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. Gauss's law: total flux through the closed cube $= q/\\varepsilon_0$.\n2. By symmetry the six faces share it equally: $\\dfrac{q}{6\\varepsilon_0}$ per face."
+    },
+    {
+      "id": "phy-q032",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-12",
+      "topic": "Internal resistance, emf of a cell, combination of cells",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "A cell of emf $12\\ \\text{V}$ and internal resistance $1\\ \\Omega$ is connected to a $5\\ \\Omega$ resistor. Find the terminal voltage (in V).",
+      "answer": 10,
+      "tolerance": 0.0,
+      "solution": "1. $I = \\dfrac{E}{R + r} = \\dfrac{12}{6} = 2$ A.\n2. $V = E - Ir = 12 - 2 = 10$ V (equivalently $IR = 2 \\times 5$).",
+      "answerUnit": "V"
+    },
+    {
+      "id": "phy-q033",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-12",
+      "topic": "Series and parallel combinations of resistors, temperature dependence of resistance",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "A $6\\ \\Omega$ and a $3\\ \\Omega$ resistor are in parallel, and this combination is in series with a $4\\ \\Omega$ resistor. Find the equivalent resistance (in $\\Omega$).",
+      "answer": 6,
+      "tolerance": 0.0,
+      "solution": "1. Parallel: $\\dfrac{6 \\times 3}{6 + 3} = 2\\ \\Omega$.\n2. Series with $4\\ \\Omega$: $2 + 4 = 6\\ \\Omega$.",
+      "answerUnit": "ohm"
+    },
+    {
+      "id": "phy-q034",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-13",
+      "topic": "Biot-Savart law, field on axis of a circular loop",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A circular loop of radius $10\\ \\text{cm}$ carries $5\\ \\text{A}$. Find the magnetic field at its centre (in $\\mu$T, to one decimal). $\\mu_0 = 4\\pi\\times10^{-7}\\ \\text{T m A}^{-1}$.",
+      "answer": 31.4,
+      "tolerance": 0.05,
+      "solution": "1. $B = \\dfrac{\\mu_0 I}{2R}$.\n2. $B = \\dfrac{4\\pi\\times10^{-7} \\times 5}{0.2} = \\pi\\times10^{-5}\\ \\text{T}$.\n3. $\\approx 3.14\\times10^{-5}$ T $= 31.4\\ \\mu$T.",
+      "answerUnit": "uT"
+    },
+    {
+      "id": "phy-q035",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-13",
+      "topic": "Force on a moving charge in uniform magnetic and electric fields",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "A proton and an alpha particle enter the same uniform magnetic field perpendicular to it with equal speeds. The ratio $r_\\alpha : r_p$ of their circular path radii is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$2:1$"
+        },
+        {
+          "key": "B",
+          "text": "$1:1$"
+        },
+        {
+          "key": "C",
+          "text": "$1:2$"
+        },
+        {
+          "key": "D",
+          "text": "$4:1$"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. $r = \\dfrac{mv}{qB}$, so at equal $v$ and $B$, $r \\propto m/q$.\n2. Alpha: $m = 4m_p$, $q = 2e$, so $m/q = 2(m_p/e)$.\n3. $r_\\alpha : r_p = 2:1$."
+    },
+    {
+      "id": "phy-q036",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-14",
+      "topic": "Faraday's law, induced emf and current, Lenz's law",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "A $0.5\\ \\text{m}$ rod moves at $4\\ \\text{m s}^{-1}$ perpendicular to its length and to a uniform field $B = 0.2\\ \\text{T}$. Find the emf between its ends (in V).",
+      "answer": 0.4,
+      "tolerance": 1e-09,
+      "solution": "1. Motional emf: $\\varepsilon = Bvl$.\n2. $\\varepsilon = 0.2 \\times 4 \\times 0.5 = 0.4$ V.",
+      "answerUnit": "V"
+    },
+    {
+      "id": "phy-q037",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-14",
+      "topic": "LCR series circuit, resonance, power in AC circuits, wattless current",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Find the resonant frequency (in Hz, nearest whole number) of a series LCR circuit with $L = 0.1\\ \\text{H}$ and $C = 10\\ \\mu\\text{F}$.",
+      "answer": 159,
+      "tolerance": 0.5,
+      "solution": "1. $f_0 = \\dfrac{1}{2\\pi\\sqrt{LC}}$.\n2. $LC = 0.1 \\times 10\\times10^{-6} = 10^{-6}$, so $\\sqrt{LC} = 10^{-3}$ s.\n3. $f_0 = \\dfrac{1000}{2\\pi} \\approx 159$ Hz.",
+      "answerUnit": "Hz"
+    },
+    {
+      "id": "phy-q038",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-14",
+      "topic": "AC generator and transformer",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "An ideal transformer steps $220\\ \\text{V}$ down to $11\\ \\text{V}$. Its primary has $2000$ turns. How many turns does the secondary have?",
+      "answer": 100,
+      "tolerance": 1e-09,
+      "solution": "1. $\\dfrac{V_s}{V_p} = \\dfrac{N_s}{N_p}$.\n2. $N_s = 2000 \\times \\dfrac{11}{220} = 100$."
+    },
+    {
+      "id": "phy-q039",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-15",
+      "topic": "Electromagnetic spectrum and uses",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Which sequence lists electromagnetic waves in order of increasing wavelength?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Radio, microwave, visible, X-ray"
+        },
+        {
+          "key": "B",
+          "text": "Infrared, visible, ultraviolet, gamma"
+        },
+        {
+          "key": "C",
+          "text": "X-ray, gamma, visible, radio"
+        },
+        {
+          "key": "D",
+          "text": "Gamma, X-ray, ultraviolet, infrared"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. The spectrum from short to long wavelength is: gamma, X-ray, UV, visible, IR, microwave, radio.\n2. Only the sequence starting with gamma follows this order."
+    },
+    {
+      "id": "phy-q040",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-16",
+      "topic": "Refraction at plane and spherical surfaces, thin lens formula, lens maker's formula",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "An object is placed $30\\ \\text{cm}$ in front of a convex lens of focal length $20\\ \\text{cm}$. Find the image distance (in cm) from the lens.",
+      "answer": 60,
+      "tolerance": 1e-09,
+      "solution": "1. Lens formula (sign convention: $u = -30$, $f = +20$): $\\dfrac1v - \\dfrac1u = \\dfrac1f$.\n2. $\\dfrac1v = \\dfrac1{20} - \\dfrac1{30} = \\dfrac{1}{60}$.\n3. $v = +60$ cm: real, inverted image on the other side.",
+      "answerUnit": "cm"
+    },
+    {
+      "id": "phy-q041",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-16",
+      "topic": "Total internal reflection and applications",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "The critical angle for light going from a medium of refractive index $\\sqrt2$ into air is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$60^\\circ$"
+        },
+        {
+          "key": "B",
+          "text": "$90^\\circ$"
+        },
+        {
+          "key": "C",
+          "text": "$45^\\circ$"
+        },
+        {
+          "key": "D",
+          "text": "$30^\\circ$"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. $\\sin C = \\dfrac{1}{n} = \\dfrac{1}{\\sqrt2}$.\n2. $C = 45^\\circ$."
+    },
+    {
+      "id": "phy-q042",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-16",
+      "topic": "Interference, Young's double-slit experiment, fringe width, coherent sources",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "In Young's double-slit experiment, slit separation $= 1\\ \\text{mm}$, screen distance $= 1\\ \\text{m}$, wavelength $= 600\\ \\text{nm}$. Find the fringe width (in mm).",
+      "answer": 0.6,
+      "tolerance": 1e-09,
+      "solution": "1. $\\beta = \\dfrac{\\lambda D}{d}$.\n2. $\\beta = \\dfrac{600\\times10^{-9} \\times 1}{10^{-3}} = 6\\times10^{-4}$ m $= 0.6$ mm.",
+      "answerUnit": "mm"
+    },
+    {
+      "id": "phy-q043",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-17",
+      "topic": "Einstein's photoelectric equation, particle nature of light",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Light of wavelength $310\\ \\text{nm}$ falls on a metal with work function $2.0\\ \\text{eV}$. Find the stopping potential (in V). Use $hc = 1240\\ \\text{eV nm}$.",
+      "answer": 2,
+      "tolerance": 1e-09,
+      "solution": "1. Photon energy $E = \\dfrac{1240}{310} = 4.0$ eV.\n2. $K_{max} = E - \\phi = 4.0 - 2.0 = 2.0$ eV.\n3. $eV_0 = K_{max} \\Rightarrow V_0 = 2.0$ V.",
+      "answerUnit": "V"
+    },
+    {
+      "id": "phy-q044",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-17",
+      "topic": "Matter waves, de Broglie relation",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "An electron is accelerated from rest through $100\\ \\text{V}$. Find its de Broglie wavelength (in nm, to three decimals). Use $\\lambda = \\dfrac{1.227}{\\sqrt V}$ nm.",
+      "answer": 0.123,
+      "tolerance": 0.001,
+      "solution": "1. $\\lambda = \\dfrac{h}{\\sqrt{2meV}}$, which for electrons simplifies to $\\dfrac{1.227}{\\sqrt V}$ nm.\n2. $\\lambda = \\dfrac{1.227}{10} = 0.1227 \\approx 0.123$ nm.",
+      "answerUnit": "nm"
+    },
+    {
+      "id": "phy-q045",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-18",
+      "topic": "Bohr model, energy levels, hydrogen spectrum",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Using Bohr's model, find the energy (in eV, to two decimals) of the electron in the $n = 3$ level of hydrogen.",
+      "answer": -1.51,
+      "tolerance": 0.005,
+      "solution": "1. $E_n = -\\dfrac{13.6}{n^2}$ eV.\n2. $E_3 = -\\dfrac{13.6}{9} = -1.51$ eV.",
+      "answerUnit": "eV"
+    },
+    {
+      "id": "phy-q046",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-18",
+      "topic": "Composition and size of nucleus, atomic masses",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A radioactive sample has a half-life of $5$ days. What percentage of it remains undecayed after $20$ days?",
+      "answer": 6.25,
+      "tolerance": 1e-09,
+      "solution": "1. Number of half-lives $= 20/5 = 4$.\n2. Fraction left $= (1/2)^4 = 1/16$.\n3. $= 6.25\\%$.",
+      "answerUnit": "%"
+    },
+    {
+      "id": "phy-q047",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-19",
+      "topic": "Logic gates (OR, AND, NOT, NAND, NOR)",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "The output of a NAND gate is fed into a NOT gate. The combination behaves as",
+      "options": [
+        {
+          "key": "A",
+          "text": "XOR"
+        },
+        {
+          "key": "B",
+          "text": "NOR"
+        },
+        {
+          "key": "C",
+          "text": "AND"
+        },
+        {
+          "key": "D",
+          "text": "OR"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. NAND gives $\\overline{A\\cdot B}$.\n2. NOT inverts it: $\\overline{\\overline{A\\cdot B}} = A\\cdot B$, which is AND."
+    },
+    {
+      "id": "phy-q048",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "physics",
+      "unitId": "phy-20",
+      "topic": "Vernier callipers and screw gauge",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "In a vernier calliper, $10$ vernier divisions coincide with $9$ main-scale divisions, and one main-scale division is $1\\ \\text{mm}$. Find the least count (in mm).",
+      "answer": 0.1,
+      "tolerance": 1e-09,
+      "solution": "1. $1\\ \\text{VSD} = \\tfrac{9}{10}\\ \\text{MSD} = 0.9$ mm.\n2. Least count $= 1\\ \\text{MSD} - 1\\ \\text{VSD} = 1 - 0.9 = 0.1$ mm.",
+      "answerUnit": "mm"
+    },
+    {
+      "id": "che-q001",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-01",
+      "topic": "Atomic and molecular masses, mole concept, molar mass",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "How many molecules are present in $4.4\\ \\text{g}$ of $\\text{CO}_2$? ($M = 44\\ \\text{g mol}^{-1}$, $N_A = 6.022\\times10^{23}$)",
+      "options": [
+        {
+          "key": "A",
+          "text": "$6.022\\times10^{23}$"
+        },
+        {
+          "key": "B",
+          "text": "$6.022\\times10^{22}$"
+        },
+        {
+          "key": "C",
+          "text": "$1.2044\\times10^{23}$"
+        },
+        {
+          "key": "D",
+          "text": "$3.011\\times10^{22}$"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. Moles $= 4.4/44 = 0.1$ mol.\n2. Molecules $= 0.1 \\times 6.022\\times10^{23} = 6.022\\times10^{22}$."
+    },
+    {
+      "id": "che-q002",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-01",
+      "topic": "Percentage composition, empirical and molecular formulae",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "A compound contains $40.0\\%$ C, $6.67\\%$ H and $53.33\\%$ O by mass. Its empirical formula is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\text{C}_2\\text{H}_4\\text{O}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\text{CHO}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\text{CH}_2\\text{O}_2$"
+        },
+        {
+          "key": "D",
+          "text": "$\\text{CH}_2\\text{O}$"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. Take $100$ g: C $= 40/12 = 3.33$ mol, H $= 6.67/1 = 6.67$ mol, O $= 53.33/16 = 3.33$ mol.\n2. Divide by $3.33$: C : H : O $= 1 : 2 : 1$.\n3. Empirical formula $\\text{CH}_2\\text{O}$."
+    },
+    {
+      "id": "che-q003",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-01",
+      "topic": "Chemical equations and stoichiometry",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "What mass of CaO (in g) is formed when $50\\ \\text{g}$ of $\\text{CaCO}_3$ decomposes completely? ($\\text{Ca} = 40$, $\\text{C} = 12$, $\\text{O} = 16$)",
+      "answer": 28,
+      "tolerance": 0.0,
+      "solution": "1. $\\text{CaCO}_3 \\rightarrow \\text{CaO} + \\text{CO}_2$; $M(\\text{CaCO}_3) = 100$, $M(\\text{CaO}) = 56$.\n2. Moles of $\\text{CaCO}_3 = 50/100 = 0.5$.\n3. Mass of CaO $= 0.5 \\times 56 = 28$ g.",
+      "answerUnit": "g"
+    },
+    {
+      "id": "che-q004",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-01",
+      "topic": "Chemical equations and stoichiometry",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "$4\\ \\text{g}$ of $\\text{H}_2$ reacts with $16\\ \\text{g}$ of $\\text{O}_2$. What mass of water (in g) is formed?",
+      "answer": 18,
+      "tolerance": 0.0,
+      "solution": "1. $2\\text{H}_2 + \\text{O}_2 \\rightarrow 2\\text{H}_2\\text{O}$.\n2. $n(\\text{H}_2) = 2$ mol, $n(\\text{O}_2) = 0.5$ mol. $\\text{H}_2$ needs only $1$ mol $\\text{O}_2$, so $\\text{O}_2$ is limiting.\n3. $0.5$ mol $\\text{O}_2$ gives $1$ mol $\\text{H}_2\\text{O} = 18$ g.",
+      "answerUnit": "g"
+    },
+    {
+      "id": "che-q005",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-02",
+      "topic": "Quantum mechanical model, quantum numbers, shapes of s, p, d orbitals",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "What is the maximum number of electrons in an atom that can have $n = 3$ and $l = 1$?",
+      "answer": 6,
+      "tolerance": 0.0,
+      "solution": "1. $l = 1$ is a $p$ subshell (here $3p$).\n2. $m_l = -1, 0, +1$: three orbitals.\n3. Each orbital holds $2$ electrons: $3 \\times 2 = 6$."
+    },
+    {
+      "id": "che-q006",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-02",
+      "topic": "Spectrum of hydrogen atom, Bohr model",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Calculate the wavelength (in nm, nearest whole number) of the photon emitted when a hydrogen electron falls from $n = 3$ to $n = 2$. $R_H = 1.097\\times10^7\\ \\text{m}^{-1}$.",
+      "answer": 656,
+      "tolerance": 1,
+      "solution": "1. $\\dfrac1\\lambda = R_H\\left(\\dfrac{1}{2^2} - \\dfrac{1}{3^2}\\right) = R_H\\cdot\\dfrac{5}{36}$.\n2. $\\dfrac1\\lambda = 1.097\\times10^7 \\times 0.1389 = 1.524\\times10^6\\ \\text{m}^{-1}$.\n3. $\\lambda = 6.56\\times10^{-7}$ m $\\approx 656$ nm (red H-alpha line, Balmer series).",
+      "answerUnit": "nm"
+    },
+    {
+      "id": "che-q007",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-02",
+      "topic": "Aufbau principle, Pauli exclusion principle, Hund's rule, electronic configuration",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "The ground-state electronic configuration of chromium ($Z = 24$) is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$[\\text{Ar}]\\,3d^6$"
+        },
+        {
+          "key": "B",
+          "text": "$[\\text{Ar}]\\,3d^5 4s^1$"
+        },
+        {
+          "key": "C",
+          "text": "$[\\text{Ar}]\\,3d^3 4s^2 4p^1$"
+        },
+        {
+          "key": "D",
+          "text": "$[\\text{Ar}]\\,3d^4 4s^2$"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. Aufbau order alone predicts $3d^4 4s^2$.\n2. A half-filled $3d^5$ set has extra exchange-energy stabilisation, so one $4s$ electron moves to $3d$.\n3. Observed: $[\\text{Ar}]\\,3d^5 4s^1$."
+    },
+    {
+      "id": "che-q008",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-03",
+      "topic": "VSEPR theory and shapes of molecules",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "The shape of $\\text{SF}_4$ according to VSEPR theory is",
+      "options": [
+        {
+          "key": "A",
+          "text": "see-saw"
+        },
+        {
+          "key": "B",
+          "text": "trigonal pyramidal"
+        },
+        {
+          "key": "C",
+          "text": "tetrahedral"
+        },
+        {
+          "key": "D",
+          "text": "square planar"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. S has $6$ valence electrons; $4$ form bonds with F, leaving $1$ lone pair.\n2. $5$ electron domains: trigonal bipyramidal arrangement ($sp^3d$).\n3. The lone pair takes an equatorial site, giving a see-saw shape."
+    },
+    {
+      "id": "che-q009",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-03",
+      "topic": "Molecular orbital theory, bond order, magnetic behaviour",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Which species has the highest bond order?",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\text{O}_2$"
+        },
+        {
+          "key": "B",
+          "text": "$\\text{O}_2^{-}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\text{O}_2^{+}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\text{O}_2^{2-}$"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. Bond order $= \\tfrac12(N_b - N_a)$. $\\text{O}_2$ has $10$ bonding and $6$ antibonding valence electrons: BO $= 2$.\n2. Removing an antibonding $\\pi^*$ electron: $\\text{O}_2^+$ has BO $= 2.5$.\n3. $\\text{O}_2^- = 1.5$, $\\text{O}_2^{2-} = 1$. Highest: $\\text{O}_2^+$."
+    },
+    {
+      "id": "che-q010",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-03",
+      "topic": "Covalent bond, electronegativity, Fajans' rule, dipole moment",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Which molecule has zero net dipole moment?",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\text{NH}_3$"
+        },
+        {
+          "key": "B",
+          "text": "$\\text{H}_2\\text{O}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\text{CO}_2$"
+        },
+        {
+          "key": "D",
+          "text": "$\\text{CHCl}_3$"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. $\\text{CO}_2$ is linear (O=C=O); the two equal C=O bond dipoles point in opposite directions and cancel.\n2. $\\text{H}_2\\text{O}$ (bent), $\\text{NH}_3$ (pyramidal) and $\\text{CHCl}_3$ (unsymmetrical tetrahedral) all have net dipoles."
+    },
+    {
+      "id": "che-q011",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-04",
+      "topic": "Hess's law, enthalpies of bond dissociation, combustion, formation, atomisation, sublimation, phase transition, hydration, ionisation and solution",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Given: $\\text{C(s)} + \\text{O}_2\\text{(g)} \\rightarrow \\text{CO}_2\\text{(g)}$, $\\Delta H = -393.5\\ \\text{kJ mol}^{-1}$ and $\\text{CO(g)} + \\tfrac12\\text{O}_2\\text{(g)} \\rightarrow \\text{CO}_2\\text{(g)}$, $\\Delta H = -283.0\\ \\text{kJ mol}^{-1}$. Find $\\Delta_f H$ of CO(g) (in kJ mol$^{-1}$).",
+      "answer": -110.5,
+      "tolerance": 1e-09,
+      "solution": "1. Target: $\\text{C} + \\tfrac12\\text{O}_2 \\rightarrow \\text{CO}$.\n2. Hess's law: (first equation) minus (second equation).\n3. $\\Delta_f H = -393.5 - (-283.0) = -110.5\\ \\text{kJ mol}^{-1}$.",
+      "answerUnit": "kJ mol^-1"
+    },
+    {
+      "id": "che-q012",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-04",
+      "topic": "Second law, spontaneity, entropy, Gibbs energy",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "For a reaction $\\Delta H = +30\\ \\text{kJ mol}^{-1}$ and $\\Delta S = +100\\ \\text{J K}^{-1}\\text{mol}^{-1}$ (both assumed constant). Above what temperature (in K) is it spontaneous?",
+      "answer": 300,
+      "tolerance": 0.0,
+      "solution": "1. Spontaneous when $\\Delta G = \\Delta H - T\\Delta S < 0$.\n2. Threshold: $T = \\dfrac{\\Delta H}{\\Delta S} = \\dfrac{30000}{100} = 300$ K.\n3. It is spontaneous above $300$ K.",
+      "answerUnit": "K"
+    },
+    {
+      "id": "che-q013",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-04",
+      "topic": "Gibbs energy change and equilibrium constant",
+      "difficulty": 3,
+      "type": "numerical",
+      "question": "At $298\\ \\text{K}$, $\\Delta G^\\circ = -5.71\\ \\text{kJ mol}^{-1}$ for a reaction. Estimate its equilibrium constant $K$ (nearest whole number). $R = 8.314\\ \\text{J mol}^{-1}\\text{K}^{-1}$.",
+      "answer": 10,
+      "tolerance": 0.3,
+      "solution": "1. $\\Delta G^\\circ = -RT\\ln K \\Rightarrow \\ln K = \\dfrac{5710}{8.314 \\times 298}$.\n2. $\\ln K = 2.305$, so $\\log K = 1.001$.\n3. $K \\approx 10$."
+    },
+    {
+      "id": "che-q014",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-05",
+      "topic": "Methods of expressing concentration",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "$10\\ \\text{g}$ of NaOH ($M = 40$) is dissolved in $500\\ \\text{g}$ of water. Find the molality (in mol kg$^{-1}$).",
+      "answer": 0.5,
+      "tolerance": 1e-09,
+      "solution": "1. Moles of NaOH $= 10/40 = 0.25$.\n2. Molality $= \\dfrac{0.25}{0.500\\ \\text{kg}} = 0.5\\ \\text{mol kg}^{-1}$.",
+      "answerUnit": "mol kg^-1"
+    },
+    {
+      "id": "che-q015",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-05",
+      "topic": "Colligative properties: relative lowering of vapour pressure, depression of freezing point, elevation of boiling point, osmotic pressure",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Find the freezing-point depression (in K) of a $0.1\\ \\text{mol kg}^{-1}$ aqueous NaCl solution assuming complete dissociation. $K_f(\\text{water}) = 1.86\\ \\text{K kg mol}^{-1}$.",
+      "answer": 0.372,
+      "tolerance": 1e-06,
+      "solution": "1. NaCl gives $\\text{Na}^+$ and $\\text{Cl}^-$, so $i = 2$.\n2. $\\Delta T_f = iK_f m = 2 \\times 1.86 \\times 0.1 = 0.372$ K.",
+      "answerUnit": "K"
+    },
+    {
+      "id": "che-q016",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-05",
+      "topic": "Colligative properties: relative lowering of vapour pressure, depression of freezing point, elevation of boiling point, osmotic pressure",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Find the osmotic pressure (in atm, two decimals) of a $0.1\\ \\text{M}$ glucose solution at $300\\ \\text{K}$. $R = 0.0821\\ \\text{L atm K}^{-1}\\text{mol}^{-1}$.",
+      "answer": 2.46,
+      "tolerance": 0.01,
+      "solution": "1. Glucose does not dissociate: $i = 1$.\n2. $\\pi = CRT = 0.1 \\times 0.0821 \\times 300 = 2.463$ atm $\\approx 2.46$ atm.",
+      "answerUnit": "atm"
+    },
+    {
+      "id": "che-q017",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-05",
+      "topic": "Vapour pressure, Raoult's law, ideal and non-ideal solutions",
+      "difficulty": 3,
+      "type": "numerical",
+      "question": "Liquids A ($p_A^\\circ = 100$ torr) and B ($p_B^\\circ = 200$ torr) form an ideal solution. For an equimolar liquid mixture, find the mole fraction of A in the vapour (two decimals).",
+      "answer": 0.33,
+      "tolerance": 0.005,
+      "solution": "1. Partial pressures: $p_A = 0.5 \\times 100 = 50$ torr, $p_B = 0.5 \\times 200 = 100$ torr.\n2. Total $= 150$ torr.\n3. Dalton: $y_A = \\dfrac{50}{150} = 0.33$. The vapour is richer in the more volatile B."
+    },
+    {
+      "id": "che-q018",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-06",
+      "topic": "Law of chemical equilibrium, Kp and Kc, significance of delta G and delta G standard",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "For $\\text{N}_2\\text{(g)} + 3\\text{H}_2\\text{(g)} \\rightleftharpoons 2\\text{NH}_3\\text{(g)}$, the relation between $K_p$ and $K_c$ is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$K_p = K_c(RT)^{-2}$"
+        },
+        {
+          "key": "B",
+          "text": "$K_p = K_c(RT)^{-1}$"
+        },
+        {
+          "key": "C",
+          "text": "$K_p = K_c(RT)^{2}$"
+        },
+        {
+          "key": "D",
+          "text": "$K_p = K_c$"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. $K_p = K_c(RT)^{\\Delta n_g}$.\n2. $\\Delta n_g = 2 - (1 + 3) = -2$.\n3. $K_p = K_c(RT)^{-2}$."
+    },
+    {
+      "id": "che-q019",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-06",
+      "topic": "pH scale, common ion effect, hydrolysis of salts, buffer solutions, solubility product",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Find the pH of $0.01\\ \\text{M}$ NaOH at $25^\\circ\\text{C}$.",
+      "answer": 12,
+      "tolerance": 1e-09,
+      "solution": "1. Strong base: $[\\text{OH}^-] = 10^{-2}$ M, so pOH $= 2$.\n2. pH $= 14 - 2 = 12$."
+    },
+    {
+      "id": "che-q020",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-06",
+      "topic": "Ionic equilibrium: acids and bases (Arrhenius, Bronsted-Lowry, Lewis), ionisation of weak acids and bases, ionisation of water",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Find the pH (two decimals) of $0.1\\ \\text{M}$ acetic acid. $K_a = 1.8\\times10^{-5}$.",
+      "answer": 2.87,
+      "tolerance": 0.01,
+      "solution": "1. Weak acid with small ionisation: $[\\text{H}^+] \\approx \\sqrt{K_aC} = \\sqrt{1.8\\times10^{-6}}$.\n2. $[\\text{H}^+] = 1.34\\times10^{-3}$ M.\n3. pH $= -\\log(1.34\\times10^{-3}) = 2.87$."
+    },
+    {
+      "id": "che-q021",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-06",
+      "topic": "pH scale, common ion effect, hydrolysis of salts, buffer solutions, solubility product",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A buffer has $0.1\\ \\text{M}$ acetic acid and $0.2\\ \\text{M}$ sodium acetate. With $\\text{p}K_a = 4.74$, find its pH (two decimals). ($\\log 2 = 0.30$)",
+      "answer": 5.04,
+      "tolerance": 0.01,
+      "solution": "1. Henderson-Hasselbalch: pH $= \\text{p}K_a + \\log\\dfrac{[\\text{salt}]}{[\\text{acid}]}$.\n2. pH $= 4.74 + \\log 2 = 4.74 + 0.30 = 5.04$."
+    },
+    {
+      "id": "che-q022",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-06",
+      "topic": "pH scale, common ion effect, hydrolysis of salts, buffer solutions, solubility product",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "$K_{sp}$ of AgCl is $1.8\\times10^{-10}$ at $298$ K. Its molar solubility in pure water is about",
+      "options": [
+        {
+          "key": "A",
+          "text": "$1.34\\times10^{-5}\\ \\text{M}$"
+        },
+        {
+          "key": "B",
+          "text": "$9\\times10^{-11}\\ \\text{M}$"
+        },
+        {
+          "key": "C",
+          "text": "$1.34\\times10^{-3}\\ \\text{M}$"
+        },
+        {
+          "key": "D",
+          "text": "$1.8\\times10^{-10}\\ \\text{M}$"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. $\\text{AgCl} \\rightleftharpoons \\text{Ag}^+ + \\text{Cl}^-$, so $K_{sp} = s^2$.\n2. $s = \\sqrt{1.8\\times10^{-10}} = 1.34\\times10^{-5}$ M."
+    },
+    {
+      "id": "che-q023",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-07",
+      "topic": "Oxidation and reduction, oxidation number, balancing redox reactions",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "What is the oxidation number of Cr in $\\text{K}_2\\text{Cr}_2\\text{O}_7$?",
+      "answer": 6,
+      "tolerance": 0.0,
+      "solution": "1. $2(+1) + 2x + 7(-2) = 0$.\n2. $2x = 12 \\Rightarrow x = +6$."
+    },
+    {
+      "id": "che-q024",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-07",
+      "topic": "Oxidation and reduction, oxidation number, balancing redox reactions",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "In acidic medium, how many moles of $\\text{KMnO}_4$ are needed to oxidise $1$ mol of $\\text{Fe}^{2+}$ to $\\text{Fe}^{3+}$?",
+      "answer": 0.2,
+      "tolerance": 1e-09,
+      "solution": "1. $\\text{MnO}_4^- + 8\\text{H}^+ + 5e^- \\rightarrow \\text{Mn}^{2+} + 4\\text{H}_2\\text{O}$: each $\\text{MnO}_4^-$ accepts $5e^-$.\n2. $\\text{Fe}^{2+} \\rightarrow \\text{Fe}^{3+} + e^-$: $1$ mol gives $1$ mol electrons.\n3. Moles of $\\text{KMnO}_4 = 1/5 = 0.2$.",
+      "answerUnit": "mol"
+    },
+    {
+      "id": "che-q025",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-07",
+      "topic": "Nernst equation, relation between Gibbs energy and EMF",
+      "difficulty": 3,
+      "type": "numerical",
+      "question": "For $\\text{Zn}|\\text{Zn}^{2+}(0.01\\ \\text{M})\\,||\\,\\text{Cu}^{2+}(1\\ \\text{M})|\\text{Cu}$, $E^\\circ_{cell} = 1.10\\ \\text{V}$. Find $E_{cell}$ at $298$ K (in V, three decimals). Use $\\dfrac{2.303RT}{F} = 0.0591\\ \\text{V}$.",
+      "answer": 1.159,
+      "tolerance": 0.001,
+      "solution": "1. Cell reaction: $\\text{Zn} + \\text{Cu}^{2+} \\rightarrow \\text{Zn}^{2+} + \\text{Cu}$, $n = 2$.\n2. $E = E^\\circ - \\dfrac{0.0591}{2}\\log\\dfrac{[\\text{Zn}^{2+}]}{[\\text{Cu}^{2+}]} = 1.10 - 0.02955\\log(0.01)$.\n3. $= 1.10 + 0.0591 = 1.159$ V.",
+      "answerUnit": "V"
+    },
+    {
+      "id": "che-q026",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-07",
+      "topic": "Electrolytic and metallic conduction, conductance, specific and molar conductivity, Kohlrausch's law",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A charge of $9650\\ \\text{C}$ is passed through aqueous $\\text{AgNO}_3$. What mass of silver (in g) is deposited? ($\\text{Ag} = 108$, $F = 96500\\ \\text{C mol}^{-1}$)",
+      "answer": 10.8,
+      "tolerance": 1e-09,
+      "solution": "1. Moles of electrons $= 9650/96500 = 0.1$ mol.\n2. $\\text{Ag}^+ + e^- \\rightarrow \\text{Ag}$: $0.1$ mol Ag.\n3. Mass $= 0.1 \\times 108 = 10.8$ g.",
+      "answerUnit": "g"
+    },
+    {
+      "id": "che-q027",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-08",
+      "topic": "Integrated rate equations and half-lives for zero and first order reactions",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A first-order reaction has a half-life of $10$ min. How long (in min) does it take for $75\\%$ of the reactant to be consumed?",
+      "answer": 20,
+      "tolerance": 1e-09,
+      "solution": "1. $75\\%$ consumed means $25\\% = 1/4$ remains.\n2. $1 \\rightarrow \\tfrac12 \\rightarrow \\tfrac14$ is two half-lives.\n3. Time $= 2 \\times 10 = 20$ min. (Check: $t = \\dfrac{\\ln 4}{k}$ with $k = \\dfrac{\\ln 2}{10}$.)",
+      "answerUnit": "min"
+    },
+    {
+      "id": "che-q028",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-08",
+      "topic": "Elementary and complex reactions, order and molecularity, rate law, rate constant",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Doubling the concentration of reactant A quadruples the rate, other conditions fixed. What is the order with respect to A?",
+      "answer": 2,
+      "tolerance": 1e-09,
+      "solution": "1. Rate $\\propto [A]^n$, so $2^n = 4$.\n2. $n = 2$."
+    },
+    {
+      "id": "che-q029",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-08",
+      "topic": "Effect of temperature, Arrhenius theory, activation energy, collision theory",
+      "difficulty": 3,
+      "type": "numerical",
+      "question": "The rate constant of a reaction doubles when temperature rises from $300\\ \\text{K}$ to $310\\ \\text{K}$. Estimate the activation energy (in kJ mol$^{-1}$, one decimal). $R = 8.314\\ \\text{J mol}^{-1}\\text{K}^{-1}$.",
+      "answer": 53.6,
+      "tolerance": 0.1,
+      "solution": "1. $\\ln\\dfrac{k_2}{k_1} = \\dfrac{E_a}{R}\\left(\\dfrac1{T_1} - \\dfrac1{T_2}\\right)$.\n2. $\\ln 2 = 0.693$; $\\dfrac1{300} - \\dfrac1{310} = \\dfrac{10}{93000} = 1.075\\times10^{-4}\\ \\text{K}^{-1}$.\n3. $E_a = \\dfrac{8.314 \\times 0.693}{1.075\\times10^{-4}} \\approx 5.36\\times10^4$ J mol$^{-1}$ $= 53.6$ kJ mol$^{-1}$.",
+      "answerUnit": "kJ mol^-1"
+    },
+    {
+      "id": "che-q030",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-09",
+      "topic": "Periodic trends: atomic and ionic radii, ionisation enthalpy, electron gain enthalpy, valence, oxidation states",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Which element has the highest first ionisation enthalpy?",
+      "options": [
+        {
+          "key": "A",
+          "text": "O"
+        },
+        {
+          "key": "B",
+          "text": "N"
+        },
+        {
+          "key": "C",
+          "text": "B"
+        },
+        {
+          "key": "D",
+          "text": "C"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. Ionisation enthalpy generally rises across period 2.\n2. N ($2p^3$) has a stable half-filled $p$ subshell, so it exceeds O ($2p^4$), where paired-electron repulsion makes one electron easier to remove.\n3. Order: B < C < O < N. Highest: N."
+    },
+    {
+      "id": "che-q031",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-09",
+      "topic": "Periodic trends: atomic and ionic radii, ionisation enthalpy, electron gain enthalpy, valence, oxidation states",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Which element has the most negative electron gain enthalpy?",
+      "options": [
+        {
+          "key": "A",
+          "text": "F"
+        },
+        {
+          "key": "B",
+          "text": "O"
+        },
+        {
+          "key": "C",
+          "text": "Cl"
+        },
+        {
+          "key": "D",
+          "text": "Br"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. Halogens have the most negative values because one electron completes the octet.\n2. F is so small that its compact $2p$ subshell repels the incoming electron, making its value less negative than Cl's.\n3. Most negative: Cl."
+    },
+    {
+      "id": "che-q032",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-10",
+      "topic": "Group 13 to Group 18 elements: general introduction",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Which hydrogen halide is the strongest acid in water?",
+      "options": [
+        {
+          "key": "A",
+          "text": "HBr"
+        },
+        {
+          "key": "B",
+          "text": "HCl"
+        },
+        {
+          "key": "C",
+          "text": "HF"
+        },
+        {
+          "key": "D",
+          "text": "HI"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. Down group 17, the H-X bond becomes longer and weaker.\n2. The weakest bond (H-I) ionises most easily, so HI is the strongest acid.\n3. Order: HF < HCl < HBr < HI."
+    },
+    {
+      "id": "che-q033",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-11",
+      "topic": "General trends: metallic character, ionisation enthalpy, oxidation states, ionic radii, colour, catalytic behaviour, magnetic properties, complex formation, interstitial compounds, alloys",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Calculate the spin-only magnetic moment (in BM, two decimals) of $\\text{Fe}^{3+}$ ($Z = 26$).",
+      "answer": 5.92,
+      "tolerance": 0.01,
+      "solution": "1. Fe: $[\\text{Ar}]3d^64s^2$; $\\text{Fe}^{3+}$: $[\\text{Ar}]3d^5$, with $n = 5$ unpaired electrons.\n2. $\\mu = \\sqrt{n(n+2)} = \\sqrt{35} \\approx 5.92$ BM.",
+      "answerUnit": "BM"
+    },
+    {
+      "id": "che-q034",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-12",
+      "topic": "Bonding: valence bond approach and basic ideas of crystal field theory, colour and magnetic properties",
+      "difficulty": 3,
+      "type": "mcq",
+      "question": "In $[\\text{Co(NH}_3)_6]^{3+}$, the hybridisation of cobalt and the magnetic nature of the complex are",
+      "options": [
+        {
+          "key": "A",
+          "text": "$sp^3d^2$, paramagnetic"
+        },
+        {
+          "key": "B",
+          "text": "$dsp^2$, diamagnetic"
+        },
+        {
+          "key": "C",
+          "text": "$sp^3$, paramagnetic"
+        },
+        {
+          "key": "D",
+          "text": "$d^2sp^3$, diamagnetic"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. $\\text{Co}^{3+}$ is $3d^6$.\n2. $\\text{NH}_3$ is a strong enough field ligand for $\\text{Co}^{3+}$ to pair all six electrons in the lower $t_{2g}$ set (low spin).\n3. Two empty inner $3d$ orbitals give $d^2sp^3$ (octahedral, inner orbital), and with no unpaired electrons the complex is diamagnetic."
+    },
+    {
+      "id": "che-q035",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-12",
+      "topic": "IUPAC nomenclature of mononuclear coordination compounds, isomerism",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "How many geometrical isomers does square-planar $[\\text{Pt(NH}_3)_2\\text{Cl}_2]$ have?",
+      "answer": 2,
+      "tolerance": 0.0,
+      "solution": "1. In a square plane, the two Cl can be adjacent (cis) or opposite (trans).\n2. Hence $2$ geometrical isomers (cisplatin is the cis form)."
+    },
+    {
+      "id": "che-q036",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-14",
+      "topic": "Electronic displacement: inductive effect, electromeric effect, resonance and hyperconjugation",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Which compound is the most acidic?",
+      "options": [
+        {
+          "key": "A",
+          "text": "4-Nitrophenol"
+        },
+        {
+          "key": "B",
+          "text": "Water"
+        },
+        {
+          "key": "C",
+          "text": "Ethanol"
+        },
+        {
+          "key": "D",
+          "text": "Phenol"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. Phenols are more acidic than water and alcohols because the phenoxide ion is resonance-stabilised.\n2. A para $-\\text{NO}_2$ group withdraws electrons by $-R$ and $-I$ effects, delocalising the negative charge further.\n3. Order: ethanol < water < phenol < 4-nitrophenol."
+    },
+    {
+      "id": "che-q037",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-14",
+      "topic": "Nomenclature (trivial and IUPAC)",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "The IUPAC name of $\\text{CH}_3\\text{CH(CH}_3)\\text{CH}_2\\text{CH}_2\\text{OH}$ is",
+      "options": [
+        {
+          "key": "A",
+          "text": "2-methylbutan-4-ol"
+        },
+        {
+          "key": "B",
+          "text": "3-methylbutan-1-ol"
+        },
+        {
+          "key": "C",
+          "text": "3-methylpentan-1-ol"
+        },
+        {
+          "key": "D",
+          "text": "isopentanol-1"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. Longest chain containing the C bearing OH: $4$ carbons (butane).\n2. Number from the end nearer to OH: OH on C1, methyl on C3.\n3. Name: 3-methylbutan-1-ol."
+    },
+    {
+      "id": "che-q038",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-15",
+      "topic": "Alkenes: geometrical isomerism, mechanism of electrophilic addition (H2, halogens, water, HX, Markovnikov's and peroxide effect), ozonolysis, polymerisation",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Propene reacts with HBr in the presence of benzoyl peroxide. The major product is",
+      "options": [
+        {
+          "key": "A",
+          "text": "2-bromopropane"
+        },
+        {
+          "key": "B",
+          "text": "1-bromopropane"
+        },
+        {
+          "key": "C",
+          "text": "1,2-dibromopropane"
+        },
+        {
+          "key": "D",
+          "text": "propan-2-ol"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. Peroxides start a free-radical chain: $\\text{Br}^\\bullet$ adds first to the terminal $\\text{CH}_2$, forming the more stable secondary radical.\n2. That radical takes H from HBr, so Br ends up on C1.\n3. Anti-Markovnikov product: 1-bromopropane (Kharasch effect, works only with HBr)."
+    },
+    {
+      "id": "che-q039",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-15",
+      "topic": "Alkenes: geometrical isomerism, mechanism of electrophilic addition (H2, halogens, water, HX, Markovnikov's and peroxide effect), ozonolysis, polymerisation",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Reductive ozonolysis ($\\text{O}_3$, then $\\text{Zn/H}_2\\text{O}$) of 2-methylbut-2-ene, $(\\text{CH}_3)_2\\text{C=CHCH}_3$, gives",
+      "options": [
+        {
+          "key": "A",
+          "text": "Propanal and formaldehyde"
+        },
+        {
+          "key": "B",
+          "text": "Butanone and formaldehyde"
+        },
+        {
+          "key": "C",
+          "text": "Two molecules of acetone"
+        },
+        {
+          "key": "D",
+          "text": "Acetone and acetaldehyde"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. Ozonolysis cleaves C=C and puts C=O on each carbon.\n2. $(\\text{CH}_3)_2\\text{C=}$ becomes $(\\text{CH}_3)_2\\text{C=O}$ (acetone); $\\text{=CHCH}_3$ becomes $\\text{CH}_3\\text{CHO}$ (acetaldehyde)."
+    },
+    {
+      "id": "che-q040",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-16",
+      "topic": "Nature of C-X bond, mechanisms of substitution reactions (SN1, SN2)",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Which alkyl bromide reacts fastest with $\\text{OH}^-$ by the $S_N2$ mechanism?",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\text{CH}_3\\text{Br}$"
+        },
+        {
+          "key": "B",
+          "text": "$(\\text{CH}_3)_2\\text{CHBr}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\text{CH}_3\\text{CH}_2\\text{Br}$"
+        },
+        {
+          "key": "D",
+          "text": "$(\\text{CH}_3)_3\\text{CBr}$"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. $S_N2$ is a one-step backside attack whose transition state has five groups around carbon.\n2. Bulky groups block the nucleophile, so rate falls: methyl > 1° > 2° > 3°.\n3. Fastest: $\\text{CH}_3\\text{Br}$."
+    },
+    {
+      "id": "che-q041",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-17",
+      "topic": "Aldehydes and ketones: nature of carbonyl group, nucleophilic addition to C=O (HCN, NH3 and derivatives, Grignard reagent), oxidation, reduction (Wolff-Kishner and Clemmensen), acidity of alpha-hydrogen, aldol condensation, Cannizzaro reaction, haloform reaction",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Which compound gives a positive iodoform test?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ethanol"
+        },
+        {
+          "key": "B",
+          "text": "Propan-1-ol"
+        },
+        {
+          "key": "C",
+          "text": "Benzaldehyde"
+        },
+        {
+          "key": "D",
+          "text": "Methanol"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. The iodoform test needs a $\\text{CH}_3\\text{CO}-$ group or a $\\text{CH}_3\\text{CH(OH)}-$ group (which $\\text{I}_2$/NaOH oxidises to it).\n2. Ethanol, $\\text{CH}_3\\text{CH}_2\\text{OH}$, has $\\text{CH}_3\\text{CH(OH)}-$ with R = H, so it gives yellow $\\text{CHI}_3$.\n3. The others lack this unit."
+    },
+    {
+      "id": "che-q042",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-17",
+      "topic": "Aldehydes and ketones: nature of carbonyl group, nucleophilic addition to C=O (HCN, NH3 and derivatives, Grignard reagent), oxidation, reduction (Wolff-Kishner and Clemmensen), acidity of alpha-hydrogen, aldol condensation, Cannizzaro reaction, haloform reaction",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Which aldehyde undergoes the Cannizzaro reaction with concentrated NaOH?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Butanal"
+        },
+        {
+          "key": "B",
+          "text": "Formaldehyde"
+        },
+        {
+          "key": "C",
+          "text": "Acetaldehyde"
+        },
+        {
+          "key": "D",
+          "text": "Propanal"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. The Cannizzaro reaction needs an aldehyde with no $\\alpha$-hydrogen; otherwise aldol condensation takes over.\n2. HCHO has no $\\alpha$-carbon, so it disproportionates into methanol and formate."
+    },
+    {
+      "id": "che-q043",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-18",
+      "topic": "Amines: nomenclature, classification, structure, basic character and identification of primary, secondary and tertiary amines",
+      "difficulty": 3,
+      "type": "mcq",
+      "question": "In aqueous solution, which is the strongest base?",
+      "options": [
+        {
+          "key": "A",
+          "text": "$(\\text{CH}_3)_2\\text{NH}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\text{CH}_3\\text{NH}_2$"
+        },
+        {
+          "key": "C",
+          "text": "$(\\text{CH}_3)_3\\text{N}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\text{NH}_3$"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. Methyl groups push electron density onto N ($+I$), raising basicity.\n2. In water, the protonated amine is also stabilised by hydrogen bonding; $(\\text{CH}_3)_3\\text{NH}^+$ has only one N-H, and steric crowding hinders solvation.\n3. Net order for methylamines in water: $(\\text{CH}_3)_2\\text{NH} > \\text{CH}_3\\text{NH}_2 > (\\text{CH}_3)_3\\text{N} > \\text{NH}_3$."
+    },
+    {
+      "id": "che-q044",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-19",
+      "topic": "Carbohydrates: classification, monosaccharides (glucose, fructose), constituent monosaccharides of oligosaccharides (sucrose, lactose, maltose)",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "How many chiral carbon atoms are present in the open-chain form of D-glucose?",
+      "answer": 4,
+      "tolerance": 0.0,
+      "solution": "1. Open-chain glucose: $\\text{CHO-(CHOH)}_4\\text{-CH}_2\\text{OH}$.\n2. C1 (CHO) and C6 ($\\text{CH}_2\\text{OH}$) are not stereocentres.\n3. C2, C3, C4 and C5 each carry four different groups: $4$ chiral centres ($2^4 = 16$ stereoisomers)."
+    },
+    {
+      "id": "che-q045",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-13",
+      "topic": "Qualitative analysis: detection of nitrogen, sulphur, phosphorus and halogens",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "In Lassaigne's test, the presence of nitrogen in an organic compound is shown by the formation of",
+      "options": [
+        {
+          "key": "A",
+          "text": "a blood-red colour"
+        },
+        {
+          "key": "B",
+          "text": "a white precipitate"
+        },
+        {
+          "key": "C",
+          "text": "a violet colour"
+        },
+        {
+          "key": "D",
+          "text": "Prussian blue"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. Fusion with Na converts N (with C) into NaCN.\n2. $\\text{FeSO}_4$, then acidification, forms iron(III) hexacyanoferrate(II), $\\text{Fe}_4[\\text{Fe(CN)}_6]_3$, which is Prussian blue.\n3. (Blood red indicates N and S together, as thiocyanate.)"
+    },
+    {
+      "id": "che-q046",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-20",
+      "topic": "Chemistry involved in titrimetric exercises: acids, bases, indicators, oxalic acid vs KMnO4, Mohr's salt vs KMnO4",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "In the titration of oxalic acid against $\\text{KMnO}_4$ in acidic medium, the end point is detected using",
+      "options": [
+        {
+          "key": "A",
+          "text": "starch"
+        },
+        {
+          "key": "B",
+          "text": "phenolphthalein"
+        },
+        {
+          "key": "C",
+          "text": "methyl orange"
+        },
+        {
+          "key": "D",
+          "text": "$\\text{KMnO}_4$ itself (self-indicator)"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. $\\text{MnO}_4^-$ is intensely purple while $\\text{Mn}^{2+}$ is nearly colourless.\n2. The first excess drop of $\\text{KMnO}_4$ leaves a permanent light pink colour, which marks the end point."
+    },
+    {
+      "id": "che-q047",
+      "exam": [
+        "jee",
+        "neet"
+      ],
+      "subject": "chemistry",
+      "unitId": "che-14",
+      "topic": "Tetravalency of carbon, shapes of simple molecules, hybridisation",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "What is the degree of unsaturation (double-bond equivalent) of $\\text{C}_6\\text{H}_6$?",
+      "answer": 4,
+      "tolerance": 0.0,
+      "solution": "1. DBE $= C - \\dfrac{H}{2} + \\dfrac{N}{2} + 1$.\n2. $= 6 - 3 + 0 + 1 = 4$ (benzene: one ring + three C=C)."
+    },
+    {
+      "id": "mat-q001",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-01",
+      "topic": "Sets and their representation, union, intersection, complement, power set",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "If $n(A) = 20$, $n(B) = 15$ and $n(A\\cap B) = 5$, find $n(A\\cup B)$.",
+      "answer": 30,
+      "tolerance": 0.0,
+      "solution": "1. $n(A\\cup B) = n(A) + n(B) - n(A\\cap B)$.\n2. $= 20 + 15 - 5 = 30$."
+    },
+    {
+      "id": "mat-q002",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-01",
+      "topic": "Relations, types of relations, equivalence relations",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "How many relations can be defined on a set with $3$ elements?",
+      "answer": 512,
+      "tolerance": 0.0,
+      "solution": "1. A relation on $A$ is any subset of $A\\times A$.\n2. $|A\\times A| = 3^2 = 9$.\n3. Number of subsets $= 2^9 = 512$."
+    },
+    {
+      "id": "mat-q003",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-01",
+      "topic": "Functions: one-one, into and onto functions, composition of functions",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "How many onto (surjective) functions are there from a set of $4$ elements to a set of $2$ elements?",
+      "answer": 14,
+      "tolerance": 0.0,
+      "solution": "1. Total functions: $2^4 = 16$.\n2. Not onto: functions that send every element to the same single image, $2$ of them.\n3. Onto functions $= 16 - 2 = 14$."
+    },
+    {
+      "id": "mat-q004",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-02",
+      "topic": "Algebra of complex numbers, modulus and argument, conjugate",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "The modulus of $\\dfrac{3+4i}{1-i}$ is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$5$"
+        },
+        {
+          "key": "B",
+          "text": "$\\dfrac52$"
+        },
+        {
+          "key": "C",
+          "text": "$\\dfrac{5}{\\sqrt2}$"
+        },
+        {
+          "key": "D",
+          "text": "$5\\sqrt2$"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. $\\left|\\dfrac{z_1}{z_2}\\right| = \\dfrac{|z_1|}{|z_2|}$.\n2. $|3+4i| = 5$ and $|1-i| = \\sqrt2$.\n3. Modulus $= \\dfrac{5}{\\sqrt2}$."
+    },
+    {
+      "id": "mat-q005",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-02",
+      "topic": "Algebra of complex numbers, modulus and argument, conjugate",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Evaluate $(1+i)^8$.",
+      "answer": 16,
+      "tolerance": 0.0,
+      "solution": "1. $(1+i)^2 = 1 + 2i + i^2 = 2i$.\n2. $(1+i)^8 = (2i)^4 = 16i^4 = 16$."
+    },
+    {
+      "id": "mat-q006",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-02",
+      "topic": "Relations between roots and coefficients, nature of roots, formation of quadratic equations with given roots",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "If $\\alpha, \\beta$ are the roots of $x^2 - 5x + 6 = 0$, find $\\alpha^2 + \\beta^2$.",
+      "answer": 13,
+      "tolerance": 0.0,
+      "solution": "1. $\\alpha + \\beta = 5$, $\\alpha\\beta = 6$.\n2. $\\alpha^2 + \\beta^2 = (\\alpha+\\beta)^2 - 2\\alpha\\beta = 25 - 12 = 13$."
+    },
+    {
+      "id": "mat-q007",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-02",
+      "topic": "Relations between roots and coefficients, nature of roots, formation of quadratic equations with given roots",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "For what values of $k$ does $x^2 + kx + 9 = 0$ have equal roots?",
+      "options": [
+        {
+          "key": "A",
+          "text": "$k = \\pm 3$"
+        },
+        {
+          "key": "B",
+          "text": "$k = 6$ only"
+        },
+        {
+          "key": "C",
+          "text": "$k = \\pm 6$"
+        },
+        {
+          "key": "D",
+          "text": "$k = \\pm 9$"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. Equal roots: discriminant $k^2 - 4(1)(9) = 0$.\n2. $k^2 = 36 \\Rightarrow k = \\pm 6$."
+    },
+    {
+      "id": "mat-q008",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-03",
+      "topic": "Determinants of order two and three, evaluation, area of triangles using determinants",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Evaluate $\\begin{vmatrix} 2 & 1 & 3 \\\\ 0 & 4 & 5 \\\\ 1 & 0 & 6 \\end{vmatrix}$.",
+      "answer": 41,
+      "tolerance": 0.0,
+      "solution": "1. Expand along row 1: $2(4\\cdot6 - 5\\cdot0) - 1(0\\cdot6 - 5\\cdot1) + 3(0\\cdot0 - 4\\cdot1)$.\n2. $= 2(24) - 1(-5) + 3(-4) = 48 + 5 - 12 = 41$."
+    },
+    {
+      "id": "mat-q009",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-03",
+      "topic": "Adjoint and inverse of a square matrix",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "$A$ is a $3\\times3$ matrix with $|A| = 4$. Find $|2\\,\\text{adj}(A)|$.",
+      "answer": 128,
+      "tolerance": 0.0,
+      "solution": "1. For an $n\\times n$ matrix, $|\\text{adj}A| = |A|^{n-1} = 4^2 = 16$.\n2. $|kB| = k^n|B|$, so $|2\\,\\text{adj}A| = 2^3 \\times 16 = 128$."
+    },
+    {
+      "id": "mat-q010",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-03",
+      "topic": "Test of consistency and solution of simultaneous linear equations in two or three variables using matrices",
+      "difficulty": 3,
+      "type": "mcq",
+      "question": "The system $x + y + z = 6$, $x + 2y + 3z = 14$, $x + 3y + \\lambda z = \\mu$ fails to have a unique solution when",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\lambda = 5$"
+        },
+        {
+          "key": "B",
+          "text": "$\\lambda = 4$"
+        },
+        {
+          "key": "C",
+          "text": "$\\mu = 14$"
+        },
+        {
+          "key": "D",
+          "text": "$\\lambda = 3$"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. A unique solution exists iff the coefficient determinant $\\neq 0$.\n2. $\\Delta = \\begin{vmatrix}1&1&1\\\\1&2&3\\\\1&3&\\lambda\\end{vmatrix} = 1(2\\lambda - 9) - 1(\\lambda - 3) + 1(3 - 2) = \\lambda - 5$.\n3. $\\Delta = 0 \\iff \\lambda = 5$ (then there are no or infinitely many solutions depending on $\\mu$)."
+    },
+    {
+      "id": "mat-q011",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-04",
+      "topic": "Permutation as an arrangement and combination as selection",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "In how many distinct ways can the letters of the word BANANA be arranged?",
+      "answer": 60,
+      "tolerance": 0.0,
+      "solution": "1. $6$ letters with A repeated $3$ times and N repeated $2$ times.\n2. Arrangements $= \\dfrac{6!}{3!\\,2!} = \\dfrac{720}{12} = 60$."
+    },
+    {
+      "id": "mat-q012",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-04",
+      "topic": "Meaning of P(n, r) and C(n, r), simple applications",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A committee of $3$ is chosen from $5$ men and $4$ women. In how many ways can it include at least one woman?",
+      "answer": 74,
+      "tolerance": 0.0,
+      "solution": "1. All committees: $\\binom93 = 84$.\n2. Committees with no woman: $\\binom53 = 10$.\n3. At least one woman: $84 - 10 = 74$."
+    },
+    {
+      "id": "mat-q013",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-05",
+      "topic": "General term and middle term",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Find the coefficient of $x^3$ in $(1 + 2x)^6$.",
+      "answer": 160,
+      "tolerance": 0.0,
+      "solution": "1. General term: $T_{r+1} = \\binom6r (2x)^r$.\n2. $r = 3$: $\\binom63 \\cdot 2^3 = 20 \\times 8 = 160$."
+    },
+    {
+      "id": "mat-q014",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-05",
+      "topic": "General term and middle term",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Find the term independent of $x$ in $\\left(x + \\dfrac{1}{x^2}\\right)^9$.",
+      "answer": 84,
+      "tolerance": 0.0,
+      "solution": "1. $T_{r+1} = \\binom9r x^{9-r}x^{-2r} = \\binom9r x^{9-3r}$.\n2. Independent of $x$: $9 - 3r = 0 \\Rightarrow r = 3$.\n3. Term $= \\binom93 = 84$."
+    },
+    {
+      "id": "mat-q015",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-06",
+      "topic": "Arithmetic and geometric progressions",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Find the sum of the first $20$ terms of the AP $3, 7, 11, \\ldots$",
+      "answer": 820,
+      "tolerance": 0.0,
+      "solution": "1. $a = 3$, $d = 4$, $n = 20$.\n2. $S_n = \\dfrac n2[2a + (n-1)d] = 10[6 + 76] = 820$."
+    },
+    {
+      "id": "mat-q016",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-06",
+      "topic": "Arithmetic and geometric progressions",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Find the sum to infinity of $1 + \\dfrac13 + \\dfrac19 + \\dfrac1{27} + \\cdots$",
+      "answer": 1.5,
+      "tolerance": 1e-09,
+      "solution": "1. GP with $a = 1$, $r = \\tfrac13$, $|r| < 1$.\n2. $S_\\infty = \\dfrac{a}{1-r} = \\dfrac{1}{2/3} = \\dfrac32 = 1.5$."
+    },
+    {
+      "id": "mat-q017",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-06",
+      "topic": "Relation between AM and GM",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Find the minimum value of $x + \\dfrac{9}{x}$ for $x > 0$.",
+      "answer": 6,
+      "tolerance": 1e-06,
+      "solution": "1. AM $\\geq$ GM: $\\dfrac{x + 9/x}{2} \\geq \\sqrt{x\\cdot\\dfrac9x} = 3$.\n2. So $x + \\dfrac9x \\geq 6$, with equality at $x = 3$."
+    },
+    {
+      "id": "mat-q018",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-07",
+      "topic": "Limits, continuity and differentiability",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Evaluate $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin 3x}{x}$.",
+      "answer": 3,
+      "tolerance": 1e-06,
+      "solution": "1. Write $\\dfrac{\\sin 3x}{x} = 3\\cdot\\dfrac{\\sin 3x}{3x}$.\n2. As $x\\to0$, $\\dfrac{\\sin 3x}{3x}\\to1$, so the limit is $3$."
+    },
+    {
+      "id": "mat-q019",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-07",
+      "topic": "Limits, continuity and differentiability",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Evaluate $\\displaystyle\\lim_{x\\to0}\\dfrac{1 - \\cos x}{x^2}$.",
+      "answer": 0.5,
+      "tolerance": 0.0001,
+      "solution": "1. $1 - \\cos x = 2\\sin^2\\dfrac x2$.\n2. $\\dfrac{2\\sin^2(x/2)}{x^2} = \\dfrac12\\left(\\dfrac{\\sin(x/2)}{x/2}\\right)^2 \\to \\dfrac12$."
+    },
+    {
+      "id": "mat-q020",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-07",
+      "topic": "Limits, continuity and differentiability",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "$f(x) = \\dfrac{x^2 - 4}{x - 2}$ for $x \\neq 2$ and $f(2) = k$. Find $k$ so that $f$ is continuous at $x = 2$.",
+      "answer": 4,
+      "tolerance": 1e-05,
+      "solution": "1. For $x\\neq2$, $f(x) = \\dfrac{(x-2)(x+2)}{x-2} = x + 2$.\n2. $\\lim_{x\\to2} f(x) = 4$, so continuity needs $k = 4$."
+    },
+    {
+      "id": "mat-q021",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-07",
+      "topic": "Differentiation of sum, difference, product and quotient of two functions; trigonometric, inverse trigonometric, logarithmic, exponential, composite and implicit functions; derivatives up to order two",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "If $y = x^x$ ($x > 0$), find $\\dfrac{dy}{dx}$ at $x = 1$.",
+      "answer": 1,
+      "tolerance": 1e-05,
+      "solution": "1. $\\ln y = x\\ln x$.\n2. Differentiate: $\\dfrac1y\\dfrac{dy}{dx} = \\ln x + 1$, so $\\dfrac{dy}{dx} = x^x(1 + \\ln x)$.\n3. At $x = 1$: $1\\cdot(1 + 0) = 1$."
+    },
+    {
+      "id": "mat-q022",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-07",
+      "topic": "Applications of derivatives: rate of change, monotonic functions, maxima and minima of functions of one variable",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Find the local maximum value of $f(x) = x^3 - 3x$.",
+      "answer": 2,
+      "tolerance": 0.0,
+      "solution": "1. $f'(x) = 3x^2 - 3 = 0 \\Rightarrow x = \\pm1$.\n2. $f''(x) = 6x$; $f''(-1) = -6 < 0$, so $x = -1$ is a local maximum.\n3. $f(-1) = -1 + 3 = 2$."
+    },
+    {
+      "id": "mat-q023",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-07",
+      "topic": "Applications of derivatives: rate of change, monotonic functions, maxima and minima of functions of one variable",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "The radius of a circle grows at $2\\ \\text{cm s}^{-1}$. How fast is the area growing when the radius is $5\\ \\text{cm}$?",
+      "options": [
+        {
+          "key": "A",
+          "text": "$25\\pi\\ \\text{cm}^2\\text{s}^{-1}$"
+        },
+        {
+          "key": "B",
+          "text": "$50\\pi\\ \\text{cm}^2\\text{s}^{-1}$"
+        },
+        {
+          "key": "C",
+          "text": "$10\\pi\\ \\text{cm}^2\\text{s}^{-1}$"
+        },
+        {
+          "key": "D",
+          "text": "$20\\pi\\ \\text{cm}^2\\text{s}^{-1}$"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. $A = \\pi r^2 \\Rightarrow \\dfrac{dA}{dt} = 2\\pi r\\dfrac{dr}{dt}$.\n2. $= 2\\pi(5)(2) = 20\\pi\\ \\text{cm}^2\\text{s}^{-1}$."
+    },
+    {
+      "id": "mat-q024",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-08",
+      "topic": "Integration by substitution, by parts and by partial fractions",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Evaluate $\\displaystyle\\int_0^1 x e^x\\,dx$.",
+      "answer": 1,
+      "tolerance": 1e-08,
+      "solution": "1. By parts: $\\int xe^x\\,dx = xe^x - e^x + C$.\n2. $[xe^x - e^x]_0^1 = (e - e) - (0 - 1) = 1$."
+    },
+    {
+      "id": "mat-q025",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-08",
+      "topic": "Fundamental theorem of calculus, properties of definite integrals",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "$\\displaystyle\\int_0^{\\pi/2}\\sin^2 x\\,dx$ equals",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\dfrac{\\pi}{2}$"
+        },
+        {
+          "key": "B",
+          "text": "$1$"
+        },
+        {
+          "key": "C",
+          "text": "$\\dfrac{\\pi}{4}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\dfrac12$"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. $\\sin^2x = \\dfrac{1 - \\cos 2x}{2}$.\n2. $\\int_0^{\\pi/2}\\dfrac{1-\\cos2x}{2}dx = \\left[\\dfrac x2 - \\dfrac{\\sin2x}{4}\\right]_0^{\\pi/2} = \\dfrac\\pi4$."
+    },
+    {
+      "id": "mat-q026",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-08",
+      "topic": "Evaluation of definite integrals, determining areas of regions bounded by simple curves in standard form",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "The area of the region enclosed by $y = x^2$ and $y = x$ is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\dfrac12$"
+        },
+        {
+          "key": "B",
+          "text": "$\\dfrac13$"
+        },
+        {
+          "key": "C",
+          "text": "$\\dfrac23$"
+        },
+        {
+          "key": "D",
+          "text": "$\\dfrac16$"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. Intersections: $x^2 = x \\Rightarrow x = 0, 1$. On $(0,1)$, $x > x^2$.\n2. Area $= \\int_0^1(x - x^2)\\,dx = \\dfrac12 - \\dfrac13 = \\dfrac16$."
+    },
+    {
+      "id": "mat-q027",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-09",
+      "topic": "Solution of differential equations by the method of separation of variables",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Solve $\\dfrac{dy}{dx} = y$ with $y(0) = 2$, and give $y(1)$ to two decimals.",
+      "answer": 5.44,
+      "tolerance": 0.005,
+      "solution": "1. Separate: $\\dfrac{dy}{y} = dx \\Rightarrow \\ln|y| = x + C$, so $y = Ae^x$.\n2. $y(0) = 2 \\Rightarrow A = 2$.\n3. $y(1) = 2e \\approx 5.44$."
+    },
+    {
+      "id": "mat-q028",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-09",
+      "topic": "Solution of homogeneous and linear differential equations of the form dy/dx + p(x) y = q(x)",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Solve $\\dfrac{dy}{dx} + y = 1$ with $y(0) = 0$. Find $y(\\ln 2)$.",
+      "answer": 0.5,
+      "tolerance": 1e-09,
+      "solution": "1. Integrating factor: $e^{\\int1\\,dx} = e^x$.\n2. $\\dfrac{d}{dx}(ye^x) = e^x \\Rightarrow ye^x = e^x + C$.\n3. $y(0) = 0 \\Rightarrow C = -1$, so $y = 1 - e^{-x}$.\n4. $y(\\ln2) = 1 - \\tfrac12 = 0.5$."
+    },
+    {
+      "id": "mat-q029",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-10",
+      "topic": "Straight line: various forms of equations, intersection of lines, angles between two lines, conditions for concurrence, distance of a point from a line, coordinates of centroid, orthocentre and circumcentre of a triangle",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Find the perpendicular distance of the point $(1, 2)$ from the line $3x + 4y - 1 = 0$.",
+      "answer": 2,
+      "tolerance": 0.0,
+      "solution": "1. $d = \\dfrac{|ax_1 + by_1 + c|}{\\sqrt{a^2 + b^2}}$.\n2. $d = \\dfrac{|3 + 8 - 1|}{5} = \\dfrac{10}{5} = 2$."
+    },
+    {
+      "id": "mat-q030",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-10",
+      "topic": "Circle: standard form, general form, equation of a circle when the endpoints of a diameter are given, intersection of a line with a circle",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Find the radius of the circle $x^2 + y^2 - 4x + 6y - 12 = 0$.",
+      "answer": 5,
+      "tolerance": 0.0,
+      "solution": "1. Compare with $x^2 + y^2 + 2gx + 2fy + c = 0$: $g = -2$, $f = 3$, $c = -12$.\n2. Centre $(2, -3)$; $r = \\sqrt{g^2 + f^2 - c} = \\sqrt{4 + 9 + 12} = 5$."
+    },
+    {
+      "id": "mat-q031",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-10",
+      "topic": "Conic sections: parabola, ellipse and hyperbola in standard forms",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Find the length of the latus rectum of the parabola $y^2 = 12x$.",
+      "answer": 12,
+      "tolerance": 0.0,
+      "solution": "1. Compare with $y^2 = 4ax$: $4a = 12$, $a = 3$, focus $(3, 0)$.\n2. Latus rectum $= 4a = 12$."
+    },
+    {
+      "id": "mat-q032",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-10",
+      "topic": "Conic sections: parabola, ellipse and hyperbola in standard forms",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Find the eccentricity of the ellipse $\\dfrac{x^2}{25} + \\dfrac{y^2}{16} = 1$.",
+      "answer": 0.6,
+      "tolerance": 1e-09,
+      "solution": "1. $a^2 = 25$, $b^2 = 16$ with $a > b$.\n2. $e = \\sqrt{1 - \\dfrac{b^2}{a^2}} = \\sqrt{1 - \\dfrac{16}{25}} = \\dfrac35 = 0.6$."
+    },
+    {
+      "id": "mat-q033",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-10",
+      "topic": "Conic sections: parabola, ellipse and hyperbola in standard forms",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "The eccentricity of the hyperbola $\\dfrac{x^2}{9} - \\dfrac{y^2}{16} = 1$ is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\dfrac{\\sqrt7}{3}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\dfrac54$"
+        },
+        {
+          "key": "C",
+          "text": "$\\dfrac53$"
+        },
+        {
+          "key": "D",
+          "text": "$\\dfrac43$"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. $e = \\sqrt{1 + \\dfrac{b^2}{a^2}} = \\sqrt{1 + \\dfrac{16}{9}} = \\sqrt{\\dfrac{25}{9}} = \\dfrac53$."
+    },
+    {
+      "id": "mat-q034",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-11",
+      "topic": "Coordinates of a point in space, distance between two points, section formula",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Find the distance between the points $(1, 2, 3)$ and $(4, 6, 15)$.",
+      "answer": 13,
+      "tolerance": 0.0,
+      "solution": "1. Differences: $3, 4, 12$.\n2. $d = \\sqrt{9 + 16 + 144} = \\sqrt{169} = 13$."
+    },
+    {
+      "id": "mat-q035",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-11",
+      "topic": "Skew lines, shortest distance between them and its equation",
+      "difficulty": 3,
+      "type": "numerical",
+      "question": "Find the shortest distance between the lines $\\vec r = t\\,\\hat i$ and $\\vec r = 2\\hat k + s\\,\\hat j$, where $t, s \\in \\mathbb{R}$.",
+      "answer": 2,
+      "tolerance": 0.0,
+      "solution": "1. Line 1: point $A(0,0,0)$, direction $\\vec b_1 = \\hat i$. Line 2: point $B(0,0,2)$, direction $\\vec b_2 = \\hat j$.\n2. $\\vec b_1\\times\\vec b_2 = \\hat k$, $|\\hat k| = 1$; $\\overrightarrow{AB} = 2\\hat k$.\n3. $d = \\dfrac{|\\overrightarrow{AB}\\cdot(\\vec b_1\\times\\vec b_2)|}{|\\vec b_1\\times\\vec b_2|} = \\dfrac{2}{1} = 2$."
+    },
+    {
+      "id": "mat-q036",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-12",
+      "topic": "Scalar and vector products",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "For $\\vec a = \\hat i + 2\\hat j + 2\\hat k$ and $\\vec b = 2\\hat i - \\hat j + 2\\hat k$, the area of the parallelogram with adjacent sides $\\vec a$ and $\\vec b$ is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$4$"
+        },
+        {
+          "key": "B",
+          "text": "$\\sqrt{41}$"
+        },
+        {
+          "key": "C",
+          "text": "$9$"
+        },
+        {
+          "key": "D",
+          "text": "$\\sqrt{65}$"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. $\\vec a\\times\\vec b = \\begin{vmatrix}\\hat i&\\hat j&\\hat k\\\\1&2&2\\\\2&-1&2\\end{vmatrix} = (4+2)\\hat i - (2-4)\\hat j + (-1-4)\\hat k = 6\\hat i + 2\\hat j - 5\\hat k$.\n2. Area $= |\\vec a\\times\\vec b| = \\sqrt{36 + 4 + 25} = \\sqrt{65}$."
+    },
+    {
+      "id": "mat-q037",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-13",
+      "topic": "Measures of dispersion: mean, median, mode of grouped and ungrouped data, standard deviation, variance and mean deviation",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Find the variance of the data $2, 4, 6, 8, 10$.",
+      "answer": 8,
+      "tolerance": 0.0,
+      "solution": "1. Mean $= 30/5 = 6$.\n2. Squared deviations: $16, 4, 0, 4, 16$; sum $= 40$.\n3. Variance $= 40/5 = 8$."
+    },
+    {
+      "id": "mat-q038",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-13",
+      "topic": "Probability of an event, addition and multiplication theorems, Bayes' theorem",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Two fair dice are thrown. The probability that the sum is $7$ is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\dfrac{5}{36}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\dfrac{1}{12}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\dfrac{7}{36}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\dfrac{1}{6}$"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. Favourable outcomes: $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$, i.e. $6$.\n2. $P = 6/36 = 1/6$."
+    },
+    {
+      "id": "mat-q039",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-13",
+      "topic": "Probability of an event, addition and multiplication theorems, Bayes' theorem",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Bag I has $3$ red and $2$ black balls; bag II has $2$ red and $3$ black balls. A bag is chosen at random and one ball drawn is red. Find the probability that it came from bag I.",
+      "answer": 0.6,
+      "tolerance": 1e-12,
+      "solution": "1. $P(R|I) = \\tfrac35$, $P(R|II) = \\tfrac25$, $P(I) = P(II) = \\tfrac12$.\n2. Bayes: $P(I|R) = \\dfrac{\\tfrac12\\cdot\\tfrac35}{\\tfrac12\\cdot\\tfrac35 + \\tfrac12\\cdot\\tfrac25} = \\dfrac{3}{5}$.\n3. $= 0.6$."
+    },
+    {
+      "id": "mat-q040",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-13",
+      "topic": "Probability distribution of a random variable",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A fair coin is tossed $10$ times. $X$ is the number of heads. Find the variance of $X$.",
+      "answer": 2.5,
+      "tolerance": 1e-12,
+      "solution": "1. $X$ is binomial with $n = 10$, $p = \\tfrac12$.\n2. $\\text{Var}(X) = np(1-p) = 10\\cdot\\tfrac12\\cdot\\tfrac12 = 2.5$."
+    },
+    {
+      "id": "mat-q041",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-14",
+      "topic": "Trigonometric identities and trigonometric functions",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Find the maximum value of $3\\sin x + 4\\cos x$.",
+      "answer": 5,
+      "tolerance": 1e-05,
+      "solution": "1. $a\\sin x + b\\cos x = \\sqrt{a^2+b^2}\\,\\sin(x + \\varphi)$.\n2. Maximum $= \\sqrt{9 + 16} = 5$."
+    },
+    {
+      "id": "mat-q042",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-14",
+      "topic": "Inverse trigonometric functions and their properties",
+      "difficulty": 3,
+      "type": "mcq",
+      "question": "$\\tan^{-1}1 + \\tan^{-1}2 + \\tan^{-1}3$ equals",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\dfrac{\\pi}{2}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\pi$"
+        },
+        {
+          "key": "C",
+          "text": "$\\dfrac{3\\pi}{4}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\dfrac{\\pi}{4}$"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. Since $2\\cdot3 > 1$: $\\tan^{-1}2 + \\tan^{-1}3 = \\pi + \\tan^{-1}\\dfrac{2+3}{1-6} = \\pi + \\tan^{-1}(-1) = \\dfrac{3\\pi}{4}$.\n2. Adding $\\tan^{-1}1 = \\dfrac\\pi4$ gives $\\pi$."
+    },
+    {
+      "id": "mat-q043",
+      "exam": [
+        "jee"
+      ],
+      "subject": "mathematics",
+      "unitId": "mat-14",
+      "topic": "Trigonometric identities and trigonometric functions",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "How many solutions does $\\sin x = \\dfrac12$ have in $[0, 2\\pi]$?",
+      "answer": 2,
+      "tolerance": 0.0,
+      "solution": "1. $\\sin x > 0$ in quadrants I and II.\n2. Solutions: $x = \\dfrac\\pi6$ and $x = \\dfrac{5\\pi}{6}$, so $2$ solutions."
+    },
+    {
+      "id": "bio-q001",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-01",
+      "topic": "What is living, biodiversity, need for classification, taxonomy and systematics, concept of species and taxonomical hierarchy, binomial nomenclature",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Which sequence of taxonomic categories runs from the most inclusive to the least inclusive?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Species, Genus, Family, Order, Class, Phylum, Kingdom"
+        },
+        {
+          "key": "B",
+          "text": "Kingdom, Phylum, Order, Class, Family, Genus, Species"
+        },
+        {
+          "key": "C",
+          "text": "Kingdom, Phylum, Class, Order, Family, Genus, Species"
+        },
+        {
+          "key": "D",
+          "text": "Kingdom, Class, Phylum, Family, Order, Genus, Species"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. Higher categories include more organisms with fewer shared traits.\n2. Descending order: Kingdom > Phylum (Division for plants) > Class > Order > Family > Genus > Species.\n3. The list starting with Species has the right categories but in the reverse direction."
+    },
+    {
+      "id": "bio-q002",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-01",
+      "topic": "Five kingdom classification: Monera, Protista and Fungi; lichens; viruses and viroids",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Viroids differ from viruses because viroids",
+      "options": [
+        {
+          "key": "A",
+          "text": "have DNA without a protein coat"
+        },
+        {
+          "key": "B",
+          "text": "are bacteria without a cell wall"
+        },
+        {
+          "key": "C",
+          "text": "have free RNA without a protein coat"
+        },
+        {
+          "key": "D",
+          "text": "have a protein coat but no nucleic acid"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. Viroids (discovered by T.O. Diener, causing potato spindle tuber disease) are small, free RNA molecules.\n2. Unlike viruses, they lack a protein capsid.\n3. Infectious proteins without nucleic acid are prions, not viroids."
+    },
+    {
+      "id": "bio-q003",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-01",
+      "topic": "Plant kingdom: algae, bryophytes, pteridophytes, gymnosperms (salient features and examples)",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "In bryophytes, the dominant, independent phase of the life cycle is the",
+      "options": [
+        {
+          "key": "A",
+          "text": "sporophyte"
+        },
+        {
+          "key": "B",
+          "text": "embryo"
+        },
+        {
+          "key": "C",
+          "text": "gametophyte"
+        },
+        {
+          "key": "D",
+          "text": "protonema only"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. The main moss or liverwort plant body is haploid and produces gametes: it is the gametophyte.\n2. The sporophyte is attached to and nutritionally dependent on the gametophyte.\n3. In pteridophytes onwards, the sporophyte becomes dominant."
+    },
+    {
+      "id": "bio-q004",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-01",
+      "topic": "Animal kingdom: salient features and classification of non-chordates up to phyla and chordates up to class level",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "In which group does the notochord extend from head to tail and persist throughout life?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hemichordata"
+        },
+        {
+          "key": "B",
+          "text": "Urochordata"
+        },
+        {
+          "key": "C",
+          "text": "Cephalochordata"
+        },
+        {
+          "key": "D",
+          "text": "Vertebrata"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. Urochordata: notochord only in the larval tail.\n2. Vertebrata: notochord in the embryo, replaced by the vertebral column in adults.\n3. Cephalochordata (e.g. *Branchiostoma*): notochord runs head to tail and persists for life.\n4. Hemichordata has a stomochord, not a true notochord."
+    },
+    {
+      "id": "bio-q005",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-02",
+      "topic": "Families: Malvaceae, Cruciferae, Leguminosae, Compositae, Gramineae (as per syllabus)",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Diadelphous stamens arranged as $(9) + 1$ are characteristic of the family",
+      "options": [
+        {
+          "key": "A",
+          "text": "Solanaceae"
+        },
+        {
+          "key": "B",
+          "text": "Brassicaceae"
+        },
+        {
+          "key": "C",
+          "text": "Fabaceae"
+        },
+        {
+          "key": "D",
+          "text": "Liliaceae"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. In Fabaceae (pea family), nine stamens fuse by their filaments and one is free.\n2. This gives two bundles, $(9) + 1$: diadelphous.\n3. Solanaceae stamens are epipetalous; Brassicaceae are tetradynamous."
+    },
+    {
+      "id": "bio-q006",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-02",
+      "topic": "Anatomy and functions of tissues and tissue systems in flowering plants",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Which feature distinguishes a typical monocot stem in transverse section?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Radial vascular bundles"
+        },
+        {
+          "key": "B",
+          "text": "Distinct pith and endodermis with casparian strips"
+        },
+        {
+          "key": "C",
+          "text": "Scattered, closed vascular bundles with a sclerenchymatous sheath"
+        },
+        {
+          "key": "D",
+          "text": "Vascular bundles arranged in a ring, open"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. Monocot stems have many vascular bundles scattered through the ground tissue.\n2. Each bundle is conjoint and closed (no cambium) and is enclosed by a sclerenchymatous bundle sheath.\n3. A ring of open bundles is typical of dicot stems; radial bundles are found in roots."
+    },
+    {
+      "id": "bio-q007",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-02",
+      "topic": "Animal tissues; morphology, anatomy and functions of organ systems of an insect (cockroach)",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "In the cockroach, excretion is carried out mainly by",
+      "options": [
+        {
+          "key": "A",
+          "text": "green glands"
+        },
+        {
+          "key": "B",
+          "text": "Malpighian tubules"
+        },
+        {
+          "key": "C",
+          "text": "nephridia"
+        },
+        {
+          "key": "D",
+          "text": "flame cells"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. Cockroach Malpighian tubules lie at the junction of midgut and hindgut.\n2. They absorb nitrogenous wastes and convert them to uric acid (uricotelism).\n3. Nephridia occur in annelids, green glands in prawns, flame cells in flatworms."
+    },
+    {
+      "id": "bio-q008",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-03",
+      "topic": "Cell envelope, cell membrane, cell wall, cell organelles: structure and function",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Prokaryotic ribosomes are of the type",
+      "options": [
+        {
+          "key": "A",
+          "text": "70S, made of 50S and 30S"
+        },
+        {
+          "key": "B",
+          "text": "80S, made of 60S and 40S"
+        },
+        {
+          "key": "C",
+          "text": "70S, made of 40S and 30S"
+        },
+        {
+          "key": "D",
+          "text": "80S, made of 50S and 30S"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. Prokaryotes have 70S ribosomes with 50S and 30S subunits.\n2. S (Svedberg) values reflect sedimentation, so they are not additive: $50 + 30 \\neq 70$.\n3. Eukaryotic cytoplasmic ribosomes are 80S (60S + 40S)."
+    },
+    {
+      "id": "bio-q009",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-03",
+      "topic": "Cell envelope, cell membrane, cell wall, cell organelles: structure and function",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "The main site of lipid (including steroid) synthesis in animal cells is the",
+      "options": [
+        {
+          "key": "A",
+          "text": "lysosome"
+        },
+        {
+          "key": "B",
+          "text": "rough endoplasmic reticulum"
+        },
+        {
+          "key": "C",
+          "text": "Golgi apparatus"
+        },
+        {
+          "key": "D",
+          "text": "smooth endoplasmic reticulum"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. SER lacks ribosomes and holds enzymes for lipid and steroid synthesis.\n2. RER makes proteins; Golgi modifies and packages; lysosomes digest."
+    },
+    {
+      "id": "bio-q010",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-03",
+      "topic": "Cell division: cell cycle, mitosis, meiosis and their significance",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "A diploid cell has $2n = 16$ chromosomes and $2C$ DNA in $G_1$. After S phase, its chromosome number and DNA content are",
+      "options": [
+        {
+          "key": "A",
+          "text": "$32$ and $4C$"
+        },
+        {
+          "key": "B",
+          "text": "$8$ and $2C$"
+        },
+        {
+          "key": "C",
+          "text": "$16$ and $2C$"
+        },
+        {
+          "key": "D",
+          "text": "$16$ and $4C$"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. S phase replicates DNA, so the content doubles from $2C$ to $4C$.\n2. Each chromosome now has two sister chromatids joined at the centromere, so the chromosome number stays $16$."
+    },
+    {
+      "id": "bio-q011",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-03",
+      "topic": "Cell division: cell cycle, mitosis, meiosis and their significance",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Crossing over between homologous chromosomes takes place during",
+      "options": [
+        {
+          "key": "A",
+          "text": "zygotene"
+        },
+        {
+          "key": "B",
+          "text": "leptotene"
+        },
+        {
+          "key": "C",
+          "text": "pachytene"
+        },
+        {
+          "key": "D",
+          "text": "diakinesis"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. Synapsis begins in zygotene, forming bivalents.\n2. In pachytene, non-sister chromatids exchange segments (recombinase-mediated crossing over).\n3. Chiasmata become visible in diplotene and terminalise in diakinesis."
+    },
+    {
+      "id": "bio-q012",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-03",
+      "topic": "Cell division: cell cycle, mitosis, meiosis and their significance",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "How many rounds of mitosis are needed for one cell to produce $64$ cells?",
+      "answer": 6,
+      "tolerance": 0.0,
+      "solution": "1. Each mitotic round doubles the number of cells: after $k$ rounds there are $2^k$ cells.\n2. $2^k = 64 \\Rightarrow k = 6$."
+    },
+    {
+      "id": "bio-q013",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-03",
+      "topic": "Biomolecules: proteins, carbohydrates, lipids, nucleic acids; enzymes: types, properties, enzyme action, classification and nomenclature",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Malonate inhibits succinate dehydrogenase because it",
+      "options": [
+        {
+          "key": "A",
+          "text": "denatures the enzyme"
+        },
+        {
+          "key": "B",
+          "text": "binds an allosteric site irreversibly"
+        },
+        {
+          "key": "C",
+          "text": "resembles succinate and competes for the active site"
+        },
+        {
+          "key": "D",
+          "text": "removes the enzyme's cofactor"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. Malonate is structurally similar to succinate.\n2. It binds the active site without reacting, blocking substrate binding: competitive inhibition.\n3. Raising the succinate concentration can overcome it."
+    },
+    {
+      "id": "bio-q014",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-04",
+      "topic": "Photosynthesis: site, pigments, photochemical and biosynthetic phases, cyclic and non-cyclic photophosphorylation, chemiosmotic hypothesis, photorespiration, C3 and C4 pathways, factors affecting photosynthesis",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "In C$_4$ plants, the first stable product of CO$_2$ fixation in mesophyll cells is",
+      "options": [
+        {
+          "key": "A",
+          "text": "oxaloacetic acid"
+        },
+        {
+          "key": "B",
+          "text": "ribulose bisphosphate"
+        },
+        {
+          "key": "C",
+          "text": "malic acid"
+        },
+        {
+          "key": "D",
+          "text": "3-phosphoglyceric acid"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. PEP carboxylase fixes CO$_2$ (as $\\text{HCO}_3^-$) onto phosphoenolpyruvate in mesophyll cells.\n2. The product, the 4-carbon oxaloacetic acid (OAA), gives the pathway its name.\n3. OAA is then converted to malate or aspartate and sent to bundle-sheath cells."
+    },
+    {
+      "id": "bio-q015",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-04",
+      "topic": "Photosynthesis: site, pigments, photochemical and biosynthetic phases, cyclic and non-cyclic photophosphorylation, chemiosmotic hypothesis, photorespiration, C3 and C4 pathways, factors affecting photosynthesis",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "How many ATP molecules does the Calvin cycle use to make one molecule of glucose?",
+      "answer": 18,
+      "tolerance": 0.0,
+      "solution": "1. Each CO$_2$ fixed needs $3$ ATP and $2$ NADPH (carboxylation, reduction, regeneration of RuBP).\n2. Glucose has $6$ carbons, so $6$ turns: $6 \\times 3 = 18$ ATP (and $12$ NADPH)."
+    },
+    {
+      "id": "bio-q016",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-04",
+      "topic": "Respiration: exchange of gases, glycolysis, fermentation, TCA cycle, electron transport system, energy relations, amphibolic pathways, respiratory quotient",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "What is the respiratory quotient (RQ) for complete aerobic oxidation of glucose?",
+      "answer": 1,
+      "tolerance": 0.0,
+      "solution": "1. $\\text{C}_6\\text{H}_{12}\\text{O}_6 + 6\\text{O}_2 \\rightarrow 6\\text{CO}_2 + 6\\text{H}_2\\text{O}$.\n2. RQ $= \\dfrac{\\text{CO}_2 \\text{ evolved}}{\\text{O}_2 \\text{ consumed}} = \\dfrac66 = 1$.\n3. (Fats give about $0.7$; organic acids give more than $1$.)"
+    },
+    {
+      "id": "bio-q017",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-04",
+      "topic": "Plant growth and development: phases of growth, growth rate, differentiation, dedifferentiation, redifferentiation, plant growth regulators (auxin, gibberellin, cytokinin, ethylene, ABA)",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Which plant growth regulator is a gas that promotes fruit ripening?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Abscisic acid"
+        },
+        {
+          "key": "B",
+          "text": "Gibberellin"
+        },
+        {
+          "key": "C",
+          "text": "Ethylene"
+        },
+        {
+          "key": "D",
+          "text": "Cytokinin"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. Ethylene is a simple gaseous hormone.\n2. It increases respiration rate during ripening (climacteric) and is used to ripen fruits commercially, e.g. via ethephon."
+    },
+    {
+      "id": "bio-q018",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-05",
+      "topic": "Breathing and respiration: respiratory organs in animals, human respiratory system, mechanism of breathing, exchange and transport of gases, regulation, respiratory volumes and disorders",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A person has tidal volume $500\\ \\text{mL}$, inspiratory reserve volume $3000\\ \\text{mL}$, and expiratory reserve volume $1100\\ \\text{mL}$. Find the vital capacity (in mL).",
+      "answer": 4600,
+      "tolerance": 0.0,
+      "solution": "1. Vital capacity = maximum air breathed out after a maximum inspiration $= \\text{TV} + \\text{IRV} + \\text{ERV}$.\n2. $= 500 + 3000 + 1100 = 4600$ mL.",
+      "answerUnit": "mL"
+    },
+    {
+      "id": "bio-q019",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-05",
+      "topic": "Body fluids and circulation: blood composition, blood groups, coagulation, lymph, human heart and blood vessels, cardiac cycle, cardiac output, ECG, double circulation, disorders",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Heart rate is $72$ beats per minute and stroke volume is $70\\ \\text{mL}$. Find the cardiac output (in mL per minute).",
+      "answer": 5040,
+      "tolerance": 0.0,
+      "solution": "1. Cardiac output $= \\text{stroke volume} \\times \\text{heart rate}$.\n2. $= 70 \\times 72 = 5040$ mL min$^{-1}$ (about $5$ L).",
+      "answerUnit": "mL min^-1"
+    },
+    {
+      "id": "bio-q020",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-05",
+      "topic": "Body fluids and circulation: blood composition, blood groups, coagulation, lymph, human heart and blood vessels, cardiac cycle, cardiac output, ECG, double circulation, disorders",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "In a normal ECG, the QRS complex represents",
+      "options": [
+        {
+          "key": "A",
+          "text": "atrial depolarisation"
+        },
+        {
+          "key": "B",
+          "text": "atrial repolarisation"
+        },
+        {
+          "key": "C",
+          "text": "ventricular repolarisation"
+        },
+        {
+          "key": "D",
+          "text": "ventricular depolarisation"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. P wave: atrial depolarisation.\n2. QRS complex: ventricular depolarisation, which starts ventricular contraction.\n3. T wave: ventricular repolarisation."
+    },
+    {
+      "id": "bio-q021",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-05",
+      "topic": "Excretory products and their elimination: human excretory system, urine formation, osmoregulation, regulation of kidney function, role of other organs, disorders, dialysis",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "A healthy adult's glomerular filtration rate is about $125\\ \\text{mL min}^{-1}$. How much filtrate (in litres, nearest whole number) is formed per day?",
+      "answer": 180,
+      "tolerance": 0.5,
+      "solution": "1. Per day: $125 \\times 60 \\times 24 = 180000$ mL.\n2. $= 180$ L, of which about $99\\%$ is reabsorbed by the tubules.",
+      "answerUnit": "L"
+    },
+    {
+      "id": "bio-q022",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-05",
+      "topic": "Locomotion and movement: types of movement, skeletal muscle, contractile proteins, muscle contraction, skeletal system, joints, disorders",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "During contraction of a skeletal muscle fibre, which band keeps the same length?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The whole sarcomere"
+        },
+        {
+          "key": "B",
+          "text": "H zone"
+        },
+        {
+          "key": "C",
+          "text": "A band"
+        },
+        {
+          "key": "D",
+          "text": "I band"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. In the sliding filament model, thin (actin) filaments slide over thick (myosin) filaments.\n2. The A band equals the length of the thick filaments, which do not shorten, so it stays the same.\n3. I band and H zone narrow; the sarcomere shortens."
+    },
+    {
+      "id": "bio-q023",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-05",
+      "topic": "Neural control and coordination: neuron and nerves, nervous system in humans, generation and conduction of nerve impulse",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "The sodium-potassium pump helps maintain the resting membrane potential by moving",
+      "options": [
+        {
+          "key": "A",
+          "text": "$3\\ \\text{Na}^+$ out and $2\\ \\text{K}^+$ in"
+        },
+        {
+          "key": "B",
+          "text": "equal numbers of $\\text{Na}^+$ and $\\text{K}^+$ out"
+        },
+        {
+          "key": "C",
+          "text": "$3\\ \\text{Na}^+$ in and $2\\ \\text{K}^+$ out"
+        },
+        {
+          "key": "D",
+          "text": "$2\\ \\text{Na}^+$ out and $3\\ \\text{K}^+$ in"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. The Na$^+$/K$^+$-ATPase uses one ATP to pump $3\\ \\text{Na}^+$ out and $2\\ \\text{K}^+$ in.\n2. This keeps $\\text{Na}^+$ high outside and $\\text{K}^+$ high inside, so the inside is negative at rest (polarised)."
+    },
+    {
+      "id": "bio-q024",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-05",
+      "topic": "Chemical coordination and regulation: endocrine glands and hormones, mechanism of hormone action, hypo- and hyperactivity disorders",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Addison's disease results from reduced secretion of hormones by the",
+      "options": [
+        {
+          "key": "A",
+          "text": "anterior pituitary only"
+        },
+        {
+          "key": "B",
+          "text": "adrenal medulla"
+        },
+        {
+          "key": "C",
+          "text": "thyroid"
+        },
+        {
+          "key": "D",
+          "text": "adrenal cortex"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. The adrenal cortex secretes glucocorticoids (cortisol) and mineralocorticoids (aldosterone).\n2. Their deficiency causes Addison's disease: weakness, low blood pressure, weight loss, skin pigmentation."
+    },
+    {
+      "id": "bio-q025",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-06",
+      "topic": "Sexual reproduction in flowering plants: flower structure, development of gametophytes, pollination, outbreeding devices, pollen-pistil interaction, double fertilisation, endosperm and embryo development, seed and fruit, apomixis, parthenocarpy, polyembryony",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Leaf cells of an angiosperm have $24$ chromosomes. How many chromosomes are in its endosperm cells?",
+      "answer": 36,
+      "tolerance": 0.0,
+      "solution": "1. Leaf cells are diploid: $2n = 24$, so $n = 12$.\n2. Endosperm forms when a male gamete ($n$) fuses with the two polar nuclei ($2n$): triple fusion gives $3n$.\n3. $3 \\times 12 = 36$."
+    },
+    {
+      "id": "bio-q026",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-06",
+      "topic": "Human reproduction: male and female reproductive systems, gametogenesis, menstrual cycle, fertilisation, embryo development up to blastocyst, implantation, pregnancy and placenta, parturition, lactation",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "How many functional sperms are formed from $25$ primary spermatocytes?",
+      "answer": 100,
+      "tolerance": 0.0,
+      "solution": "1. Each primary spermatocyte ($2n$) undergoes meiosis to give $4$ haploid spermatids.\n2. Each spermatid matures into one sperm.\n3. $25 \\times 4 = 100$. (In contrast, one primary oocyte yields one ovum.)"
+    },
+    {
+      "id": "bio-q027",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-06",
+      "topic": "Reproductive health: need, STDs, birth control, MTP, amniocentesis, infertility and assisted reproductive technologies",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Transfer of an early embryo with up to $8$ blastomeres into the fallopian tube is called",
+      "options": [
+        {
+          "key": "A",
+          "text": "ICSI"
+        },
+        {
+          "key": "B",
+          "text": "GIFT"
+        },
+        {
+          "key": "C",
+          "text": "IUT"
+        },
+        {
+          "key": "D",
+          "text": "ZIFT"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. ZIFT: zygote intra-fallopian transfer of a zygote or early embryo (up to 8 blastomeres).\n2. IUT transfers embryos with more than 8 blastomeres into the uterus.\n3. GIFT transfers an ovum, and ICSI injects a sperm directly into an ovum."
+    },
+    {
+      "id": "bio-q028",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-07",
+      "topic": "Mendelian inheritance, deviations: incomplete dominance, co-dominance, multiple alleles (ABO blood groups), pleiotropy, polygenic inheritance",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "In a dihybrid cross $TtRr \\times TtRr$ with independent assortment, what fraction of the offspring is $TtRr$?",
+      "answer": 0.25,
+      "tolerance": 1e-12,
+      "solution": "1. $P(Tt) = \\tfrac12$ from $Tt \\times Tt$; $P(Rr) = \\tfrac12$ likewise.\n2. Independent genes: $P(TtRr) = \\tfrac12 \\times \\tfrac12 = \\tfrac14 = 0.25$ ($4$ of the $16$ boxes)."
+    },
+    {
+      "id": "bio-q029",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-07",
+      "topic": "Mendelian inheritance, deviations: incomplete dominance, co-dominance, multiple alleles (ABO blood groups), pleiotropy, polygenic inheritance",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Red ($RR$) and white ($rr$) snapdragons give pink F$_1$. The F$_2$ phenotypic ratio is",
+      "options": [
+        {
+          "key": "A",
+          "text": "$1:1$"
+        },
+        {
+          "key": "B",
+          "text": "$1:2:1$"
+        },
+        {
+          "key": "C",
+          "text": "$9:3:3:1$"
+        },
+        {
+          "key": "D",
+          "text": "$3:1$"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. Incomplete dominance: heterozygote $Rr$ is intermediate (pink).\n2. $Rr \\times Rr$ gives $RR : Rr : rr = 1:2:1$.\n3. Each genotype has its own phenotype, so red : pink : white $= 1:2:1$."
+    },
+    {
+      "id": "bio-q030",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-07",
+      "topic": "Mendelian inheritance, deviations: incomplete dominance, co-dominance, multiple alleles (ABO blood groups), pleiotropy, polygenic inheritance",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "Parents with genotypes $I^Ai$ and $I^Bi$ have children. How many different ABO blood groups are possible among them?",
+      "answer": 4,
+      "tolerance": 0.0,
+      "solution": "1. Gametes: $I^A, i$ and $I^B, i$.\n2. Offspring: $I^AI^B$ (AB), $I^Ai$ (A), $I^Bi$ (B), $ii$ (O).\n3. All four blood groups are possible, each with probability $\\tfrac14$."
+    },
+    {
+      "id": "bio-q031",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-07",
+      "topic": "Chromosome theory of inheritance, linkage and crossing over, sex determination, sex-linked inheritance (haemophilia, colour blindness), Mendelian and chromosomal disorders",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "A colour-blind man marries a woman with normal vision who is not a carrier. Which statement about their children is correct?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Half the daughters are colour-blind"
+        },
+        {
+          "key": "B",
+          "text": "All daughters are carriers and all sons have normal vision"
+        },
+        {
+          "key": "C",
+          "text": "All sons are colour-blind"
+        },
+        {
+          "key": "D",
+          "text": "All children have normal vision and none are carriers"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. Colour blindness is X-linked recessive. Father $X^cY$, mother $XX$.\n2. Daughters receive $X^c$ from father and $X$ from mother: $XX^c$, carriers with normal vision.\n3. Sons receive $Y$ from father and $X$ from mother: normal."
+    },
+    {
+      "id": "bio-q032",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-07",
+      "topic": "Molecular basis: DNA as genetic material, structure of DNA and RNA, DNA packaging, replication, central dogma, transcription, genetic code, translation, lac operon, Human Genome Project, DNA fingerprinting",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "A double-stranded DNA sample has $20\\%$ adenine. What percentage is cytosine?",
+      "answer": 30,
+      "tolerance": 0.0,
+      "solution": "1. Chargaff's rule: A = T and G = C.\n2. A + T $= 40\\%$, so G + C $= 60\\%$.\n3. C $= 30\\%$.",
+      "answerUnit": "%"
+    },
+    {
+      "id": "bio-q033",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-07",
+      "topic": "Molecular basis: DNA as genetic material, structure of DNA and RNA, DNA packaging, replication, central dogma, transcription, genetic code, translation, lac operon, Human Genome Project, DNA fingerprinting",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Which codon codes for methionine and also acts as the start codon?",
+      "options": [
+        {
+          "key": "A",
+          "text": "GUG only"
+        },
+        {
+          "key": "B",
+          "text": "AUG"
+        },
+        {
+          "key": "C",
+          "text": "UGA"
+        },
+        {
+          "key": "D",
+          "text": "UAA"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. AUG codes for methionine and initiates translation.\n2. UAA, UAG and UGA are stop codons that code for no amino acid."
+    },
+    {
+      "id": "bio-q034",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-07",
+      "topic": "Molecular basis: DNA as genetic material, structure of DNA and RNA, DNA packaging, replication, central dogma, transcription, genetic code, translation, lac operon, Human Genome Project, DNA fingerprinting",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "In the *lac* operon of *E. coli*, transcription of the structural genes is switched on when",
+      "options": [
+        {
+          "key": "A",
+          "text": "glucose is abundant and lactose is absent"
+        },
+        {
+          "key": "B",
+          "text": "the inducer binds the repressor and inactivates it"
+        },
+        {
+          "key": "C",
+          "text": "the repressor binds the operator"
+        },
+        {
+          "key": "D",
+          "text": "the $i$ gene is deleted along with the promoter"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. The $i$ gene makes a repressor that binds the operator and blocks RNA polymerase.\n2. Lactose (as allolactose) acts as inducer: it binds the repressor, changing its shape so it cannot bind the operator.\n3. RNA polymerase then transcribes $z$, $y$ and $a$ genes. This is negative regulation."
+    },
+    {
+      "id": "bio-q035",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-07",
+      "topic": "Evolution: origin of life, evidences, Darwin's contribution, modern synthetic theory, mechanism of evolution, gene flow and genetic drift, Hardy-Weinberg principle, adaptive radiation, human evolution",
+      "difficulty": 3,
+      "type": "numerical",
+      "question": "In a population in Hardy-Weinberg equilibrium, $16\\%$ of individuals show a recessive trait. Find the frequency of heterozygous carriers (as a decimal).",
+      "answer": 0.48,
+      "tolerance": 1e-09,
+      "solution": "1. $q^2 = 0.16 \\Rightarrow q = 0.4$.\n2. $p = 1 - q = 0.6$.\n3. Carriers: $2pq = 2(0.6)(0.4) = 0.48$."
+    },
+    {
+      "id": "bio-q036",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-07",
+      "topic": "Evolution: origin of life, evidences, Darwin's contribution, modern synthetic theory, mechanism of evolution, gene flow and genetic drift, Hardy-Weinberg principle, adaptive radiation, human evolution",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Darwin's finches of the Galapagos Islands are an example of",
+      "options": [
+        {
+          "key": "A",
+          "text": "industrial melanism"
+        },
+        {
+          "key": "B",
+          "text": "genetic drift only"
+        },
+        {
+          "key": "C",
+          "text": "convergent evolution"
+        },
+        {
+          "key": "D",
+          "text": "adaptive radiation"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. From one ancestral seed-eating finch, many species evolved with different beaks suited to different foods.\n2. Evolution of diverse forms from a common ancestor, radiating into different habitats, is adaptive radiation."
+    },
+    {
+      "id": "bio-q037",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-08",
+      "topic": "Health and disease: pathogens and parasites causing human diseases (malaria, dengue, chikungunya, filariasis, ascariasis, typhoid, pneumonia, common cold, amoebiasis, ringworm), basic concepts of immunology, vaccines, cancer, HIV and AIDS, adolescence, drug and alcohol abuse",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "The infective stage of *Plasmodium* injected into humans by a female *Anopheles* mosquito is the",
+      "options": [
+        {
+          "key": "A",
+          "text": "merozoite"
+        },
+        {
+          "key": "B",
+          "text": "trophozoite"
+        },
+        {
+          "key": "C",
+          "text": "gametocyte"
+        },
+        {
+          "key": "D",
+          "text": "sporozoite"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. Sporozoites develop in the mosquito and collect in its salivary glands.\n2. A bite injects them into human blood; they first multiply in liver cells, then infect RBCs as merozoites."
+    },
+    {
+      "id": "bio-q038",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-08",
+      "topic": "Health and disease: pathogens and parasites causing human diseases (malaria, dengue, chikungunya, filariasis, ascariasis, typhoid, pneumonia, common cold, amoebiasis, ringworm), basic concepts of immunology, vaccines, cancer, HIV and AIDS, adolescence, drug and alcohol abuse",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Colostrum gives a newborn passive immunity mainly through antibodies of class",
+      "options": [
+        {
+          "key": "A",
+          "text": "IgG"
+        },
+        {
+          "key": "B",
+          "text": "IgA"
+        },
+        {
+          "key": "C",
+          "text": "IgM"
+        },
+        {
+          "key": "D",
+          "text": "IgE"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. The first milk (colostrum) is rich in IgA.\n2. These ready-made antibodies protect the infant's gut: this is naturally acquired passive immunity.\n3. IgG crosses the placenta before birth."
+    },
+    {
+      "id": "bio-q039",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-08",
+      "topic": "Microbes in human welfare: household food processing, industrial production, sewage treatment, energy generation, biocontrol agents and biofertilisers",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Which pair of bioactive molecule and source organism is correct?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cyclosporin A: *Monascus purpureus*"
+        },
+        {
+          "key": "B",
+          "text": "Citric acid: *Lactobacillus*"
+        },
+        {
+          "key": "C",
+          "text": "Statins: *Trichoderma polysporum*"
+        },
+        {
+          "key": "D",
+          "text": "Streptokinase: *Streptococcus*"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. Streptokinase (a clot buster) comes from *Streptococcus*.\n2. Statins come from the yeast *Monascus purpureus*; cyclosporin A from *Trichoderma polysporum*; citric acid from *Aspergillus niger*."
+    },
+    {
+      "id": "bio-q040",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-09",
+      "topic": "Principles and processes of biotechnology: genetic engineering (recombinant DNA technology)",
+      "difficulty": 2,
+      "type": "numerical",
+      "question": "EcoRI recognises the 6-base-pair sequence GAATTC. In random DNA with equal base frequencies, on average once in how many base pairs would this site occur?",
+      "answer": 4096,
+      "tolerance": 0.0,
+      "solution": "1. Each position matches with probability $\\tfrac14$.\n2. A specific 6-bp sequence: $(\\tfrac14)^6 = \\tfrac{1}{4096}$.\n3. Expected once every $4^6 = 4096$ bp.",
+      "answerUnit": "bp"
+    },
+    {
+      "id": "bio-q041",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-09",
+      "topic": "Principles and processes of biotechnology: genetic engineering (recombinant DNA technology)",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Starting with one double-stranded DNA molecule, how many copies are present after $5$ ideal PCR cycles?",
+      "answer": 32,
+      "tolerance": 0.0,
+      "solution": "1. Each cycle (denaturation, annealing, extension) doubles the number of copies.\n2. After $n$ cycles: $2^n = 2^5 = 32$."
+    },
+    {
+      "id": "bio-q042",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-09",
+      "topic": "Application of biotechnology in health and agriculture: human insulin and vaccine production, gene therapy, genetically modified organisms, Bt crops, transgenic animals, biosafety issues, biopiracy and patents",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "Bt toxin does not kill the *Bacillus thuringiensis* bacterium that produces it because",
+      "options": [
+        {
+          "key": "A",
+          "text": "the bacterium has toxin-specific antibodies"
+        },
+        {
+          "key": "B",
+          "text": "the toxin is secreted only after the bacterium dies"
+        },
+        {
+          "key": "C",
+          "text": "the bacterium lacks a cell membrane"
+        },
+        {
+          "key": "D",
+          "text": "the toxin exists as an inactive protoxin that is activated only in an insect's alkaline gut"
+        }
+      ],
+      "answer": "D",
+      "solution": "1. Bt protein is made as an inactive crystal (protoxin).\n2. In the insect midgut, the alkaline pH solubilises it and it becomes active, binding gut epithelial cells and making pores.\n3. The cells swell and lyse, killing the larva."
+    },
+    {
+      "id": "bio-q043",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-09",
+      "topic": "Application of biotechnology in health and agriculture: human insulin and vaccine production, gene therapy, genetically modified organisms, Bt crops, transgenic animals, biosafety issues, biopiracy and patents",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "In producing human insulin by recombinant DNA technology (Eli Lilly, 1983), the approach used was to",
+      "options": [
+        {
+          "key": "A",
+          "text": "use RNA interference in pancreatic cells"
+        },
+        {
+          "key": "B",
+          "text": "extract insulin from transgenic cattle"
+        },
+        {
+          "key": "C",
+          "text": "make chains A and B separately in *E. coli* and join them by disulphide bonds"
+        },
+        {
+          "key": "D",
+          "text": "express proinsulin and remove the C-peptide"
+        }
+      ],
+      "answer": "C",
+      "solution": "1. DNA sequences for insulin's A and B chains were introduced into plasmids of *E. coli*.\n2. The chains were produced separately, extracted, and combined by creating disulphide bridges.\n3. This avoided processing proinsulin's C-peptide."
+    },
+    {
+      "id": "bio-q044",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-10",
+      "topic": "Ecosystem: patterns, components, productivity, decomposition, energy flow, pyramids of number, biomass and energy",
+      "difficulty": 1,
+      "type": "numerical",
+      "question": "Producers in a food chain fix $10{,}000\\ \\text{J}$ of energy. Using the $10\\%$ law, how much energy (in J) reaches tertiary consumers?",
+      "answer": 10,
+      "tolerance": 1e-09,
+      "solution": "1. Producers $\\to$ primary consumers: $1000$ J.\n2. $\\to$ secondary consumers: $100$ J.\n3. $\\to$ tertiary consumers: $10$ J.",
+      "answerUnit": "J"
+    },
+    {
+      "id": "bio-q045",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-10",
+      "topic": "Organisms and environment: population interactions (mutualism, competition, predation, parasitism), population ecology (growth, birth rate, death rate, age distribution)",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "An orchid grows as an epiphyte on a mango branch without harming the tree. This interaction is",
+      "options": [
+        {
+          "key": "A",
+          "text": "parasitism"
+        },
+        {
+          "key": "B",
+          "text": "commensalism"
+        },
+        {
+          "key": "C",
+          "text": "amensalism"
+        },
+        {
+          "key": "D",
+          "text": "mutualism"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. The orchid benefits (support and access to light): $+$.\n2. The mango tree is neither harmed nor helped: $0$.\n3. A $(+, 0)$ interaction is commensalism."
+    },
+    {
+      "id": "bio-q046",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-10",
+      "topic": "Biodiversity and its conservation: concept, patterns, importance, loss, conservation, hotspots, endangered organisms, extinction, Red Data Book, biosphere reserves, national parks, sanctuaries, Ramsar sites",
+      "difficulty": 1,
+      "type": "mcq",
+      "question": "Which of these regions is NOT a global biodiversity hotspot that covers part of India?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Thar Desert"
+        },
+        {
+          "key": "B",
+          "text": "Western Ghats and Sri Lanka"
+        },
+        {
+          "key": "C",
+          "text": "Himalaya"
+        },
+        {
+          "key": "D",
+          "text": "Indo-Burma"
+        }
+      ],
+      "answer": "A",
+      "solution": "1. Hotspots are regions of very high species richness and endemism under severe threat.\n2. India's ecologically rich areas fall within the Western Ghats-Sri Lanka, Indo-Burma and Himalaya hotspots.\n3. The Thar Desert is not a hotspot."
+    },
+    {
+      "id": "bio-q047",
+      "exam": [
+        "neet"
+      ],
+      "subject": "biology",
+      "unitId": "bio-10",
+      "topic": "Biodiversity and its conservation: concept, patterns, importance, loss, conservation, hotspots, endangered organisms, extinction, Red Data Book, biosphere reserves, national parks, sanctuaries, Ramsar sites",
+      "difficulty": 2,
+      "type": "mcq",
+      "question": "In Alexander von Humboldt's species-area relationship $\\log S = \\log C + Z\\log A$, $Z$ for small regions typically lies between",
+      "options": [
+        {
+          "key": "A",
+          "text": "$2$ and $5$"
+        },
+        {
+          "key": "B",
+          "text": "$0.1$ and $0.2$"
+        },
+        {
+          "key": "C",
+          "text": "$1$ and $2$"
+        },
+        {
+          "key": "D",
+          "text": "$0.6$ and $1.2$"
+        }
+      ],
+      "answer": "B",
+      "solution": "1. On a log-log plot, species richness rises linearly with area, and $Z$ is the slope.\n2. For smaller areas, $Z$ is generally $0.1$-$0.2$ regardless of taxon or region.\n3. For very large areas such as whole continents, the slope is steeper, about $0.6$-$1.2$."
+    }
+  ]
+}

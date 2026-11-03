@@ -1,0 +1,37 @@
+import { getProviderConfig } from "@/lib/server/llm";
+import { SarvamError, synthesize } from "@/lib/server/sarvam";
+import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+/**
+ * POST /api/tts {text, language} -> audio/mpeg.
+ * Sarvam bulbul:v3 (female speaker from persona) returns base64 MP3; text longer than the
+ * 2500-char per-request limit is split by sentence and the MP3 chunks are concatenated into
+ * one response (MP3 frames are self-contained, so the result plays as one file).
+ */
+export async function POST(req: Request): Promise<Response> {
+  if (!getProviderConfig().serverTTS) return jsonError("no_server_tts", 503);
+  if (!rateLimit(`tts:${clientIp(req)}`, 20, 10)) return tooManyRequests();
+  let body: { text?: unknown; language?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return jsonError("invalid_json", 400);
+  }
+  if (typeof body.text !== "string" || !body.text.trim()) return jsonError("empty_text", 400);
+  if (body.text.length > LIMITS.maxTtsChars) return jsonError("text_too_long", 400);
+  if (!isLanguage(body.language)) return jsonError("invalid_language", 400);
+  try {
+    const audio = await synthesize(body.text, body.language, req.signal);
+    return new Response(audio as BodyInit, {
+      headers: { "Content-Type": "audio/mpeg", "Content-Length": String(audio.length), "Cache-Control": "no-store" },
+    });
+  } catch (e) {
+    const status = e instanceof SarvamError ? e.status : 502;
+    console.error("[tts]", (e as Error).message);
+    return jsonError("tts_failed", status === 400 || status === 429 || status === 503 ? status : 502);
+  }
+}

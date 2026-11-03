@@ -16,7 +16,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@mlc-ai/web-llm": "^0.2.79",
+    "@mlc-ai/web-llm": "^0.2.87",
     "katex": "^0.16.22",
     "next": "^15.5.28",
     "react": "^19.1.1",

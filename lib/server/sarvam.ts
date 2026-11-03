@@ -1,0 +1,166 @@
+// Sarvam speech APIs. Request/response shapes verified against the official `sarvamai@1.1.14`
+// SDK (generated from Sarvam's OpenAPI spec): auth header `api-subscription-key`, base
+// https://api.sarvam.ai.
+//   TTS: POST /text-to-speech  JSON {text, language_code, model, speaker, pace, speech_sample_rate,
+//        output_audio_codec} -> {request_id, audios: [base64]}. bulbul:v3 allows <= 2500 chars.
+//   STT: POST /speech-to-text  multipart {file, model, mode, language_code} -> {transcript, language_code}.
+//        REST is for clips under 30 s.
+import type { LanguageCode, STTResponse } from "../types";
+import { VIGYA } from "../persona";
+import { SARVAM_BASE } from "./llm";
+
+export const TTS_MODEL = "bulbul:v3";
+export const TTS_MAX_CHARS = 2500;
+export const STT_MODEL = "saaras:v3";
+
+function key(): string {
+  const k = process.env.SARVAM_API_KEY?.trim();
+  if (!k) throw new SarvamError("not_configured", 503);
+  return k;
+}
+
+export class SarvamError extends Error {
+  constructor(
+    message: string,
+    public status = 502,
+  ) {
+    super(message);
+  }
+}
+
+/** Split text into chunks of at most `max` chars, preferring sentence, then word, boundaries. */
+export function chunkText(text: string, max = TTS_MAX_CHARS): string[] {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (!clean) return [];
+  if (clean.length <= max) return [clean];
+  const sentences = clean.match(/[^.!?।॥]+[.!?।॥]*\s*/g) ?? [clean];
+  const chunks: string[] = [];
+  let cur = "";
+  const pushPiece = (piece: string) => {
+    if ((cur + piece).length <= max) {
+      cur += piece;
+      return;
+    }
+    if (cur.trim()) chunks.push(cur.trim());
+    cur = "";
+    if (piece.length <= max) {
+      cur = piece;
+      return;
+    }
+    // A single over-long sentence: split on words, hard-split giant words.
+    for (const word of piece.split(/(?<=\s)/)) {
+      if ((cur + word).length > max && cur.trim()) {
+        chunks.push(cur.trim());
+        cur = "";
+      }
+      let w = word;
+      while (w.length > max) {
+        chunks.push(w.slice(0, max));
+        w = w.slice(max);
+      }
+      cur += w;
+    }
+  };
+  for (const s of sentences) pushPiece(s);
+  if (cur.trim()) chunks.push(cur.trim());
+  return chunks;
+}
+
+export function ttsRequestBody(text: string, language: LanguageCode) {
+  return {
+    text,
+    language_code: language,
+    model: process.env.SARVAM_TTS_MODEL?.trim() || TTS_MODEL,
+    speaker: process.env.SARVAM_TTS_SPEAKER?.trim() || VIGYA.sarvamSpeaker,
+    pace: 1.0,
+    speech_sample_rate: 24000,
+    output_audio_codec: "mp3",
+  };
+}
+
+/** Strip a leading ID3v2 tag so concatenated MP3 chunks don't carry tags mid-stream. */
+export function stripId3(buf: Uint8Array): Uint8Array {
+  if (buf.length > 10 && buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33) {
+    const size = ((buf[6]! & 0x7f) << 21) | ((buf[7]! & 0x7f) << 14) | ((buf[8]! & 0x7f) << 7) | (buf[9]! & 0x7f);
+    const footer = buf[5]! & 0x10 ? 10 : 0;
+    return buf.subarray(10 + size + footer);
+  }
+  return buf;
+}
+
+async function ttsOne(text: string, language: LanguageCode, signal?: AbortSignal): Promise<Uint8Array> {
+  const res = await fetch(`${SARVAM_BASE}/text-to-speech`, {
+    method: "POST",
+    headers: { "api-subscription-key": key(), "Content-Type": "application/json" },
+    body: JSON.stringify(ttsRequestBody(text, language)),
+    signal,
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new SarvamError(`tts_failed: ${res.status} ${detail.slice(0, 200)}`, res.status === 429 ? 429 : 502);
+  }
+  const json = (await res.json()) as { audios?: string[] };
+  const parts = (json.audios ?? []).map((b64) => new Uint8Array(Buffer.from(b64, "base64")));
+  if (!parts.length) throw new SarvamError("tts_empty", 502);
+  return concatBytes(parts);
+}
+
+export function concatBytes(parts: Uint8Array[]): Uint8Array {
+  const total = parts.reduce((s, p) => s + p.length, 0);
+  const out = new Uint8Array(total);
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
+}
+
+/**
+ * Synthesize speech as one MP3. Long text is chunked to the per-request limit, chunks are
+ * synthesized (up to 3 in parallel) and the MP3 byte streams concatenated in order. MP3 is a
+ * sequence of self-contained frames, so concatenation plays back correctly in browsers.
+ */
+export async function synthesize(text: string, language: LanguageCode, signal?: AbortSignal): Promise<Uint8Array> {
+  const chunks = chunkText(text, TTS_MAX_CHARS);
+  if (!chunks.length) throw new SarvamError("empty_text", 400);
+  const results: Uint8Array[] = new Array(chunks.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < chunks.length) {
+      const i = next++;
+      results[i] = await ttsOne(chunks[i]!, language, signal);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(3, chunks.length) }, worker));
+  return concatBytes(results.map((r, i) => (i === 0 ? r : stripId3(r))));
+}
+
+export function sttMode(language: LanguageCode): "codemix" | "transcribe" {
+  // Hindi students mix English terms freely; codemix keeps English words in Latin script.
+  return language === "hi-IN" ? "codemix" : "transcribe";
+}
+
+export function sttForm(audio: Blob, filename: string, language: LanguageCode): FormData {
+  const form = new FormData();
+  form.append("file", audio, filename);
+  form.append("model", process.env.SARVAM_STT_MODEL?.trim() || STT_MODEL);
+  form.append("mode", sttMode(language));
+  form.append("language_code", language);
+  return form;
+}
+
+export async function transcribe(audio: Blob, filename: string, language: LanguageCode, signal?: AbortSignal): Promise<STTResponse> {
+  const res = await fetch(`${SARVAM_BASE}/speech-to-text`, {
+    method: "POST",
+    headers: { "api-subscription-key": key() },
+    body: sttForm(audio, filename, language),
+    signal,
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new SarvamError(`stt_failed: ${res.status} ${detail.slice(0, 200)}`, res.status === 429 ? 429 : 502);
+  }
+  const json = (await res.json()) as { transcript?: string; language_code?: string | null };
+  return { text: (json.transcript ?? "").trim(), language: json.language_code ?? undefined };
+}

@@ -1,0 +1,122 @@
+// Browser-only: ask Vigya. Streams from /api/chat; on 503/502 or a network error falls back to
+// the on-device model (webllm.ts).
+import { SPEAK_MARKER, type ChatRequest } from "../types";
+import { buildMessages, splitSpeak } from "../prompts";
+import { chatWebLLM, hasWebGPU, type WebLLMProgress } from "./webllm";
+
+export type AnswerSource = "server" | "webllm";
+
+export interface AskOptions {
+  /**
+   * Called for every streamed chunk. `delta` is the raw new text; `display` is the full
+   * answer-so-far with the <<SPEAK>> marker and spoken summary hidden (render this).
+   */
+  onToken?: (delta: string, display: string) => void;
+  /** Fired once, when it is known which backend is answering. */
+  onSource?: (source: AnswerSource) => void;
+  /** On-device model download/compile progress (only when falling back to WebLLM). */
+  onModelProgress?: (p: WebLLMProgress) => void;
+  signal?: AbortSignal;
+}
+
+export interface VigyaAnswer {
+  display: string;
+  speak: string;
+  source: AnswerSource;
+}
+
+export class VigyaError extends Error {
+  constructor(
+    /** "rate_limited" | "bad_request" | "offline_unavailable" | "aborted" | "server_error" */
+    public code: string,
+    message?: string,
+  ) {
+    super(message ?? code);
+  }
+}
+
+/** Hide the marker (and anything after it) from text being shown while it streams. */
+export function visiblePart(full: string): string {
+  const i = full.indexOf(SPEAK_MARKER);
+  if (i >= 0) return full.slice(0, i).trimEnd();
+  // Hold back a partially-streamed marker such as "<<SPE".
+  for (let n = Math.min(SPEAK_MARKER.length - 1, full.length); n > 0; n--) {
+    if (SPEAK_MARKER.startsWith(full.slice(-n))) return full.slice(0, -n);
+  }
+  return full;
+}
+
+async function tryServer(req: ChatRequest, opts: AskOptions): Promise<string | null> {
+  let res: Response;
+  try {
+    res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req),
+      signal: opts.signal,
+    });
+  } catch (e) {
+    if (opts.signal?.aborted) throw new VigyaError("aborted");
+    return null; // network error -> fallback
+  }
+  if (res.status === 503 || res.status === 502 || res.status === 504) return null;
+  if (res.status === 429) throw new VigyaError("rate_limited", "Too many questions at once. Please wait a few seconds.");
+  if (!res.ok || !res.body) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new VigyaError(res.status === 400 ? "bad_request" : "server_error", body.error ?? `HTTP ${res.status}`);
+  }
+  opts.onSource?.("server");
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let full = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const delta = decoder.decode(value, { stream: true });
+      if (!delta) continue;
+      full += delta;
+      opts.onToken?.(delta, visiblePart(full));
+    }
+  } catch (e) {
+    if (opts.signal?.aborted) throw new VigyaError("aborted");
+    if (!full) return null; // died before any text: let the fallback try
+  }
+  full += decoder.decode();
+  if (!full.trim()) return null;
+  return full;
+}
+
+/**
+ * Ask Vigya a question. Resolves with the text to display (markdown + LaTeX) and the short
+ * plain-language text to speak.
+ */
+export async function askVigya(req: ChatRequest, opts: AskOptions = {}): Promise<VigyaAnswer> {
+  const server = await tryServer(req, opts);
+  if (server !== null) return { ...splitSpeak(server), source: "server" };
+
+  if (!(await hasWebGPU())) {
+    throw new VigyaError(
+      "offline_unavailable",
+      "Vigya's server is not available and this browser has no WebGPU for the on-device tutor.",
+    );
+  }
+  opts.onSource?.("webllm");
+  // Small on-device models are weak in Indic languages: steps in English, spoken summary in the chosen language.
+  const messages = buildMessages(req, undefined, { stepsInEnglish: true });
+  let full = "";
+  try {
+    full = await chatWebLLM(messages, {
+      signal: opts.signal,
+      onProgress: opts.onModelProgress,
+      onToken: (delta) => {
+        full += delta;
+        opts.onToken?.(delta, visiblePart(full));
+      },
+    });
+  } catch (e) {
+    if (opts.signal?.aborted || (e as Error)?.name === "AbortError") throw new VigyaError("aborted");
+    throw new VigyaError("offline_unavailable", (e as Error)?.message);
+  }
+  return { ...splitSpeak(full), source: "webllm" };
+}

@@ -1,3 +1,5 @@
+import AskVigya from "@/components/AskVigya";
+
 export default function Home() {
-  return <main className="p-6">Vigya is getting ready…</main>;
+  return <AskVigya />;
 }
