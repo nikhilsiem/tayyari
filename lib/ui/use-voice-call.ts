@@ -16,7 +16,7 @@ interface Opts {
   demo: boolean;
   getHistory: () => HistoryItem[];
   onTurn: (item: HistoryItem) => void;
-  onEnded?: (durationMs: number) => void;
+  onEnded?: (durationMs: number, exchanges: number) => void;
 }
 
 type WakeLockSentinelLike = { release(): Promise<void> };
@@ -36,6 +36,7 @@ export function useVoiceCall(o: Opts) {
   optsRef.current = o;
   const wakeRef = useRef<WakeLockSentinelLike | null>(null);
   const startedRef = useRef(0);
+  const exchangesRef = useRef(0);
 
   /** Fetch the engine module ahead of the tap. */
   const preload = useCallback(() => {
@@ -53,6 +54,7 @@ export function useVoiceCall(o: Opts) {
     setDetail(undefined);
     setMutedState(false);
     startedRef.current = Date.now();
+    exchangesRef.current = 0;
     setStartedAt(startedRef.current);
     const p = optsRef.current;
     const run = (engine: VoiceEngine) =>
@@ -69,7 +71,11 @@ export function useVoiceCall(o: Opts) {
           },
           onVigyaLevel: (l) => (vigyaLevelRef.current = l),
           onUserLevel: (l) => (userLevelRef.current = l),
-          onTurn: (item) => gen === genRef.current && optsRef.current.onTurn(item),
+          onTurn: (item) => {
+            if (gen !== genRef.current) return;
+            if (item.role === "user") exchangesRef.current++;
+            optsRef.current.onTurn(item);
+          },
         })
         .then((s) => {
           if (gen !== genRef.current) return s.end();
@@ -97,7 +103,7 @@ export function useVoiceCall(o: Opts) {
     sessionRef.current = null;
     vigyaLevelRef.current = 0;
     userLevelRef.current = 0;
-    if (startedRef.current) optsRef.current.onEnded?.(Date.now() - startedRef.current);
+    if (startedRef.current) optsRef.current.onEnded?.(Date.now() - startedRef.current, exchangesRef.current);
     startedRef.current = 0;
     setPhase("idle");
   }, []);

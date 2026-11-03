@@ -8,7 +8,7 @@ import { askVigya, VigyaError } from "@/lib/client/ai";
 import { ListenError, startListening, type ListenSession } from "@/lib/client/listen";
 import { speak, stop as stopSpeaking, unlockAudio } from "@/lib/client/speech";
 import { demoAsk } from "@/lib/ui/demo-ask";
-import { uid, type useHistory } from "@/lib/ui/history";
+import { uid } from "@/lib/ui/history";
 import { starters, t } from "@/lib/ui/i18n";
 import { downscaleToJpeg } from "@/lib/ui/image";
 import type { Mode } from "@/lib/ui/prefs";
@@ -21,7 +21,7 @@ import {
   CheckIcon,
   CloseIcon,
   CopyIcon,
-  EditIcon,
+  ChevronLeftIcon,
   MicIcon,
   PauseIcon,
   PhoneEndIcon,
@@ -32,7 +32,6 @@ import {
 } from "./icons";
 import Markdown from "./Markdown";
 import ModeSwitch from "./ModeSwitch";
-import Sheet from "./Sheet";
 import { CallTimer } from "./VoiceCall";
 
 const SUBJECT_DOT: Record<Subject, string> = {
@@ -62,15 +61,18 @@ interface Props {
   name?: string;
   level?: string;
   readAloud: boolean;
-  history: ReturnType<typeof useHistory>;
+  items: HistoryItem[];
+  onAppend: (item: HistoryItem) => void;
+  onRemove: (id: string) => void;
+  autoSend?: boolean;
+  onBack: () => void;
   call: VoiceCall;
   demo: boolean;
   prefill: string | null;
   onMode: (m: Mode) => void;
 }
 
-export default function TextChat({ lang, exam, onExam, name, level, readAloud, history, call, demo, prefill, onMode }: Props) {
-  const { items } = history;
+export default function TextChat({ lang, exam, onExam, name, level, readAloud, items, onAppend, onRemove, autoSend, onBack, call, demo, prefill, onMode }: Props) {
   const [input, setInput] = useState("");
   const [image, setImage] = useState<string | null>(null);
   const [pending, setPending] = useState<{ id: string; content: string } | null>(null);
@@ -81,7 +83,6 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, h
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [dictating, setDictating] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
-  const [confirmNew, setConfirmNew] = useState(false);
   const [subject, setSubject] = useState<Subject | "all">("all");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -95,10 +96,13 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, h
   const busy = !!pending;
 
   useEffect(() => {
-    if (prefill) {
+    if (!prefill) return;
+    if (autoSend) sendRef.current(prefill);
+    else {
       setInput(prefill);
       setTimeout(() => inputRef.current?.focus(), 60);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefill]);
 
   // Auto-grow the composer.
@@ -183,7 +187,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, h
         if (gen !== genRef.current) return;
         setModel(null);
         setPending(null);
-        history.append({ id, role: "assistant", content: res.display, ...(res.speak ? { speak: res.speak } : {}), via: "text", at: Date.now() });
+        onAppend({ id, role: "assistant", content: res.display, ...(res.speak ? { speak: res.speak } : {}), via: "text", at: Date.now() });
         if (readAloud && res.speak) void play(id, res.speak);
       } catch (e) {
         if (gen !== genRef.current) return;
@@ -193,7 +197,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, h
         setFailed(e instanceof VigyaError && e.code === "rate_limited" ? e.message : t(lang, "error"));
       }
     },
-    [demo, exam, history, lang, level, play, readAloud, stopPlay],
+    [demo, exam, onAppend, lang, level, play, readAloud, stopPlay],
   );
 
   const send = (raw: string) => {
@@ -206,18 +210,21 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, h
     }
     unlockAudio();
     const user: HistoryItem = { id: uid(), role: "user", content: text || t(lang, "photoAttached"), ...(image ? { image } : {}), via: "text", at: Date.now() };
-    history.append(user);
+    onAppend(user);
     setInput("");
     setImage(null);
     void ask([...itemsRef.current, user]);
   };
+
+  const sendRef = useRef(send);
+  sendRef.current = send;
 
   const retry = (assistantId?: string) => {
     const list = itemsRef.current;
     if (!assistantId) return void ask(list);
     const i = list.findIndex((h) => h.id === assistantId);
     if (i < 0) return;
-    history.remove(assistantId);
+    onRemove(assistantId);
     void ask(list.slice(0, i));
   };
 
@@ -260,16 +267,6 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, h
     }
   };
 
-  const newConversation = () => {
-    genRef.current++;
-    abortRef.current?.abort();
-    stopPlay();
-    setPending(null);
-    setFailed(null);
-    history.reset();
-    setConfirmNew(false);
-  };
-
   const empty = items.length === 0 && !pending;
   const lastAssistant = [...items].reverse().find((h) => h.role === "assistant");
   const vigyaBusy = !!playingId || (onCall && call.state === "speaking");
@@ -298,7 +295,10 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, h
   return (
     <div className="absolute inset-0 flex flex-col bg-bg">
       {/* Header */}
-      <header className="glass relative z-20 flex shrink-0 items-center gap-2.5 border-b border-border px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+      <header className="glass relative z-20 flex shrink-0 items-center gap-2 border-b border-border px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+        <button type="button" onClick={onBack} aria-label={t(lang, "back")} className="press inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:text-fg">
+          <ChevronLeftIcon className="h-6 w-6" />
+        </button>
         <span className={`relative shrink-0 rounded-full ${vigyaBusy ? "speak-ring" : ""}`}>
           <img src={VIGYA.portrait} alt="" width={42} height={42} className="h-[42px] w-[42px] rounded-full object-cover object-[50%_28%]" />
           {!vigyaBusy && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-bg bg-[#22c55e]" aria-hidden />}
@@ -313,17 +313,6 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, h
           </div>
         </div>
         <ModeSwitch lang={lang} mode="text" onMode={onMode} />
-        {!empty && (
-          <button
-            type="button"
-            onClick={() => setConfirmNew(true)}
-            aria-label={t(lang, "newConversation")}
-            title={t(lang, "newConversation")}
-            className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
-          >
-            <EditIcon className="h-5 w-5" />
-          </button>
-        )}
       </header>
 
       {onCall && (
@@ -580,17 +569,6 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, h
         </form>
       </div>
 
-      <Sheet open={confirmNew} onClose={() => setConfirmNew(false)} title={t(lang, "newConversation")} closeLabel={t(lang, "close")}>
-        <p className="text-[0.95rem] text-muted">{t(lang, "newConversationQ")}</p>
-        <div className="mt-4 flex gap-2 pb-2">
-          <button type="button" data-autofocus onClick={() => setConfirmNew(false)} className="press min-h-12 flex-1 rounded-2xl border border-border font-semibold">
-            {t(lang, "cancel")}
-          </button>
-          <button type="button" onClick={newConversation} className="press min-h-12 flex-1 rounded-2xl bg-accent-strong font-bold text-on-accent">
-            {t(lang, "newConversation")}
-          </button>
-        </div>
-      </Sheet>
     </div>
   );
 }
