@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+:root {
+  --bg: #fffaf3;
+  --fg: #1f1a17;
+  --muted: #6b625b;
+  --card: #ffffff;
+  --accent: #e2572b;
+  --accent-2: #136f63;
+  --border: #eadfd3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15120f;
+    --fg: #f4ede6;
+    --muted: #a99d92;
+    --card: #1f1b17;
+    --accent: #ff7a4d;
+    --accent-2: #3fb8a5;
+    --border: #3a322b;
+  }
+}
+html, body { background: var(--bg); color: var(--fg); }
