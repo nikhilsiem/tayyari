@@ -18,6 +18,7 @@
 import type { LanguageCode, STTResponse } from "../types";
 import { VIGYA } from "../persona";
 import { SARVAM_BASE } from "./llm";
+import { isFreeMode } from "./provider";
 
 export const TTS_MODEL = "bulbul:v3";
 export const TTS_MAX_CHARS = 2500;
@@ -243,7 +244,7 @@ let lastWarm = 0;
  * `GET /` is free (404) and touches no credits.
  */
 export function preconnectSarvam(count = 2): void {
-  if (!process.env.SARVAM_API_KEY?.trim()) return;
+  if (!process.env.SARVAM_API_KEY?.trim() || isFreeMode()) return;
   const now = Date.now();
   if (now - lastWarm < 1000) return;
   lastWarm = now;

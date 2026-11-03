@@ -1,4 +1,5 @@
 import { clientIp, jsonError, rateLimit, tooManyRequests } from "@/lib/server/http";
+import { isFreeMode } from "@/lib/server/provider";
 import { DEFAULT_TOKEN_TTL_S, mintVoiceToken } from "@/lib/server/voice-token";
 
 export const runtime = "nodejs";
@@ -10,6 +11,8 @@ export const dynamic = "force-dynamic";
  * The token is an HMAC over a 60 s expiry; it carries no user data and never contains the Sarvam key.
  */
 export function POST(req: Request): Response {
+  // The relay is Sarvam-only streaming STT, so it is off in free mode.
+  if (isFreeMode()) return jsonError("streaming_unavailable", 503);
   const secret = process.env.VOICE_RELAY_SECRET?.trim();
   const url = process.env.VOICE_RELAY_URL?.trim();
   if (!secret || !url) return jsonError("streaming_unavailable", 503);

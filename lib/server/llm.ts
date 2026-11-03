@@ -13,6 +13,7 @@ import { createThinkStripper } from "../prompts";
 import { classifyDifficulty, classifierMessages, estimateCascadeInr, firstTier, getBudgetGuard, llmClassifierEnabled, parseClassifierReply, POLICY, routerMode, startCascade } from "./router";
 import type { CascadePlan, RouterMode } from "./router";
 import { CONFIDENCE } from "./verify";
+import { gnaniConfigured, isFreeMode } from "./provider";
 
 export { createThinkStripper };
 
@@ -54,7 +55,7 @@ function env(name: string): string | undefined {
  */
 export function sarvamProvider(kind: "fast" | "deep" | "vision" | "flash" | "strong" = "fast"): Provider | null {
   const key = env("SARVAM_API_KEY");
-  if (!key) return null;
+  if (!key || isFreeMode()) return null; // free mode (AI_PROVIDER, default) never calls Sarvam
   if (kind === "flash" || kind === "strong") {
     // Token Factory text tiers of the cascade (measurements: docs/ROUTER.md). "flash" (glm5.3-flash) answers
     // in ~4 s for ~Rs 0.05; "strong" (deepseekv4.1-flash-1017, ~20 s, ~Rs 0.2) is paid for only when the
@@ -112,12 +113,18 @@ export function reasoningProvider(): Provider | null {
     model,
     headers: { Authorization: `Bearer ${key}` },
     vision: reasoningVision(model),
+    // gpt-oss reasons before answering and the trace counts against max_tokens: keep it short.
+    ...(isFreeMode() && /gpt-oss/i.test(model) ? { extra: { reasoning_effort: env("REASONING_EFFORT") ?? "low" } } : {}),
   };
 }
 
 export function getProviderConfig(): ProviderConfig {
-  const sarvam = !!env("SARVAM_API_KEY");
   const reasoning = reasoningProvider();
+  if (isFreeMode()) {
+    const speech = gnaniConfigured();
+    return { serverLLM: !!reasoning, serverSTT: speech, serverTTS: speech, vision: !!reasoning?.vision };
+  }
+  const sarvam = !!env("SARVAM_API_KEY");
   return {
     serverLLM: sarvam || !!reasoning,
     serverSTT: sarvam,
@@ -159,6 +166,9 @@ export interface RouteOptions {
   forceHard?: boolean;
 }
 
+// Free mode: sarvamProvider() is null, so fast/deep/vision/flash are all null and every branch below
+// degrades to the single reasoning provider (no cascade plan, no cross-check calls, images dropped
+// unless that provider can see them).
 export function chooseRoute(messages: ChatMessage[], opts: RouteOptions = {}): Route | null {
   const fast = sarvamProvider("fast");
   const deep = sarvamProvider("deep");
@@ -239,6 +249,8 @@ export function toOpenAIMessages(messages: ChatMessage[], allowImages: boolean):
 
 /** Voice replies are 1-4 spoken sentences plus brief notes; a low cap keeps them short and fast. */
 export const VOICE_MAX_TOKENS = 600;
+/** Reasoning models (gpt-oss) spend part of the cap on the trace, so voice replies need more room. */
+export const REASONING_VOICE_MAX_TOKENS = 2000;
 
 export function buildRequestBody(p: Provider, messages: ChatMessage[], maxTokens = p.maxTokens ?? 4096, temperature = 0.4): Record<string, unknown> {
   return {
@@ -302,7 +314,7 @@ async function openStream(p: Provider, messages: ChatMessage[], opts: StreamChat
   const res = await fetch(p.url, {
     method: "POST",
     headers: { ...p.headers, "Content-Type": "application/json", Accept: "text/event-stream" },
-    body: JSON.stringify(voice ? buildRequestBody(p, messages, VOICE_MAX_TOKENS, 0.5) : buildRequestBody(p, messages)),
+    body: JSON.stringify(voice ? buildRequestBody(p, messages, p.id === "reasoning" && isFreeMode() ? REASONING_VOICE_MAX_TOKENS : VOICE_MAX_TOKENS, 0.5) : buildRequestBody(p, messages)),
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   });
   if (!res.ok || !res.body) {

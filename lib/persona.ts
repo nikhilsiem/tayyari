@@ -33,6 +33,8 @@ export interface PersonaVoice {
   pace: number;
   v4Speakers: Record<LanguageCode, string | null>;
   v4Fallback: { model: string; speaker: string };
+  /** Gnani TTS (free mode, lib/server/gnani.ts). Env GNANI_TTS_VOICE / GNANI_TTS_SPEED override; speed 0.85-1.15. */
+  gnani: { model: string; voice: string; speed: number };
 }
 
 export const VIGYA: Persona = {
@@ -62,6 +64,8 @@ export const VIGYA: Persona = {
       "ta-IN": null,
     },
     v4Fallback: { model: "bulbul:v3", speaker: "simran" },
+    // timbre-v3.0 female voices (every voice speaks all 10 languages): Vasudha is a composed e-learning narrator.
+    gnani: { model: "timbre-v3.0", voice: "Vasudha", speed: 1.1 },
   },
   browserVoiceHints: ["female", "Heera", "Kalpana", "Swara", "Google हिन्दी", "en-IN"],
   subjects: ["physics", "chemistry", "maths", "biology"],

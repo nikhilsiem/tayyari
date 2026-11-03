@@ -123,6 +123,11 @@ const SORRY: Record<LanguageCode, string> = {
   "kn-IN": "ಕ್ಷಮಿಸಿ, ಸ್ವಲ್ಪ ತೊಂದರೆ ಆಯಿತು. ಮತ್ತೊಮ್ಮೆ ಹೇಳುತ್ತೀರಾ?",
 };
 
+const BUSY: Partial<Record<LanguageCode, string>> = {
+  "en-IN": "I'm a bit busy right now. Please try again in a minute.",
+  "hi-IN": "Main abhi thodi busy hoon. Kripya ek minute baad phir try kijiye.",
+};
+
 const OFFLINE: Partial<Record<LanguageCode, string>> = {
   "en-IN": "It looks like the internet is off. Please check your connection.",
   "hi-IN": "Lagta hai internet band hai. Zara connection check kar lijiye.",
@@ -1282,7 +1287,7 @@ class Session implements VoiceSession {
       console.debug("[voice] LLM failed", (e as Error).message);
       if (turn.speculative) return this.dropSpeculation(turn, "llm_failed");
       speaker.stop();
-      return this.failTurn(turn, "llm_failed");
+      return this.failTurn(turn, (e as Error).message === "chat_busy" ? "busy" : "llm_failed");
     }
     if (this.turn !== turn) return;
     if (!parser.sentences.length) {
@@ -1304,6 +1309,7 @@ class Session implements VoiceSession {
       body: JSON.stringify(req),
       signal: turn.ctl.signal,
     });
+    if (res.status === 429) throw new Error("chat_busy");
     if (!res.ok || !res.body) throw new Error(`chat ${res.status}`);
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
@@ -1384,7 +1390,8 @@ class Session implements VoiceSession {
     this.setState("error", code);
     turn.system = true;
     turn.stage = "thinking";
-    const line = code === "offline" ? (OFFLINE[this.opts.language] ?? SORRY[this.opts.language]) : SORRY[this.opts.language];
+    const line =
+      code === "offline" ? (OFFLINE[this.opts.language] ?? SORRY[this.opts.language]) : code === "busy" ? (BUSY[this.opts.language] ?? BUSY["en-IN"]!) : SORRY[this.opts.language];
     const speaker = new BrowserSpeaker(this.opts.language, {
       onStart: () => {
         if (this.turn !== turn) return;

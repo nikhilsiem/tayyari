@@ -1,5 +1,8 @@
+import type { LanguageCode } from "@/lib/types";
 import { getProviderConfig } from "@/lib/server/llm";
-import { SarvamError, synthesize } from "@/lib/server/sarvam";
+import { GnaniError, gnaniSpeak } from "@/lib/server/gnani";
+import { isFreeMode } from "@/lib/server/provider";
+import { concatBytes, chunkText, SarvamError, stripId3, synthesize } from "@/lib/server/sarvam";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -25,13 +28,20 @@ export async function POST(req: Request): Promise<Response> {
   if (body.text.length > LIMITS.maxTtsChars) return jsonError("text_too_long", 400);
   if (!isLanguage(body.language)) return jsonError("invalid_language", 400);
   try {
-    const audio = await synthesize(body.text, body.language, req.signal);
+    const audio = isFreeMode() ? await speakGnani(body.text, body.language, req.signal) : await synthesize(body.text, body.language, req.signal);
     return new Response(audio as BodyInit, {
       headers: { "Content-Type": "audio/mpeg", "Content-Length": String(audio.length), "Cache-Control": "no-store" },
     });
   } catch (e) {
-    const status = e instanceof SarvamError ? e.status : 502;
+    const status = e instanceof SarvamError || e instanceof GnaniError ? e.status : 502;
     console.error("[tts]", (e as Error).message);
     return jsonError("tts_failed", status === 400 || status === 429 || status === 503 ? status : 502);
   }
+}
+
+/** Free mode: Gnani takes short texts, so split by sentence and join the MP3 parts. */
+async function speakGnani(text: string, language: LanguageCode, signal: AbortSignal): Promise<Uint8Array> {
+  const parts: Uint8Array[] = [];
+  for (const chunk of chunkText(text, 500)) parts.push((await gnaniSpeak(chunk, language, signal)).audio);
+  return concatBytes(parts.map((p, i) => (i === 0 ? p : stripId3(p))));
 }

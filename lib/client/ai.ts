@@ -1,4 +1,4 @@
-// Browser-only: ask Vigya. Streams from /api/chat; on 503/502 or a network error falls back to
+// Browser-only: ask Vigya. Streams from /api/chat; on 503/502, a provider 429 (llm_busy) or a network error falls back to
 // the on-device model (webllm.ts).
 import { SPEAK_MARKER, type ChatRequest } from "../types";
 import { buildMessages, splitSpeak } from "../prompts";
@@ -60,7 +60,12 @@ async function tryServer(req: ChatRequest, opts: AskOptions): Promise<string | n
     return null; // network error -> fallback
   }
   if (res.status === 503 || res.status === 502 || res.status === 504) return null;
-  if (res.status === 429) throw new VigyaError("rate_limited", "Too many questions at once. Please wait a few seconds.");
+  if (res.status === 429) {
+    // The model provider is out of quota (e.g. a free tier): answer on-device instead of a dead end.
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    if (body.error === "llm_busy") return null;
+    throw new VigyaError("rate_limited", "Too many questions at once. Please wait a few seconds.");
+  }
   if (!res.ok || !res.body) {
     const body = (await res.json().catch(() => ({}))) as { error?: string };
     throw new VigyaError(res.status === 400 ? "bad_request" : "server_error", body.error ?? `HTTP ${res.status}`);
