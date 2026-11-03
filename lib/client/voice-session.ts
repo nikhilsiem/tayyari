@@ -571,6 +571,15 @@ function timeoutSignal(ms: number): AbortSignal {
   return ctl.signal;
 }
 
+let lastWarm = 0;
+/** Ask the server to open warm connections to Sarvam (while the student is still talking). */
+function warmServer(): void {
+  const now = Date.now();
+  if (now - lastWarm < 2500) return;
+  lastWarm = now;
+  void fetch("/api/warm", { method: "POST", keepalive: true }).catch(() => {});
+}
+
 let turnSeq = 0;
 const newId = () => `v${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const PREROLL_MS = 300;
@@ -731,7 +740,10 @@ class Session implements VoiceSession {
       this.ring.shift();
       this.ringEnergy.shift();
     }
-    if (this.utter) this.utter.push(frame);
+    if (this.utter) {
+      this.utter.push(frame);
+      warmServer(); // throttled: keeps upstream sockets warm for the whole utterance
+    }
 
     const speaking = this.state === "speaking";
     const ev = this.vad.process(f, speaking);
@@ -753,6 +765,7 @@ class Session implements VoiceSession {
         }
       }
       this.utter = this.ring.slice(Math.max(0, first - pre));
+      warmServer();
       if (this.turn) {
         // Barge-in: the student talks over Vigya (or keeps talking while we transcribe/think).
         console.debug("[voice] barge-in during", this.turn.stage);

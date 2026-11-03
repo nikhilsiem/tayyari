@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NOTES_MARKER, SPEAK_MARKER } from "../types";
 import { buildMessages, buildVoiceSystemPrompt, sanitizeSpoken, splitNotes, voiceTurnContent } from "../prompts";
-import { ttsRequestBody, ttsStreamRequestBody, ttsVoice } from "./sarvam";
+import { preconnectSarvam, resetPreconnect, ttsRequestBody, ttsStreamRequestBody, ttsVoice } from "./sarvam";
+import { POST as warmPOST } from "@/app/api/warm/route";
 import { buildRequestBody, chooseRoute, sarvamProvider, VOICE_MAX_TOKENS } from "./llm";
 import { parseChatRequest, resetRateLimits } from "./http";
 import { GET as ttsStreamGET } from "@/app/api/tts/stream/route";
@@ -113,5 +114,20 @@ describe("voice routing", () => {
     expect(chooseRoute(hard, { voice: true })!.primary.id).toBe("sarvam");
     expect(buildRequestBody(sarvamProvider("fast")!, hard, VOICE_MAX_TOKENS)).toMatchObject({ max_tokens: VOICE_MAX_TOKENS, model: "sarvam-105b-conversations" });
     expect(VOICE_MAX_TOKENS).toBeLessThanOrEqual(800);
+  });
+});
+
+describe("preconnect", () => {
+  it("/api/warm opens warm Sarvam sockets, throttled, never with no key", async () => {
+    const fetchMock = vi.fn(async () => new Response("nf", { status: 404 }));
+    vi.stubGlobal("fetch", fetchMock);
+    resetPreconnect();
+    expect(warmPOST(new Request("http://x/api/warm", { method: "POST" })).status).toBe(204);
+    expect(fetchMock).not.toHaveBeenCalled();
+    process.env.SARVAM_API_KEY = "k";
+    warmPOST(new Request("http://x/api/warm", { method: "POST" }));
+    preconnectSarvam(2); // throttled
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe("https://api.sarvam.ai/");
   });
 });

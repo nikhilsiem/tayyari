@@ -226,3 +226,27 @@ export async function transcribe(audio: Blob, filename: string, language: Langua
   const json = (await res.json()) as { transcript?: string; language_code?: string | null };
   return { text: (json.transcript ?? "").trim(), language: json.language_code ?? undefined };
 }
+
+let lastWarm = 0;
+
+/**
+ * Open `count` keep-alive connections to api.sarvam.ai ahead of use. A cold TLS connection costs
+ * ~0.9 s from the sandbox (and Node drops idle sockets after ~4 s), which otherwise lands on the
+ * first TTS request of every voice reply. Fire-and-forget; throttled to once per second per process.
+ * `GET /` is free (404) and touches no credits.
+ */
+export function preconnectSarvam(count = 2): void {
+  if (!process.env.SARVAM_API_KEY?.trim()) return;
+  const now = Date.now();
+  if (now - lastWarm < 1000) return;
+  lastWarm = now;
+  for (let i = 0; i < count; i++) {
+    void fetch(`${SARVAM_BASE}/`, { method: "GET", signal: AbortSignal.timeout(5000) })
+      .then((r) => r.arrayBuffer())
+      .catch(() => {});
+  }
+}
+
+export function resetPreconnect(): void {
+  lastWarm = 0;
+}

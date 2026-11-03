@@ -1,6 +1,6 @@
 import type { STTResponse } from "@/lib/types";
 import { getProviderConfig } from "@/lib/server/llm";
-import { SarvamError, transcribe } from "@/lib/server/sarvam";
+import { preconnectSarvam, SarvamError, transcribe } from "@/lib/server/sarvam";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -23,6 +23,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!(audio instanceof Blob) || audio.size === 0) return jsonError("no_audio", 400);
   if (audio.size > LIMITS.maxAudioBytes) return jsonError("audio_too_large", 413);
   if (!isLanguage(language)) return jsonError("invalid_language", 400);
+  preconnectSarvam(1); // spare warm socket for the chat/TTS calls that follow
   const type = audio.type || "audio/webm";
   const ext = type.includes("wav") ? "wav" : type.includes("ogg") ? "ogg" : type.includes("mp4") || type.includes("m4a") ? "m4a" : type.includes("mpeg") ? "mp3" : "webm";
   const name = (audio as File).name && (audio as File).name !== "blob" ? (audio as File).name : `speech.${ext}`;

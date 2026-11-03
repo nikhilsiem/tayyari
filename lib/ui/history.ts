@@ -1,127 +1,216 @@
 "use client";
-// One on-device conversation shared by Text and Voice modes (DPDP: nothing leaves the device).
-// Capped, photo-light (only the newest few photos are kept), migrates the old "tayyari.chat" format.
-import { useCallback, useEffect, useRef, useState } from "react";
+// On-device conversations shared by Text and Voice modes (DPDP: nothing leaves the device).
+// Many conversations, each auto-titled from its first question. Capped (50 conversations, 200
+// items each, only the newest few photos kept). Migrates the old single-chat formats.
+// One module-level store, so every screen sees the same data without prop drilling.
+import { useSyncExternalStore } from "react";
 import type { HistoryItem } from "@/lib/types";
 
-const KEY = "tayyari.history.v1";
-const OLD_KEY = "tayyari.chat";
-const EVENT = "tayyari:history";
-export const HISTORY_CAP = 150;
-const KEEP_PHOTOS = 4;
+export interface Conversation {
+  id: string;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+  /** Mode of the last turn. */
+  mode: "text" | "voice";
+  items: HistoryItem[];
+}
+
+const KEY = "tayyari.conversations.v1";
+const LEGACY_KEYS = ["tayyari.history.v1", "tayyari.chat"];
+export const MAX_CONVERSATIONS = 50;
+export const MAX_ITEMS = 200;
+const KEEP_PHOTOS = 6;
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
-interface OldMsg {
-  id?: string;
-  role?: string;
-  text?: string;
-  speak?: string;
-  error?: boolean;
+/** Title from the first user message: first line, trimmed to ~48 chars on a word boundary. */
+export function autoTitle(items: HistoryItem[]): string {
+  const first = items.find((h) => h.role === "user")?.content ?? items[0]?.content ?? "";
+  const line = first.replace(/[$*_`#>]/g, "").split("\n")[0].replace(/\s+/g, " ").trim();
+  if (line.length <= 48) return line || "…";
+  const cut = line.slice(0, 48);
+  const sp = cut.lastIndexOf(" ");
+  return (sp > 24 ? cut.slice(0, sp) : cut).replace(/[,.;:!?\s]+$/, "") + "…";
 }
 
-function migrate(): HistoryItem[] {
-  try {
-    const raw = localStorage.getItem(OLD_KEY);
-    if (!raw) return [];
-    const old = JSON.parse(raw) as OldMsg[];
-    const now = Date.now();
-    const items: HistoryItem[] = (Array.isArray(old) ? old : [])
-      .filter((m) => m && m.text && !m.error && (m.role === "user" || m.role === "assistant"))
-      .map((m, i, arr) => ({
-        id: m.id || uid(),
-        role: m.role as "user" | "assistant",
-        content: m.text!,
-        ...(m.speak ? { speak: m.speak } : {}),
-        via: "text" as const,
-        at: now - (arr.length - i) * 1000,
-      }));
-    localStorage.removeItem(OLD_KEY);
-    return items;
-  } catch {
-    return [];
-  }
-}
-
-const valid = (x: unknown): x is HistoryItem => {
+const validItem = (x: unknown): x is HistoryItem => {
   const h = x as HistoryItem;
   return !!h && typeof h.id === "string" && (h.role === "user" || h.role === "assistant") && typeof h.content === "string";
 };
 
-export function loadHistory(): HistoryItem[] {
+function fromItems(items: HistoryItem[]): Conversation | null {
+  if (!items.length) return null;
+  return {
+    id: uid(),
+    title: autoTitle(items),
+    createdAt: items[0].at || Date.now(),
+    updatedAt: items[items.length - 1].at || Date.now(),
+    mode: items[items.length - 1].via ?? "text",
+    items: items.slice(-MAX_ITEMS),
+  };
+}
+
+function migrate(): Conversation[] {
+  const out: Conversation[] = [];
+  try {
+    const v1 = localStorage.getItem(LEGACY_KEYS[0]);
+    if (v1) {
+      const arr = JSON.parse(v1) as unknown;
+      const c = fromItems(Array.isArray(arr) ? arr.filter(validItem) : []);
+      if (c) out.push(c);
+    }
+    const old = localStorage.getItem(LEGACY_KEYS[1]);
+    if (old) {
+      const arr = JSON.parse(old) as { id?: string; role?: string; text?: string; speak?: string; error?: boolean }[];
+      const now = Date.now();
+      const items: HistoryItem[] = (Array.isArray(arr) ? arr : [])
+        .filter((m) => m && m.text && !m.error && (m.role === "user" || m.role === "assistant"))
+        .map((m, i, a) => ({
+          id: m.id || uid(),
+          role: m.role as "user" | "assistant",
+          content: m.text!,
+          ...(m.speak ? { speak: m.speak } : {}),
+          via: "text" as const,
+          at: now - (a.length - i) * 1000,
+        }));
+      const c = fromItems(items);
+      if (c) out.push(c);
+    }
+    LEGACY_KEYS.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* corrupt legacy data: start fresh */
+  }
+  return out;
+}
+
+/* ---------------------------------- store ---------------------------------- */
+
+let state: Conversation[] = [];
+let loaded = false;
+const listeners = new Set<() => void>();
+const EMPTY: Conversation[] = [];
+
+function load() {
+  if (loaded || typeof window === "undefined") return;
+  loaded = true;
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as unknown;
-      return Array.isArray(parsed) ? parsed.filter(valid) : [];
+      const arr = JSON.parse(raw) as Conversation[];
+      state = Array.isArray(arr) ? arr.filter((c) => c && c.id && Array.isArray(c.items)).map((c) => ({ ...c, items: c.items.filter(validItem) })) : [];
+    } else {
+      state = migrate();
+      if (state.length) persist();
     }
-    const migrated = migrate();
-    if (migrated.length) persist(migrated);
-    return migrated;
   } catch {
-    return [];
+    state = [];
   }
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY) return;
+    loaded = false;
+    load();
+    emit();
+  });
 }
 
-function persist(items: HistoryItem[]) {
-  let list = items.slice(-HISTORY_CAP);
-  // Keep only the newest few photos: data URLs are large and localStorage is ~5 MB.
+function persist() {
+  // Newest photos only: data URLs are big and localStorage is ~5 MB.
   let photos = 0;
-  list = list
-    .slice()
-    .reverse()
-    .map((h) => (h.image && ++photos > KEEP_PHOTOS ? { ...h, image: undefined } : h))
-    .reverse();
+  const sorted = [...state].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, MAX_CONVERSATIONS);
+  const slim = sorted.map((c) => ({
+    ...c,
+    items: [...c.items].reverse().map((h) => (h.image && ++photos > KEEP_PHOTOS ? { ...h, image: undefined } : h)).reverse(),
+  }));
   try {
-    localStorage.setItem(KEY, JSON.stringify(list));
+    localStorage.setItem(KEY, JSON.stringify(slim));
   } catch {
     try {
-      localStorage.setItem(KEY, JSON.stringify(list.map(({ image: _i, ...h }) => h)));
+      localStorage.setItem(KEY, JSON.stringify(slim.map((c) => ({ ...c, items: c.items.map(({ image: _i, ...h }) => h) }))));
     } catch {
-      /* storage full or unavailable: keep in memory only */
+      /* storage unavailable: memory only */
     }
   }
 }
 
-/** Clear from anywhere (e.g. Settings); every useHistory() instance reloads. */
-export function clearHistory() {
-  try {
-    localStorage.removeItem(KEY);
-    localStorage.removeItem(OLD_KEY);
-  } catch {}
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: "clear" }));
+function emit() {
+  for (const l of listeners) l();
+}
+function commit(next: Conversation[]) {
+  state = next.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, MAX_CONVERSATIONS);
+  persist();
+  emit();
 }
 
-export function useHistory() {
-  const [items, setItems] = useState<HistoryItem[]>([]);
-  const [ready, setReady] = useState(false);
-  const loaded = useRef(false);
+export const conversations = {
+  all(): Conversation[] {
+    load();
+    return state;
+  },
+  get(id: string | null | undefined): Conversation | undefined {
+    load();
+    return id ? state.find((c) => c.id === id) : undefined;
+  },
+  /** Append a turn; creates the conversation if `id` doesn't exist yet. Returns the id. */
+  append(id: string, item: HistoryItem): string {
+    load();
+    const c = state.find((x) => x.id === id);
+    if (!c) {
+      commit([...state, { id, title: autoTitle([item]), createdAt: item.at, updatedAt: item.at, mode: item.via, items: [item] }]);
+    } else {
+      const items = [...c.items, item].slice(-MAX_ITEMS);
+      const titled = c.title === "…" || (!c.items.some((h) => h.role === "user") && item.role === "user");
+      commit(state.map((x) => (x.id === id ? { ...x, items, updatedAt: item.at, mode: item.via, title: titled ? autoTitle(items) : x.title } : x)));
+    }
+    return id;
+  },
+  removeItem(id: string, itemId: string) {
+    commit(state.map((c) => (c.id === id ? { ...c, items: c.items.filter((h) => h.id !== itemId) } : c)));
+  },
+  rename(id: string, title: string) {
+    const t = title.trim().slice(0, 80);
+    if (t) commit(state.map((c) => (c.id === id ? { ...c, title: t } : c)));
+  },
+  remove(id: string) {
+    commit(state.filter((c) => c.id !== id));
+  },
+  clearAll() {
+    commit([]);
+  },
+  /** Demo only: replace everything. */
+  seed(list: Conversation[]) {
+    load();
+    commit(list);
+  },
+};
 
-  useEffect(() => {
-    setItems(loadHistory());
-    loaded.current = true;
-    setReady(true);
-    const reload = () => setItems(loadHistory());
-    const onStorage = (e: StorageEvent) => e.key === KEY && reload();
-    window.addEventListener(EVENT, reload);
-    window.addEventListener("storage", onStorage);
-    return () => {
-      window.removeEventListener(EVENT, reload);
-      window.removeEventListener("storage", onStorage);
-    };
-  }, []);
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
 
-  useEffect(() => {
-    if (loaded.current) persist(items);
-  }, [items]);
+/** All conversations, newest first. `ready` is false during SSR / first hydration render. */
+export function useConversations(): { list: Conversation[]; ready: boolean } {
+  const list = useSyncExternalStore(subscribe, conversations.all, () => EMPTY);
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  return { list, ready };
+}
 
-  const append = useCallback((item: HistoryItem) => setItems((cur) => [...cur, item].slice(-HISTORY_CAP)), []);
-  const update = useCallback(
-    (id: string, patch: Partial<HistoryItem>) => setItems((cur) => cur.map((h) => (h.id === id ? { ...h, ...patch } : h))),
-    [],
-  );
-  const remove = useCallback((id: string) => setItems((cur) => cur.filter((h) => h.id !== id)), []);
-  const reset = useCallback(() => setItems([]), []);
+export function useConversation(id: string | null): Conversation | undefined {
+  const { list } = useConversations();
+  return id ? list.find((c) => c.id === id) : undefined;
+}
 
-  return { items, ready, append, update, remove, reset };
+/** Clear everything (Settings). */
+export function clearHistory() {
+  conversations.clearAll();
+}
+
+/** "Today" / "Yesterday" / "Earlier" bucket for a timestamp. */
+export function dayBucket(at: number, now = Date.now()): "today" | "yesterday" | "earlier" {
+  const d = new Date(now);
+  d.setHours(0, 0, 0, 0);
+  if (at >= d.getTime()) return "today";
+  if (at >= d.getTime() - 86400e3) return "yesterday";
+  return "earlier";
 }
