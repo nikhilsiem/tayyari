@@ -1,0 +1,1090 @@
+// Browser-only: the hands-free voice conversation engine (a "phone call" with Vigya).
+//
+//   mic (getUserMedia, AEC/NS/AGC) -> AudioWorklet frames (~20 ms) -> energy VAD (vad.ts)
+//   -> utterance with 300 ms pre-roll -> 16 kHz WAV -> POST /api/stt
+//   -> POST /api/chat {mode:"voice"} streamed -> sentence splitter (voice-text.ts), stops at NOTES_MARKER
+//   -> per-sentence GET /api/tts/stream played by a pool of <audio> elements (next sentence prefetched
+//      while the current one plays) -> AnalyserNode -> onVigyaLevel (lip-sync)
+//
+// Barge-in: while Vigya speaks the VAD runs with a stricter threshold; sustained speech stops
+// playback, aborts in-flight chat/TTS, records the interrupted reply and captures the new utterance.
+// Without server keys it falls back to SpeechRecognition + speechSynthesis + the in-browser LLM.
+//
+// Usage (call from a tap so audio can start):
+//   const s = await startVoiceSession({ language, history, onState, onVigyaLevel, onUserLevel, onTurn });
+//   s.setMuted(true); s.sendText("integrate x squared"); s.interrupt(); s.end();
+import type { ChatRequest, HistoryItem, LanguageCode, ProviderConfig, VoiceSession, VoiceSessionOptions, VoiceState } from "../types";
+import { voiceTurnContent } from "../prompts";
+import { getConfig } from "./config";
+import { askVigya } from "./ai";
+import { chooseVoice } from "./speech";
+import { FeatureExtractor, Vad, type FrameFeatures } from "./vad";
+import { encodeWav, framesToWav } from "./wav";
+import { createVoiceReplyParser, historyToMessages } from "./voice-text";
+
+/* ------------------------------------------------------------------------------------------ */
+/* Latency instrumentation                                                                     */
+/* ------------------------------------------------------------------------------------------ */
+
+export interface VoiceLatency {
+  /** When the turn's measurements were taken (Date.now()). */
+  at: number;
+  input: "speech" | "text";
+  engine: "server" | "browser";
+  /** performance.now() marks. speechEnd = last voiced frame; vadEnd = VAD declared end of turn. */
+  marks: { speechEnd: number; vadEnd: number; transcript?: number; firstSentence?: number; firstAudio?: number };
+  /** Derived durations in ms. */
+  vadHangoverMs?: number;
+  sttMs?: number;
+  llmFirstSentenceMs?: number;
+  ttsFirstAudioMs?: number;
+  /** vadEnd -> first audio playing. */
+  totalMs?: number;
+  /** last voiced frame -> first audio playing (what the student feels). */
+  totalFromSpeechEndMs?: number;
+}
+
+let lastLatency: VoiceLatency | null = null;
+
+/** Latency of the most recent turn that reached audio (for a debug overlay). */
+export function getLastLatency(): VoiceLatency | null {
+  return lastLatency;
+}
+
+function finalizeLatency(l: VoiceLatency): VoiceLatency {
+  const m = l.marks;
+  const d = (a?: number, b?: number) => (a !== undefined && b !== undefined ? Math.round(a - b) : undefined);
+  l.vadHangoverMs = d(m.vadEnd, m.speechEnd);
+  l.sttMs = d(m.transcript, m.vadEnd);
+  l.llmFirstSentenceMs = d(m.firstSentence, m.transcript);
+  l.ttsFirstAudioMs = d(m.firstAudio, m.firstSentence);
+  l.totalMs = d(m.firstAudio, m.vadEnd);
+  l.totalFromSpeechEndMs = d(m.firstAudio, m.speechEnd);
+  return l;
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Errors and fallback lines                                                                   */
+/* ------------------------------------------------------------------------------------------ */
+
+export class VoiceSessionError extends Error {
+  constructor(
+    /** "mic_denied" | "no_microphone" | "unsupported" */
+    public code: string,
+    message?: string,
+  ) {
+    super(message ?? code);
+  }
+}
+
+const SORRY: Record<LanguageCode, string> = {
+  "en-IN": "Sorry, I had a little trouble there. Could you say that again?",
+  "hi-IN": "Sorry, thodi dikkat aa gayi. Kya aap phir se bolenge?",
+  "ta-IN": "மன்னிக்கவும், சிறிய சிக்கல். மீண்டும் சொல்லுங்கள்?",
+  "te-IN": "క్షమించండి, చిన్న సమస్య వచ్చింది. మళ్ళీ చెప్పగలరా?",
+  "mr-IN": "माफ करा, थोडी अडचण आली. पुन्हा सांगाल का?",
+  "bn-IN": "দুঃখিত, একটু সমস্যা হয়েছে। আবার বলবে?",
+  "kn-IN": "ಕ್ಷಮಿಸಿ, ಸ್ವಲ್ಪ ತೊಂದರೆ ಆಯಿತು. ಮತ್ತೊಮ್ಮೆ ಹೇಳುತ್ತೀರಾ?",
+};
+
+const OFFLINE: Partial<Record<LanguageCode, string>> = {
+  "en-IN": "It looks like the internet is off. Please check your connection.",
+  "hi-IN": "Lagta hai internet band hai. Zara connection check kar lijiye.",
+};
+
+/* ------------------------------------------------------------------------------------------ */
+/* Shared audio graph: one AudioContext, a pool of unlocked <audio> elements, one analyser     */
+/* ------------------------------------------------------------------------------------------ */
+
+interface PoolEl {
+  el: HTMLAudioElement;
+  node: MediaElementAudioSourceNode | null;
+  busy: boolean;
+}
+
+interface SharedAudio {
+  ctx: AudioContext | null;
+  analyser: AnalyserNode | null;
+  pool: PoolEl[];
+}
+
+let shared: SharedAudio | null = null;
+let silentUrl: string | null = null;
+const POOL_SIZE = 3;
+
+function silentWavUrl(): string {
+  if (!silentUrl) silentUrl = URL.createObjectURL(new Blob([encodeWav(new Float32Array(160), 16000)], { type: "audio/wav" }));
+  return silentUrl;
+}
+
+/** Must run synchronously inside a user gesture (unlocks autoplay, resumes the context). */
+function getSharedAudio(): SharedAudio {
+  if (!shared) {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    let ctx: AudioContext | null = null;
+    let analyser: AnalyserNode | null = null;
+    try {
+      ctx = Ctx ? new Ctx({ latencyHint: "interactive" }) : null;
+      if (ctx) {
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.2;
+        analyser.connect(ctx.destination);
+      }
+    } catch {
+      ctx = null;
+    }
+    const pool: PoolEl[] = [];
+    for (let i = 0; i < POOL_SIZE; i++) {
+      const el = new Audio();
+      el.preload = "auto";
+      (el as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
+      let node: MediaElementAudioSourceNode | null = null;
+      if (ctx && analyser) {
+        try {
+          node = ctx.createMediaElementSource(el);
+          node.connect(analyser);
+        } catch {
+          node = null;
+        }
+      }
+      pool.push({ el, node, busy: false });
+    }
+    shared = { ctx, analyser, pool };
+  }
+  const s = shared;
+  if (s.ctx && s.ctx.state !== "running") void s.ctx.resume().catch(() => {});
+  // Unlock each element with a silent clip while we still have the gesture (iOS/Android autoplay).
+  for (const p of s.pool) {
+    if (p.busy) continue;
+    p.el.src = silentWavUrl();
+    void p.el.play().catch(() => {});
+  }
+  if (typeof speechSynthesis !== "undefined") speechSynthesis.getVoices();
+  return s;
+}
+
+function releaseEl(p: PoolEl): void {
+  const el = p.el;
+  el.onplaying = el.onended = el.onerror = null;
+  try {
+    el.pause();
+    el.removeAttribute("src");
+    el.load(); // aborts any in-flight download
+  } catch {
+    /* ignore */
+  }
+  p.busy = false;
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Speakers: server sentence pipeline and browser speechSynthesis                              */
+/* ------------------------------------------------------------------------------------------ */
+
+interface Speaker {
+  enqueue(text: string): void;
+  /** No more sentences will come. */
+  close(): void;
+  /** Stop immediately; `done` resolves. */
+  stop(): void;
+  /** Resolves when everything enqueued has been spoken (after close) or on stop. */
+  done: Promise<void>;
+  /** Current mouth level 0..1. */
+  level(): number;
+}
+
+interface SpeakerCallbacks {
+  /** A sentence started playing (first = the reply's first audio). */
+  onStart(text: string): void;
+}
+
+function pickVoice(language: LanguageCode): SpeechSynthesisVoice | null {
+  if (typeof speechSynthesis === "undefined") return null;
+  return chooseVoice(speechSynthesis.getVoices(), language);
+}
+
+/** Synthetic mouth envelope (~5 Hz syllables) for speechSynthesis, which exposes no audio. */
+function syntheticLevel(t: number): number {
+  const syl = Math.pow(Math.abs(Math.sin(t * Math.PI * 5)), 0.6);
+  return 0.12 + syl * (0.45 + 0.25 * Math.abs(Math.sin(t * 1.7)));
+}
+
+/** speechSynthesis queue. Used when there is no server TTS, and for single failed sentences. */
+class BrowserSpeaker implements Speaker {
+  private pending = 0;
+  private closed = false;
+  private stopped = false;
+  private speaking = false;
+  private resolve!: () => void;
+  done = new Promise<void>((r) => (this.resolve = r));
+
+  constructor(
+    private language: LanguageCode,
+    private cb: SpeakerCallbacks,
+  ) {}
+
+  enqueue(text: string): void {
+    if (this.stopped) return;
+    if (typeof speechSynthesis === "undefined") return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = this.language;
+    const v = pickVoice(this.language);
+    if (v) u.voice = v;
+    u.rate = 1.05;
+    u.pitch = 1.1;
+    this.pending++;
+    u.onstart = () => {
+      if (this.stopped) return;
+      this.speaking = true;
+      this.cb.onStart(text);
+    };
+    const end = () => {
+      this.speaking = false;
+      this.pending--;
+      this.check();
+    };
+    u.onend = end;
+    u.onerror = end;
+    speechSynthesis.speak(u);
+  }
+  close(): void {
+    this.closed = true;
+    this.check();
+  }
+  stop(): void {
+    if (this.stopped) return;
+    this.stopped = true;
+    this.speaking = false;
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    this.resolve();
+  }
+  private check() {
+    if (this.closed && this.pending <= 0) {
+      this.stopped = true;
+      this.resolve();
+    }
+  }
+  level(): number {
+    return this.speaking ? syntheticLevel(performance.now() / 1000) : 0;
+  }
+}
+
+/** Speak one line with speechSynthesis; resolves when done (or immediately if unsupported). */
+function speakBrowserLine(text: string, language: LanguageCode, onStart?: () => void): BrowserSpeaker {
+  const s = new BrowserSpeaker(language, { onStart: () => onStart?.() });
+  s.enqueue(text);
+  s.close();
+  return s;
+}
+
+interface QueueItem {
+  text: string;
+  p: PoolEl | null;
+  playRequested: boolean;
+  started: boolean;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
+/**
+ * Sentence pipeline over GET /api/tts/stream. Up to POOL_SIZE sentences are loading at once, so
+ * the next sentence's audio is already downloading while the current one plays.
+ */
+class ServerSpeaker implements Speaker {
+  private items: QueueItem[] = [];
+  private cur = 0;
+  private closed = false;
+  private stopped = false;
+  private fallback: BrowserSpeaker | null = null;
+  private smoothed = 0;
+  private buf: Float32Array<ArrayBuffer> | null = null;
+  private resolve!: () => void;
+  done = new Promise<void>((r) => (this.resolve = r));
+
+  constructor(
+    private audio: SharedAudio,
+    private language: LanguageCode,
+    private cb: SpeakerCallbacks,
+  ) {}
+
+  enqueue(text: string): void {
+    if (this.stopped) return;
+    this.items.push({ text, p: null, playRequested: false, started: false });
+    this.pump();
+  }
+  close(): void {
+    this.closed = true;
+    this.pump();
+  }
+  stop(): void {
+    if (this.stopped) return;
+    this.stopped = true;
+    for (const it of this.items) {
+      clearTimeout(it.timer);
+      if (it.p) releaseEl(it.p);
+      it.p = null;
+    }
+    this.fallback?.stop();
+    this.resolve();
+  }
+
+  private url(text: string): string {
+    return `/api/tts/stream?lang=${encodeURIComponent(this.language)}&text=${encodeURIComponent(text)}`;
+  }
+
+  private pump(): void {
+    if (this.stopped) return;
+    // Load the current sentence; prefetch the next ones only once it is playing, so the first
+    // sentence does not share bandwidth/upstream capacity with the prefetches.
+    const ahead = this.items[this.cur]?.started ? POOL_SIZE : 1;
+    for (let i = this.cur; i < this.items.length && i < this.cur + ahead; i++) {
+      const it = this.items[i]!;
+      if (it.p) continue;
+      const p = this.audio.pool.find((x) => !x.busy);
+      if (!p) break;
+      p.busy = true;
+      it.p = p;
+      p.el.onplaying = p.el.onended = p.el.onerror = null;
+      p.el.preload = "auto";
+      p.el.src = this.url(it.text);
+      p.el.load();
+      // A load error before its turn is handled when it becomes current.
+      p.el.onerror = () => {
+        if (this.items[this.cur] === it) this.fail(it);
+        else (it as QueueItem & { failed?: boolean }).failed = true;
+      };
+    }
+    const it = this.items[this.cur];
+    if (!it) {
+      if (this.closed && !this.fallback) this.finish();
+      return;
+    }
+    if (this.fallback || it.playRequested || !it.p) return;
+    if ((it as QueueItem & { failed?: boolean }).failed) return this.fail(it);
+    it.playRequested = true;
+    const el = it.p.el;
+    el.onplaying = () => {
+      clearTimeout(it.timer);
+      if (!it.started) {
+        it.started = true;
+        this.cb.onStart(it.text);
+        this.pump(); // start prefetching the next sentences
+      }
+    };
+    el.onended = () => this.next(it);
+    el.onerror = () => this.fail(it);
+    // Stall guard: no audio within 8 s -> speak this sentence with the browser voice.
+    it.timer = setTimeout(() => !it.started && this.fail(it), 8000);
+    if (this.audio.ctx && this.audio.ctx.state !== "running") void this.audio.ctx.resume().catch(() => {});
+    el.play().catch((e: DOMException) => {
+      if (e?.name !== "AbortError") this.fail(it);
+    });
+  }
+
+  private next(it: QueueItem): void {
+    clearTimeout(it.timer);
+    if (it.p) releaseEl(it.p);
+    it.p = null;
+    if (this.items[this.cur] === it) this.cur++;
+    this.pump();
+  }
+
+  /** Server audio failed for this sentence: say it with speechSynthesis, then continue. */
+  private fail(it: QueueItem): void {
+    if (this.stopped || this.items[this.cur] !== it || this.fallback) return;
+    clearTimeout(it.timer);
+    if (it.p) releaseEl(it.p);
+    it.p = null;
+    console.debug("[voice] server TTS failed for a sentence; using browser voice");
+    const fb = speakBrowserLine(it.text, this.language, () => {
+      if (!it.started) {
+        it.started = true;
+        this.cb.onStart(it.text);
+      }
+    });
+    this.fallback = fb;
+    void fb.done.then(() => {
+      if (this.fallback !== fb) return;
+      this.fallback = null;
+      this.cur++;
+      this.pump();
+    });
+  }
+
+  private finish(): void {
+    if (this.stopped) return;
+    this.stopped = true;
+    this.resolve();
+  }
+
+  level(): number {
+    if (this.fallback) return this.fallback.level();
+    const a = this.audio.analyser;
+    const it = this.items[this.cur];
+    if (!a || !it?.started) {
+      this.smoothed *= 0.8;
+      return this.smoothed;
+    }
+    if (!this.buf || this.buf.length !== a.fftSize) this.buf = new Float32Array(a.fftSize);
+    a.getFloatTimeDomainData(this.buf);
+    let sum = 0;
+    for (let i = 0; i < this.buf.length; i++) sum += this.buf[i]! * this.buf[i]!;
+    const rms = Math.sqrt(sum / this.buf.length);
+    const target = Math.min(1, Math.max(0, (rms - 0.01) * 5));
+    this.smoothed += (target - this.smoothed) * (target > this.smoothed ? 0.6 : 0.25);
+    return this.smoothed;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Microphone capture                                                                          */
+/* ------------------------------------------------------------------------------------------ */
+
+const WORKLET = `class VigyaCapture extends AudioWorkletProcessor {
+  constructor(o) { super(); this.n = o.processorOptions.frame; this.buf = new Float32Array(this.n); this.i = 0; }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (ch) for (let k = 0; k < ch.length; k++) {
+      this.buf[this.i++] = ch[k];
+      if (this.i === this.n) { this.port.postMessage(this.buf, [this.buf.buffer]); this.buf = new Float32Array(this.n); this.i = 0; }
+    }
+    return true;
+  }
+}
+registerProcessor("vigya-capture", VigyaCapture);`;
+
+interface Mic {
+  stream: MediaStream;
+  sampleRate: number;
+  frameSamples: number;
+  close(): void;
+}
+
+async function openMic(ctx: AudioContext, onFrame: (f: Float32Array) => void): Promise<Mic> {
+  let stream: MediaStream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+    });
+  } catch (e) {
+    const name = (e as DOMException)?.name;
+    throw new VoiceSessionError(name === "NotAllowedError" || name === "SecurityError" ? "mic_denied" : "no_microphone", (e as Error)?.message);
+  }
+  const source = ctx.createMediaStreamSource(stream);
+  const sink = ctx.createGain();
+  sink.gain.value = 0; // keeps the capture node pulled without playing the mic
+  sink.connect(ctx.destination);
+  const sr = ctx.sampleRate;
+  let node: AudioNode;
+  let frameSamples: number;
+  if (ctx.audioWorklet && typeof AudioWorkletNode !== "undefined") {
+    frameSamples = Math.max(128, Math.round((sr * 0.02) / 128) * 128);
+    const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
+    try {
+      await ctx.audioWorklet.addModule(url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    const w = new AudioWorkletNode(ctx, "vigya-capture", { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, processorOptions: { frame: frameSamples } });
+    w.port.onmessage = (e: MessageEvent<Float32Array>) => onFrame(e.data);
+    node = w;
+  } else {
+    frameSamples = sr > 32000 ? 1024 : 512;
+    const sp = ctx.createScriptProcessor(frameSamples, 1, 1);
+    sp.onaudioprocess = (e) => onFrame(new Float32Array(e.inputBuffer.getChannelData(0)));
+    node = sp;
+  }
+  source.connect(node);
+  node.connect(sink);
+  return {
+    stream,
+    sampleRate: sr,
+    frameSamples,
+    close() {
+      stream.getTracks().forEach((t) => t.stop());
+      try {
+        source.disconnect();
+        node.disconnect();
+        sink.disconnect();
+        if (node instanceof AudioWorkletNode) node.port.onmessage = null;
+        else (node as ScriptProcessorNode).onaudioprocess = null;
+      } catch {
+        /* already disconnected */
+      }
+    },
+  };
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Browser SpeechRecognition (no server STT)                                                   */
+/* ------------------------------------------------------------------------------------------ */
+
+interface SRResultLike {
+  isFinal: boolean;
+  0: { transcript: string };
+}
+interface SRLike {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((e: { resultIndex: number; results: ArrayLike<SRResultLike> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  abort(): void;
+}
+
+function srCtor(): (new () => SRLike) | null {
+  const w = window as unknown as { SpeechRecognition?: new () => SRLike; webkitSpeechRecognition?: new () => SRLike };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* The session                                                                                 */
+/* ------------------------------------------------------------------------------------------ */
+
+interface Turn {
+  id: number;
+  ctl: AbortController;
+  stage: "transcribing" | "thinking" | "speaking" | "done";
+  speaker: Speaker | null;
+  spoken: string[];
+  frames?: Float32Array[];
+  latency: VoiceLatency;
+  /** Fallback/error line: never recorded as a reply. */
+  system?: boolean;
+}
+
+/** AbortSignal.any with a fallback for older Android WebViews. */
+function anySignal(signals: AbortSignal[]): AbortSignal {
+  if (typeof AbortSignal.any === "function") return AbortSignal.any(signals);
+  const ctl = new AbortController();
+  for (const s of signals) {
+    if (s.aborted) ctl.abort();
+    else s.addEventListener("abort", () => ctl.abort(), { once: true });
+  }
+  return ctl.signal;
+}
+
+function timeoutSignal(ms: number): AbortSignal {
+  const ctl = new AbortController();
+  setTimeout(() => ctl.abort(), ms);
+  return ctl.signal;
+}
+
+let turnSeq = 0;
+const newId = () => `v${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+const PREROLL_MS = 300;
+/** On barge-in, look back this far for quieter speech that preceded the (stricter) trigger. */
+const BARGE_LOOKBACK_MS = 1500;
+const TRAILING_KEEP_MS = 250;
+const MIN_UTTERANCE_MS = 300;
+
+class Session implements VoiceSession {
+  private state: VoiceState = "connecting";
+  private audio: SharedAudio;
+  private cfg: ProviderConfig | null = null;
+  private mic: Mic | null = null;
+  private extractor: FeatureExtractor | null = null;
+  private vad: Vad | null = null;
+  private frameMs = 20;
+  private ring: Float32Array[] = [];
+  private ringEnergy: number[] = [];
+  private ringMax = 40;
+  private utter: Float32Array[] | null = null;
+  private carry: Float32Array[] | null = null;
+  private turn: Turn | null = null;
+  private history: HistoryItem[];
+  private muted = false;
+  private hidden = false;
+  private ended = false;
+  private raf = 0;
+  private userLevel = 0;
+  private sr: SRLike | null = null;
+  private srWanted = false;
+  private srText = { final: "", interim: "" };
+  private srTimer: ReturnType<typeof setTimeout> | undefined;
+  private onVisibility = () => this.handleVisibility();
+
+  constructor(private opts: VoiceSessionOptions) {
+    this.audio = getSharedAudio(); // synchronous: we are still inside the user's tap
+    this.history = [...opts.history];
+  }
+
+  /* ---------- lifecycle ---------- */
+
+  async start(): Promise<void> {
+    this.setState("connecting");
+    this.cfg = await getConfig();
+    const serverStt = this.cfg.serverSTT && !!navigator.mediaDevices?.getUserMedia && !!this.audio.ctx;
+    if (serverStt) {
+      this.mic = await openMic(this.audio.ctx!, (f) => this.onFrame(f));
+      this.frameMs = (this.mic.frameSamples / this.mic.sampleRate) * 1000;
+      this.extractor = new FeatureExtractor(this.mic.sampleRate);
+      this.vad = new Vad({ frameMs: this.frameMs });
+      this.ringMax = Math.ceil((PREROLL_MS + BARGE_LOOKBACK_MS + this.vad.cfg.bargeInMinSpeechMs + this.vad.cfg.startGapMs + 200) / this.frameMs);
+    } else if (srCtor()) {
+      this.srWanted = true;
+    } else {
+      throw new VoiceSessionError("unsupported", "This browser cannot record speech.");
+    }
+    if (this.ended) return this.release();
+    document.addEventListener("visibilitychange", this.onVisibility);
+    this.loop();
+    this.toIdle();
+  }
+
+  end(): void {
+    if (this.ended) return;
+    this.ended = true;
+    this.cancelTurn(true);
+    this.release();
+  }
+
+  private release(): void {
+    cancelAnimationFrame(this.raf);
+    clearTimeout(this.srTimer);
+    document.removeEventListener("visibilitychange", this.onVisibility);
+    this.mic?.close();
+    this.mic = null;
+    this.stopRecognition();
+    this.utter = null;
+    this.ring = [];
+    this.ringEnergy = [];
+    this.opts.onVigyaLevel(0);
+    this.opts.onUserLevel?.(0);
+    if (this.audio.ctx && this.audio.ctx.state === "running") void this.audio.ctx.suspend().catch(() => {});
+  }
+
+  private setState(s: VoiceState, detail?: string): void {
+    if (this.ended && s !== "connecting") return;
+    if (s === this.state && !detail) return;
+    this.state = s;
+    this.opts.onState(s, detail);
+  }
+
+  /** Back to waiting for the student (or paused if muted / tab hidden). */
+  private toIdle(): void {
+    if (this.ended) return;
+    this.vad?.reset();
+    this.utter = null;
+    if (this.muted || this.hidden) {
+      this.stopRecognition();
+      this.setState("paused", this.hidden ? "hidden" : "muted");
+      return;
+    }
+    this.setState("listening");
+    if (this.srWanted) this.startRecognition();
+  }
+
+  private loop = (): void => {
+    if (this.ended) return;
+    const t = this.turn;
+    this.opts.onVigyaLevel(t?.speaker ? t.speaker.level() : 0);
+    this.opts.onUserLevel?.(this.muted ? 0 : this.userLevel);
+    this.raf = requestAnimationFrame(this.loop);
+  };
+
+  /* ---------- public controls ---------- */
+
+  interrupt(): void {
+    if (this.ended) return;
+    this.cancelTurn(true);
+    this.toIdle();
+  }
+
+  setMuted(muted: boolean): void {
+    if (this.ended || muted === this.muted) return;
+    this.muted = muted;
+    this.mic?.stream.getAudioTracks().forEach((t) => (t.enabled = !muted));
+    if (muted) {
+      this.utter = null;
+      this.vad?.reset();
+      this.userLevel = 0;
+      // Let Vigya finish her sentence; only an idle/listening session shows "paused".
+      if (this.state === "listening" || this.state === "hearing") this.toIdle();
+      if (this.srWanted) this.stopRecognition();
+    } else if (!this.turn) {
+      this.toIdle();
+    }
+  }
+
+  sendText(text: string): void {
+    const clean = text.trim();
+    if (this.ended || !clean) return;
+    this.cancelTurn(true);
+    const now = performance.now();
+    const turn = this.newTurn({ speechEnd: now, vadEnd: now, transcript: now }, "text");
+    this.userTurn(clean);
+    void this.reply(turn);
+  }
+
+  /* ---------- capture (server STT path) ---------- */
+
+  private onFrame(frame: Float32Array): void {
+    if (this.ended || !this.vad || !this.extractor || !this.mic) return;
+    if (this.muted || this.hidden) return;
+    const f: FrameFeatures = this.extractor.process(frame);
+    this.userLevel = Math.min(1, f.rms * 8);
+    this.ring.push(frame);
+    this.ringEnergy.push(f.energy);
+    if (this.ring.length > this.ringMax) {
+      this.ring.shift();
+      this.ringEnergy.shift();
+    }
+    if (this.utter) this.utter.push(frame);
+
+    const speaking = this.state === "speaking";
+    const ev = this.vad.process(f, speaking);
+    if (ev === "start") {
+      const pre = Math.round(PREROLL_MS / this.frameMs);
+      let first = Math.max(0, this.ring.length - this.vad.utteranceFrames);
+      if (speaking) {
+        // The stricter barge-in trigger can miss a quieter first word ("Didi, ..."): walk back over
+        // frames that would have passed the normal threshold, tolerating short gaps.
+        const thr = this.vad.startThreshold(false);
+        const maxBack = Math.round(BARGE_LOOKBACK_MS / this.frameMs);
+        const maxGap = Math.round(300 / this.frameMs);
+        let gap = 0;
+        for (let j = first - 1; j >= 0 && first - j <= maxBack; j--) {
+          if (this.ringEnergy[j]! > thr) {
+            first = j;
+            gap = 0;
+          } else if (++gap > maxGap) break;
+        }
+      }
+      this.utter = this.ring.slice(Math.max(0, first - pre));
+      if (this.turn) {
+        // Barge-in: the student talks over Vigya (or keeps talking while we transcribe/think).
+        console.debug("[voice] barge-in during", this.turn.stage);
+        this.cancelTurn(true);
+      }
+      this.setState("hearing");
+    } else if (ev === "end" && this.utter) {
+      const vad = this.vad;
+      const now = performance.now();
+      const speechEnd = now - vad.silenceMs;
+      const dropFrames = Math.max(0, Math.floor((vad.silenceMs - TRAILING_KEEP_MS) / this.frameMs));
+      let frames = this.utter.slice(0, Math.max(0, this.utter.length - dropFrames));
+      const voicedMs = vad.voicedMs;
+      this.utter = null;
+      if (voicedMs < MIN_UTTERANCE_MS) {
+        console.debug("[voice] discarded short utterance", Math.round(voicedMs), "ms");
+        this.carry = null;
+        this.toIdle();
+        return;
+      }
+      if (this.carry) {
+        frames = [...this.carry, ...frames];
+        this.carry = null;
+      }
+      const turn = this.newTurn({ speechEnd, vadEnd: now }, "speech");
+      turn.frames = frames;
+      void this.transcribe(turn, frames);
+    }
+  }
+
+  private newTurn(marks: VoiceLatency["marks"], input: VoiceLatency["input"]): Turn {
+    const turn: Turn = {
+      id: ++turnSeq,
+      ctl: new AbortController(),
+      stage: "transcribing",
+      speaker: null,
+      spoken: [],
+      latency: { at: Date.now(), input, engine: this.cfg?.serverTTS ? "server" : "browser", marks },
+    };
+    this.turn = turn;
+    return turn;
+  }
+
+  private async transcribe(turn: Turn, frames: Float32Array[]): Promise<void> {
+    this.setState("transcribing");
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return this.failTurn(turn, "offline");
+    const form = new FormData();
+    form.append("audio", framesToWav(frames, this.mic!.sampleRate), "speech.wav");
+    form.append("language", this.opts.language);
+    let text = "";
+    try {
+      const res = await fetch("/api/stt", { method: "POST", body: form, signal: anySignal([turn.ctl.signal, timeoutSignal(15_000)]) });
+      if (!res.ok) throw new Error(`stt ${res.status}`);
+      text = ((await res.json()) as { text?: string }).text?.trim() ?? "";
+    } catch (e) {
+      if (turn.ctl.signal.aborted || this.turn !== turn) return;
+      console.debug("[voice] STT failed", (e as Error).message);
+      return this.failTurn(turn, "stt_failed");
+    }
+    if (this.turn !== turn) return;
+    turn.latency.marks.transcript = performance.now();
+    console.debug(`[voice] transcript in ${Math.round(turn.latency.marks.transcript - turn.latency.marks.vadEnd)} ms:`, text);
+    if (!/[\p{L}\p{N}]/u.test(text)) {
+      this.turn = null;
+      return this.toIdle();
+    }
+    turn.frames = undefined;
+    this.userTurn(text);
+    await this.reply(turn);
+  }
+
+  private userTurn(text: string): void {
+    const item: HistoryItem = { id: newId(), role: "user", content: text, via: "voice", at: Date.now() };
+    this.history.push(item);
+    this.opts.onTurn(item);
+  }
+
+  /* ---------- reply: streamed LLM -> sentences -> TTS ---------- */
+
+  private async reply(turn: Turn): Promise<void> {
+    if (this.turn !== turn || this.ended) return;
+    turn.stage = "thinking";
+    this.setState("thinking");
+    const parser = createVoiceReplyParser({ minChars: 12, maxChars: 220 });
+    const speaker = this.makeSpeaker(turn);
+    turn.speaker = speaker;
+    const onSentence = (s: string) => {
+      if (this.turn !== turn) return;
+      if (turn.latency.marks.firstSentence === undefined) {
+        turn.latency.marks.firstSentence = performance.now();
+        console.debug(`[voice] first sentence after ${Math.round(turn.latency.marks.firstSentence - (turn.latency.marks.transcript ?? 0))} ms`);
+      }
+      speaker.enqueue(s);
+    };
+    const req: ChatRequest = {
+      messages: historyToMessages(this.history, 10),
+      language: this.opts.language,
+      exam: this.opts.exam,
+      level: this.opts.level,
+      mode: "voice",
+    };
+    try {
+      if (this.cfg?.serverLLM) await this.streamServer(req, turn, (d) => parser.push(d).forEach(onSentence));
+      else {
+        await askVigya(req, { signal: turn.ctl.signal, onToken: (d) => parser.push(d).forEach(onSentence) });
+      }
+      parser.end().forEach(onSentence);
+    } catch (e) {
+      if (turn.ctl.signal.aborted || this.turn !== turn) return;
+      console.debug("[voice] LLM failed", (e as Error).message);
+      speaker.stop();
+      return this.failTurn(turn, "llm_failed");
+    }
+    if (this.turn !== turn) return;
+    if (!parser.sentences.length) {
+      speaker.stop();
+      return this.failTurn(turn, "empty_reply");
+    }
+    speaker.close();
+    await speaker.done;
+    if (this.turn !== turn) return;
+    const { notes } = parser.result();
+    this.finishTurn(turn, false, notes);
+  }
+
+  private async streamServer(req: ChatRequest, turn: Turn, onDelta: (d: string) => void): Promise<void> {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req),
+      signal: turn.ctl.signal,
+    });
+    if (!res.ok || !res.body) throw new Error(`chat ${res.status}`);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const d = decoder.decode(value, { stream: true });
+        if (d) onDelta(d);
+      }
+      const tail = decoder.decode();
+      if (tail) onDelta(tail);
+    } finally {
+      reader.releaseLock();
+    }
+  }
+
+  private makeSpeaker(turn: Turn): Speaker {
+    const cb: SpeakerCallbacks = {
+      onStart: (text) => {
+        if (this.turn !== turn) return;
+        turn.spoken.push(text);
+        this.opts.onCaption?.(text);
+        if (turn.stage !== "speaking") {
+          turn.stage = "speaking";
+          if (this.srWanted) this.stopRecognition(); // no voice barge-in on the browser path (echo)
+          this.setState("speaking");
+        }
+        if (turn.latency.marks.firstAudio === undefined && !turn.system) {
+          turn.latency.marks.firstAudio = performance.now();
+          lastLatency = finalizeLatency(turn.latency);
+          console.debug("[voice] latency", JSON.stringify(lastLatency));
+        }
+      },
+    };
+    return this.cfg?.serverTTS ? new ServerSpeaker(this.audio, this.opts.language, cb) : new BrowserSpeaker(this.opts.language, cb);
+  }
+
+  /** Stop the current turn. Records what Vigya already said if she was interrupted mid-reply. */
+  private cancelTurn(interrupted: boolean): void {
+    const t = this.turn;
+    if (!t) return;
+    this.turn = null;
+    t.ctl.abort();
+    t.speaker?.stop();
+    if (t.stage === "transcribing" && t.frames) this.carry = t.frames; // student kept talking: merge
+    if (interrupted && !t.system && t.spoken.length) this.emitReply(t, true, "");
+    t.stage = "done";
+    this.opts.onCaption?.("");
+  }
+
+  private finishTurn(turn: Turn, interrupted: boolean, notes: string): void {
+    if (this.turn !== turn) return;
+    this.turn = null;
+    if (!turn.system) this.emitReply(turn, interrupted, notes);
+    turn.stage = "done";
+    this.opts.onCaption?.("");
+    this.toIdle();
+  }
+
+  private emitReply(turn: Turn, interrupted: boolean, notes: string): void {
+    const spoken = turn.spoken.join(" ") + (interrupted ? " …" : "");
+    const item: HistoryItem = {
+      id: newId(),
+      role: "assistant",
+      content: voiceTurnContent(spoken, notes),
+      speak: spoken,
+      via: "voice",
+      at: Date.now(),
+    };
+    this.history.push(item);
+    this.opts.onTurn(item);
+  }
+
+  /** Error path: say a short line with the browser voice, then listen again. */
+  private failTurn(turn: Turn, code: string): void {
+    if (this.turn !== turn || this.ended) return;
+    this.setState("error", code);
+    turn.system = true;
+    turn.stage = "thinking";
+    const line = code === "offline" ? (OFFLINE[this.opts.language] ?? SORRY[this.opts.language]) : SORRY[this.opts.language];
+    const speaker = new BrowserSpeaker(this.opts.language, {
+      onStart: () => {
+        if (this.turn !== turn) return;
+        turn.stage = "speaking";
+        this.setState("speaking", "fallback");
+      },
+    });
+    turn.speaker = speaker;
+    speaker.enqueue(line);
+    speaker.close();
+    const timeout = new Promise<void>((r) => setTimeout(r, 6000)); // some devices never fire onend
+    void Promise.race([speaker.done, timeout]).then(() => {
+      if (this.turn !== turn) return;
+      speaker.stop();
+      this.finishTurn(turn, false, "");
+    });
+  }
+
+  /* ---------- tab visibility ---------- */
+
+  private handleVisibility(): void {
+    if (this.ended) return;
+    if (document.visibilityState === "hidden") {
+      this.hidden = true;
+      this.cancelTurn(true);
+      this.toIdle();
+    } else {
+      this.hidden = false;
+      if (this.audio.ctx && this.audio.ctx.state !== "running") void this.audio.ctx.resume().catch(() => {});
+      if (!this.turn) this.toIdle();
+    }
+  }
+
+  /* ---------- browser SpeechRecognition path ---------- */
+
+  private startRecognition(): void {
+    if (this.sr || this.ended || this.muted || this.hidden) return;
+    const Ctor = srCtor();
+    if (!Ctor) return;
+    const rec = new Ctor();
+    rec.lang = this.opts.language;
+    rec.continuous = true;
+    rec.interimResults = true;
+    this.srText = { final: "", interim: "" };
+    rec.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i]!;
+        if (r.isFinal) this.srText.final += (this.srText.final ? " " : "") + r[0].transcript.trim();
+        else interim += r[0].transcript;
+      }
+      this.srText.interim = interim;
+      if (this.state === "listening") this.setState("hearing");
+      clearTimeout(this.srTimer);
+      // Commit after a short pause (final results come ~0.5 s after the student stops).
+      this.srTimer = setTimeout(() => this.commitRecognition(), this.srText.interim ? 1200 : 500);
+    };
+    rec.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        this.srWanted = false;
+        this.setState("error", "mic_denied");
+      }
+    };
+    rec.onend = () => {
+      if (this.sr !== rec) return;
+      this.sr = null;
+      // Chrome ends continuous recognition every so often; keep it alive while listening.
+      if (this.srWanted && !this.turn && (this.state === "listening" || this.state === "hearing")) setTimeout(() => this.startRecognition(), 150);
+    };
+    this.sr = rec;
+    try {
+      rec.start();
+    } catch {
+      this.sr = null;
+    }
+  }
+
+  private stopRecognition(): void {
+    clearTimeout(this.srTimer);
+    const rec = this.sr;
+    this.sr = null;
+    if (rec) {
+      rec.onresult = rec.onend = rec.onerror = null;
+      try {
+        rec.abort();
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  private commitRecognition(): void {
+    const text = `${this.srText.final} ${this.srText.interim}`.trim();
+    this.srText = { final: "", interim: "" };
+    if (!text || this.turn || this.ended) return;
+    this.stopRecognition();
+    const now = performance.now();
+    const turn = this.newTurn({ speechEnd: now - 500, vadEnd: now, transcript: now }, "speech");
+    turn.latency.engine = "browser";
+    this.userTurn(text);
+    void this.reply(turn);
+  }
+}
+
+/**
+ * Start a hands-free voice conversation. Call it from a tap/click handler (it unlocks audio
+ * synchronously before its first await). Rejects with VoiceSessionError("mic_denied" |
+ * "no_microphone" | "unsupported") after emitting onState("error", code).
+ */
+export async function startVoiceSession(opts: VoiceSessionOptions): Promise<VoiceSession> {
+  if (typeof window === "undefined") throw new VoiceSessionError("unsupported", "startVoiceSession runs in the browser only.");
+  const s = new Session(opts);
+  try {
+    await s.start();
+  } catch (e) {
+    const code = e instanceof VoiceSessionError ? e.code : "unsupported";
+    opts.onState("error", code);
+    s.end();
+    throw e instanceof VoiceSessionError ? e : new VoiceSessionError(code, (e as Error)?.message);
+  }
+  return s;
+}

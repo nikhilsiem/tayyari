@@ -8,6 +8,7 @@ import {
   Noto_Sans_Telugu,
 } from "next/font/google";
 import SWRegister from "@/components/SWRegister";
+import { THEME_BOOT } from "@/lib/ui/theme-boot";
 import "./globals.css";
 
 // Latin is preloaded; Indic families load on demand via unicode-range when their script appears.
@@ -38,15 +39,18 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e2572b" },
-    { media: "(prefers-color-scheme: dark)", color: "#15120f" },
+    { media: "(prefers-color-scheme: light)", color: "#fff8f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#131110" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const fonts = [noto, deva, beng, taml, telu, knda].map((f) => f.variable).join(" ");
   return (
-    <html lang="en" className={fonts}>
+    <html lang="en" className={fonts} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body className="min-h-dvh antialiased">
         {children}
         <SWRegister />

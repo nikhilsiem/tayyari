@@ -1,5 +1,5 @@
-import AskVigya from "@/components/AskVigya";
+import VigyaScreen from "@/components/VigyaScreen";
 
 export default function Home() {
-  return <AskVigya />;
+  return <VigyaScreen />;
 }

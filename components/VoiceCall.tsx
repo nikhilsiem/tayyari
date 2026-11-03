@@ -1,0 +1,410 @@
+"use client";
+// Voice mode: an immersive "call with Vigya". No transcript on screen; state is shown through
+// motion (ring, aura, shimmer, lips) plus one tiny label. Levels reach the DOM as CSS variables
+// from a single rAF loop, so React renders only on state changes.
+import { useEffect, useRef, useState } from "react";
+import { VIGYA } from "@/lib/persona";
+import type { LanguageCode, VoiceState } from "@/lib/types";
+import { t, type DictKey } from "@/lib/ui/i18n";
+import { readFlag, writeFlag, type Mode } from "@/lib/ui/prefs";
+import { FATAL_VOICE_ERRORS } from "@/lib/ui/voice-engine";
+import type { VoiceCall as Call } from "@/lib/ui/use-voice-call";
+import Avatar, { type AvatarState } from "./Avatar";
+import {
+  ChatIcon,
+  HandIcon,
+  HeadphonesIcon,
+  KeyboardIcon,
+  MicIcon,
+  MicOffIcon,
+  PhoneEndIcon,
+  PhoneIcon,
+  SendIcon,
+  SparkleIcon,
+} from "./icons";
+import ModeSwitch from "./ModeSwitch";
+import Sheet from "./Sheet";
+
+const LABEL: Record<VoiceState, DictKey> = {
+  connecting: "vsConnecting",
+  listening: "vsListening",
+  hearing: "vsHearing",
+  transcribing: "vsTranscribing",
+  thinking: "thinking",
+  speaking: "speaking",
+  paused: "vsPaused",
+  error: "vsErrorTitle",
+};
+const TONE: Record<VoiceState, string> = {
+  connecting: "think",
+  listening: "listen",
+  hearing: "listen",
+  transcribing: "think",
+  thinking: "think",
+  speaking: "speak",
+  paused: "off",
+  error: "error",
+};
+const AVATAR: Record<VoiceState, AvatarState> = {
+  connecting: "idle",
+  listening: "listening",
+  hearing: "listening",
+  transcribing: "thinking",
+  thinking: "thinking",
+  speaking: "speaking",
+  paused: "idle",
+  error: "idle",
+};
+
+export const fmtDuration = (ms: number) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+export function CallTimer({ since, className }: { since: number; className?: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <span className={`tabular-nums ${className ?? ""}`} role="timer" aria-live="off">
+      {fmtDuration(now - since)}
+    </span>
+  );
+}
+
+function Primer({ lang, open, onClose, onStart }: { lang: LanguageCode; open: boolean; onClose: () => void; onStart: () => void }) {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (open) setStep(0);
+  }, [open]);
+  const steps = [
+    { Icon: MicIcon, title: t(lang, "primerMicTitle"), body: t(lang, "primerMicBody") },
+    { Icon: HeadphonesIcon, title: t(lang, "primerPhonesTitle"), body: t(lang, "primerPhonesBody") },
+  ];
+  const s = steps[step];
+  const last = step === steps.length - 1;
+  return (
+    <Sheet open={open} onClose={onClose} closeLabel={t(lang, "close")}>
+      <div className="flex flex-col items-center pt-4 text-center" key={step}>
+        <span className="fade-up relative inline-flex h-24 w-24 items-center justify-center rounded-full bg-accent-2-soft text-accent-2">
+          <span className="absolute inset-0 animate-ping rounded-full bg-accent-2/10 [animation-duration:2.4s]" aria-hidden />
+          <s.Icon className="h-10 w-10" />
+        </span>
+        <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted">{t(lang, "primerStep", { i: step + 1, n: steps.length })}</p>
+        <h2 className="mt-1 text-xl font-extrabold tracking-tight">{s.title}</h2>
+        <p className="mt-2 max-w-xs text-[0.95rem] text-muted">{s.body}</p>
+        <div className="mt-4 flex gap-1.5" aria-hidden>
+          {steps.map((_, i) => (
+            <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-6 bg-accent-strong" : "w-1.5 bg-border"}`} />
+          ))}
+        </div>
+        <button
+          type="button"
+          data-autofocus
+          onClick={() => (last ? onStart() : setStep(step + 1))}
+          className="press mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-accent-strong py-3.5 text-base font-bold text-on-accent"
+        >
+          {last && <PhoneIcon className="h-5 w-5" />}
+          {last ? t(lang, "primerStart") : t(lang, "primerNext")}
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+function TypeSheet({ lang, open, onClose, onSend }: { lang: LanguageCode; open: boolean; onClose: () => void; onSend: (s: string) => void }) {
+  const [text, setText] = useState("");
+  const submit = () => {
+    if (!text.trim()) return;
+    onSend(text.trim());
+    setText("");
+    onClose();
+  };
+  return (
+    <Sheet open={open} onClose={onClose} title={t(lang, "typeSheetTitle")} closeLabel={t(lang, "close")}>
+      <p className="text-sm text-muted">{t(lang, "typeSheetHint")}</p>
+      <form
+        className="mt-3 flex items-end gap-2 pb-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <label className="min-w-0 flex-1">
+          <span className="sr-only">{t(lang, "typeSheetTitle")}</span>
+          <textarea
+            data-autofocus
+            rows={2}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                submit();
+              }
+            }}
+            placeholder={t(lang, "typeSheetPh")}
+            className="block max-h-40 min-h-14 w-full resize-none rounded-2xl border border-border bg-bg px-4 py-3 text-base"
+          />
+        </label>
+        <button type="submit" disabled={!text.trim()} aria-label={t(lang, "send")} className="press inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-strong text-on-accent disabled:opacity-40">
+          <SendIcon className="h-5 w-5" />
+        </button>
+      </form>
+    </Sheet>
+  );
+}
+
+export default function VoiceCall({
+  lang,
+  call,
+  name,
+  demo,
+  onMode,
+}: {
+  lang: LanguageCode;
+  call: Call;
+  name?: string;
+  demo: boolean;
+  onMode: (m: Mode) => void;
+}) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [primer, setPrimer] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [hint, setHint] = useState(false);
+  const hintShown = useRef(false);
+  const live = call.phase === "live";
+  const st = call.state;
+  const fatal = live && st === "error" && FATAL_VOICE_ERRORS.has(call.detail ?? "");
+
+  const { preload } = call;
+  useEffect(() => preload(), [preload]);
+
+  // One rAF loop: smoothed levels -> CSS variables on the stage element.
+  useEffect(() => {
+    if (!live) return;
+    const el = stageRef.current;
+    if (!el) return;
+    let raf = 0;
+    let u = 0;
+    let v = 0;
+    let lu = -1;
+    let lv = -1;
+    const frame = () => {
+      raf = requestAnimationFrame(frame);
+      const tu = call.userLevelRef.current ?? 0;
+      const tv = call.vigyaLevelRef.current ?? 0;
+      u += (tu - u) * (tu > u ? 0.35 : 0.12);
+      v += (tv - v) * (tv > v ? 0.4 : 0.15);
+      if (Math.abs(u - lu) > 0.004) el.style.setProperty("--u", (lu = u).toFixed(3));
+      if (Math.abs(v - lv) > 0.004) el.style.setProperty("--v", (lv = v).toFixed(3));
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [live, call.userLevelRef, call.vigyaLevelRef]);
+
+  // "Tap or just speak to interrupt": first three calls in which Vigya speaks.
+  useEffect(() => {
+    if (!live) {
+      hintShown.current = false;
+      setHint(false);
+      return;
+    }
+    if (st === "speaking" && !hintShown.current) {
+      hintShown.current = true;
+      const n = readFlag("interruptHint");
+      if (n < 3 || demo) {
+        writeFlag("interruptHint", n + 1);
+        setHint(true);
+      }
+    }
+  }, [live, st, demo]);
+
+  const begin = () => {
+    if (readFlag("primerSeen")) call.start();
+    else setPrimer(true);
+  };
+
+  const speaking = live && st === "speaking";
+  const label = live ? t(lang, LABEL[st]) : "";
+  const errMsg =
+    call.detail === "mic_denied" || call.detail === "no_microphone" ? t(lang, "errMic") : call.detail === "network" ? t(lang, "errNetwork") : t(lang, "errUnsupported");
+
+  return (
+    <div
+      ref={stageRef}
+      className="call-stage absolute inset-0 flex flex-col"
+      data-state={live ? st : "idle"}
+      data-tone={live ? TONE[st] : "listen"}
+      data-dim={!live || st === "paused" || fatal ? "true" : "false"}
+      style={{ ["--face-y" as string]: "43%" }}
+      onClick={(e) => {
+        if (speaking && e.target === e.currentTarget) call.interrupt();
+      }}
+    >
+      <div className="call-backdrop" aria-hidden />
+      <div className="call-portrait" aria-hidden={live ? undefined : true}>
+        <Avatar
+          portrait={VIGYA.portrait}
+          mouth={VIGYA.mouth}
+          eyes={VIGYA.eyes}
+          levelRef={call.vigyaLevelRef}
+          state={live ? AVATAR[st] : "idle"}
+          alt={VIGYA.name}
+          zoom={1.12}
+          className="h-full w-full"
+        />
+      </div>
+      <div className="call-vignette" aria-hidden />
+      <div className="call-dim" aria-hidden />
+      {live && (
+        <div className="voice-ring" aria-hidden>
+          <i />
+          <i />
+        </div>
+      )}
+      <div className="aura" aria-hidden>
+        <div className="aura-breath">
+          <div className="aura-level" />
+        </div>
+      </div>
+
+      {/* Top bar */}
+      <div className="pointer-events-none relative z-10 flex items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        {live ? (
+          <div className="pointer-events-auto mx-auto flex flex-col items-center text-center">
+            <span className="text-lg font-extrabold tracking-tight drop-shadow">{VIGYA.name}</span>
+            <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold text-white/90">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />
+              <CallTimer since={call.startedAt} />
+              {demo && <span className="ml-1 rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
+            </span>
+          </div>
+        ) : (
+          <div className="pointer-events-auto flex w-full items-center justify-between gap-2">
+            <span className="call-pill inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-bold">
+              <span className="h-2 w-2 rounded-full bg-[#4ade80]" aria-hidden />
+              {VIGYA.name}
+              {demo && <span className="rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
+            </span>
+            <ModeSwitch lang={lang} mode="voice" onMode={onMode} tone="dark" />
+          </div>
+        )}
+      </div>
+
+      <div className="pointer-events-none flex-1" />
+
+      {/* Centre states: muted, fatal error */}
+      {live && st === "paused" && !fatal && (
+        <div className="fade-up absolute inset-x-0 top-[38%] z-10 flex justify-center px-6">
+          <div className="call-pill flex flex-col items-center rounded-3xl px-6 py-4 text-center">
+            <MicOffIcon className="h-8 w-8" />
+            <p className="mt-2 font-bold">{t(lang, "vsPaused")}</p>
+            <p className="text-sm text-white/80">{t(lang, "vsPausedHint")}</p>
+          </div>
+        </div>
+      )}
+      {fatal && (
+        <div className="fade-up absolute inset-x-0 top-[30%] z-20 flex justify-center px-5">
+          <div role="alert" className="w-full max-w-sm rounded-3xl bg-card p-5 text-fg shadow-[var(--shadow-lg)]">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-danger-soft text-danger">
+              <MicOffIcon className="h-6 w-6" />
+            </span>
+            <h2 className="mt-3 text-lg font-extrabold">{t(lang, "vsErrorTitle")}</h2>
+            <p className="mt-1 text-sm text-muted">{errMsg}</p>
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={call.end} className="press min-h-12 flex-1 rounded-2xl border border-border font-semibold">
+                {t(lang, "endCallLabel")}
+              </button>
+              <button type="button" onClick={call.retry} className="press min-h-12 flex-1 rounded-2xl bg-accent-strong font-bold text-on-accent">
+                {t(lang, "tryAgain")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom */}
+      <div className="relative z-10 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        {!live ? (
+          <div className="fade-up text-center">
+            <p className="text-sm font-semibold text-white/80">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</p>
+            <h1 className="mt-1 text-[1.75rem] font-extrabold leading-tight tracking-tight">{t(lang, "callTitle")}</h1>
+            <p className="mx-auto mt-2 max-w-sm text-[0.95rem] leading-relaxed text-white/85">{t(lang, "callBody")}</p>
+            <ul className="mt-4 flex flex-wrap justify-center gap-2 text-xs font-semibold">
+              {(["callPerk1", "callPerk2", "callPerk3"] as DictKey[]).map((k) => (
+                <li key={k} className="call-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1.5">
+                  <SparkleIcon className="h-3.5 w-3.5 text-[#ffb38a]" />
+                  {t(lang, k)}
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={begin}
+              className="cta-glow press mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#f07a45] to-[#c2410c] px-6 text-[1.05rem] font-extrabold text-white"
+            >
+              <PhoneIcon className="h-5 w-5" />
+              {t(lang, "startCall")}
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-col items-center gap-2">
+              {speaking && (
+                <button type="button" onClick={call.interrupt} className="fade-up call-pill press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold">
+                  <HandIcon className="h-4 w-4" />
+                  {t(lang, "interrupt")}
+                </button>
+              )}
+              <div className="inline-flex min-h-8 items-center gap-2.5 text-[0.95rem] font-semibold" aria-live="polite" aria-atomic="true">
+                <span className="status-dot" aria-hidden />
+                <span className={st === "thinking" || st === "transcribing" || st === "connecting" ? "shimmer-text" : "text-white/95"}>{label}</span>
+              </div>
+              <p className={`h-5 text-xs text-white/70 transition-opacity ${speaking && hint ? "opacity-100" : "opacity-0"}`} aria-hidden={!(speaking && hint)}>
+                {t(lang, "interruptHint")}
+              </p>
+            </div>
+            <div className="mt-3 grid grid-cols-4 gap-2">
+              {[
+                { key: "mute", on: call.muted, label: call.muted ? t(lang, "unmute") : t(lang, "mute"), Icon: call.muted ? MicOffIcon : MicIcon, onClick: call.toggleMute, pressed: call.muted },
+                { key: "type", label: t(lang, "keyboard"), aria: t(lang, "keyboardLabel"), Icon: KeyboardIcon, onClick: () => setTyping(true) },
+                { key: "chat", label: t(lang, "openChat"), aria: t(lang, "openChatLabel"), Icon: ChatIcon, onClick: () => onMode("text") },
+                { key: "end", label: t(lang, "endCall"), aria: t(lang, "endCallLabel"), Icon: PhoneEndIcon, onClick: call.end, end: true },
+              ].map((b) => (
+                <div key={b.key} className="flex flex-col items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={b.onClick}
+                    aria-label={b.aria ?? b.label}
+                    aria-pressed={b.pressed}
+                    className={`call-btn ${b.end ? "end" : ""}`}
+                  >
+                    <b.Icon className="h-6 w-6" />
+                  </button>
+                  <span className="call-label" aria-hidden>
+                    {b.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      <Primer
+        lang={lang}
+        open={primer}
+        onClose={() => setPrimer(false)}
+        onStart={() => {
+          writeFlag("primerSeen", 1);
+          setPrimer(false);
+          call.start();
+        }}
+      />
+      <TypeSheet lang={lang} open={typing} onClose={() => setTyping(false)} onSend={call.sendText} />
+    </div>
+  );
+}
