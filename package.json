@@ -2,7 +2,7 @@
   "name": "tayyari",
   "version": "0.1.0",
   "private": true,
-  "description": "Tayyari — Vigya, an AI voice tutor for JEE/NEET and Class 9-12 students in Indian languages",
+  "description": "Tayyari \u2014 Vigya, an AI voice tutor for JEE/NEET and Class 9-12 students in Indian languages",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@mlc-ai/web-llm": "^0.2.87",
-    "katex": "^0.16.22",
+    "katex": "0.19.1",
     "next": "^15.5.28",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
@@ -25,7 +25,7 @@
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
-    "sarvamai": "^1.1.14"
+    "sarvamai": "^1.1.15"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.12",
@@ -35,5 +35,9 @@
     "tailwindcss": "^4.1.12",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4"
+  },
+  "overrides": {
+    "postcss": "8.5.32",
+    "katex": "0.19.1"
   }
 }
