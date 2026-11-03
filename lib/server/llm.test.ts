@@ -117,3 +117,20 @@ describe("streamChat with mocked fetch", () => {
     await expect(streamChat(user("hi"))).rejects.toMatchObject({ status: 503 });
   });
 });
+
+describe("nonEmpty", () => {
+  async function* gen(parts: string[]) {
+    for (const p of parts) yield p;
+  }
+  it("returns null when the stream has no text", async () => {
+    const { nonEmpty } = await import("./llm");
+    expect(await nonEmpty(gen(["", ""]))).toBeNull();
+  });
+  it("keeps the first chunk and the rest", async () => {
+    const { nonEmpty } = await import("./llm");
+    const s = await nonEmpty(gen(["", "a", "b"]));
+    let out = "";
+    for await (const c of s!) out += c;
+    expect(out).toBe("ab");
+  });
+});

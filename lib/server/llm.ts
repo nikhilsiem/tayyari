@@ -43,8 +43,9 @@ export function sarvamProvider(): Provider | null {
   const key = env("SARVAM_API_KEY");
   if (!key) return null;
   const extra: Record<string, unknown> = {};
-  const effort = env("SARVAM_REASONING_EFFORT"); // optional: low | high | max | none
-  if (effort) extra.reasoning_effort = effort;
+  // sarvam-105b reasons by default and those tokens count against max_tokens, so a long
+  // derivation could leave no answer text. Default to low effort; override via env.
+  extra.reasoning_effort = env("SARVAM_REASONING_EFFORT") ?? "low"; // low | medium | high | none
   return {
     id: "sarvam",
     url: `${SARVAM_BASE}/v1/chat/completions`,
@@ -222,13 +223,32 @@ export async function streamChat(
     if (!p) continue;
     try {
       const body = await openStream(p, messages, opts.signal);
-      return { provider: p, stream: stripThink(parseSSE(body)) };
+      const stream = await nonEmpty(stripThink(parseSSE(body)));
+      if (!stream) throw new LLMError(`${p.id} returned no answer text`, 502);
+      return { provider: p, stream };
     } catch (e) {
       lastErr = e;
       if (opts.signal?.aborted) break;
     }
   }
   throw lastErr instanceof LLMError ? lastErr : new LLMError(String((lastErr as Error)?.message ?? lastErr));
+}
+
+/**
+ * Wait for the first piece of answer text. Returns null if the stream ends without any, so the
+ * caller can try the fallback provider instead of sending the student an empty reply.
+ */
+export async function nonEmpty(src: AsyncGenerator<string>): Promise<AsyncGenerator<string> | null> {
+  let first: IteratorResult<string>;
+  do {
+    first = await src.next();
+  } while (!first.done && !first.value);
+  if (first.done) return null;
+  const head = first.value;
+  return (async function* () {
+    yield head;
+    yield* src;
+  })();
 }
 
 async function* stripThink(src: AsyncGenerator<string>): AsyncGenerator<string> {
