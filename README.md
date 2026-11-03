@@ -16,6 +16,21 @@ npm run check                # typecheck + tests + production build
 **With `REASONING_API_*`** hard maths and physics questions go to a stronger OpenAI-compatible model (for example Groq `openai/gpt-oss-120b`). Photo questions need a vision-capable model there.
 **With `TASKVOX_*`** the server can mint TaskVox web-call tokens (`/api/taskvox-token`) for an optional live-call mode. The UI for it is not wired yet.
 
+## Free mode vs Sarvam mode
+
+One flag, `AI_PROVIDER=free|sarvam` (default **free**).
+
+| | `free` (default) | `sarvam` |
+| --- | --- | --- |
+| Speech to text / text to speech | Gnani (`GNANI_API_KEY`), else the browser | Sarvam (`SARVAM_API_KEY`) |
+| Chat LLM | `REASONING_API_BASE`, `REASONING_API_KEY`, `REASONING_MODEL` (e.g. Groq `openai/gpt-oss-120b`), else the in-browser model | Sarvam, with the cascade router |
+| Photos | the reasoning model only if it can see images | Sarvam vision |
+| Streaming STT relay | off (`/api/voice-token` returns 503) | optional |
+
+In free mode Sarvam is never called, even if `SARVAM_API_KEY` is set. `GET /api/config` reports what is really available so the app picks the right fallbacks. If the model provider returns 429, text mode answers with the in-browser model and voice mode says "I'm busy, please try again in a minute". To go back to Sarvam, set `AI_PROVIDER=sarvam`.
+
+Free-tier limits (unverified, check before relying on them): Groq allows about 30 requests/minute and 1,000 requests/day for the whole account, shared by every student. Gnani's price and free credits are not published; watch usage. Do not use the Gemini free tier for students: it logs prompts for training and is not suitable for minors' data.
+
 ## Map
 
 | Path | What |
