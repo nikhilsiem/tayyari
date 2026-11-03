@@ -77,7 +77,7 @@ export default function VoiceTest() {
       <p id="state">State: {state}</p>
       <div style={{ background: "#eee", height: 8 }}><div ref={vigyaBar} style={{ background: "#c06", height: 8, width: 0 }} /></div>
       <div style={{ background: "#eee", height: 8, marginTop: 4 }}><div ref={userBar} style={{ background: "#06c", height: 8, width: 0 }} /></div>
-      {lat && <pre id="latency">{JSON.stringify({ stt: lat.sttMs, llm: lat.llmFirstSentenceMs, tts: lat.ttsFirstAudioMs, totalFromVad: lat.totalMs, totalFromSpeechEnd: lat.totalFromSpeechEndMs }, null, 1)}</pre>}
+      {lat && <pre id="latency">{JSON.stringify({ sttMode: lat.sttMode, speculative: lat.speculative, endOfSpeechWait: lat.vadHangoverMs, serverVad: lat.serverVadMs, final: lat.finalMs, grace: lat.graceMs, stt: lat.sttMs, llm: lat.llmFirstSentenceMs, tts: lat.ttsFirstAudioMs, totalFromVad: lat.totalMs, totalFromSpeechEnd: lat.totalFromSpeechEndMs }, null, 1)}</pre>}
       <ol id="turns">{turns.map((t) => <li key={t.id}><b>{t.role}</b>: {t.content}</li>)}</ol>
     </main>
   );

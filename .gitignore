@@ -7,3 +7,5 @@ out
 next-env.d.ts
 .DS_Store
 vigya-hello.mp3
+gnani-hello*.mp3
+gnani-hello*.wav

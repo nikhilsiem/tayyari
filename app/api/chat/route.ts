@@ -1,6 +1,8 @@
 import { buildMessages } from "@/lib/prompts";
 import { getProviderConfig, LLMError, streamChat } from "@/lib/server/llm";
+import { routerMode } from "@/lib/server/router";
 import { retrieve } from "@/lib/server/retrieval";
+import { isFreeMode } from "@/lib/server/provider";
 import { preconnectSarvam } from "@/lib/server/sarvam";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
 
@@ -27,18 +29,21 @@ export async function POST(req: Request): Promise<Response> {
 
   const lastUser = parsed.messages[parsed.messages.length - 1]!.content;
   const voice = parsed.mode === "voice";
-  if (voice) preconnectSarvam(1); // the first TTS request follows within ~0.5 s
+  if (voice && !isFreeMode()) preconnectSarvam(1); // the first TTS request follows within ~0.5 s
   // Voice mode: fewer reference snippets keep the prompt short and the first token fast.
   const context = await retrieve(lastUser, voice ? 2 : 4);
   const messages = buildMessages(parsed, context);
 
   let result: Awaited<ReturnType<typeof streamChat>>;
   try {
-    result = await streamChat(messages, { signal: req.signal, mode: parsed.mode });
+    // x-vigya-student is an opaque id for the per-student daily budget guard (lib/server/router.ts);
+    // there are no accounts yet, so it is optional and the default guard allows everything.
+    const studentId = req.headers.get("x-vigya-student")?.slice(0, 64) || undefined;
+    result = await streamChat(messages, { signal: req.signal, mode: parsed.mode, studentId });
   } catch (e) {
     const err = e instanceof LLMError ? e : new LLMError(String(e));
     console.error("[chat]", err.message);
-    return jsonError(err.status === 503 ? "no_server_llm" : "llm_unavailable", err.status === 429 ? 429 : err.status === 503 ? 503 : 502);
+    return jsonError(err.status === 503 ? "no_server_llm" : err.status === 429 ? "llm_busy" : "llm_unavailable", err.status === 429 ? 429 : err.status === 503 ? 503 : 502);
   }
 
   const encoder = new TextEncoder();
@@ -64,6 +69,7 @@ export async function POST(req: Request): Promise<Response> {
       "Cache-Control": "no-store, no-transform",
       "X-Accel-Buffering": "no",
       "X-Vigya-Provider": result.provider.id,
+      "X-Vigya-Router": voice ? "voice" : routerMode(),
     },
   });
 }

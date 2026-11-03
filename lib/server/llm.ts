@@ -10,19 +10,25 @@
 // / `delta.reasoning` are ignored and inline <think>...</think> blocks are stripped.
 import type { ChatMessage, ProviderConfig } from "../types";
 import { createThinkStripper } from "../prompts";
+import { classifyDifficulty, classifierMessages, estimateCascadeInr, firstTier, getBudgetGuard, llmClassifierEnabled, parseClassifierReply, POLICY, routerMode, startCascade } from "./router";
+import type { CascadePlan, RouterMode } from "./router";
+import { CONFIDENCE } from "./verify";
+import { gnaniConfigured, isFreeMode } from "./provider";
 
 export { createThinkStripper };
 
 export const SARVAM_BASE = "https://api.sarvam.ai";
 
 export interface Provider {
-  id: "sarvam" | "sarvam-deep" | "reasoning";
+  id: "sarvam" | "sarvam-deep" | "sarvam-vision" | "sarvam-flash" | "sarvam-strong" | "reasoning";
   url: string;
   model: string;
   headers: Record<string, string>;
   vision: boolean;
   /** Extra body fields for this provider. */
   extra?: Record<string, unknown>;
+  /** max_tokens for text answers. Reasoning tiers need room: the trace counts against it. */
+  maxTokens?: number;
 }
 
 export class LLMError extends Error {
@@ -47,9 +53,35 @@ function env(name: string): string | undefined {
  *    caller treats that as a failure and falls back to "fast".
  * reasoning_effort accepts only low | medium | high.
  */
-export function sarvamProvider(kind: "fast" | "deep" = "fast"): Provider | null {
+export function sarvamProvider(kind: "fast" | "deep" | "vision" | "flash" | "strong" = "fast"): Provider | null {
   const key = env("SARVAM_API_KEY");
-  if (!key) return null;
+  if (!key || isFreeMode()) return null; // free mode (AI_PROVIDER, default) never calls Sarvam
+  if (kind === "flash" || kind === "strong") {
+    // Token Factory text tiers of the cascade (measurements: docs/ROUTER.md). "flash" (glm5.3-flash) answers
+    // in ~4 s for ~Rs 0.05; "strong" (deepseekv4.1-flash-1017, ~20 s, ~Rs 0.2) is paid for only when the
+    // cross-check fails. glm5.3 matched its accuracy at 6x the cost and a 100 s tail, so it is not used.
+    return {
+      id: kind === "flash" ? "sarvam-flash" : "sarvam-strong",
+      url: `${SARVAM_BASE}/v2/chat/completions`,
+      model: (kind === "flash" ? env("SARVAM_FLASH_MODEL") : env("SARVAM_STRONG_MODEL")) ?? (kind === "flash" ? "glm5.3-flash" : "deepseekv4.1-flash-1017"),
+      headers: { Authorization: `Bearer ${key}` },
+      vision: false,
+      extra: {},
+      maxTokens: 16000,
+    };
+  }
+  if (kind === "vision") {
+    // Token Factory (/v2) hosts open models that read images on the same key. Checked Nov 2026:
+    // glm5.3-flash, gemma4 and deepseekv4.1-flash-1017 all returned correct answers for an image.
+    return {
+      id: "sarvam-vision",
+      url: `${SARVAM_BASE}/v2/chat/completions`,
+      model: env("SARVAM_VISION_MODEL") ?? "glm5.3-flash",
+      headers: { Authorization: `Bearer ${key}` },
+      vision: true,
+      extra: {},
+    };
+  }
   const base = { url: `${SARVAM_BASE}/v1/chat/completions`, headers: { "api-subscription-key": key }, vision: false };
   if (kind === "deep") {
     return {
@@ -57,6 +89,7 @@ export function sarvamProvider(kind: "fast" | "deep" = "fast"): Provider | null 
       id: "sarvam-deep",
       model: env("SARVAM_REASONING_MODEL") ?? "sarvam-105b",
       extra: { reasoning_effort: env("SARVAM_REASONING_EFFORT") ?? "low" },
+      maxTokens: 16000,
     };
   }
   return { ...base, id: "sarvam", model: env("SARVAM_CHAT_MODEL") ?? "sarvam-105b-conversations", extra: {} };
@@ -80,17 +113,23 @@ export function reasoningProvider(): Provider | null {
     model,
     headers: { Authorization: `Bearer ${key}` },
     vision: reasoningVision(model),
+    // gpt-oss reasons before answering and the trace counts against max_tokens: keep it short.
+    ...(isFreeMode() && /gpt-oss/i.test(model) ? { extra: { reasoning_effort: env("REASONING_EFFORT") ?? "low" } } : {}),
   };
 }
 
 export function getProviderConfig(): ProviderConfig {
-  const sarvam = !!env("SARVAM_API_KEY");
   const reasoning = reasoningProvider();
+  if (isFreeMode()) {
+    const speech = gnaniConfigured();
+    return { serverLLM: !!reasoning, serverSTT: speech, serverTTS: speech, vision: !!reasoning?.vision };
+  }
+  const sarvam = !!env("SARVAM_API_KEY");
   return {
     serverLLM: sarvam || !!reasoning,
     serverSTT: sarvam,
     serverTTS: sarvam,
-    vision: !!reasoning?.vision,
+    vision: !!reasoning?.vision || sarvam,
   };
 }
 
@@ -112,13 +151,24 @@ export interface Route {
   fallback: Provider | null;
   /** True when the request has an image but no vision provider exists; images are dropped. */
   imagesDropped: boolean;
+  /** Set when the cascade router took the question: stream `primary`, cross-check, maybe escalate. */
+  plan?: CascadePlan;
+  /** Rule-based difficulty of the last user message (cascade mode only). */
+  difficulty?: import("./router").Difficulty;
 }
 
 export interface RouteOptions {
   /** Voice mode: speed beats depth on a call, so always the fast model first (except photos). */
   voice?: boolean;
+  /** Overrides ROUTER_MODE. */
+  mode?: RouterMode;
+  /** Treat a "borderline" question as hard (the optional LLM tie-break said so). */
+  forceHard?: boolean;
 }
 
+// Free mode: sarvamProvider() is null, so fast/deep/vision/flash are all null and every branch below
+// degrades to the single reasoning provider (no cascade plan, no cross-check calls, images dropped
+// unless that provider can see them).
 export function chooseRoute(messages: ChatMessage[], opts: RouteOptions = {}): Route | null {
   const fast = sarvamProvider("fast");
   const deep = sarvamProvider("deep");
@@ -127,9 +177,43 @@ export function chooseRoute(messages: ChatMessage[], opts: RouteOptions = {}): R
   const hasImage = messages.some((m) => m.role === "user" && !!m.image);
   const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
 
+  // Photos: Sarvam's hosted vision model first (same key, no extra setup), then the optional
+  // reasoning provider if it can see images. Photos never enter the cascade.
+  const vision = sarvamProvider("vision");
+  if (hasImage && vision) return { primary: vision, fallback: reasoning?.vision ? reasoning : null, imagesDropped: false };
   if (hasImage && reasoning?.vision) return { primary: reasoning, fallback: fast, imagesDropped: false };
   const imagesDropped = hasImage;
+  // Voice: speed beats depth on a call, so the fast model always answers first.
   if (opts.voice && fast) return { primary: fast, fallback: reasoning, imagesDropped };
+
+  if ((opts.mode ?? routerMode()) === "cascade") {
+    const difficulty = classifyDifficulty(lastUser);
+    const hard = difficulty.level === "hard" || (difficulty.level === "borderline" && !!opts.forceHard);
+    if (!hard) {
+      if (fast) return { primary: fast, fallback: reasoning, imagesDropped, difficulty };
+      return { primary: reasoning!, fallback: null, imagesDropped, difficulty };
+    }
+    const flashFirst = firstTier() === "flash";
+    const first = flashFirst ? sarvamProvider("flash") : deep;
+    // The checker must be a different model family from the first tier and finish before it does.
+    const checker = flashFirst && fast ? { ...fast, maxTokens: POLICY.checkerMaxTokens } : sarvamProvider("flash");
+    if (fast && first && checker) {
+      const plan: CascadePlan = {
+        difficulty,
+        first,
+        checkers: [checker],
+        // A configured external reasoning provider (e.g. Groq) is the escalation tier; otherwise Sarvam's strongest.
+        escalation: reasoning ?? sarvamProvider("strong"),
+        waitMs: POLICY.waitMs,
+        threshold: CONFIDENCE.threshold,
+      };
+      return { primary: first, fallback: fast, imagesDropped, plan, difficulty };
+    }
+    if (fast && reasoning) return { primary: reasoning, fallback: fast, imagesDropped, difficulty };
+    return fast ? { primary: fast, fallback: null, imagesDropped, difficulty } : { primary: reasoning!, fallback: null, imagesDropped, difficulty };
+  }
+
+  // ROUTER_MODE=simple: the original keyword heuristic.
   const hard = isHardQuery(lastUser);
   if (fast && reasoning) {
     return hard ? { primary: reasoning, fallback: fast, imagesDropped } : { primary: fast, fallback: reasoning, imagesDropped };
@@ -165,8 +249,10 @@ export function toOpenAIMessages(messages: ChatMessage[], allowImages: boolean):
 
 /** Voice replies are 1-4 spoken sentences plus brief notes; a low cap keeps them short and fast. */
 export const VOICE_MAX_TOKENS = 600;
+/** Reasoning models (gpt-oss) spend part of the cap on the trace, so voice replies need more room. */
+export const REASONING_VOICE_MAX_TOKENS = 2000;
 
-export function buildRequestBody(p: Provider, messages: ChatMessage[], maxTokens = 4096, temperature = 0.4): Record<string, unknown> {
+export function buildRequestBody(p: Provider, messages: ChatMessage[], maxTokens = p.maxTokens ?? 4096, temperature = 0.4): Record<string, unknown> {
   return {
     model: p.model,
     messages: toOpenAIMessages(messages, p.vision),
@@ -215,6 +301,10 @@ export interface StreamChatOptions {
   signal?: AbortSignal;
   /** "voice": fast model, VOICE_MAX_TOKENS, slightly warmer temperature. */
   mode?: "text" | "voice";
+  /** Opaque student or device id for the per-student daily budget guard (see setBudgetGuard). */
+  studentId?: string;
+  /** Called once when a cascade finishes, with what happened (checked, escalated, ...). For logs and metrics. */
+  onCascade?: (t: import("./router").CascadeTrace) => void;
 }
 
 async function openStream(p: Provider, messages: ChatMessage[], opts: StreamChatOptions): Promise<ReadableStream<Uint8Array>> {
@@ -224,7 +314,7 @@ async function openStream(p: Provider, messages: ChatMessage[], opts: StreamChat
   const res = await fetch(p.url, {
     method: "POST",
     headers: { ...p.headers, "Content-Type": "application/json", Accept: "text/event-stream" },
-    body: JSON.stringify(voice ? buildRequestBody(p, messages, VOICE_MAX_TOKENS, 0.5) : buildRequestBody(p, messages)),
+    body: JSON.stringify(voice ? buildRequestBody(p, messages, p.id === "reasoning" && isFreeMode() ? REASONING_VOICE_MAX_TOKENS : VOICE_MAX_TOKENS, 0.5) : buildRequestBody(p, messages)),
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   });
   if (!res.ok || !res.body) {
@@ -234,24 +324,94 @@ async function openStream(p: Provider, messages: ChatMessage[], opts: StreamChat
   return res.body;
 }
 
+/** One non-streamed completion (used for the cascade's cross-check solves and the classifier). */
+export async function completeText(p: Provider, messages: ChatMessage[], opts: { signal?: AbortSignal; maxTokens?: number; timeoutMs?: number } = {}): Promise<string> {
+  const timeout = AbortSignal.timeout(opts.timeoutMs ?? 90_000);
+  const res = await fetch(p.url, {
+    method: "POST",
+    headers: { ...p.headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ ...buildRequestBody(p, messages, opts.maxTokens ?? p.maxTokens ?? 4096, 0.3), stream: false }),
+    signal: opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout,
+  });
+  if (!res.ok) throw new LLMError(`${p.id} completion failed: ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`, res.status === 429 ? 429 : 502);
+  const json = (await res.json()) as { choices?: { message?: { content?: unknown } }[] };
+  const content = json?.choices?.[0]?.message?.content;
+  const s = createThinkStripper();
+  return typeof content === "string" ? s.push(content) + s.flush() : "";
+}
+
+/** Tiny HARD/EASY call for borderline questions. Any failure or timeout means "easy". */
+async function llmIsHard(question: string, signal?: AbortSignal): Promise<boolean> {
+  const p = sarvamProvider("fast");
+  if (!p) return false;
+  try {
+    return parseClassifierReply(await completeText(p, classifierMessages(question), { signal, maxTokens: 8, timeoutMs: 1500 })) === "hard";
+  } catch {
+    return false;
+  }
+}
+
+async function openAnswerStream(p: Provider, messages: ChatMessage[], opts: StreamChatOptions): Promise<AsyncGenerator<string>> {
+  const body = await openStream(p, messages, opts);
+  const stream = await nonEmpty(stripThink(parseSSE(body)));
+  if (!stream) throw new LLMError(`${p.id} returned no answer text`, 502);
+  return stream;
+}
+
 /**
  * Stream an answer as plain text. Tries the primary provider and, if it fails before
  * streaming starts, the fallback. Throws LLMError if no provider is configured or all fail.
+ * In ROUTER_MODE=cascade, hard typed questions go through lib/server/router.ts: the first tier
+ * streams while a cheap tier cross-checks, and a stronger tier is used only if the check fails.
  */
 export async function streamChat(
   messages: ChatMessage[],
   opts: StreamChatOptions = {},
 ): Promise<{ provider: Provider; stream: AsyncGenerator<string> }> {
-  const route = chooseRoute(messages, { voice: opts.mode === "voice" });
+  const voice = opts.mode === "voice";
+  let route = chooseRoute(messages, { voice });
   if (!route) throw new LLMError("no_server_llm", 503);
+  const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  if (!voice && route.difficulty?.level === "borderline" && llmClassifierEnabled() && (await llmIsHard(lastUser, opts.signal))) {
+    route = chooseRoute(messages, { voice, forceHard: true }) ?? route;
+  }
   let lastErr: unknown;
-  for (const p of [route.primary, route.fallback]) {
+  let candidates: (Provider | null)[] = [route.primary, route.fallback];
+  const plan = route.plan;
+  if (plan) {
+    const guard = getBudgetGuard();
+    const decision = await guard.authorize({ studentId: opts.studentId, difficulty: plan.difficulty, estimateInr: estimateCascadeInr(plan) });
+    if (decision.mode === "fast-only" && route.fallback) {
+      candidates = [route.fallback]; // daily budget used up: the fast model only
+    } else {
+      try {
+        const { stream, trace } = await startCascade(
+          plan,
+          messages,
+          lastUser,
+          { openStream: (p, m) => openAnswerStream(p, m, opts), solve: (p, m) => completeText(p, m, { signal: opts.signal, timeoutMs: 60_000 }) },
+          {
+            decision,
+            studentId: opts.studentId,
+            signal: opts.signal,
+            onDone: (t) => {
+              console.info("[router]", JSON.stringify({ outcome: t.outcome, confidence: t.confidence, tiers: t.tiers }));
+              opts.onCascade?.(t);
+              void Promise.resolve(guard.record({ studentId: opts.studentId, spentInr: estimateCascadeInr(plan, t.outcome === "escalated"), tiers: t.tiers })).catch(() => undefined);
+            },
+          },
+        );
+        return { provider: plan.first, stream };
+      } catch (e) {
+        lastErr = e; // the first tier could not start: answer from the fast model instead
+        candidates = [route.fallback];
+      }
+    }
+  }
+  for (const p of candidates) {
     if (!p) continue;
     try {
-      const body = await openStream(p, messages, opts);
-      const stream = await nonEmpty(stripThink(parseSSE(body)));
-      if (!stream) throw new LLMError(`${p.id} returned no answer text`, 502);
-      return { provider: p, stream };
+      return { provider: p, stream: await openAnswerStream(p, messages, opts) };
     } catch (e) {
       lastErr = e;
       if (opts.signal?.aborted) break;

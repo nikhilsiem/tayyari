@@ -3,6 +3,7 @@
 // (startListening(...).stop()) and auto-stops after a stretch of silence.
 import type { LanguageCode, STTResponse } from "../types";
 import { getConfig } from "./config";
+import { framesToWav } from "./wav";
 
 export interface ListenOptions {
   /** Stop after this much silence once speech has started (default 1500 ms). */
@@ -212,7 +213,10 @@ async function listenServer(
   opts.onState?.("processing");
   const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
   const form = new FormData();
-  form.append("audio", blob, `speech.${ext}`);
+  // WebM (Chrome) is not accepted by Gnani STT, so send 16 kHz mono WAV like voice mode does.
+  const wav = ext === "webm" ? await webmToWav(blob) : null;
+  if (wav) form.append("audio", wav, "speech.wav");
+  else form.append("audio", blob, `speech.${ext}`);
   form.append("language", language);
   let res: Response;
   try {
@@ -223,6 +227,16 @@ async function listenServer(
   if (!res.ok) throw new ListenError("stt_failed", `HTTP ${res.status}`);
   const json = (await res.json()) as STTResponse;
   return (json.text ?? "").trim();
+}
+
+async function webmToWav(blob: Blob): Promise<Blob | null> {
+  try {
+    const ctx = new OfflineAudioContext(1, 1, 16000);
+    const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+    return framesToWav([buf.getChannelData(0)], buf.sampleRate);
+  } catch {
+    return null; // let the server try the original
+  }
 }
 
 function listenBrowser(
