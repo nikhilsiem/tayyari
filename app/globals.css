@@ -200,6 +200,32 @@ button {
   display: none;
 }
 
+/* Desktop: wide frame with a side rail; content stays readable, the call portrait stays a portrait. */
+@media (min-width: 1024px) {
+  .app-frame {
+    max-width: 1120px;
+    flex-direction: row;
+  }
+  .app-nav {
+    order: -1;
+    flex-direction: column;
+    justify-content: flex-start;
+    width: 92px;
+    padding: 1.25rem 0.5rem;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    gap: 0.35rem;
+  }
+  .call-portrait {
+    left: 50%;
+    right: auto;
+    width: min(100%, 560px);
+    transform: translateX(-50%);
+  }
+  .call-stage .call-vignette { background: linear-gradient(to top, rgb(8 6 5 / 0.85), rgb(8 6 5 / 0) 45%), radial-gradient(60% 100% at 50% 40%, transparent 60%, rgb(8 6 5 / 0.6)); }
+  .page-col { max-width: 720px; margin-inline: auto; }
+}
+
 /* ---------- Avatar (its markup is fixed; these are frame styles) ---------- */
 .avatar-frame {
   background: radial-gradient(circle at 50% 35%, #f3e6d6, #d9c6b2);
@@ -248,7 +274,6 @@ button {
   --u: 0;
   --v: 0;
   --tone: 69 191 172; /* rgb triplet; teal = listening */
-  position: relative;
   isolation: isolate;
   overflow: hidden;
   background: #0d0b0a;

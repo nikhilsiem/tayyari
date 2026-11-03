@@ -163,12 +163,18 @@ export default function VoiceCall({
   name,
   demo,
   onMode,
+  title,
+  summary,
+  onDismissSummary,
 }: {
   lang: LanguageCode;
   call: Call;
   name?: string;
   demo: boolean;
   onMode: (m: Mode) => void;
+  title?: string;
+  summary?: { ms: number; exchanges: number } | null;
+  onDismissSummary?: () => void;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [primer, setPrimer] = useState(false);
@@ -272,7 +278,7 @@ export default function VoiceCall({
       </div>
 
       {/* Top bar */}
-      <div className="pointer-events-none relative z-10 flex items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-xl items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
         {live ? (
           <div className="pointer-events-auto mx-auto flex flex-col items-center text-center">
             <span className="text-lg font-extrabold tracking-tight drop-shadow">{VIGYA.name}</span>
@@ -327,10 +333,38 @@ export default function VoiceCall({
       )}
 
       {/* Bottom */}
-      <div className="relative z-10 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        {!live ? (
+      <div className="relative z-10 mx-auto w-full max-w-md px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        {!live && summary ? (
+          <div className="fade-up rounded-[28px] bg-card p-5 text-fg shadow-[var(--shadow-lg)]" role="status">
+            <div className="flex items-center gap-3">
+              <img src={VIGYA.portrait} alt="" className="h-11 w-11 rounded-full object-cover object-[50%_28%]" />
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg font-extrabold leading-tight">{t(lang, "summaryTitle")}</h2>
+                {title && <p className="truncate text-sm text-muted">{title}</p>}
+              </div>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2 text-center">
+              <div className="rounded-2xl bg-surface-2 py-3">
+                <div className="text-2xl font-extrabold tabular-nums">{fmtDuration(summary.ms)}</div>
+                <div className="text-xs font-semibold text-muted">⏱</div>
+              </div>
+              <div className="rounded-2xl bg-surface-2 py-3">
+                <div className="text-2xl font-extrabold tabular-nums">{summary.exchanges}</div>
+                <div className="text-xs font-semibold text-muted">{t(lang, "summaryExchanges")}</div>
+              </div>
+            </div>
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={() => (onDismissSummary?.(), begin())} className="press inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-border font-semibold">
+                <PhoneIcon className="h-4 w-4" /> {t(lang, "callAgain")}
+              </button>
+              <button type="button" data-autofocus onClick={() => onMode("text")} className="press inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-accent-strong font-bold text-on-accent">
+                <ChatIcon className="h-4 w-4" /> {t(lang, "viewInChats")}
+              </button>
+            </div>
+          </div>
+        ) : !live ? (
           <div className="fade-up text-center">
-            <p className="text-sm font-semibold text-white/80">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</p>
+            <p className="truncate text-sm font-semibold text-white/80">{title ? t(lang, "liveIn", { t: title }) : t(lang, "greeting", { n: name ? `, ${name}` : "" })}</p>
             <h1 className="mt-1 text-[1.75rem] font-extrabold leading-tight tracking-tight">{t(lang, "callTitle")}</h1>
             <p className="mx-auto mt-2 max-w-sm text-[0.95rem] leading-relaxed text-white/85">{t(lang, "callBody")}</p>
             <ul className="mt-4 flex flex-wrap justify-center gap-2 text-xs font-semibold">

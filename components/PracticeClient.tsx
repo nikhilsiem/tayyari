@@ -5,6 +5,7 @@ import type { Question, Subject } from "@/lib/types";
 import type { PracticeQuestion } from "@/lib/ui/content";
 import { t, type DictKey } from "@/lib/ui/i18n";
 import { usePrefs } from "@/lib/ui/prefs";
+import { recordAttempt } from "@/lib/ui/progress";
 import ExamPicker from "./ExamPicker";
 import Markdown from "./Markdown";
 import AppShell from "./AppShell";
@@ -85,7 +86,7 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
   const answerLabel = q ? (q.type === "mcq" && ci >= 0 ? `${LETTERS[ci]}. ${q.options?.[ci] ?? ""}` : q.answer) : "";
 
   const explainHref = q
-    ? "/?q=" +
+    ? "/chat?q=" +
       encodeURIComponent(
         [q.question, ...(q.options ?? []).map((o, i) => `(${LETTERS[i]}) ${o}`), "", `Answer: ${answerLabel}`].join("\n"),
       )
@@ -95,10 +96,10 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
     <AppShell>
       <div className="scroll-area absolute inset-0">
         <header className="glass sticky top-0 z-10 border-b border-border px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <h1 className="text-2xl font-extrabold tracking-tight">{t(lang, "practice")}</h1>
-          <p className="text-sm text-muted">{t(lang, "practiceSub")}</p>
+          <h1 className="page-col text-2xl font-extrabold tracking-tight">{t(lang, "practice")}</h1>
+          <p className="page-col text-sm text-muted">{t(lang, "practiceSub")}</p>
         </header>
-        <main className="px-4 pb-10 pt-4">
+        <main className="page-col px-4 pb-10 pt-4">
           <div className="space-y-3">
             <ExamPicker lang={lang} exam={exam} onExam={(e) => (setExam(e), go(0))} />
             <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label={t(lang, "subject")}>
@@ -205,7 +206,7 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
                   <button
                     type="button"
                     disabled={q.type === "mcq" ? picked === null : !numeric.trim()}
-                    onClick={() => (setChecked(true), setShowSol(true))}
+                    onClick={() => (setChecked(true), setShowSol(true), recordAttempt(isRight))}
                     className="press min-h-12 flex-1 rounded-2xl bg-accent-strong px-5 font-bold text-on-accent disabled:opacity-45"
                   >
                     {t(lang, "check")}
