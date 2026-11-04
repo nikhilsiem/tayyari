@@ -281,8 +281,8 @@ export default function VoiceCall({
       <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-xl items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
         {live ? (
           <div className="pointer-events-auto mx-auto flex flex-col items-center text-center">
-            <span className="text-lg font-extrabold tracking-tight drop-shadow">{VIGYA.name}</span>
-            <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold text-white/90">
+            <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">{VIGYA.name}</span>
+            <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums text-white">
               <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />
               <CallTimer since={call.startedAt} />
               {demo && <span className="ml-1 rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
