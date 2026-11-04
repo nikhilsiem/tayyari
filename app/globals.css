@@ -599,6 +599,7 @@ input, textarea { caret-color: var(--accent-2); accent-color: var(--accent-2); }
 :is(:lang(hi), :lang(mr), :lang(bn), :lang(ta), :lang(te), :lang(kn)) :is(.leading-tight, .leading-snug, .leading-none) { line-height: 1.5; }
 :is(:lang(hi), :lang(mr), :lang(bn), :lang(ta), :lang(te), :lang(kn)) :is(h1, h2, h3) { line-height: 1.45; }
 :is(:lang(hi), :lang(mr), :lang(bn), :lang(ta), :lang(te), :lang(kn)) :is([class*="tracking-"], .uppercase) { letter-spacing: 0; text-transform: none; }
+:is(:lang(ta), :lang(te), :lang(kn)) main h1 { font-size: 1.2rem; }
 :is(:lang(ta), :lang(te), :lang(kn)) .truncate { padding-block: 0.12em; }
 
 /* ---------- Misc ---------- */
