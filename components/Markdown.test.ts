@@ -11,6 +11,16 @@ describe("normalizeDisplayMath", () => {
   });
 });
 
+describe("normalizeDisplayMath bracket delimiters", () => {
+  it("converts \\[ \\] and \\( \\) to dollar delimiters", () => {
+    const out = normalizeDisplayMath("so \\(a = F/m\\) and\n\\[\n\\vec F = m\\vec a\n\\]\nok");
+    expect(out).toContain("$a = F/m$");
+    expect(out).toContain("$$\n\\vec F = m\\vec a\n$$");
+    expect(out).not.toContain("\\[");
+    expect(out).not.toContain("\\(");
+  });
+});
+
 describe("closeOpenMath", () => {
   it("closes an unterminated display block", () => {
     expect(closeOpenMath("a $$x")).toBe("a $$x\n$$");
