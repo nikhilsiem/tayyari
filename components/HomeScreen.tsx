@@ -26,16 +26,16 @@ export default function HomeScreen() {
       <div className="scroll-area absolute inset-0">
         <main className="page-col px-4 pb-8 pt-[max(1rem,env(safe-area-inset-top))]">
           {/* Greeting */}
-          <section className="fade-up relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#f07a45] to-[#c2410c] p-5 text-white shadow-[var(--shadow)]">
+          <section className="fade-up relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#d9581f] to-[#a93305] p-5 text-white shadow-[var(--shadow)]">
             <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" aria-hidden />
             <div className="relative flex items-center gap-4">
               <div className="min-w-0 flex-1">
                 <h1 className="text-[1.45rem] font-extrabold leading-tight tracking-tight">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</h1>
-                <p className="mt-1 text-sm text-white/90">{t(lang, "tagline")}</p>
+                <p className="mt-1 text-sm leading-snug text-white">{t(lang, "tagline")}</p>
               </div>
               <span className="relative shrink-0">
                 <img src={VIGYA.portrait} alt={VIGYA.name} width={80} height={80} className="h-20 w-20 rounded-full object-cover object-[50%_28%] ring-4 ring-white/30" />
-                <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-[#d65520] bg-[#4ade80]" aria-hidden />
+                <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-[#b94317] bg-[#4ade80]" aria-hidden />
               </span>
             </div>
           </section>
@@ -49,7 +49,7 @@ export default function HomeScreen() {
               </span>
               <span className="relative">
                 <span className="block text-base font-extrabold leading-tight">{t(lang, "callTitle")}</span>
-                <span className="mt-0.5 block text-xs text-white/80">{t(lang, "talkSub")}</span>
+                <span className="mt-1 block text-[0.8125rem] leading-snug text-white/90">{t(lang, "talkSub")}</span>
               </span>
             </Link>
             <Link href="/chat" className="press flex min-h-36 flex-col justify-between rounded-[24px] border border-border bg-card p-4 shadow-[var(--shadow-sm)]">
@@ -58,7 +58,7 @@ export default function HomeScreen() {
               </span>
               <span>
                 <span className="block text-base font-extrabold leading-tight">{t(lang, "typeTitle")}</span>
-                <span className="mt-0.5 block text-xs text-muted">{t(lang, "typeSub")}</span>
+                <span className="mt-1 block text-[0.8125rem] leading-snug text-muted">{t(lang, "typeSub")}</span>
               </span>
             </Link>
           </div>

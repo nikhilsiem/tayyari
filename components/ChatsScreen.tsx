@@ -26,11 +26,11 @@ export function ChatRow({ c, lang, onMore }: { c: Conversation; lang: LanguageCo
           <span className="sr-only">{t(lang, voice ? "modeVoice" : "modeText")}</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-baseline gap-2">
-            <span className="min-w-0 flex-1 truncate font-bold">{c.title}</span>
-            <span className="shrink-0 text-xs text-muted">{when(c.updatedAt)}</span>
+          <span className="block truncate font-bold">{c.title}</span>
+          <span className="mt-0.5 flex items-baseline gap-2 text-sm text-muted">
+            <span className="min-w-0 flex-1 truncate">{snippet(c)}</span>
+            <span className="shrink-0 text-xs tabular">{when(c.updatedAt)}</span>
           </span>
-          <span className="block truncate text-sm text-muted">{snippet(c)}</span>
         </span>
       </Link>
       {onMore && (
@@ -81,7 +81,19 @@ export default function ChatsScreen() {
           </div>
         </header>
         <main className="page-col px-2 pb-8 pt-2">
-          {ready && list.length === 0 ? (
+          {!ready ? (
+            <div className="flex flex-col gap-3 px-2 pt-4" aria-hidden>
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <span className="skeleton h-11 w-11 shrink-0 rounded-full" />
+                  <span className="flex-1 space-y-2">
+                    <span className="skeleton block h-3.5 w-2/3" />
+                    <span className="skeleton block h-3 w-full" />
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : ready && list.length === 0 ? (
             <div className="fade-up flex flex-col items-center px-6 pt-16 text-center">
               <span className="inline-flex h-20 w-20 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
                 <ChatIcon className="h-9 w-9" />

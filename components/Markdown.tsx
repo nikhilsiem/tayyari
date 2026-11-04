@@ -23,7 +23,11 @@ export function closeOpenMath(s: string): string {
  * $$...$$ is expanded into fenced form. $$ inside running prose stays inline.
  */
 export function normalizeDisplayMath(s: string): string {
-  return s.replace(/^[ \t]*\$\$([^\n]+?)\$\$[ \t]*$/gm, (_m, body: string) => `$$\n${body.trim()}\n$$`);
+  // Some models (gpt-oss, Llama) ignore the "$ only" instruction and write \[ ... \] and \( ... \).
+  const dollars = s
+    .replace(/\\\[([\s\S]+?)\\\]/g, (_m, body: string) => `\n$$\n${body.trim()}\n$$\n`)
+    .replace(/\\\(([\s\S]+?)\\\)/g, (_m, body: string) => `$${body.trim()}$`);
+  return dollars.replace(/^[ \t]*\$\$([^\n]+?)\$\$[ \t]*$/gm, (_m, body: string) => `$$\n${body.trim()}\n$$`);
 }
 
 function MarkdownImpl({ text, streaming = false }: { text: string; streaming?: boolean }) {

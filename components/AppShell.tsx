@@ -20,6 +20,10 @@ export default function AppShell({ children, hideNav = false }: { children: Reac
   const [toast, setToast] = useState<{ msg: string; key: number } | null>(null);
 
   useEffect(() => {
+    document.documentElement.lang = lang; // drives :lang() typography for Indic scripts + screen readers
+  }, [lang]);
+
+  useEffect(() => {
     if (isDemo()) seedDemo();
   }, []);
 
@@ -67,7 +71,7 @@ export default function AppShell({ children, hideNav = false }: { children: Reac
         </nav>
       )}
 
-      <div aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-24 z-[60] flex justify-center px-4">
+      <div aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center px-4">
         {toast && (
           <div key={toast.key} className="toast rounded-full bg-fg px-4 py-2.5 text-sm font-semibold text-bg shadow-[var(--shadow-lg)]">
             {toast.msg}
