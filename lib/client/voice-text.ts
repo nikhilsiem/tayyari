@@ -1,6 +1,6 @@
 // Isomorphic, pure helpers for voice mode: split a streaming voice reply into speakable sentences
 // and stop at NOTES_MARKER. Used by lib/client/voice-session.ts; unit-tested in voice-text.test.ts.
-import { NOTES_MARKER, type ChatMessage, type HistoryItem } from "../types";
+import { NOTES_MARKER, type ChatMessage, type HistoryItem, type LanguageCode } from "../types";
 import { sanitizeSpoken, splitNotes } from "../prompts";
 
 export interface SplitterOptions {
@@ -8,6 +8,8 @@ export interface SplitterOptions {
   minChars?: number;
   /** Hard cap per piece; longer runs are cut at a comma or space (default 220). */
   maxChars?: number;
+  /** Spoken language: lets the cleaner say "=" and "×" as words in that language. */
+  language?: LanguageCode;
 }
 
 const TERMINATORS = new Set([".", "?", "!", "।", "॥"]);
@@ -120,7 +122,7 @@ export function createVoiceReplyParser(opts: SplitterOptions = {}) {
   let ended = false;
   const spoken: string[] = [];
   const clean = (list: string[]) => {
-    const out = list.map(sanitizeSpoken).map(tidy).filter(speakable);
+    const out = list.map((s) => sanitizeSpoken(s, opts.language)).map(tidy).filter(speakable);
     spoken.push(...out);
     return out;
   };

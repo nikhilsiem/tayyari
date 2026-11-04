@@ -139,10 +139,32 @@ describe("Gnani requests", () => {
     }
     const f = vi.fn(async () => new Response("{}", { status: 429 }));
     vi.stubGlobal("fetch", f);
-    await expect(gnaniTranscribe(new Blob(["x"]), "en-IN")).rejects.toMatchObject({ status: 429 });
-    expect(f).toHaveBeenCalledTimes(2);
+    vi.useFakeTimers();
+    try {
+      const p = expect(gnaniTranscribe(new Blob(["x"]), "en-IN")).rejects.toMatchObject({ status: 429 });
+      await vi.advanceTimersByTimeAsync(10_000);
+      await p;
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(f).toHaveBeenCalledTimes(6); // the first try and 5 back-off retries
     delete process.env.GNANI_API_KEY;
     await expect(gnaniSpeak("hi", "en-IN")).rejects.toBeInstanceOf(GnaniError);
+  });
+
+  it("retries a 429 (another voice request was still running) and then succeeds", async () => {
+    process.env.GNANI_API_KEY = "gn-key";
+    let n = 0;
+    vi.stubGlobal("fetch", vi.fn(async () => (++n < 3 ? new Response("{}", { status: 429 }) : audioRes())));
+    vi.useFakeTimers();
+    try {
+      const p = gnaniSpeak("hello", "en-IN");
+      await vi.advanceTimersByTimeAsync(4000);
+      await expect(p).resolves.toHaveProperty("audio");
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(n).toBe(3);
   });
 
   it("/api/tts/stream returns the Gnani audio with its content type, and 503 without a key", async () => {
