@@ -17,6 +17,26 @@ export function languageName(code: LanguageCode): string {
   return l ? `${l.name} (${l.native})` : "English";
 }
 
+const SCRIPT: Partial<Record<LanguageCode, { name: string; example: string }>> = {
+  "hi-IN": { name: "Devanagari", example: "फ़ोर्स, मास, एक्सेलेरेशन, वेलोसिटी" },
+  "mr-IN": { name: "Devanagari", example: "फोर्स, मास, एक्सलरेशन, व्हेलॉसिटी" },
+  "ta-IN": { name: "Tamil", example: "ஃபோர்ஸ், மாஸ், ஆக்சிலரேஷன், வேலாசிட்டி" },
+  "te-IN": { name: "Telugu", example: "ఫోర్స్, మాస్, యాక్సిలరేషన్, వెలాసిటీ" },
+  "bn-IN": { name: "Bengali", example: "ফোর্স, ম্যাস, অ্যাক্সিলারেশন, ভেলোসিটি" },
+  "kn-IN": { name: "Kannada", example: "ಫೋರ್ಸ್, ಮಾಸ್, ಆಕ್ಸಿಲರೇಶನ್, ವೇಲಾಸಿಟಿ" },
+};
+
+/**
+ * The spoken text goes to a text-to-speech voice that picks its pronunciation from the SCRIPT.
+ * Indian languages written in Roman letters (e.g. "Newton ka doosra niyam...") are read with an
+ * English accent, so spoken text must use the language's own script, with English terms transliterated.
+ */
+export function spokenScriptRule(language: LanguageCode): string {
+  const s = SCRIPT[language];
+  if (!s) return "";
+  return `SCRIPT OF SPOKEN WORDS: write every word you say in ${s.name} script only. Never write ${languageName(language)} words in Roman or English letters, because the voice reads Roman letters with an English accent. Write English technical terms in ${s.name} as they sound (for example ${s.example}). Letters in formulae are spoken by their names, also written in ${s.name}. Write every number, unit and operator as words in ${s.name}: never digits or symbols such as 5, 10, =, +, x, /.`;
+}
+
 const EXAM_LABEL: Record<NonNullable<ChatRequest["exam"]>, string> = {
   jee: "JEE Main / Advanced",
   neet: "NEET-UG",
@@ -41,7 +61,11 @@ export function buildSystemPrompt(req: Pick<ChatRequest, "language" | "exam" | "
       : "";
   const answerLang = opts.stepsInEnglish
     ? `Write the answer part in simple English. Write the spoken summary in ${lang}.`
-    : `Write everything in ${lang}, keeping standard English technical terms where Indian students normally use them. ${hinglish}`;
+    : `Write everything in ${lang}, keeping standard English technical terms where Indian students normally use them. ${hinglish}${
+        SCRIPT[req.language]
+          ? ` Every explanatory sentence, step heading and the follow-up question must be in ${SCRIPT[req.language]!.name} script, in ${languageName(req.language)}. Do NOT write the steps in English. Only formulae, symbols, units and a few standard terms (like velocity or mole) may stay in English letters.`
+          : ""
+      }`;
 
   return `You are ${VIGYA.name}, a warm, patient and encouraging Indian woman teacher, like a caring elder sister ("didi") or a favourite ma'am. You tutor students for ${exam} in physics, chemistry, maths and biology. ${level}
 
@@ -68,6 +92,7 @@ OUTPUT FORMAT (required)
 1. First the answer in Markdown.
 2. Then a line containing only ${SPEAK_MARKER}
 3. Then a spoken summary of 2-5 sentences in ${lang}, as you would say it aloud to the student. Use plain words only: no LaTeX, no Markdown, no symbols, no formulae. Read maths out in words (for example "v equals u plus a t", "x squared", "one by two"). Finish the summary with the follow-up question.
+${spokenScriptRule(req.language)}
 
 Example of the shape (content is illustrative):
 **Step 1.** ...
@@ -89,7 +114,7 @@ export function buildVoiceSystemPrompt(req: Pick<ChatRequest, "language" | "exam
   const level = req.level ? `The student is at this level: ${req.level}.` : "";
   const hinglish =
     req.language === "hi-IN"
-      ? "If the student speaks Hinglish (Hindi mixed with English), reply in the same natural Hinglish, written in Roman letters. If they speak pure Hindi, reply in Devanagari Hindi."
+      ? "If the student speaks Hinglish (Hindi mixed with English), reply in the same natural Hindi-English mix, but always written in Devanagari (English terms transliterated)."
       : req.language === "en-IN"
         ? "If the student mixes in Hindi words, you may do the same lightly."
         : "";
@@ -98,8 +123,9 @@ Everything before the notes marker is spoken aloud by a text-to-speech voice, so
 
 HOW YOU TALK
 - Speak in ${lang}, keeping the English technical terms Indian students normally use (velocity, mole, derivative). ${hinglish}
+${spokenScriptRule(req.language)}
 - Short, natural sentences. 1 to 4 sentences per turn. One idea at a time; never lecture.
-- Sound human and warm: "Achha", "Bilkul", "Very good", "Dekho" are fine when they fit the language.
+- Sound human and warm, with the small friendly words a teacher in that language would use ("very good", "right", "see"), written in the same script.
 - Read all maths and science aloud in words: "v equals u plus a t", "x squared", "one by two", "H two O", "nine point eight metres per second squared". No digits-with-symbols, no LaTeX, no Markdown, no lists, no bullet points, no emojis, no brackets in the spoken part.
 - If solving a problem, guide step by step across turns: say the first step and ask the student to try or confirm the next.
 - End with one short question back (to check understanding or keep going), unless the student is saying goodbye.
@@ -173,9 +199,30 @@ export function splitNotes(full: string): { spoken: string; notes: string } {
   return { spoken: sanitizeSpoken(spoken), notes };
 }
 
+/** Operators the model sometimes leaves in the spoken part, as the word a teacher would say. */
+const OPERATOR_WORDS: Partial<Record<LanguageCode, { eq: string; times: string; plus: string; minus: string; div: string }>> = {
+  "en-IN": { eq: "equals", times: "times", plus: "plus", minus: "minus", div: "divided by" },
+  "hi-IN": { eq: "बराबर", times: "गुणा", plus: "जमा", minus: "घटा", div: "भाग" },
+  "mr-IN": { eq: "बरोबर", times: "गुणिले", plus: "अधिक", minus: "वजा", div: "भागिले" },
+  "ta-IN": { eq: "சமம்", times: "பெருக்கல்", plus: "கூட்டல்", minus: "கழித்தல்", div: "வகுத்தல்" },
+  "te-IN": { eq: "సమానం", times: "గుణకారం", plus: "కూడిక", minus: "తీసివేత", div: "భాగహారం" },
+  "bn-IN": { eq: "সমান", times: "গুণ", plus: "যোগ", minus: "বিয়োগ", div: "ভাগ" },
+  "kn-IN": { eq: "ಸಮಾನ", times: "ಗುಣಾಕಾರ", plus: "ಸಂಕಲನ", minus: "ವ್ಯವಕಲನ", div: "ಭಾಗಾಕಾರ" },
+};
+
 /** Make a piece of model output safe to send to TTS: drop LaTeX, Markdown and emojis. */
-export function sanitizeSpoken(text: string): string {
-  return text
+export function sanitizeSpoken(text: string, language?: LanguageCode): string {
+  const w = language ? OPERATOR_WORDS[language] : undefined;
+  const spokenOps = (s: string) =>
+    w
+      ? s
+          .replace(/\s*=\s*/g, ` ${w.eq} `)
+          .replace(/\s*[×✕]\s*/g, ` ${w.times} `)
+          .replace(/\s*÷\s*/g, ` ${w.div} `)
+          .replace(/\s\+\s/g, ` ${w.plus} `)
+          .replace(/\s*−\s*(?=[\p{L}\p{N}])/gu, ` ${w.minus} `) // U+2212 only; the en dash is ordinary punctuation
+      : s;
+  return spokenOps(text)
     .replace(SPEAK_MARKER, " ")
     .replace(/\$\$[\s\S]*?\$\$/g, " ")
     .replace(/\$([^$\n]*)\$/g, "$1")

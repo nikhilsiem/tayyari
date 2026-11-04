@@ -65,7 +65,10 @@ async function fail(what: string, res: Response): Promise<never> {
   throw new GnaniError(`gnani ${what} failed: ${res.status} ${detail.slice(0, 200)}`, gnaniStatus(res.status));
 }
 
-// Some accounts allow a single active request, so calls go one at a time per process, with one retry on 429.
+// This account allows a single active request (3 parallel TTS calls -> 1 OK, 2 x 429). Calls go one at a
+// time per process; serverless instances can still overlap, so a 429 is retried with a jittered back-off
+// (the other request normally finishes in 1-3 s).
+const RETRY_DELAYS_MS = [500, 900, 1300, 1800, 2400];
 let gate: Promise<unknown> = Promise.resolve();
 function serial<T>(fn: () => Promise<T>): Promise<T> {
   const run = gate.then(fn, fn);
@@ -79,9 +82,9 @@ async function call(what: string, url: string, init: () => RequestInit, signal?:
       const timeout = AbortSignal.timeout(25_000);
       const res = await fetch(url, { ...init(), signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
       if (res.ok) return res;
-      if (res.status === 429 && attempt === 0) {
+      if (res.status === 429 && attempt < RETRY_DELAYS_MS.length) {
         await res.arrayBuffer().catch(() => undefined);
-        await new Promise((r) => setTimeout(r, 600));
+        await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]! + Math.random() * 300));
         continue;
       }
       return fail(what, res);

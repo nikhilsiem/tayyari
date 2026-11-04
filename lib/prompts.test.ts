@@ -51,3 +51,23 @@ describe("think stripper", () => {
     expect(s.push("a < b and c") + s.flush()).toBe("a < b and c");
   });
 });
+
+describe("spoken script rules", () => {
+  it("asks for the native script in every Indian language and none for English", async () => {
+    const { buildVoiceSystemPrompt, buildSystemPrompt, spokenScriptRule } = await import("./prompts");
+    for (const [lang, script] of [["hi-IN", "Devanagari"], ["te-IN", "Telugu"], ["ta-IN", "Tamil"], ["bn-IN", "Bengali"], ["kn-IN", "Kannada"], ["mr-IN", "Devanagari"]] as const) {
+      expect(spokenScriptRule(lang)).toContain(script);
+      expect(buildVoiceSystemPrompt({ language: lang })).toContain(`${script} script only`);
+      expect(buildSystemPrompt({ language: lang })).toContain(`${script} script only`);
+    }
+    expect(spokenScriptRule("en-IN")).toBe("");
+    expect(buildVoiceSystemPrompt({ language: "hi-IN" })).not.toContain("written in Roman letters");
+  });
+  it("says operators as words in the spoken language, and leaves text alone without one", async () => {
+    const { sanitizeSpoken } = await import("./prompts");
+    expect(sanitizeSpoken("फ़ोर्स = मास × एक्सेलेरेशन", "hi-IN")).toBe("फ़ोर्स बराबर मास गुणा एक्सेलेरेशन");
+    expect(sanitizeSpoken("force = mass × a", "en-IN")).toBe("force equals mass times a");
+    expect(sanitizeSpoken("a + b – c", "hi-IN")).toBe("a जमा b – c"); // the en dash stays punctuation
+    expect(sanitizeSpoken("F = m")).toContain("=");
+  });
+});

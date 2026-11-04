@@ -400,7 +400,10 @@ class ServerSpeaker implements Speaker {
     if (this.stopped) return;
     // Load the current sentence; prefetch the next ones only once it is playing, so the first
     // sentence does not share bandwidth/upstream capacity with the prefetches.
-    const ahead = this.items[this.cur]?.started ? POOL_SIZE : 1;
+    // Only ONE extra sentence ahead: the current one has finished downloading by the time it plays, so
+    // at most one voice request is ever in flight. Gnani allows a single active request per account
+    // (parallel prefetches got 429 and the later sentences were lost).
+    const ahead = this.items[this.cur]?.started ? 2 : 1;
     for (let i = this.cur; i < this.items.length && i < this.cur + ahead; i++) {
       const it = this.items[i]!;
       if (it.p) continue;
@@ -1256,7 +1259,7 @@ class Session implements VoiceSession {
     if (this.turn !== turn || this.ended) return;
     turn.stage = "thinking";
     if (!turn.speculative) this.setState("thinking");
-    const parser = createVoiceReplyParser({ minChars: 12, maxChars: 220 });
+    const parser = createVoiceReplyParser({ minChars: 12, maxChars: 220, language: this.opts.language });
     const speaker = this.makeSpeaker(turn);
     turn.speaker = speaker;
     if (turn.speculative) speaker.hold(true);
