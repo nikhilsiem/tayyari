@@ -64,7 +64,13 @@ async function tryServer(req: ChatRequest, opts: AskOptions): Promise<string | n
     // The model provider is out of quota (e.g. a free tier): answer on-device instead of a dead end.
     const body = (await res.json().catch(() => ({}))) as { error?: string };
     if (body.error === "llm_busy") return null;
+    if (body.error === "daily_limit") throw new VigyaError("daily_limit", "Today's question limit is reached.");
     throw new VigyaError("rate_limited", "Too many questions at once. Please wait a few seconds.");
+  }
+  if (res.status === 401) {
+    // Pilot access code missing or expired: go and enter it.
+    if (typeof window !== "undefined") window.location.assign("/join");
+    throw new VigyaError("pilot_required", "Pilot access code needed.");
   }
   if (!res.ok || !res.body) {
     const body = (await res.json().catch(() => ({}))) as { error?: string };

@@ -31,6 +31,8 @@ import {
   StopIcon,
 } from "./icons";
 import Markdown from "./Markdown";
+import ReportAnswer from "./ReportAnswer";
+import { tp } from "@/lib/ui/i18n-pilot";
 import ModeSwitch from "./ModeSwitch";
 import { CallTimer } from "./VoiceCall";
 
@@ -194,7 +196,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
         setModel(null);
         setPending(null);
         if ((e as VigyaError)?.code === "aborted") return;
-        setFailed(e instanceof VigyaError && e.code === "rate_limited" ? e.message : t(lang, "error"));
+        setFailed(e instanceof VigyaError && e.code === "daily_limit" ? tp(lang, "dailyLimit") : e instanceof VigyaError && e.code === "rate_limited" ? e.message : t(lang, "error"));
       }
     },
     [demo, exam, onAppend, lang, level, play, readAloud, stopPlay],
@@ -429,6 +431,13 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                         <MsgAction label={copiedId === m.id ? t(lang, "copied") : t(lang, "copy")} onClick={() => copy(m.id, m.content)}>
                           {copiedId === m.id ? <CheckIcon className="h-4 w-4 text-success" /> : <CopyIcon className="h-4 w-4" />}
                         </MsgAction>
+                        <ReportAnswer
+                          lang={lang}
+                          messageId={m.id}
+                          question={items.slice(0, i).reverse().find((x) => x.role === "user")?.content ?? ""}
+                          answer={m.content}
+                          mode={m.via}
+                        />
                         {m.id === lastAssistant?.id && m.via === "text" && !pending && !onCall && (
                           <MsgAction label={t(lang, "retry")} onClick={() => retry(m.id)}>
                             <ReplayIcon className="h-4 w-4" />

@@ -2,7 +2,7 @@
 // App frame: phone-width column, bottom navigation (Vigya · Practice · Profile), the settings
 // sheet, toasts and first-run onboarding. The nav hides during a live call for full immersion.
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { t } from "@/lib/ui/i18n";
 import { usePrefs } from "@/lib/ui/prefs";
@@ -16,6 +16,7 @@ export default function AppShell({ children, hideNav = false }: { children: Reac
   const prefs = usePrefs();
   const { lang, ready, profile } = prefs;
   const path = usePathname();
+  const router = useRouter();
   const [settings, setSettings] = useState(false);
   const [toast, setToast] = useState<{ msg: string; key: number } | null>(null);
 
@@ -26,6 +27,18 @@ export default function AppShell({ children, hideNav = false }: { children: Reac
   useEffect(() => {
     if (isDemo()) seedDemo();
   }, []);
+
+  // Pilot: without a valid access code, go and enter one.
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/pilot/me")
+      .then((r) => r.json())
+      .then((d: { pilot?: boolean; ok?: boolean }) => alive && d.pilot && !d.ok && router.replace("/join"))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [router]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;

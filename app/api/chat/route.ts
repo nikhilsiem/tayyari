@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { buildMessages } from "@/lib/prompts";
+import { checkChatQuota, recordUsage, studentCode } from "@/lib/server/pilot";
 import { getProviderConfig, LLMError, streamChat } from "@/lib/server/llm";
 import { routerMode } from "@/lib/server/router";
 import { retrieve } from "@/lib/server/retrieval";
@@ -15,6 +17,18 @@ export async function POST(req: Request): Promise<Response> {
   if (!getProviderConfig().serverLLM) return jsonError("no_server_llm", 503);
   // A voice call sends a turn every few seconds (and barge-ins abort and resend), so allow bursts.
   if (!rateLimit(`chat:${clientIp(req)}`, 20, 10)) return tooManyRequests();
+
+  // Pilot: a student's daily answer limit (the middleware has already checked the signed cookie).
+  const pilotStudent = studentCode(req);
+  if (pilotStudent) {
+    const q = await checkChatQuota(pilotStudent);
+    if (!q.ok) {
+      return jsonError(q.reason === "daily_limit" ? "daily_limit" : "pilot_inactive", q.reason === "daily_limit" ? 429 : 403, {
+        used: q.student?.usedToday ?? 0,
+        cap: q.student?.dailyCap ?? 0,
+      });
+    }
+  }
 
   const len = Number(req.headers.get("content-length") ?? 0);
   if (len > LIMITS.maxImageBytes * 1.5 + 200_000) return jsonError("body_too_large", 413);
@@ -45,6 +59,8 @@ export async function POST(req: Request): Promise<Response> {
     console.error("[chat]", err.message);
     return jsonError(err.status === 503 ? "no_server_llm" : err.status === 429 ? "llm_busy" : "llm_unavailable", err.status === 429 ? 429 : err.status === 503 ? 503 : 502);
   }
+
+  if (pilotStudent) after(() => recordUsage(pilotStudent, "chat")); // counts answers that actually started
 
   const encoder = new TextEncoder();
   const iter = result.stream;
