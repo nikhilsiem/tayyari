@@ -1,5 +1,5 @@
 import { getProviderConfig } from "@/lib/server/llm";
-import { GnaniError, gnaniSpeak } from "@/lib/server/gnani";
+import { GnaniError, gnaniSpeak, gnaniSpeakStream, gnaniTtsMode } from "@/lib/server/gnani";
 import { isFreeMode } from "@/lib/server/provider";
 import { SarvamError, ttsStream } from "@/lib/server/sarvam";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
@@ -25,14 +25,29 @@ export async function GET(req: Request): Promise<Response> {
   if (text.length > LIMITS.maxTtsStreamChars) return jsonError("text_too_long", 400);
   if (!isLanguage(lang)) return jsonError("invalid_language", 400);
 
-  let body: BodyInit;
+  let body!: BodyInit;
   let contentType = "audio/mpeg";
   try {
     if (isFreeMode()) {
-      // Gnani: one sentence per request, returned whole (a sentence is short, so no streaming proxy).
-      const out = await gnaniSpeak(text, lang, req.signal);
-      body = out.audio as BodyInit;
-      contentType = out.contentType;
+      // Gnani: SSE streaming (first audio in ~0.5 s instead of 1-3 s) piped as progressive MP3; if the stream
+      // cannot start, one whole-sentence REST call (also GNANI_TTS_MODE=rest).
+      let streamed = false;
+      if (gnaniTtsMode() === "sse") {
+        try {
+          const out = await gnaniSpeakStream(text, lang, req.signal);
+          body = out.stream;
+          contentType = out.contentType;
+          streamed = true;
+        } catch (e) {
+          if (req.signal.aborted) throw e;
+          console.warn("[tts/stream] sse failed, using rest:", (e as Error).message);
+        }
+      }
+      if (!streamed) {
+        const out = await gnaniSpeak(text, lang, req.signal);
+        body = out.audio as BodyInit;
+        contentType = out.contentType;
+      }
     } else body = await ttsStream(text, lang, req.signal);
   } catch (e) {
     if (req.signal.aborted) return new Response(null, { status: 499 });

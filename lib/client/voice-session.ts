@@ -32,6 +32,10 @@ import { createVoiceReplyParser, historyToMessages } from "./voice-text";
 import { DEFAULT_ENDPOINT, hasSpeech, TurnDetector } from "./endpointing";
 import { floatToPcm16, PcmChunker, StreamResampler } from "./pcm-stream";
 import { speculationEnabled, streamingEnabled, SttStream } from "./stt-stream";
+import { AckPlayer } from "./voice-ack";
+import { maybeSimliSpeaker } from "./simli-speaker";
+import { setVigyaAnalyser } from "./vigya-analyser";
+import { tp } from "@/lib/ui/i18n-pilot";
 
 /* ------------------------------------------------------------------------------------------ */
 /* Latency instrumentation                                                                     */
@@ -53,6 +57,8 @@ export interface VoiceLatency {
     serverEnd?: number;
     final?: number;
     commit?: number;
+    /** The instant acknowledgement clip started sounding (voice-ack.ts). */
+    ackAudio?: number;
   };
   /** "stream" = WebSocket STT with server VAD; "rest" = record, upload, transcribe. */
   sttMode?: "stream" | "rest";
@@ -71,6 +77,9 @@ export interface VoiceLatency {
   totalMs?: number;
   /** last voiced frame -> first audio playing (what the student feels). */
   totalFromSpeechEndMs?: number;
+  /** last voiced frame -> acknowledgement clip sounding, and -> the FIRST sound of either kind (perceived wait). */
+  ackMs?: number;
+  perceivedMs?: number;
 }
 
 let lastLatency: VoiceLatency | null = null;
@@ -96,6 +105,8 @@ function finalizeLatency(l: VoiceLatency): VoiceLatency {
   if (m.commit !== undefined && m.final !== undefined) l.graceMs = Math.round(m.commit - m.final);
   l.totalMs = d(m.firstAudio, m.vadEnd);
   l.totalFromSpeechEndMs = d(m.firstAudio, m.speechEnd);
+  l.ackMs = d(m.ackAudio, m.speechEnd);
+  l.perceivedMs = l.ackMs !== undefined && l.totalFromSpeechEndMs !== undefined ? Math.min(l.ackMs, l.totalFromSpeechEndMs) : l.totalFromSpeechEndMs;
   return l;
 }
 
@@ -115,7 +126,7 @@ export class VoiceSessionError extends Error {
 
 const SORRY: Record<LanguageCode, string> = {
   "en-IN": "Sorry, I had a little trouble there. Could you say that again?",
-  "hi-IN": "Sorry, thodi dikkat aa gayi. Kya aap phir se bolenge?",
+  "hi-IN": "माफ़ कीजिए, थोड़ी दिक्कत आ गई। क्या आप फिर से बोलेंगे?",
   "ta-IN": "மன்னிக்கவும், சிறிய சிக்கல். மீண்டும் சொல்லுங்கள்?",
   "te-IN": "క్షమించండి, చిన్న సమస్య వచ్చింది. మళ్ళీ చెప్పగలరా?",
   "mr-IN": "माफ करा, थोडी अडचण आली. पुन्हा सांगाल का?",
@@ -125,12 +136,12 @@ const SORRY: Record<LanguageCode, string> = {
 
 const BUSY: Partial<Record<LanguageCode, string>> = {
   "en-IN": "I'm a bit busy right now. Please try again in a minute.",
-  "hi-IN": "Main abhi thodi busy hoon. Kripya ek minute baad phir try kijiye.",
+  "hi-IN": "मैं अभी थोड़ी बिज़ी हूँ। कृपया एक मिनट बाद फिर कोशिश कीजिए।",
 };
 
 const OFFLINE: Partial<Record<LanguageCode, string>> = {
   "en-IN": "It looks like the internet is off. Please check your connection.",
-  "hi-IN": "Lagta hai internet band hai. Zara connection check kar lijiye.",
+  "hi-IN": "लगता है इंटरनेट बंद है। ज़रा कनेक्शन देख लीजिए।",
 };
 
 /* ------------------------------------------------------------------------------------------ */
@@ -171,6 +182,7 @@ function getSharedAudio(): SharedAudio {
         analyser.fftSize = 1024;
         analyser.smoothingTimeConstant = 0.2;
         analyser.connect(ctx.destination);
+        setVigyaAnalyser(analyser); // the avatar reads mouth shape from its spectrum
       }
     } catch {
       ctx = null;
@@ -663,6 +675,7 @@ const MIN_UTTERANCE_MS = 300;
 class Session implements VoiceSession {
   private state: VoiceState = "connecting";
   private audio: SharedAudio;
+  private ack: AckPlayer;
   private cfg: ProviderConfig | null = null;
   private mic: Mic | null = null;
   private extractor: FeatureExtractor | null = null;
@@ -714,6 +727,7 @@ class Session implements VoiceSession {
 
   constructor(private opts: VoiceSessionOptions) {
     this.audio = getSharedAudio(); // synchronous: we are still inside the user's tap
+    this.ack = new AckPlayer({ ctx: this.audio.ctx, analyser: this.audio.analyser, language: opts.language });
     this.history = [...opts.history];
   }
 
@@ -722,6 +736,7 @@ class Session implements VoiceSession {
   async start(): Promise<void> {
     this.setState("connecting");
     this.cfg = await getConfig();
+    if (this.cfg.serverSTT) this.ack.preload();
     const serverStt = this.cfg.serverSTT && !!navigator.mediaDevices?.getUserMedia && !!this.audio.ctx;
     if (serverStt) {
       this.mic = await openMic(this.audio.ctx!, (f) => this.onFrame(f));
@@ -763,6 +778,7 @@ class Session implements VoiceSession {
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.mic?.close();
     this.mic = null;
+    this.ack.stop();
     this.stopRecognition();
     this.utter = null;
     this.ring = [];
@@ -783,6 +799,7 @@ class Session implements VoiceSession {
   /** Back to waiting for the student (or paused if muted / tab hidden). */
   private toIdle(): void {
     if (this.ended) return;
+    this.ack.stop();
     this.vad?.reset();
     this.utter = null;
     if (this.muted || this.hidden) {
@@ -797,7 +814,7 @@ class Session implements VoiceSession {
   private loop = (): void => {
     if (this.ended) return;
     const t = this.turn;
-    this.opts.onVigyaLevel(t?.speaker ? t.speaker.level() : 0);
+    this.opts.onVigyaLevel(t?.speaker ? t.speaker.level() : this.ack.level());
     this.opts.onUserLevel?.(this.muted ? 0 : this.userLevel);
     // Streaming: the server says the student is speaking but frames stopped (muted, tab hidden, stalled
     // mic). Declare the utterance over so the turn does not hang.
@@ -943,6 +960,7 @@ class Session implements VoiceSession {
       }
       const turn = this.newTurn({ speechEnd, vadEnd: now }, "speech");
       turn.frames = frames;
+      this.scheduleAck(turn);
       void this.transcribe(turn, frames);
     }
   }
@@ -1176,6 +1194,29 @@ class Session implements VoiceSession {
       turn.latency.sttMode = "stream";
       void this.reply(turn);
     }
+    this.scheduleAck(turn);
+  }
+
+  /**
+   * The student's turn is confirmed finished: arm the instant acknowledgement (voice-ack.ts). It plays after ~350 ms
+   * unless the real reply has started by then, the turn was cancelled (barge-in) or the transcript came back empty.
+   */
+  private scheduleAck(turn: Turn): void {
+    if (this.ended || this.muted || turn.system) return;
+    this.ack.arm(
+      turn.id,
+      () => ({ replyStarted: turn.stage === "speaking" || turn.latency.marks.firstAudio !== undefined, turnStale: this.turn !== turn || this.ended }),
+      {
+        onStart: () => {
+          turn.latency.marks.ackAudio = performance.now();
+          this.setState("speaking", "ack"); // avatar speaks; the VAD switches to its strict barge-in threshold (echo guard)
+        },
+        onEnd: () => {
+          // Real audio has not started: back to "thinking" so the avatar does not look like it is still talking.
+          if (this.turn === turn && turn.stage !== "speaking" && !this.ended) this.setState("thinking");
+        },
+      },
+    );
   }
 
   /**
@@ -1259,7 +1300,7 @@ class Session implements VoiceSession {
     if (this.turn !== turn || this.ended) return;
     turn.stage = "thinking";
     if (!turn.speculative) this.setState("thinking");
-    const parser = createVoiceReplyParser({ minChars: 12, maxChars: 220, language: this.opts.language });
+    const parser = createVoiceReplyParser({ minChars: 12, firstMinChars: 8, maxChars: 220, language: this.opts.language });
     const speaker = this.makeSpeaker(turn);
     turn.speaker = speaker;
     if (turn.speculative) speaker.hold(true);
@@ -1290,7 +1331,8 @@ class Session implements VoiceSession {
       console.debug("[voice] LLM failed", (e as Error).message);
       if (turn.speculative) return this.dropSpeculation(turn, "llm_failed");
       speaker.stop();
-      return this.failTurn(turn, (e as Error).message === "chat_busy" ? "busy" : "llm_failed");
+      const msg = (e as Error).message;
+      return this.failTurn(turn, msg === "chat_busy" ? "busy" : msg === "daily_limit" ? "daily_limit" : "llm_failed");
     }
     if (this.turn !== turn) return;
     if (!parser.sentences.length) {
@@ -1312,7 +1354,15 @@ class Session implements VoiceSession {
       body: JSON.stringify(req),
       signal: turn.ctl.signal,
     });
-    if (res.status === 429) throw new Error("chat_busy");
+    if (res.status === 401) {
+      // Pilot access code missing or expired: go and enter it.
+      if (typeof window !== "undefined") window.location.assign("/join");
+      throw new Error("pilot_required");
+    }
+    if (res.status === 429) {
+      const b = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new Error(b.error === "daily_limit" ? "daily_limit" : "chat_busy");
+    }
     if (!res.ok || !res.body) throw new Error(`chat ${res.status}`);
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
@@ -1334,6 +1384,7 @@ class Session implements VoiceSession {
     const cb: SpeakerCallbacks = {
       onStart: (text) => {
         if (this.turn !== turn) return;
+        this.ack.yieldToReply();
         turn.spoken.push(text);
         this.opts.onCaption?.(text);
         if (turn.stage !== "speaking") {
@@ -1348,7 +1399,10 @@ class Session implements VoiceSession {
         }
       },
     };
-    return this.cfg?.serverTTS ? new ServerSpeaker(this.audio, this.opts.language, cb) : new BrowserSpeaker(this.opts.language, cb);
+    if (!this.cfg?.serverTTS) return new BrowserSpeaker(this.opts.language, cb);
+    // Hosted avatar (Simli): the reply audio goes to Simli; the <audio> speaker is its fallback.
+    const plain = () => new ServerSpeaker(this.audio, this.opts.language, cb);
+    return maybeSimliSpeaker(this.audio.ctx, this.opts.language, cb, plain) ?? plain();
   }
 
   /** Stop the current turn. Records what Vigya already said if she was interrupted mid-reply. */
@@ -1356,6 +1410,7 @@ class Session implements VoiceSession {
     const t = this.turn;
     if (!t) return;
     this.turn = null;
+    this.ack.stop();
     t.ctl.abort();
     t.speaker?.stop();
     if (t.stage === "transcribing" && t.frames) this.carry = t.frames; // student kept talking: merge
@@ -1394,7 +1449,13 @@ class Session implements VoiceSession {
     turn.system = true;
     turn.stage = "thinking";
     const line =
-      code === "offline" ? (OFFLINE[this.opts.language] ?? SORRY[this.opts.language]) : code === "busy" ? (BUSY[this.opts.language] ?? BUSY["en-IN"]!) : SORRY[this.opts.language];
+      code === "offline"
+        ? (OFFLINE[this.opts.language] ?? SORRY[this.opts.language])
+        : code === "busy"
+          ? (BUSY[this.opts.language] ?? BUSY["en-IN"]!)
+          : code === "daily_limit"
+            ? tp(this.opts.language, "dailyLimit")
+            : SORRY[this.opts.language];
     const speaker = new BrowserSpeaker(this.opts.language, {
       onStart: () => {
         if (this.turn !== turn) return;

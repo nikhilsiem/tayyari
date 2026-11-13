@@ -29,6 +29,8 @@ export function useVoiceCall(o: Opts) {
   const [startedAt, setStartedAt] = useState(0);
   const vigyaLevelRef = useRef(0);
   const userLevelRef = useRef(0);
+  /** The sentence Vigya is saying now (drives blinks at sentence starts and brow raises for questions). */
+  const captionRef = useRef("");
   const sessionRef = useRef<VoiceSession | null>(null);
   const engineRef = useRef<VoiceEngine | null>(null);
   const genRef = useRef(0);
@@ -71,6 +73,7 @@ export function useVoiceCall(o: Opts) {
           },
           onVigyaLevel: (l) => (vigyaLevelRef.current = l),
           onUserLevel: (l) => (userLevelRef.current = l),
+          onCaption: (c) => (captionRef.current = c),
           onTurn: (item) => {
             if (gen !== genRef.current) return;
             if (item.role === "user") exchangesRef.current++;
@@ -103,6 +106,7 @@ export function useVoiceCall(o: Opts) {
     sessionRef.current = null;
     vigyaLevelRef.current = 0;
     userLevelRef.current = 0;
+    captionRef.current = "";
     if (startedRef.current) optsRef.current.onEnded?.(Date.now() - startedRef.current, exchangesRef.current);
     startedRef.current = 0;
     setPhase("idle");
@@ -157,7 +161,7 @@ export function useVoiceCall(o: Opts) {
     [],
   );
 
-  return { phase, state, detail, muted, startedAt, vigyaLevelRef, userLevelRef, preload, start, end, retry, interrupt, sendText, toggleMute };
+  return { phase, state, detail, muted, startedAt, vigyaLevelRef, userLevelRef, captionRef, preload, start, end, retry, interrupt, sendText, toggleMute };
 }
 
 export type VoiceCall = ReturnType<typeof useVoiceCall>;

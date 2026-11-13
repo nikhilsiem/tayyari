@@ -10,6 +10,9 @@ import { readFlag, writeFlag, type Mode } from "@/lib/ui/prefs";
 import { FATAL_VOICE_ERRORS } from "@/lib/ui/voice-engine";
 import type { VoiceCall as Call } from "@/lib/ui/use-voice-call";
 import Avatar, { type AvatarState } from "./Avatar";
+import SimliAvatar, { SimliMeter } from "./SimliAvatar";
+import { getSimliLink } from "@/lib/client/simli";
+import { useSimliSnapshot } from "@/lib/ui/use-simli";
 import {
   ChatIcon,
   HandIcon,
@@ -182,6 +185,7 @@ export default function VoiceCall({
   const [hint, setHint] = useState(false);
   const hintShown = useRef(false);
   const live = call.phase === "live";
+  const simliShown = useSimliSnapshot().status === "ready" && call.phase === "live";
   const st = call.state;
   const fatal = live && st === "error" && FATAL_VOICE_ERRORS.has(call.detail ?? "");
 
@@ -229,6 +233,7 @@ export default function VoiceCall({
   }, [live, st, demo]);
 
   const begin = () => {
+    getSimliLink()?.unlockAudio(); // inside the tap (iOS autoplay for the hosted avatar's audio)
     if (readFlag("primerSeen")) call.start();
     else setPrimer(true);
   };
@@ -257,11 +262,15 @@ export default function VoiceCall({
           mouth={VIGYA.mouth}
           eyes={VIGYA.eyes}
           levelRef={call.vigyaLevelRef}
+          userLevelRef={call.userLevelRef}
+          captionRef={call.captionRef}
           state={live ? AVATAR[st] : "idle"}
           alt={VIGYA.name}
           zoom={1.12}
           className="h-full w-full"
+          paused={simliShown}
         />
+        <SimliAvatar live={live} userLevelRef={call.userLevelRef} poster={VIGYA.portrait} />
       </div>
       <div className="call-vignette" aria-hidden />
       <div className="call-dim" aria-hidden />
@@ -287,6 +296,7 @@ export default function VoiceCall({
               <CallTimer since={call.startedAt} />
               {demo && <span className="ml-1 rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
             </span>
+            <SimliMeter lang={lang} live={live} />
           </div>
         ) : (
           <div className="pointer-events-auto flex w-full items-center justify-between gap-2">
@@ -435,6 +445,7 @@ export default function VoiceCall({
         onStart={() => {
           writeFlag("primerSeen", 1);
           setPrimer(false);
+          getSimliLink()?.unlockAudio();
           call.start();
         }}
       />

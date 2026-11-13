@@ -1,0 +1,4 @@
+# subject | level | title | optional hint
+physics | UG | Rotating reference frames and the Coriolis force | fictitious forces, direction of deflection
+chemistry | JEE-NEET | Hydrogen bonding in biomolecules | DNA base pairs, water
+mathematics | UG | Cauchy-Schwarz inequality | inner product spaces, one short numeric example

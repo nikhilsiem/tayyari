@@ -8,7 +8,8 @@
 import type { LanguageCode, STTResponse } from "../types";
 import { VIGYA } from "../persona";
 
-export const GNANI_BASE = "https://api.vachana.ai";
+/** GNANI_BASE_URL only exists so scripts/voice-bench/mock-gnani.mjs can stand in for the vendor in latency tests. */
+export const GNANI_BASE = process.env.GNANI_BASE_URL?.trim() || "https://api.vachana.ai";
 export const STT_MODEL = "prisma-v3.0";
 
 export class GnaniError extends Error {
@@ -70,10 +71,21 @@ async function fail(what: string, res: Response): Promise<never> {
 // (the other request normally finishes in 1-3 s).
 const RETRY_DELAYS_MS = [500, 900, 1300, 1800, 2400];
 let gate: Promise<unknown> = Promise.resolve();
-function serial<T>(fn: () => Promise<T>): Promise<T> {
-  const run = gate.then(fn, fn);
-  gate = run.catch(() => undefined);
-  return run;
+/** Wait for our turn; the returned function hands the turn to the next caller (call it exactly once). */
+async function acquire(): Promise<() => void> {
+  const prev = gate;
+  let release!: () => void;
+  gate = new Promise<void>((r) => (release = r));
+  await prev.catch(() => undefined);
+  return release;
+}
+async function serial<T>(fn: () => Promise<T>): Promise<T> {
+  const release = await acquire();
+  try {
+    return await fn();
+  } finally {
+    release();
+  }
 }
 
 async function call(what: string, url: string, init: () => RequestInit, signal?: AbortSignal): Promise<Response> {
@@ -103,6 +115,131 @@ export async function gnaniSpeak(text: string, language: LanguageCode, signal?: 
   const audio = new Uint8Array(await res.arrayBuffer());
   if (!audio.length) throw new GnaniError("gnani tts returned no audio", 502);
   return { audio, contentType: res.headers.get("content-type")?.split(";")[0] || "audio/mpeg" };
+}
+
+/* ---- Streaming TTS (SSE) ----------------------------------------------------------------------
+ * POST /api/v1/tts/sse returns base64 audio chunks as they are generated: the first audio arrives in ~0.5 s
+ * where the REST call returns the whole sentence after 1-3.5 s (scripts/voice-bench, Nov 2026). Billing is per
+ * character either way. The one-active-request limit still applies (a second concurrent SSE/REST call got 429),
+ * so the gate below stays held until the stream has been fully read. GNANI_TTS_MODE=rest turns this off.
+ */
+export const gnaniTtsMode = (): "sse" | "rest" => (process.env.GNANI_TTS_MODE?.trim().toLowerCase() === "rest" ? "rest" : "sse");
+
+/** Incremental parser of Gnani's SSE audio stream: push() text, get decoded audio chunks; throws on an `error` event. */
+export function createSseAudioParser() {
+  let buf = "";
+  let complete = false;
+  return {
+    get complete() {
+      return complete;
+    },
+    push(text: string): Uint8Array[] {
+      buf += text.replace(/\r\n/g, "\n");
+      const out: Uint8Array[] = [];
+      for (let i = buf.indexOf("\n\n"); i >= 0; i = buf.indexOf("\n\n")) {
+        const block = buf.slice(0, i);
+        buf = buf.slice(i + 2);
+        let event = "message";
+        let data = "";
+        for (const line of block.split("\n")) {
+          if (line.startsWith("event:")) event = line.slice(6).trim();
+          else if (line.startsWith("data:")) data += line.slice(5).trim();
+        }
+        if (!data) continue;
+        let j: { audio?: string; is_final?: boolean; message?: string };
+        try {
+          j = JSON.parse(data);
+        } catch {
+          continue;
+        }
+        if (event === "error") throw new GnaniError(`gnani tts stream error: ${String(j.message ?? "").slice(0, 120)}`, 502);
+        if (j.audio) out.push(new Uint8Array(Buffer.from(j.audio, "base64")));
+        if (event === "complete" || j.is_final) complete = true;
+      }
+      return out;
+    },
+  };
+}
+
+/**
+ * Start a streaming synthesis. Resolves once the FIRST audio bytes exist (so the caller can still fall back to REST
+ * before sending headers) with a stream of the MP3 bytes. The one-request gate is released when the stream ends,
+ * errors or is cancelled.
+ */
+export async function gnaniSpeakStream(text: string, language: LanguageCode, signal?: AbortSignal): Promise<{ stream: ReadableStream<Uint8Array>; contentType: string }> {
+  const k = key();
+  const release = await acquire();
+  let released = false;
+  const done = () => {
+    if (!released) {
+      released = true;
+      release();
+    }
+  };
+  const ctl = new AbortController();
+  const abort = () => ctl.abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  const timeout = setTimeout(abort, 25_000);
+  const cleanup = () => {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", abort);
+    done();
+  };
+  try {
+    let res: Response | null = null;
+    for (let attempt = 0; ; attempt++) {
+      res = await fetch(`${GNANI_BASE}/api/v1/tts/sse`, { method: "POST", headers: { "X-API-Key-ID": k, "Content-Type": "application/json" }, body: JSON.stringify(ttsBody(text, language)), signal: ctl.signal });
+      if (res.ok) break;
+      if (res.status === 429 && attempt < RETRY_DELAYS_MS.length) {
+        await res.arrayBuffer().catch(() => undefined);
+        await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]! + Math.random() * 300));
+        continue;
+      }
+      return await fail("tts-sse", res);
+    }
+    if (!res.body) throw new GnaniError("gnani tts stream has no body", 502);
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    const parser = createSseAudioParser();
+    let queue: Uint8Array[] = [];
+    // Read until the first audio chunk (or the end).
+    while (!queue.length) {
+      const { done: end, value } = await reader.read();
+      if (end) break;
+      queue = parser.push(dec.decode(value, { stream: true }));
+    }
+    if (!queue.length) throw new GnaniError("gnani tts stream returned no audio", 502);
+    const stream = new ReadableStream<Uint8Array>({
+      async pull(c) {
+        try {
+          while (!queue.length) {
+            if (parser.complete) {
+              cleanup();
+              return c.close();
+            }
+            const { done: end, value } = await reader.read();
+            if (end) {
+              cleanup();
+              return c.close();
+            }
+            queue = parser.push(dec.decode(value, { stream: true }));
+          }
+          c.enqueue(queue.shift()!);
+        } catch (e) {
+          cleanup();
+          c.error(e);
+        }
+      },
+      cancel() {
+        ctl.abort();
+        cleanup();
+      },
+    });
+    return { stream, contentType: "audio/mpeg" };
+  } catch (e) {
+    cleanup();
+    throw e;
+  }
 }
 
 export async function gnaniTranscribe(audio: Blob, language: LanguageCode, filename = "speech.wav", signal?: AbortSignal): Promise<STTResponse> {

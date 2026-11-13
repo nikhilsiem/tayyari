@@ -2,7 +2,7 @@
   "name": "tayyari",
   "version": "0.1.0",
   "private": true,
-  "description": "Tayyari \u2014 Vigya, an AI voice tutor for JEE/NEET and Class 9-12 students in Indian languages",
+  "description": "Tayyari — Vigya, an AI voice tutor for JEE/NEET and Class 9-12 students in Indian languages",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,13 +10,16 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "check": "npm run typecheck && npm run test && npm run build",
+    "kb:build": "python3 scripts/kb/build_aliases.py && python3 scripts/kb/build_notes.py && vite-node scripts/kb/build-index.ts",
+    "kb:eval": "vite-node scripts/kb/eval/hit-at-4.ts"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
     "@mlc-ai/web-llm": "^0.2.87",
+    "@neondatabase/serverless": "^1.2.0",
     "katex": "0.19.1",
     "next": "^15.5.28",
     "react": "^19.1.1",
@@ -25,7 +28,8 @@
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
-    "sarvamai": "^1.1.15"
+    "sarvamai": "^1.1.15",
+    "simli-client": "^3.2.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.12",
