@@ -1,0 +1,581 @@
+{
+ "version": "2026-11-13",
+ "license": "Original content written for this project (source: original). Unreviewed by a subject expert.",
+ "count": 23,
+ "concepts": [
+  {
+   "id": "n-eng-thevenin-norton",
+   "subject": "engineering",
+   "unitId": "kb-eng-circuits",
+   "level": "UG",
+   "title": "Circuit analysis: Thevenin, Norton and superposition",
+   "aliases": [
+    "Thevenin equivalent",
+    "Norton equivalent",
+    "superposition theorem",
+    "maximum power transfer",
+    "node analysis",
+    "मेश विश्लेषण"
+   ],
+   "keyFormulas": [
+    "$V_{th}=V_{oc},\\ R_{th}=\\frac{V_{oc}}{I_{sc}}$",
+    "$I_N=\\frac{V_{th}}{R_{th}}$",
+    "$P_{max}=\\frac{V_{th}^2}{4R_{th}}$ at $R_L=R_{th}$"
+   ],
+   "body": "Any linear two-terminal network can be replaced by a voltage source $V_{th}$ in series with a resistance $R_{th}$ (Thevenin), or by a current source in parallel with the same resistance (Norton). To find $V_{th}$, remove the load and calculate the open-circuit voltage; to find $R_{th}$, turn off independent sources (voltage sources become shorts, current sources become opens) and find the resistance seen from the terminals. Superposition applies to linear circuits: add the effect of each source acting alone. Maximum power is delivered to a load equal to the Thevenin resistance, but efficiency is then only 50%.\n\nCommon misconception: superposition cannot be used for power, because power is not linear in current.\n\nExample: a 12 V source feeds a 4 kohm resistor in series with a 6 kohm resistor; the Thevenin voltage across the 6 kohm resistor is $12\\times\\frac{6}{10}=7.2$ V and $R_{th}=\\frac{4\\times6}{10}=2.4$ kohm. Maximum power into a matched load is $\\frac{7.2^2}{4\\times2.4\\times10^3}=5.40$ mW.",
+   "source": "original",
+   "topic": "thevenin-norton",
+   "wordCount": 151
+  },
+  {
+   "id": "n-eng-rc-rl-transients",
+   "subject": "engineering",
+   "unitId": "kb-eng-circuits",
+   "level": "UG",
+   "title": "RC and RL transients",
+   "aliases": [
+    "time constant",
+    "capacitor charging",
+    "inductor",
+    "step response",
+    "RC circuit",
+    "समय स्थिरांक"
+   ],
+   "keyFormulas": [
+    "$v_C(t)=V(1-e^{-t/RC})$",
+    "$\\tau=RC,\\ \\tau=\\frac LR$",
+    "$i_L(t)=\\frac VR(1-e^{-Rt/L})$"
+   ],
+   "body": "When a voltage is applied to an RC circuit, the capacitor charges exponentially with time constant $\\tau=RC$; after one $\\tau$ it has reached 63% of its final voltage, and after about $5\\tau$ it is essentially done. An inductor resists changes in current, so in an RL circuit the current rises with time constant $L/R$ and an open switch produces a large voltage spike (the reason relays use flyback diodes). At $t=0^+$ a capacitor behaves like a short circuit (voltage cannot jump) and an inductor like an open circuit (current cannot jump). The same exponential form describes cooling, radioactive decay and drug clearance.\n\nCommon misconception: a capacitor never \"fully\" charges in finite time; the voltage only approaches the source value asymptotically.\n\nExample: $R=10$ kohm, $C=100$ microfarad gives $\\tau=1.0$ s. Charged from a 5 V source, after 1 s the voltage is $5(1-e^{-1})=3.16$ V, and after $5\\tau$ it is $4.966$ V.",
+   "source": "original",
+   "topic": "rc-rl-transients",
+   "wordCount": 149
+  },
+  {
+   "id": "n-eng-ac-phasors-impedance",
+   "subject": "engineering",
+   "unitId": "kb-eng-circuits",
+   "level": "UG",
+   "title": "AC circuits: phasors, impedance and resonance",
+   "aliases": [
+    "phasor",
+    "impedance",
+    "RLC circuit",
+    "resonance",
+    "power factor",
+    "प्रत्यावर्ती धारा",
+    "अनुनाद आवृत्ति"
+   ],
+   "keyFormulas": [
+    "$Z=R+j\\left(\\omega L-\\frac1{\\omega C}\\right)$",
+    "$f_0=\\frac1{2\\pi\\sqrt{LC}}$",
+    "$P=V_{rms}I_{rms}\\cos\\phi$",
+    "$Q=\\frac{\\omega_0L}R$"
+   ],
+   "body": "For sinusoidal steady state, voltages and currents become phasors (complex numbers) and resistors, inductors and capacitors become complex impedances $R$, $j\\omega L$ and $\\frac{1}{j\\omega C}$, so circuits can be solved with the same algebra as DC. In a series RLC circuit the impedance is smallest, and current largest, at the resonant frequency where the inductive and capacitive reactances cancel. The phase angle $\\phi$ between voltage and current gives the power factor $\\cos\\phi$; only the resistive part dissipates real power. A high quality factor $Q$ means a sharp resonance, as needed in radio tuning.\n\nCommon misconception: the voltage across an inductor or capacitor in a resonant series circuit can exceed the source voltage.\n\nExample: $L=10$ mH and $C=1$ microfarad resonate at $f_0=\\frac{1}{2\\pi\\sqrt{10^{-2}\\times10^{-6}}}=1591.5$ Hz. A 230 V rms supply driving a 5 A load at power factor 0.8 delivers $230\\times5\\times0.8=920$ W.",
+   "source": "original",
+   "topic": "ac-phasors-impedance",
+   "wordCount": 139
+  },
+  {
+   "id": "n-eng-op-amp",
+   "subject": "engineering",
+   "unitId": "kb-eng-circuits",
+   "level": "UG",
+   "title": "Operational amplifiers",
+   "aliases": [
+    "op-amp",
+    "inverting amplifier",
+    "non-inverting amplifier",
+    "virtual ground",
+    "comparator",
+    "ऑप-एम्प"
+   ],
+   "keyFormulas": [
+    "inverting: $\\frac{V_o}{V_i}=-\\frac{R_f}{R_{in}}$",
+    "non-inverting: $\\frac{V_o}{V_i}=1+\\frac{R_f}{R_1}$",
+    "ideal: $i_+=i_-=0,\\ V_+=V_-$"
+   ],
+   "body": "An ideal operational amplifier has infinite gain, infinite input impedance and zero output impedance. With negative feedback the two inputs sit at nearly the same voltage (the \"virtual short\"), and no current flows into the inputs; these two rules solve almost every op-amp circuit. The inverting amplifier has gain $-R_f/R_{in}$; the non-inverting amplifier has gain $1+R_f/R_1$ and never goes below 1. Other circuits are the voltage follower (gain 1, buffer), summing amplifier, integrator and differentiator. Without feedback it works as a comparator. Real op-amps are limited by supply rails (saturation) and gain-bandwidth product.\n\nCommon misconception: the \"virtual ground\" of an inverting amplifier is not a real connection to ground; no current flows into it from the input pin.\n\nExample: $R_f=100$ kohm, $R_{in}=10$ kohm gives gain $-10$, so a 0.3 V input produces $-3.0$ V. The non-inverting amplifier with $R_f=9$ kohm and $R_1=1$ kohm has gain $1+9=10$.",
+   "source": "original",
+   "topic": "op-amp",
+   "wordCount": 146
+  },
+  {
+   "id": "n-eng-diode-bjt-amplifier",
+   "subject": "engineering",
+   "unitId": "kb-eng-circuits",
+   "level": "UG",
+   "title": "Diodes and transistors as switches and amplifiers",
+   "aliases": [
+    "BJT",
+    "MOSFET",
+    "common emitter amplifier",
+    "biasing",
+    "transistor switch",
+    "ट्रांजिस्टर"
+   ],
+   "keyFormulas": [
+    "$I_C=\\beta I_B$",
+    "$V_{BE}\\approx0.7$ V (Si)",
+    "$I_D=\\tfrac12k(V_{GS}-V_{th})^2$ (MOSFET, saturation)",
+    "$g_m=\\frac{I_C}{V_T}$"
+   ],
+   "body": "A bipolar junction transistor (BJT) controls a large collector current with a small base current: in the active region $I_C=\\beta I_B$ and the base-emitter junction drops about 0.7 V. In saturation it acts as a closed switch and in cut-off as an open switch, which is the basis of digital logic. A MOSFET is controlled by gate voltage and draws almost no gate current; above its threshold voltage it conducts. As an amplifier the transistor must be biased in the active region so that the signal swings around a steady operating point; a common-emitter stage gives voltage gain with a phase inversion. Small-signal analysis replaces the transistor with a model based on the transconductance $g_m$.\n\nCommon misconception: a transistor does not create energy; the extra signal power comes from the DC supply.\n\nExample: a base current of 20 microamps with $\\beta=100$ gives $I_C=2$ mA. At $I_C=1$ mA the transconductance is $g_m=\\frac{1\\text{ mA}}{25.85\\text{ mV}}=38.7$ mS.",
+   "source": "original",
+   "topic": "diode-bjt-amplifier",
+   "wordCount": 154
+  },
+  {
+   "id": "n-eng-control-systems",
+   "subject": "engineering",
+   "unitId": "kb-eng-circuits",
+   "level": "UG",
+   "title": "Control systems: transfer functions and stability",
+   "aliases": [
+    "feedback control",
+    "transfer function",
+    "poles and zeros",
+    "PID controller",
+    "stability",
+    "नियंत्रण प्रणाली"
+   ],
+   "keyFormulas": [
+    "$G(s)=\\frac{Y(s)}{U(s)}$",
+    "closed loop: $\\frac{G}{1+GH}$",
+    "stable iff all poles have negative real part",
+    "PID: $u=K_pe+K_i\\int e+K_d\\dot e$"
+   ],
+   "body": "A transfer function is the ratio of the Laplace transform of the output to that of the input for a linear time-invariant system. Its poles (roots of the denominator) set the natural behaviour: poles in the left half of the $s$-plane give decaying responses (stable), those on the imaginary axis oscillate forever, and those in the right half grow. Feedback reduces sensitivity to disturbance and parameter change. A PID controller combines proportional, integral (removes steady-state error) and derivative (damps oscillation) actions. For a second-order system, the damping ratio $\\zeta$ sets overshoot: $\\zeta<1$ gives oscillation, $\\zeta=1$ is critical damping.\n\nCommon misconception: increasing gain does not always improve performance; it can push the closed-loop poles into the unstable region.\n\nExample: $G(s)=\\frac{1}{s+2}$ has a pole at $s=-2$, a time constant $\\tau=\\frac12=0.5$ s, and a step response reaching 63% in 0.5 s. For $s^2+2s+5$, $\\omega_n=\\sqrt5=2.236$ and $\\zeta=\\frac{2}{2\\sqrt5}=0.447$ (underdamped).",
+   "source": "original",
+   "topic": "control-systems",
+   "wordCount": 144
+  },
+  {
+   "id": "n-eng-signals-sampling",
+   "subject": "engineering",
+   "unitId": "kb-eng-circuits",
+   "level": "UG",
+   "title": "Signals, sampling and the Nyquist theorem",
+   "aliases": [
+    "Nyquist rate",
+    "aliasing",
+    "Fourier transform",
+    "sampling",
+    "bandwidth",
+    "सैंपलिंग",
+    "ऐलियासिंग"
+   ],
+   "keyFormulas": [
+    "$f_s>2f_{max}$ (Nyquist)",
+    "$X(f)=\\int x(t)e^{-j2\\pi ft}dt$",
+    "$\\text{SNR}_{dB}=10\\log_{10}\\frac{P_s}{P_n}$",
+    "ADC: $\\text{SNR}\\approx6.02N+1.76$ dB"
+   ],
+   "body": "A signal limited to frequencies below $f_{max}$ can be recovered exactly from samples taken at more than $2f_{max}$ samples per second (the Nyquist rate). Sampling slower causes aliasing: high frequencies masquerade as low ones, so real systems pass the signal through an anti-aliasing low-pass filter first. The Fourier transform shows which frequencies a signal contains, and multiplication in the frequency domain corresponds to convolution in time, which is why filtering is a product with a frequency response. Quantising to $N$ bits gives a signal-to-noise ratio of about $6.02N+1.76$ dB.\n\nCommon misconception: sampling at exactly twice the maximum frequency is borderline, not safe; in practice you sample well above it.\n\nExample: audio up to 20 kHz needs more than $40$ kHz; CDs use 44.1 kHz. A 16-bit converter has an ideal SNR of $6.02\\times16+1.76=98.1$ dB. A 30 Hz tone sampled at 40 Hz appears as a $10$ Hz alias.",
+   "source": "original",
+   "topic": "signals-sampling",
+   "wordCount": 148
+  },
+  {
+   "id": "n-eng-mechanics-of-materials",
+   "subject": "engineering",
+   "unitId": "kb-eng-circuits",
+   "level": "UG",
+   "title": "Mechanics of materials: stress, strain and beam bending",
+   "aliases": [
+    "stress strain curve",
+    "factor of safety",
+    "bending stress",
+    "moment of inertia of area",
+    "Young's modulus",
+    "सामग्री यांत्रिकी"
+   ],
+   "keyFormulas": [
+    "$\\sigma=\\frac FA,\\ \\varepsilon=\\frac{\\Delta L}{L},\\ \\sigma=E\\varepsilon$",
+    "$\\sigma_b=\\frac{My}{I}$",
+    "$I_{rect}=\\frac{bh^3}{12}$",
+    "$\\delta_{max}=\\frac{PL^3}{3EI}$ (cantilever, end load)"
+   ],
+   "body": "Engineers design so that stress stays below the allowable value, with a factor of safety equal to failure stress over working stress. In the elastic region stress is proportional to strain with slope $E$; the stress-strain curve also shows yield, ultimate strength and fracture, and ductile materials (mild steel) stretch a lot before breaking while brittle ones (cast iron, glass) do not. In a beam under bending, stress varies linearly from zero at the neutral axis to maximum at the outer fibre: $\\sigma=My/I$. Because $I=\\frac{bh^3}{12}$, doubling the depth of a rectangular beam makes it eight times stiffer and four times stronger.\n\nCommon misconception: a beam's strength depends strongly on its depth, not just its cross-sectional area.\n\nExample: a 2 m long cantilever with $E=200$ GPa, $b=0.05$ m, $h=0.1$ m has $I=\\frac{0.05\\times0.1^3}{12}=4.167e-06$ m$^4$ and, with a 1 kN tip load, deflection $\\frac{1000\\times8}{3\\times200\\times10^9\\times4.17\\times10^{-6}}=3.20$ mm.",
+   "source": "original",
+   "topic": "mechanics-of-materials",
+   "wordCount": 142
+  },
+  {
+   "id": "n-eng-boolean-logic-gates",
+   "subject": "engineering",
+   "unitId": "kb-eng-circuits",
+   "level": "UG",
+   "title": "Boolean algebra, logic gates and Karnaugh maps",
+   "aliases": [
+    "NAND universal gate",
+    "De Morgan's laws",
+    "truth table",
+    "K-map",
+    "combinational logic",
+    "तर्क द्वार",
+    "बूलियन बीजगणित"
+   ],
+   "keyFormulas": [
+    "$\\overline{A\\cdot B}=\\bar A+\\bar B$",
+    "$\\overline{A+B}=\\bar A\\cdot\\bar B$",
+    "$A+AB=A$",
+    "$A\\oplus B=A\\bar B+\\bar AB$"
+   ],
+   "body": "Digital circuits compute Boolean functions with AND, OR, NOT and derived gates. De Morgan's laws turn ANDs into ORs and vice versa. NAND and NOR are universal gates: any function can be built from NAND gates alone, which is why they dominate chip design. A function of $n$ variables has $2^n$ rows in its truth table and $2^{2^n}$ possible functions. Simplify expressions with Boolean identities or a Karnaugh map, which groups adjacent 1s in powers of two (1, 2, 4, 8 cells); larger groups mean fewer literals. A half adder uses XOR for the sum and AND for the carry.\n\nCommon misconception: in a K-map, rows and columns are labelled in Gray code order, not binary order, so that neighbours differ by one bit.\n\nExample: with 3 inputs there are $2^3=8$ rows and $2^8=256$ distinct functions. $Y=AB+A\\bar B=A(B+\\bar B)=A$. A full adder adding $1+1+1$ gives sum 1 and carry 1.",
+   "source": "original",
+   "topic": "boolean-logic-gates",
+   "wordCount": 150
+  },
+  {
+   "id": "n-eng-sequential-logic",
+   "subject": "engineering",
+   "unitId": "kb-eng-circuits",
+   "level": "UG",
+   "title": "Flip-flops, registers and finite state machines",
+   "aliases": [
+    "D flip-flop",
+    "JK flip-flop",
+    "counter",
+    "clock",
+    "state machine",
+    "फ्लिप फ्लॉप",
+    "काउंटर"
+   ],
+   "keyFormulas": [
+    "D: $Q^+=D$",
+    "JK: $Q^+=J\\bar Q+\\bar KQ$",
+    "T: $Q^+=T\\oplus Q$",
+    "mod-$N$ counter needs $\\lceil\\log_2N\\rceil$ flip-flops"
+   ],
+   "body": "Combinational logic has no memory; sequential logic does, using flip-flops that change state on a clock edge. A D flip-flop copies its input at the clock edge, the JK flip-flop can hold, set, reset or toggle, and the T flip-flop toggles. Chains of flip-flops form registers and counters; a ripple counter passes each stage's output as the next clock, while a synchronous counter clocks all stages together and avoids accumulating delay. Timing must obey setup and hold times around the clock edge. A finite state machine specifies behaviour through states and transitions; in a Moore machine outputs depend only on the state, in a Mealy machine also on the inputs.\n\nCommon misconception: a flip-flop is edge-triggered, while a latch is level-sensitive and can pass changes during the whole enable period.\n\nExample: a counter to count 0 to 9 (mod-10) needs $\\lceil\\log_2 10\\rceil=4$ flip-flops. If each T flip-flop divides the clock by 2, a 1 MHz clock through 4 stages gives $\\frac{1000}{2^4}=62.5$ kHz.",
+   "source": "original",
+   "topic": "sequential-logic",
+   "wordCount": 162
+  },
+  {
+   "id": "n-eng-number-systems-twos-complement",
+   "subject": "engineering",
+   "unitId": "kb-eng-circuits",
+   "level": "UG",
+   "title": "Number systems and two's complement",
+   "aliases": [
+    "binary",
+    "hexadecimal",
+    "two's complement",
+    "floating point",
+    "IEEE 754",
+    "द्विआधारी संख्या पद्धति"
+   ],
+   "keyFormulas": [
+    "$-x=\\bar x+1$ (two's complement)",
+    "range: $-2^{n-1}\\ldots2^{n-1}-1$",
+    "IEEE 754 double: 1 sign, 11 exponent, 52 mantissa bits"
+   ],
+   "body": "Computers store integers in binary. Signed integers use two's complement: to negate a number invert all bits and add one; the most significant bit acts as the sign, and addition works the same way for signed and unsigned numbers, which keeps hardware simple. An $n$-bit two's complement integer covers $-2^{n-1}$ to $2^{n-1}-1$, and overflow occurs when a result leaves this range. Hexadecimal is a compact way to write binary, four bits per digit. Floating-point numbers (IEEE 754) store a sign, exponent and mantissa; many decimals such as 0.1 have no exact binary representation, so rounding errors appear and equality tests on floats are unreliable.\n\nCommon misconception: in two's complement there is one more negative value than positive values, so negating the most negative number overflows.\n\nExample: $+13=00001101$; invert to $11110010$ and add 1: $11110011$, which reads as unsigned $243$, i.e. $243-256=-13$. An 8-bit signed integer ranges from $-128$ to $+127$; $0.1+0.2$ in double precision gives $0.30000000000000004$.",
+   "source": "original",
+   "topic": "number-systems-twos-complement",
+   "wordCount": 156
+  },
+  {
+   "id": "n-com-arrays-linked-lists",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Arrays and linked lists",
+   "aliases": [
+    "array",
+    "linked list",
+    "dynamic array",
+    "random access",
+    "pointer",
+    "ऐरे",
+    "लिंक्ड लिस्ट"
+   ],
+   "keyFormulas": [
+    "array access $O(1)$; insert in middle $O(n)$",
+    "linked list: insert at head $O(1)$, search $O(n)$",
+    "dynamic array append: amortised $O(1)$"
+   ],
+   "body": "An array stores elements in contiguous memory, so reading or writing the $i$th element takes constant time by address arithmetic, but inserting or deleting in the middle requires shifting elements, which costs $O(n)$. A dynamic array (Python list, C++ vector) doubles its capacity when full, making append $O(1)$ on average (amortised) though an occasional append is $O(n)$. A linked list stores each element in a node with a pointer to the next; insertion and deletion at a known position cost $O(1)$ but finding the position and indexing cost $O(n)$, and it uses extra memory for pointers and has poor cache behaviour. Doubly linked lists allow traversal in both directions.\n\nCommon misconception: linked lists are not always faster for insertion; you first have to find the position, which is linear.\n\nExample: appending $n=1024$ items with doubling copies $1+2+4+\\cdots+512=1023$ elements in total, so under 1 copy per append on average. Reaching the 500th element of a singly linked list takes $499$ pointer hops, but 1 step in an array.",
+   "source": "original",
+   "topic": "arrays-linked-lists",
+   "wordCount": 167
+  },
+  {
+   "id": "n-com-stacks-queues",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Stacks and queues",
+   "aliases": [
+    "stack",
+    "queue",
+    "LIFO",
+    "FIFO",
+    "postfix evaluation",
+    "deque",
+    "स्टैक",
+    "क्यू"
+   ],
+   "keyFormulas": [
+    "stack: push, pop, peek ($O(1)$)",
+    "queue: enqueue, dequeue ($O(1)$)",
+    "postfix: operands first, then operator"
+   ],
+   "body": "A stack is last-in first-out: only the top is accessible. It supports function calls (the call stack), undo, expression evaluation and depth-first search. A queue is first-in first-out and models a line: breadth-first search, scheduling and buffering use it. A deque allows insertion and removal at both ends. A circular array implements a queue with $O(1)$ operations. To evaluate a postfix expression, scan left to right, push operands and, on an operator, pop two values, apply the operator and push the result. Balanced brackets are checked with a stack.\n\nCommon misconception: when subtracting or dividing in postfix evaluation, the first popped value is the *right* operand.\n\nExample: evaluate $5\\ 3\\ +\\ 2\\ *$: push 5, push 3, on $+$ pop 3 and 5 and push $8$, push 2, on $*$ pop 2 and 8 and push $16$. For $6\\ 2\\ /\\ 3\\ -$: $6/2=3$, then $3-3=0$.",
+   "source": "original",
+   "topic": "stacks-queues",
+   "wordCount": 146
+  },
+  {
+   "id": "n-com-trees-bst-heaps",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Binary trees, binary search trees and heaps",
+   "aliases": [
+    "binary search tree",
+    "AVL tree",
+    "heap",
+    "priority queue",
+    "tree traversal",
+    "बाइनरी ट्री",
+    "हीप"
+   ],
+   "keyFormulas": [
+    "complete binary tree with $n$ nodes: height $\\lfloor\\log_2n\\rfloor$",
+    "heap: parent of $i$ is $\\lfloor i/2\\rfloor$ (1-indexed)",
+    "BST search: $O(h)$",
+    "max nodes at depth $d$: $2^d$"
+   ],
+   "body": "A binary tree has at most two children per node. A binary search tree (BST) keeps smaller keys on the left and larger on the right, so search, insert and delete take time proportional to the height $h$: $O(\\log n)$ when balanced but $O(n)$ for a degenerate tree built from sorted input. Self-balancing trees (AVL, red-black) keep the height logarithmic. In-order traversal of a BST visits keys in sorted order. A binary heap is a complete tree stored in an array where each parent is at least (max-heap) its children; it gives $O(1)$ access to the maximum, $O(\\log n)$ insertion and removal, and powers priority queues and heapsort.\n\nCommon misconception: a heap is not sorted; only the parent-child ordering is guaranteed.\n\nExample: a complete binary tree with 1023 nodes is a perfect tree with $\\log_2(1024)=10$ levels. In a 1-indexed heap the parent of node 11 is node $\\lfloor11/2\\rfloor=5$. A tree with 7 nodes at most has $2^3-1=7$ nodes in 3 levels.",
+   "source": "original",
+   "topic": "trees-bst-heaps",
+   "wordCount": 161
+  },
+  {
+   "id": "n-com-hashing",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Hash tables and hashing",
+   "aliases": [
+    "hash function",
+    "collision resolution",
+    "chaining",
+    "open addressing",
+    "load factor",
+    "हैश टेबल"
+   ],
+   "keyFormulas": [
+    "load factor $\\alpha=\\frac nm$",
+    "chaining: expected search $O(1+\\alpha)$",
+    "linear probing: $h(k,i)=(h(k)+i)\\bmod m$"
+   ],
+   "body": "A hash table maps keys to array positions using a hash function, giving expected $O(1)$ insert, delete and lookup. Two keys can hash to the same index (a collision), resolved by chaining (each slot holds a list) or open addressing (probe other slots: linear, quadratic or double hashing). The load factor $\\alpha=n/m$ controls performance, so tables resize and rehash when $\\alpha$ grows beyond a threshold. A good hash function spreads keys uniformly; by the pigeonhole principle collisions are unavoidable when keys outnumber slots. Worst case lookup is $O(n)$ if all keys collide. Cryptographic hashes need additional properties such as collision resistance.\n\nCommon misconception: a hash table does not keep keys in sorted order.\n\nExample: 50 keys in 100 slots gives $\\alpha=0.5$; with chaining the expected chain length is $0.5$, so a search compares about $1+\\frac{\\alpha}2=1.25$ entries. Hashing with $h(k)=k\\bmod10$ puts keys 15 and 25 in slot $5$, a collision.",
+   "source": "original",
+   "topic": "hashing",
+   "wordCount": 149
+  },
+  {
+   "id": "n-com-graph-algorithms",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Graph traversal and shortest paths",
+   "aliases": [
+    "BFS",
+    "DFS",
+    "Dijkstra's algorithm",
+    "Bellman-Ford",
+    "minimum spanning tree",
+    "ग्राफ एल्गोरिथम"
+   ],
+   "keyFormulas": [
+    "BFS/DFS: $O(V+E)$",
+    "Dijkstra with binary heap: $O((V+E)\\log V)$",
+    "Bellman-Ford: $O(VE)$",
+    "MST (Kruskal): $O(E\\log E)$"
+   ],
+   "body": "Graphs are stored as adjacency lists (space $O(V+E)$, best for sparse graphs) or adjacency matrices (space $O(V^2)$). Breadth-first search explores in layers using a queue and finds the shortest path in an unweighted graph; depth-first search uses a stack or recursion and is used for cycle detection, topological sort and connected components. Dijkstra's algorithm finds shortest paths from one source when all weights are non-negative by always settling the unsettled vertex with the smallest distance, with a priority queue; with negative edges use Bellman-Ford. Kruskal's and Prim's algorithms build a minimum spanning tree greedily.\n\nCommon misconception: Dijkstra's algorithm fails with negative edge weights, even if there is no negative cycle.\n\nExample: a graph with 1000 vertices and 5000 edges costs about $(V+E)\\log_2V=59795$ basic steps with a binary-heap Dijkstra. A spanning tree on 10 vertices has $9$ edges.",
+   "source": "original",
+   "topic": "graph-algorithms",
+   "wordCount": 137
+  },
+  {
+   "id": "n-com-sorting-algorithms",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Sorting algorithms and their complexity",
+   "aliases": [
+    "quicksort",
+    "merge sort",
+    "heapsort",
+    "comparison sort lower bound",
+    "stable sort",
+    "सॉर्टिंग"
+   ],
+   "keyFormulas": [
+    "merge sort: $\\Theta(n\\log n)$ always",
+    "quicksort: avg $O(n\\log n)$, worst $O(n^2)$",
+    "comparison sort lower bound: $\\Omega(n\\log n)$",
+    "counting sort: $O(n+k)$"
+   ],
+   "body": "Simple sorts (bubble, insertion, selection) take $O(n^2)$ time; insertion sort is excellent for small or nearly sorted input. Merge sort splits the array, sorts halves recursively and merges: $\\Theta(n\\log n)$ in every case, stable, but needs $O(n)$ extra space. Quicksort partitions around a pivot: $O(n\\log n)$ on average and in place, but $O(n^2)$ in the worst case, which happens with consistently unbalanced partitions (for example a sorted array with the first element as pivot); random or median-of-three pivots make this unlikely. Heapsort is $O(n\\log n)$ in place but not stable. Any comparison sort needs $\\Omega(n\\log n)$ comparisons, since there are $n!$ possible orderings; counting and radix sort avoid this by not comparing.\n\nCommon misconception: $O(n\\log n)$ does not mean quicksort is always faster than merge sort; constants and caching matter.\n\nExample: for $n=10^6$, $n\\log_2n\\approx1.99e+07$ against $n^2=10^{12}$, a factor of about $50172$. The minimum comparisons to sort 5 items satisfy $\\lceil\\log_2 5!\\rceil=7$.",
+   "source": "original",
+   "topic": "sorting-algorithms",
+   "wordCount": 151
+  },
+  {
+   "id": "n-com-big-o-master-theorem",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Asymptotic analysis, Big-O and the Master theorem",
+   "aliases": [
+    "time complexity",
+    "Big O notation",
+    "Theta",
+    "recurrence",
+    "Master theorem",
+    "समय जटिलता"
+   ],
+   "keyFormulas": [
+    "$f=O(g)$: $f\\le cg$ for large $n$",
+    "$T(n)=aT(n/b)+\\Theta(n^d)$: $d>\\log_ba\\Rightarrow n^d$; $d=\\log_ba\\Rightarrow n^d\\log n$; $d<\\log_ba\\Rightarrow n^{\\log_ba}$",
+    "$1<\\log n<\\sqrt n<n<n\\log n<n^2<2^n<n!$"
+   ],
+   "body": "Big-O gives an upper bound on growth, Omega a lower bound and Theta a tight bound; constants and lower-order terms are dropped because they matter less as $n$ grows. For loops, multiply nested iteration counts; for recursion, write a recurrence. The Master theorem solves divide-and-conquer recurrences $T(n)=aT(n/b)+\\Theta(n^d)$ by comparing $d$ with $\\log_ba$. Binary search ($T(n)=T(n/2)+1$) is $\\Theta(\\log n)$ and merge sort ($T(n)=2T(n/2)+n$) is $\\Theta(n\\log n)$. Space complexity is analysed the same way. Amortised analysis averages cost over a sequence of operations.\n\nCommon misconception: Big-O describes growth rate and is not a measure of actual running time on a particular input; an $O(n^2)$ algorithm can be faster than an $O(n\\log n)$ one for small $n$.\n\nExample: binary search on 1000 sorted items needs at most $\\lfloor\\log_2 1000\\rfloor+1=10$ comparisons. For $T(n)=4T(n/2)+n$: $d=1<\\log_24=2$ so $T=\\Theta(n^2)$.",
+   "source": "original",
+   "topic": "big-o-master-theorem",
+   "wordCount": 132
+  },
+  {
+   "id": "n-com-dynamic-programming-greedy",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Dynamic programming and greedy algorithms",
+   "aliases": [
+    "memoisation",
+    "optimal substructure",
+    "knapsack",
+    "longest common subsequence",
+    "greedy choice",
+    "डायनामिक प्रोग्रामिंग"
+   ],
+   "keyFormulas": [
+    "Fibonacci DP: $O(n)$ vs naive $O(\\varphi^n)$",
+    "0/1 knapsack: $O(nW)$",
+    "LCS: $O(mn)$",
+    "greedy: interval scheduling by earliest finish"
+   ],
+   "body": "Dynamic programming solves problems with overlapping subproblems and optimal substructure by storing sub-results (memoisation, top-down, or tabulation, bottom-up), turning exponential recursion into polynomial time. Typical problems are Fibonacci, 0/1 knapsack, longest common subsequence, edit distance and matrix-chain multiplication. A greedy algorithm makes the locally best choice at each step and is correct only when a greedy-choice property can be proved (activity selection by earliest finish time, Huffman coding, Dijkstra, Kruskal). Greedy fails for the 0/1 knapsack and for coin change with unusual denominations.\n\nCommon misconception: a greedy strategy that looks sensible is not necessarily optimal; you need a proof or a counterexample.\n\nExample: coins 1, 3, 4 and target 6: greedy picks $4+1+1=3$ coins, but DP finds $3+3=2$ coins. Naive Fibonacci of 40 makes about $228633935$ calls, while DP needs $40$ steps.",
+   "source": "original",
+   "topic": "dynamic-programming-greedy",
+   "wordCount": 132
+  },
+  {
+   "id": "n-com-automata-formal-languages",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Finite automata and regular languages",
+   "aliases": [
+    "DFA",
+    "NFA",
+    "regular expression",
+    "pumping lemma",
+    "Turing machine",
+    "परिमित स्वचालित"
+   ],
+   "keyFormulas": [
+    "DFA: $(Q,\\Sigma,\\delta,q_0,F)$",
+    "regular $\\Leftrightarrow$ DFA $\\Leftrightarrow$ NFA $\\Leftrightarrow$ regex",
+    "NFA with $n$ states $\\to$ DFA with up to $2^n$ states"
+   ],
+   "body": "A deterministic finite automaton reads a string one symbol at a time, changing state by a transition function, and accepts if it ends in an accepting state. A nondeterministic automaton may have several choices (and empty moves), but it recognises exactly the same languages as DFAs, which are the regular languages described by regular expressions; converting an NFA to a DFA by subset construction can need up to $2^n$ states. The pumping lemma proves that languages such as $\\{a^nb^n\\}$ are not regular since a finite-state machine cannot count unboundedly. More powerful models are pushdown automata (context-free languages) and Turing machines (anything computable).\n\nCommon misconception: nondeterminism does not add power for finite automata, though it does change the size of the machine.\n\nExample: a DFA accepting binary strings with an even number of 1s needs only $2$ states (even, odd). The regular expression $(a|b)^*abb$ accepts strings ending in $abb$; an NFA for it has 4 states, whose DFA has at most $2^4=16$.",
+   "source": "original",
+   "topic": "automata-formal-languages",
+   "wordCount": 161
+  },
+  {
+   "id": "n-com-os-scheduling-processes",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Operating systems: processes, scheduling and deadlock",
+   "aliases": [
+    "process and thread",
+    "CPU scheduling",
+    "deadlock",
+    "semaphore",
+    "virtual memory",
+    "ऑपरेटिंग सिस्टम"
+   ],
+   "keyFormulas": [
+    "turnaround $=$ completion $-$ arrival",
+    "waiting $=$ turnaround $-$ burst",
+    "deadlock needs: mutual exclusion, hold and wait, no preemption, circular wait",
+    "EAT $=h\\,t_m+(1-h)(t_m+t_{pf})$"
+   ],
+   "body": "A process is a running program with its own address space; threads share an address space within a process. The scheduler decides which ready process gets the CPU: first-come-first-served is simple but suffers from the convoy effect, shortest-job-first minimises average waiting time but can starve long jobs, and round robin gives each job a fixed time quantum and favours responsiveness. Deadlock needs four conditions at once (mutual exclusion, hold and wait, no preemption, circular wait); breaking any prevents it. Semaphores and mutexes synchronise access to shared data and avoid race conditions. Virtual memory gives each process a large address space using paging, with page faults handled from disk.\n\nCommon misconception: a thread switch is cheaper than a process switch because the memory space is shared.\n\nExample: processes with burst times 6, 8, 3 arriving together under FCFS in that order have waiting times $0, 6, 14$, average $\\frac{0+6+14}{3}=6.67$; under SJF (3, 6, 8) it is $\\frac{0+3+9}{3}=4.00$.",
+   "source": "original",
+   "topic": "os-scheduling-processes",
+   "wordCount": 156
+  },
+  {
+   "id": "n-com-databases-sql",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Databases: relational model, SQL and normalisation",
+   "aliases": [
+    "SQL",
+    "primary key",
+    "normal forms",
+    "join",
+    "transaction ACID",
+    "डेटाबेस",
+    "एसक्यूएल"
+   ],
+   "keyFormulas": [
+    "$\\sigma$ select, $\\pi$ project, $\\bowtie$ join",
+    "ACID: atomicity, consistency, isolation, durability",
+    "1NF: atomic values; 2NF: no partial dependency; 3NF: no transitive dependency"
+   ],
+   "body": "A relational database stores data in tables whose rows are identified by a primary key and linked by foreign keys. SQL queries combine SELECT, WHERE, GROUP BY, HAVING and JOINs; an inner join keeps only matching rows, a left join keeps all rows from the left table. Normalisation removes redundancy: first normal form (atomic values), second (no dependence on part of a composite key), third (no transitive dependence of non-key attributes). Over-normalisation can slow reads, so data warehouses denormalise. A transaction is a group of operations that obeys ACID so that a crash or concurrency never leaves partial changes. Indexes (typically B-trees) speed lookups at the cost of slower writes.\n\nCommon misconception: `WHERE` filters rows before grouping and `HAVING` filters groups after aggregation.\n\nExample: joining a table of 1000 students with a table of 20 departments by department id returns at most $1000$ rows (one per student). A B-tree index with fan-out 100 finds one row among $10^6$ in about $\\lceil\\log_{100}10^6\\rceil=3$ steps.",
+   "source": "original",
+   "topic": "databases-sql",
+   "wordCount": 162
+  },
+  {
+   "id": "n-com-networking-basics",
+   "subject": "computer-science",
+   "unitId": "kb-cs",
+   "level": "UG",
+   "title": "Computer networks: layers, TCP/IP and addressing",
+   "aliases": [
+    "OSI model",
+    "TCP and UDP",
+    "IP address",
+    "subnet mask",
+    "HTTP",
+    "DNS",
+    "कंप्यूटर नेटवर्क"
+   ],
+   "keyFormulas": [
+    "hosts in subnet $=2^{32-p}-2$",
+    "throughput $\\le\\frac{\\text{window}}{RTT}$",
+    "transmission delay $=\\frac{L}{R}$"
+   ],
+   "body": "Networks are built in layers: link (Ethernet, Wi-Fi), network (IP routing), transport (TCP or UDP) and application (HTTP, DNS, SMTP). IP delivers packets host to host on a best-effort basis; TCP adds reliable, ordered delivery with acknowledgements, retransmission, flow control and congestion control, while UDP is a light connectionless protocol for streaming and games. An IPv4 address has 32 bits; a prefix length $p$ splits it into network and host parts, so a /24 network has $2^8-2=254$ usable host addresses. DNS translates names to addresses, and HTTPS wraps HTTP in TLS encryption. Total delay is transmission delay plus propagation, queuing and processing delays.\n\nCommon misconception: bandwidth (how much per second) is different from latency (how long one bit takes to arrive).\n\nExample: sending a 1 MB file over a 8 Mbit/s link has transmission delay $\\frac{8\\times10^6\\text{ bits}}{8\\times10^6}=1$ s, plus propagation. A /26 network has $2^{6}-2=62$ usable hosts.",
+   "source": "original",
+   "topic": "networking-basics",
+   "wordCount": 147
+  }
+ ]
+}

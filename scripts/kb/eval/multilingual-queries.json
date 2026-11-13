@@ -1,0 +1,22 @@
+[
+ {"id":"x01","q":"वेग और चाल में क्या अंतर है?","need":["velocity","speed"]},
+ {"id":"x02","q":"ऊष्मा और ताप में अंतर समझाओ","need":["heat","temperature","thermodynamics"]},
+ {"id":"x03","q":"न्यूटन का दूसरा नियम क्या है","need":["newton"]},
+ {"id":"x04","q":"प्रकाश संश्लेषण की क्रिया कैसे होती है","need":["photosynthesis"]},
+ {"id":"x05","q":"सरल आवर्त गति में आवर्तकाल कैसे निकालें","need":["simple harmonic","shm"]},
+ {"id":"x06","q":"विद्युत धारा और ओम का नियम बताओ","need":["ohm","current"]},
+ {"id":"x07","q":"mole concept kya hota hai aur molar mass kaise nikalte hain","need":["mole"]},
+ {"id":"x08","q":"gravitation mein escape velocity ka formula batao","need":["escape velocity","gravitation"]},
+ {"id":"x09","q":"द्विघात समीकरण के मूल कैसे निकालते हैं","need":["quadratic"]},
+ {"id":"x10","q":"अवकलन में चेन रूल क्या होता है","need":["derivative","chain rule","differentiation"]},
+ {"id":"x11","q":"समसूत्री विभाजन के चरण समझाइए","need":["mitosis"]},
+ {"id":"x12","q":"आवर्त सारणी में आयनन ऊर्जा का रुझान क्या है","need":["ionisation","ionization","periodic"]},
+ {"id":"x13","q":"घर्षण बल कैसे काम करता है","need":["friction"]},
+ {"id":"x14","q":"बायेस प्रमेय का उदाहरण दो","need":["bayes"]},
+ {"id":"x15","q":"वृक्काणु में मूत्र का निर्माण कैसे होता है","need":["nephron","urine"]},
+ {"id":"x16","q":"विद्युत चुंबकीय प्रेरण में लेंज का नियम","need":["lenz","induction"]},
+ {"id":"x17","q":"வேகம் மற்றும் முடுக்கம் என்றால் என்ன","need":["velocity","acceleration","speed"]},
+ {"id":"x18","q":"బలం మరియు త్వరణం మధ్య సంబంధం ఏమిటి","need":["force","newton","acceleration"]},
+ {"id":"x19","q":"আলোর প্রতিসরণ কী","need":["refraction","light","lens","optics"]},
+ {"id":"x20","q":"समाकलन के गुण बताइए","need":["integral","integration"]}
+]

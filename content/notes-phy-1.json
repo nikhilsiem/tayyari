@@ -1,0 +1,842 @@
+{
+ "version": "2026-11-13",
+ "license": "Original content written for this project (source: original). Unreviewed by a subject expert.",
+ "count": 34,
+ "concepts": [
+  {
+   "id": "n-phy-kinematics-1d",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "school",
+   "title": "Equations of motion in a straight line",
+   "aliases": [
+    "kinematics",
+    "uniform acceleration",
+    "suvat",
+    "गति के समीकरण",
+    "वेग-समय ग्राफ"
+   ],
+   "keyFormulas": [
+    "$v=u+at$",
+    "$s=ut+\\tfrac12at^2$",
+    "$v^2=u^2+2as$",
+    "$s_n=u+\\tfrac a2(2n-1)$"
+   ],
+   "body": "These equations hold only when acceleration is **constant**. $u$ is the initial velocity, $v$ the final, $a$ the acceleration, $s$ the displacement and $t$ the time. Choose a positive direction first and give every vector (including $g$) a sign. In a velocity-time graph, the slope is acceleration and the area under the curve is displacement. Distance is the total path length and displacement is the straight-line change in position, so they differ whenever the motion reverses.\n\nCommon misconception: using the equations for motion with changing acceleration, and mixing speed with velocity.\n\nExample: a car going 20 m/s brakes uniformly to rest in 50 m. From $v^2=u^2+2as$: $0=400+2a(50)$, so $a=-4$ m/s$^2$ and the stopping time is $t=\\frac{0-20}{-4}=5$ s. A stone dropped from rest falls $\\frac12(9.8)(2)^2=19.6$ m in 2 s.",
+   "source": "original",
+   "topic": "kinematics-1d",
+   "wordCount": 128
+  },
+  {
+   "id": "n-phy-relative-motion-vectors",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "JEE-NEET",
+   "title": "Relative motion and vectors in mechanics",
+   "aliases": [
+    "relative velocity",
+    "river boat problem",
+    "rain and umbrella",
+    "आपेक्षिक वेग"
+   ],
+   "keyFormulas": [
+    "$\\vec v_{AB}=\\vec v_A-\\vec v_B$",
+    "river crossing: shortest time at $\\theta=90^\\circ$, $t=\\frac{d}{v_b}$",
+    "zero drift: $\\sin\\theta=\\frac{v_r}{v_b}$"
+   ],
+   "body": "Velocity is always measured relative to some observer. The velocity of $A$ relative to $B$ is $\\vec v_A-\\vec v_B$ as vectors. In river problems, the boat's velocity relative to the ground is the vector sum of its velocity relative to the water and the water's velocity relative to the ground. Heading straight across gives the minimum crossing time but a downstream drift; to land directly opposite, aim upstream at angle $\\theta$ with $\\sin\\theta=v_r/v_b$ (possible only if $v_b>v_r$). Rain seems to fall at an angle to a moving person for the same reason.\n\nCommon misconception: adding speeds as numbers instead of adding velocity vectors with directions.\n\nExample: boat speed 5 m/s in still water, river 3 m/s, width 100 m. Minimum time $=20$ s with drift $3\\times20=60$ m. To go straight across: $\\sin\\theta=\\frac35$, $\\theta=36.9^\\circ$ upstream, effective speed $\\sqrt{25-9}=4$ m/s, time $25$ s.",
+   "source": "original",
+   "topic": "relative-motion-vectors",
+   "wordCount": 141
+  },
+  {
+   "id": "n-phy-circular-motion",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "JEE-NEET",
+   "title": "Uniform circular motion and centripetal force",
+   "aliases": [
+    "centripetal acceleration",
+    "banking of roads",
+    "conical pendulum",
+    "वृत्तीय गति",
+    "अभिकेन्द्र बल"
+   ],
+   "keyFormulas": [
+    "$a_c=\\frac{v^2}{r}=\\omega^2r$",
+    "$F_c=\\frac{mv^2}{r}$",
+    "$\\tan\\theta=\\frac{v^2}{rg}$ (frictionless banking)",
+    "$v=\\omega r$"
+   ],
+   "body": "A body moving in a circle at constant speed still accelerates, because its velocity direction changes; the acceleration points to the centre with magnitude $v^2/r$. The \"centripetal force\" is not a new force: it is the net inward force from tension, gravity, friction or the normal force. In a rotating frame, an apparent outward \"centrifugal force\" appears, but an inertial observer sees only the inward net force. On a banked road, the horizontal component of the normal force provides the centripetal force, so no friction is needed at the design speed.\n\nCommon misconception: drawing \"centripetal force\" as an extra arrow on a free-body diagram in addition to the real forces.\n\nExample: a 0.5 kg stone on a 1 m string whirls at 4 m/s: $T=\\frac{mv^2}{r}=\\frac{0.5\\times16}{1}=8.0$ N. A road banked for 20 m/s at radius 100 m has $\\tan\\theta=\\frac{400}{100\\times9.8}$, giving $\\theta=22.2^\\circ$.",
+   "source": "original",
+   "topic": "circular-motion",
+   "wordCount": 140
+  },
+  {
+   "id": "n-phy-friction-laws",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "school",
+   "title": "Friction: static and kinetic",
+   "aliases": [
+    "static friction",
+    "kinetic friction",
+    "angle of repose",
+    "coefficient of friction",
+    "घर्षण बल"
+   ],
+   "keyFormulas": [
+    "$f_s\\le\\mu_sN$",
+    "$f_k=\\mu_kN$",
+    "$\\tan\\theta_{\\text{repose}}=\\mu_s$",
+    "block on incline sliding: $a=g(\\sin\\theta-\\mu_k\\cos\\theta)$"
+   ],
+   "body": "Friction opposes relative motion (or the tendency to move) between surfaces. Static friction adjusts itself to balance the applied force up to a maximum $\\mu_sN$; once the object slides, kinetic friction takes a roughly constant value $\\mu_kN$, usually smaller. Friction depends on the normal force $N$, not on the contact area (at this level of approximation). On an incline the normal force is $mg\\cos\\theta$, not $mg$. The angle of repose is the angle at which an object just starts to slide.\n\nCommon misconception: assuming friction always equals $\\mu N$; static friction is whatever is needed, up to its limit.\n\nExample: a block on a $30^\\circ$ incline with $\\mu_k=0.3$ and $g=9.8$: $a=9.8(\\sin30^\\circ-0.3\\cos30^\\circ)=9.8(0.5-0.2598)=2.354$ m/s$^2$ down the slope. If $\\mu_s=0.6$ the angle of repose is $31.0^\\circ$.",
+   "source": "original",
+   "topic": "friction-laws",
+   "wordCount": 123
+  },
+  {
+   "id": "n-phy-impulse-momentum",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "school",
+   "title": "Momentum, impulse and conservation of momentum",
+   "aliases": [
+    "Newton's third law",
+    "impulse",
+    "recoil",
+    "संवेग संरक्षण",
+    "आवेग"
+   ],
+   "keyFormulas": [
+    "$\\vec p=m\\vec v$",
+    "$\\vec J=\\int\\vec F\\,dt=\\Delta\\vec p$",
+    "$\\sum\\vec p_{\\text{before}}=\\sum\\vec p_{\\text{after}}$ (no external force)"
+   ],
+   "body": "Momentum is mass times velocity. Newton's second law in its general form is $\\vec F=\\frac{d\\vec p}{dt}$. Impulse, the force integrated over time, equals the change in momentum; that is why a cricketer pulls the hands back to catch a ball, lengthening the contact time and reducing the force. In a collision or explosion with no external force, total momentum is conserved. Newton's third law says forces between two bodies are equal and opposite and act on *different* bodies, so they never cancel on a single body.\n\nCommon misconception: \"the truck exerts a larger force on the car in a collision\". The two forces are always equal in magnitude; the car suffers more because its mass is smaller.\n\nExample: a 0.15 kg ball arrives at 20 m/s and is stopped in 0.01 s: average force $=\\frac{0.15\\times20}{0.01}=300$ N. A 50 kg skater throws a 2 kg object at 5 m/s, recoiling at $\\frac{2\\times5}{50}=0.20$ m/s.",
+   "source": "original",
+   "topic": "impulse-momentum",
+   "wordCount": 152
+  },
+  {
+   "id": "n-phy-centre-of-mass",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "JEE-NEET",
+   "title": "Centre of mass",
+   "aliases": [
+    "COM",
+    "centre of gravity",
+    "system of particles",
+    "द्रव्यमान केंद्र"
+   ],
+   "keyFormulas": [
+    "$\\vec r_{cm}=\\frac{\\sum m_i\\vec r_i}{\\sum m_i}$",
+    "$M\\vec a_{cm}=\\vec F_{ext}$",
+    "$\\vec v_{cm}=\\frac{\\sum m_i\\vec v_i}{M}$"
+   ],
+   "body": "The centre of mass is the mass-weighted average position of a system. Its motion is governed only by the *external* force, whatever happens inside: a firework shell exploding in mid-air has its fragments spread symmetrically around the unchanged parabolic path of the centre of mass (until something hits the ground). For symmetric uniform bodies it lies at the geometric centre; a uniform semicircular disc's is $\\frac{4R}{3\\pi}$ from its centre. Where there is no external force the centre of mass moves at constant velocity, which is the base of conservation of momentum.\n\nCommon misconception: the centre of mass need not lie inside the body, as for a ring or an L-shaped lamina.\n\nExample: masses 2 kg at $x=0$ and 3 kg at $x=5$ m: $x_{cm}=\\frac{0+3\\times5}{5}=3$ m. A man of 60 kg walking 4 m along a 120 kg boat on still water moves the boat back by $\\frac{60\\times4}{180}=1.333$ m relative to the water.",
+   "source": "original",
+   "topic": "centre-of-mass",
+   "wordCount": 152
+  },
+  {
+   "id": "n-phy-torque-angular-momentum",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "JEE-NEET",
+   "title": "Torque and angular momentum",
+   "aliases": [
+    "rotational dynamics",
+    "conservation of angular momentum",
+    "torque",
+    "बल आघूर्ण",
+    "कोणीय संवेग"
+   ],
+   "keyFormulas": [
+    "$\\vec\\tau=\\vec r\\times\\vec F$",
+    "$\\tau=I\\alpha$",
+    "$\\vec L=\\vec r\\times\\vec p=I\\vec\\omega$",
+    "$\\vec\\tau=\\frac{d\\vec L}{dt}$"
+   ],
+   "body": "Torque is the turning effect of a force, equal to force times the perpendicular distance from the axis. For a rigid body about a fixed axis, $\\tau=I\\alpha$, the rotational equivalent of $F=ma$. Angular momentum $L=I\\omega$ is conserved when the net external torque is zero: a spinning skater who pulls her arms in reduces $I$ and so spins faster, $I_1\\omega_1=I_2\\omega_2$. Equilibrium needs both zero net force and zero net torque.\n\nCommon misconception: torque depends on the chosen axis and on the direction of the force relative to the lever arm; a force along the line through the axis gives zero torque.\n\nExample: a 10 N force at 0.5 m perpendicular to a door gives $\\tau=5.0$ N m. If a skater with $I=4$ kg m$^2$ spinning at 2 rad/s reduces $I$ to 1.6, then $\\omega=\\frac{4\\times2}{1.6}=5.0$ rad/s.",
+   "source": "original",
+   "topic": "torque-angular-momentum",
+   "wordCount": 134
+  },
+  {
+   "id": "n-phy-lagrangian-mechanics",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "UG",
+   "title": "Lagrangian mechanics",
+   "aliases": [
+    "Euler-Lagrange equation",
+    "generalised coordinates",
+    "Hamiltonian",
+    "principle of least action",
+    "लाग्रांज यांत्रिकी"
+   ],
+   "keyFormulas": [
+    "$L=T-V$",
+    "$\\frac{d}{dt}\\frac{\\partial L}{\\partial\\dot q}-\\frac{\\partial L}{\\partial q}=0$",
+    "$p=\\frac{\\partial L}{\\partial\\dot q}$",
+    "$H=\\sum p\\dot q-L$"
+   ],
+   "body": "Lagrangian mechanics restates Newton's laws using energies. Choose independent generalised coordinates $q$ that match the constraints (an angle for a pendulum, no tension needed), write $L=T-V$, and apply the Euler-Lagrange equation to each coordinate to get the equations of motion. The principle of least action says the true path makes the action $\\int L\\,dt$ stationary. It handles constraints elegantly, and conserved quantities follow from symmetries: if $L$ does not depend on a coordinate, its conjugate momentum is conserved (Noether's theorem).\n\nCommon misconception: $L=T-V$ (difference), not the sum; the sum is the energy.\n\nExample: a simple pendulum has $L=\\frac12ml^2\\dot\\theta^2+mgl\\cos\\theta$, and the Euler-Lagrange equation gives $\\ddot\\theta=-\\frac gl\\sin\\theta$. For small angles the period is $2\\pi\\sqrt{l/g}=2\\pi\\sqrt{1/9.8}=2.007$ s for $l=1$ m.",
+   "source": "original",
+   "topic": "lagrangian-mechanics",
+   "wordCount": 116
+  },
+  {
+   "id": "n-phy-kepler-orbits",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "JEE-NEET",
+   "title": "Kepler's laws and orbital motion",
+   "aliases": [
+    "planetary motion",
+    "orbital period",
+    "satellite",
+    "कैप्लर के नियम",
+    "उपग्रह"
+   ],
+   "keyFormulas": [
+    "$T^2\\propto a^3$",
+    "$T=2\\pi\\sqrt{\\frac{r^3}{GM}}$",
+    "$v_{orb}=\\sqrt{\\frac{GM}{r}}$",
+    "$\\frac{dA}{dt}=\\frac{L}{2m}$ (constant)"
+   ],
+   "body": "Kepler's three laws: planets move in ellipses with the Sun at one focus; a line from the Sun sweeps equal areas in equal times (angular momentum conservation, so a planet moves faster near the Sun); and the square of the period is proportional to the cube of the semi-major axis. For a circular orbit, gravity supplies the centripetal force, giving $v=\\sqrt{GM/r}$. Bigger orbits are slower: speed falls as $r^{-1/2}$ while period grows as $r^{3/2}$. The total energy of a bound orbit is negative, $E=-\\frac{GMm}{2r}$.\n\nCommon misconception: an astronaut in orbit is not outside gravity; she is in continuous free fall, so she feels weightless.\n\nExample: a satellite at four times the radius of another has period $4^{3/2}=8$ times longer. For a satellite at $r=7.0\\times10^{6}$ m around Earth ($GM=3.986\\times10^{14}$): $T=2\\pi\\sqrt{r^3/GM}=5829$ s, about 97 minutes.",
+   "source": "original",
+   "topic": "kepler-orbits",
+   "wordCount": 133
+  },
+  {
+   "id": "n-phy-elasticity-stress-strain",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "JEE-NEET",
+   "title": "Elasticity: stress, strain and Young's modulus",
+   "aliases": [
+    "Hooke's law",
+    "Young's modulus",
+    "bulk modulus",
+    "shear modulus",
+    "प्रत्यास्थता",
+    "प्रतिबल"
+   ],
+   "keyFormulas": [
+    "$\\text{stress}=\\frac FA$",
+    "$\\text{strain}=\\frac{\\Delta L}{L}$",
+    "$Y=\\frac{FL}{A\\,\\Delta L}$",
+    "$U=\\tfrac12\\times\\text{stress}\\times\\text{strain}\\times\\text{volume}$"
+   ],
+   "body": "Stress is force per unit area and strain is the fractional deformation. In the elastic region they are proportional (Hooke's law), and the constant is a modulus: Young's modulus for stretching, bulk modulus for volume change, shear modulus for twisting. Beyond the elastic limit the material deforms permanently. A stretched wire stores elastic energy $\\frac12 F\\Delta L$ per wire, i.e. $\\frac12\\times$ stress $\\times$ strain per unit volume. The work needed to stretch a wire is stored as potential energy, not lost.\n\nCommon misconception: a thicker wire does not have a different Young's modulus; $Y$ is a property of the material, but a thicker wire stretches less for the same force because $A$ is larger.\n\nExample: a steel wire 2 m long, area $1\\,\\text{mm}^2$, $Y=2\\times10^{11}$ Pa, loaded with 100 N: $\\Delta L=\\frac{100\\times2}{10^{-6}\\times2\\times10^{11}}=1.0$ mm.",
+   "source": "original",
+   "topic": "elasticity-stress-strain",
+   "wordCount": 132
+  },
+  {
+   "id": "n-phy-fluid-statics-surface-tension",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "JEE-NEET",
+   "title": "Fluid pressure, buoyancy and surface tension",
+   "aliases": [
+    "Pascal's law",
+    "Archimedes' principle",
+    "capillary rise",
+    "pressure",
+    "दाब",
+    "उत्प्लावन",
+    "पृष्ठ तनाव"
+   ],
+   "keyFormulas": [
+    "$P=P_0+\\rho gh$",
+    "$F_B=\\rho_{fluid}V_{disp}g$",
+    "$h=\\frac{2T\\cos\\theta}{\\rho gr}$",
+    "$\\Delta P=\\frac{2T}{r}$ (bubble: $\\frac{4T}r$)"
+   ],
+   "body": "Pressure in a fluid at rest increases with depth, $P=P_0+\\rho gh$, and acts equally in all directions. Pascal's law: pressure applied to a confined fluid is transmitted undiminished, which is how a hydraulic press multiplies force. Archimedes' principle: the upthrust equals the weight of the fluid displaced; a body floats when its average density is less than the fluid's. Surface tension is the energy per unit area of a free surface and explains capillary rise and the spherical shape of drops.\n\nCommon misconception: pressure at a depth depends only on depth and fluid density, not on the shape or width of the container.\n\nExample: the gauge pressure 10 m below water is $1000\\times9.8\\times10=98000$ Pa, about one atmosphere. A 100 g piece of ice (density 917 kg/m$^3$) floats with $\\frac{917}{1000}=0.917$ of its volume submerged. Water rises $h=\\frac{2(0.072)}{1000\\times9.8\\times0.5\\times10^{-3}}=2.94$ cm in a 0.5 mm radius tube.",
+   "source": "original",
+   "topic": "fluid-statics-surface-tension",
+   "wordCount": 143
+  },
+  {
+   "id": "n-phy-work-energy-power",
+   "subject": "physics",
+   "unitId": "kb-phy-mechanics",
+   "level": "school",
+   "title": "Work, energy and power",
+   "aliases": [
+    "kinetic energy",
+    "potential energy",
+    "conservation of energy",
+    "कार्य",
+    "ऊर्जा",
+    "शक्ति"
+   ],
+   "keyFormulas": [
+    "$W=Fs\\cos\\theta$",
+    "$KE=\\tfrac12mv^2$",
+    "$PE=mgh$",
+    "$P=\\frac Wt=Fv$"
+   ],
+   "body": "Work is done when a force moves its point of application; it is a scalar and is zero when the force is perpendicular to the displacement (the Moon's circular orbit, a coolie carrying a load horizontally). The work-energy theorem says net work equals the change in kinetic energy. Energy converts between forms but the total is conserved; mechanical energy alone is conserved only if no dissipative force (friction) acts. Power is the rate of doing work, and 1 horsepower is about 746 W.\n\nCommon misconception: \"holding a heavy object does work\". In physics, no displacement means no work, though your muscles still use chemical energy.\n\nExample: dropping a 2 kg ball from 5 m: $PE=2\\times9.8\\times5=98$ J, speed at the ground $\\sqrt{2\\times9.8\\times5}=9.90$ m/s. A motor lifting 100 kg through 10 m in 20 s needs $P=\\frac{100\\times9.8\\times10}{20}=490$ W.",
+   "source": "original",
+   "topic": "work-energy-power",
+   "wordCount": 136
+  },
+  {
+   "id": "n-phy-wave-superposition-standing",
+   "subject": "physics",
+   "unitId": "kb-phy-waves-thermo",
+   "level": "JEE-NEET",
+   "title": "Waves, superposition and standing waves",
+   "aliases": [
+    "wave equation",
+    "standing waves",
+    "harmonics",
+    "string vibrations",
+    "तरंग",
+    "अनुप्रस्थ तरंग",
+    "अप्रगामी तरंग"
+   ],
+   "keyFormulas": [
+    "$v=f\\lambda$",
+    "$v=\\sqrt{T/\\mu}$ (string)",
+    "$f_n=\\frac{nv}{2L}$ (string fixed both ends)",
+    "$y=A\\sin(kx-\\omega t)$, $k=\\frac{2\\pi}\\lambda$"
+   ],
+   "body": "A wave transfers energy without transferring matter. Its speed equals frequency times wavelength and is set by the medium (tension and mass per length for a string). When two waves meet, displacements add (superposition): equal phases give constructive interference, opposite phases destructive. A string fixed at both ends supports standing waves with nodes at the ends; the allowed frequencies are integer multiples of the fundamental $\\frac{v}{2L}$. Transverse waves have vibrations perpendicular to the direction of travel, longitudinal waves parallel to it.\n\nCommon misconception: changing frequency does not change wave speed in a given medium; the wavelength changes.\n\nExample: a guitar string of length 0.65 m with wave speed 260 m/s has fundamental $\\frac{260}{2\\times0.65}=200$ Hz; the third harmonic is $600$ Hz. A 440 Hz sound in air at 340 m/s has wavelength $0.773$ m.",
+   "source": "original",
+   "topic": "wave-superposition-standing",
+   "wordCount": 133
+  },
+  {
+   "id": "n-phy-sound-doppler-beats",
+   "subject": "physics",
+   "unitId": "kb-phy-waves-thermo",
+   "level": "JEE-NEET",
+   "title": "Sound: intensity, beats and the Doppler effect",
+   "aliases": [
+    "Doppler effect",
+    "beats",
+    "sound intensity",
+    "decibel",
+    "ध्वनि",
+    "डॉप्लर प्रभाव",
+    "विस्पंद"
+   ],
+   "keyFormulas": [
+    "$f'=f\\frac{v\\pm v_o}{v\\mp v_s}$",
+    "beat frequency $=|f_1-f_2|$",
+    "$\\beta=10\\log_{10}\\frac{I}{I_0}$",
+    "$v_{air}\\approx331+0.6T_C$ m/s"
+   ],
+   "body": "Sound is a longitudinal pressure wave and needs a medium; it cannot travel in a vacuum. When a source and an observer move relative to each other, the observed frequency changes (Doppler effect): approaching raises it, receding lowers it. In the formula use the upper signs when the observer moves towards the source and the lower signs when the source moves towards the observer, with the sign convention stated carefully. Two close frequencies give beats at their difference. Sound level in decibels is logarithmic, so 10 dB more means ten times the intensity.\n\nCommon misconception: the Doppler shift does not change the source's actual pitch; the *received* frequency changes, and speed of sound stays fixed.\n\nExample: a 500 Hz siren approaching at 20 m/s with $v=340$: $f'=500\\cdot\\frac{340}{340-20}=531.2$ Hz. Two tuning forks of 256 and 260 Hz give $4$ beats per second. A 60 dB sound has intensity $10^{-6}$ W/m$^2$.",
+   "source": "original",
+   "topic": "sound-doppler-beats",
+   "wordCount": 149
+  },
+  {
+   "id": "n-phy-kinetic-theory",
+   "subject": "physics",
+   "unitId": "kb-phy-waves-thermo",
+   "level": "JEE-NEET",
+   "title": "Kinetic theory of gases",
+   "aliases": [
+    "rms speed",
+    "equipartition of energy",
+    "degrees of freedom",
+    "mean free path",
+    "गैसों का अणुगति सिद्धांत"
+   ],
+   "keyFormulas": [
+    "$P=\\tfrac13\\rho v_{rms}^2$",
+    "$v_{rms}=\\sqrt{\\frac{3RT}{M}}$",
+    "$\\bar{KE}=\\tfrac32k_BT$",
+    "$U=\\frac f2nRT$",
+    "$C_V=\\frac f2R,\\ \\gamma=1+\\frac2f$"
+   ],
+   "body": "The kinetic theory explains gas pressure as the result of countless molecular collisions with the walls, and temperature as a measure of the average translational kinetic energy per molecule, $\\frac32k_BT$. The rms speed depends on temperature and molar mass, so lighter molecules move faster at the same temperature. The equipartition theorem assigns $\\frac12k_BT$ to each quadratic degree of freedom: 3 for a monatomic gas, 5 for a diatomic gas at room temperature. This gives the molar heat capacities and $\\gamma=\\frac{C_P}{C_V}$.\n\nCommon misconception: temperature is not the total kinetic energy; it is the average per particle, so a lake can hold more internal energy than a hot cup of tea at lower temperature.\n\nExample: $v_{rms}$ of nitrogen ($M=0.028$ kg/mol) at 300 K is $\\sqrt{\\frac{3\\times8.314\\times300}{0.028}}=517$ m/s. For a diatomic gas $\\gamma=1+\\frac25=1.4$.",
+   "source": "original",
+   "topic": "kinetic-theory",
+   "wordCount": 129
+  },
+  {
+   "id": "n-phy-heat-transfer-calorimetry",
+   "subject": "physics",
+   "unitId": "kb-phy-waves-thermo",
+   "level": "school",
+   "title": "Heat transfer and calorimetry",
+   "aliases": [
+    "specific heat",
+    "latent heat",
+    "conduction convection radiation",
+    "calorimeter",
+    "ऊष्मा",
+    "विशिष्ट ऊष्मा",
+    "गुप्त ऊष्मा"
+   ],
+   "keyFormulas": [
+    "$Q=mc\\Delta T$",
+    "$Q=mL$",
+    "$\\frac{Q}{t}=\\frac{kA\\Delta T}{d}$",
+    "$P=\\sigma AT^4$"
+   ],
+   "body": "Heat is energy in transit because of a temperature difference; temperature is a measure of hotness. Heating a substance changes its temperature by $Q=mc\\Delta T$; during a change of state (melting, boiling) heat is absorbed at constant temperature as latent heat. In calorimetry, heat lost by the hot body equals heat gained by the cold body when the system is isolated. Heat moves by conduction (through matter), convection (bulk flow) and radiation (electromagnetic waves, needing no medium). Radiated power rises as the fourth power of absolute temperature.\n\nCommon misconception: heat and temperature are different. Two bodies at the same temperature can hold different amounts of heat.\n\nExample: 0.5 kg of water at 80 degrees C is mixed with 1 kg at 20 degrees C: final temperature $T=\\frac{0.5\\times80+1\\times20}{1.5}=40.0$ degrees C. Melting 100 g of ice needs $0.1\\times334000=33400$ J. Doubling absolute temperature raises radiated power by $2^4=16$ times.",
+   "source": "original",
+   "topic": "heat-transfer-calorimetry",
+   "wordCount": 146
+  },
+  {
+   "id": "n-phy-entropy-second-law-carnot",
+   "subject": "physics",
+   "unitId": "kb-phy-waves-thermo",
+   "level": "UG",
+   "title": "Entropy, the second law and the Carnot engine",
+   "aliases": [
+    "second law of thermodynamics",
+    "entropy",
+    "Carnot efficiency",
+    "heat engine",
+    "refrigerator",
+    "एन्ट्रॉपी",
+    "ऊष्मागतिकी का दूसरा नियम"
+   ],
+   "keyFormulas": [
+    "$dS=\\frac{\\delta Q_{rev}}{T}$",
+    "$\\Delta S_{universe}\\ge0$",
+    "$\\eta_{Carnot}=1-\\frac{T_c}{T_h}$",
+    "$COP_{fridge}=\\frac{T_c}{T_h-T_c}$"
+   ],
+   "body": "The first law says energy is conserved; the second law says which processes actually happen. Clausius: heat does not flow spontaneously from cold to hot. Kelvin-Planck: no engine can convert heat entirely into work in a cycle. Equivalently, the total entropy of an isolated system never decreases. The Carnot engine, reversible and operating between two reservoirs, has the maximum possible efficiency $1-\\frac{T_c}{T_h}$ with temperatures in kelvin; no real engine exceeds it. Entropy has a statistical meaning, $S=k_B\\ln W$, the logarithm of the number of microstates.\n\nCommon misconception: entropy can decrease locally (a freezer, a living cell) provided total entropy including surroundings rises.\n\nExample: an engine between 500 K and 300 K has maximum efficiency $1-\\frac{300}{500}=0.4$. Melting 1 kg of ice at 273 K absorbs 334 kJ, so $\\Delta S=\\frac{334000}{273}=1223$ J/K.",
+   "source": "original",
+   "topic": "entropy-second-law-carnot",
+   "wordCount": 130
+  },
+  {
+   "id": "n-phy-statistical-mechanics",
+   "subject": "physics",
+   "unitId": "kb-phy-waves-thermo",
+   "level": "UG",
+   "title": "Boltzmann distribution and statistical mechanics",
+   "aliases": [
+    "Boltzmann factor",
+    "partition function",
+    "microstates",
+    "Maxwell-Boltzmann distribution",
+    "सांख्यिकीय यांत्रिकी"
+   ],
+   "keyFormulas": [
+    "$P_i=\\frac{e^{-E_i/k_BT}}{Z}$",
+    "$Z=\\sum_ie^{-E_i/k_BT}$",
+    "$S=k_B\\ln\\Omega$",
+    "$\\langle E\\rangle=-\\frac{\\partial\\ln Z}{\\partial\\beta}$"
+   ],
+   "body": "Statistical mechanics derives bulk properties from the behaviour of many particles. For a system in thermal contact with a reservoir at temperature $T$, the probability of a microstate of energy $E$ is proportional to the Boltzmann factor $e^{-E/k_BT}$. The sum over states is the partition function $Z$, from which energy, entropy and heat capacity follow by differentiation. Higher energy levels are populated significantly only when $k_BT$ is comparable to the level spacing. The Maxwell-Boltzmann speed distribution for a gas follows from the same factor.\n\nCommon misconception: at any finite temperature, higher-energy states are *less likely individually*, but there can be many more of them, which is why the most probable energy is not the lowest.\n\nExample: two levels separated by $\\Delta E=0.025$ eV at $T=300$ K ($k_BT=0.02585$ eV): the population ratio is $e^{-0.025/0.02585}=0.380$.",
+   "source": "original",
+   "topic": "statistical-mechanics",
+   "wordCount": 133
+  },
+  {
+   "id": "n-phy-coulomb-field-potential",
+   "subject": "physics",
+   "unitId": "kb-phy-em",
+   "level": "school",
+   "title": "Electric charge, Coulomb's law, field and potential",
+   "aliases": [
+    "Coulomb's law",
+    "electric field",
+    "electric potential",
+    "विद्युत क्षेत्र",
+    "विद्युत विभव",
+    "कूलॉम का नियम"
+   ],
+   "keyFormulas": [
+    "$F=\\frac{kq_1q_2}{r^2},\\ k=9\\times10^9$",
+    "$E=\\frac Fq=\\frac{kQ}{r^2}$",
+    "$V=\\frac{kQ}{r}$",
+    "$\\vec E=-\\nabla V$"
+   ],
+   "body": "Like charges repel and unlike charges attract with a force that falls as the square of the distance. The electric field is the force per unit positive test charge; the potential is the energy per unit charge, a scalar, so potentials from several charges simply add while fields add as vectors. Field lines start on positive charges and end on negative, never cross, and are closer where the field is stronger. Charge is conserved and quantised in units of $e=1.6\\times10^{-19}$ C.\n\nCommon misconception: a charged body at zero potential does not necessarily have zero field, and zero field does not imply zero potential (for example the centre of a charged ring, field zero, potential not).\n\nExample: charges 2 microC and 3 microC placed 0.3 m apart repel with $F=\\frac{9\\times10^9\\times2\\times10^{-6}\\times3\\times10^{-6}}{0.09}=0.60$ N. The potential 0.3 m from the 2 microC charge is $\\frac{9\\times10^9\\times2\\times10^{-6}}{0.3}=60000$ V.",
+   "source": "original",
+   "topic": "coulomb-field-potential",
+   "wordCount": 142
+  },
+  {
+   "id": "n-phy-electric-dipole",
+   "subject": "physics",
+   "unitId": "kb-phy-em",
+   "level": "JEE-NEET",
+   "title": "Electric dipole",
+   "aliases": [
+    "dipole moment",
+    "torque on a dipole",
+    "field of a dipole",
+    "विद्युत द्विध्रुव"
+   ],
+   "keyFormulas": [
+    "$\\vec p=q\\vec d$",
+    "$E_{axial}=\\frac{2kp}{r^3}$",
+    "$E_{equatorial}=\\frac{kp}{r^3}$",
+    "$\\vec\\tau=\\vec p\\times\\vec E$",
+    "$U=-\\vec p\\cdot\\vec E$"
+   ],
+   "body": "An electric dipole is a pair of equal and opposite charges a small distance apart; its dipole moment points from the negative to the positive charge. Far from the dipole its field falls as $1/r^3$, faster than a point charge's $1/r^2$, because the two fields almost cancel. On the axis the field is twice that at the same distance on the equatorial line, and points in opposite directions on the two lines. In a uniform field the net force is zero but there is a torque that aligns the dipole with the field; the stable orientation has the lowest energy.\n\nCommon misconception: a dipole in a *uniform* field does not accelerate; it only rotates.\n\nExample: $q=1\\times10^{-9}$ C, separation $2\\times10^{-3}$ m gives $p=2.0e-12$ C m. In a field of $10^4$ N/C at $90^\\circ$, $\\tau=pE\\sin\\theta=2.0e-08$ N m.",
+   "source": "original",
+   "topic": "electric-dipole",
+   "wordCount": 135
+  },
+  {
+   "id": "n-phy-ohm-resistivity-power",
+   "subject": "physics",
+   "unitId": "kb-phy-em",
+   "level": "school",
+   "title": "Ohm's law, resistivity and electric power",
+   "aliases": [
+    "current electricity",
+    "resistance",
+    "resistivity",
+    "series and parallel",
+    "ओम का नियम",
+    "प्रतिरोध"
+   ],
+   "keyFormulas": [
+    "$V=IR$",
+    "$R=\\rho\\frac LA$",
+    "$R_{series}=R_1+R_2$",
+    "$\\frac1{R_{par}}=\\frac1{R_1}+\\frac1{R_2}$",
+    "$P=VI=I^2R=\\frac{V^2}R$"
+   ],
+   "body": "Current is the rate of flow of charge, in amperes. Ohm's law says that for a metallic conductor at constant temperature the current is proportional to the voltage; the ratio is the resistance. Resistance grows with length and falls with cross-section, and the material enters through resistivity. In series the same current passes through each resistor and voltages add; in parallel the same voltage acts on each and currents add, so the combined resistance is smaller than the smallest. Power ratings are quoted at a stated voltage.\n\nCommon misconception: current is not \"used up\" in a resistor; the same current leaves as enters, but each charge loses energy.\n\nExample: 4 ohm and 6 ohm in series across 20 V carry $\\frac{20}{10}=2$ A. In parallel their resistance is $\\frac{4\\times6}{10}=2.4$ ohm. A 100 W, 230 V bulb has $R=\\frac{230^2}{100}=529$ ohm.",
+   "source": "original",
+   "topic": "ohm-resistivity-power",
+   "wordCount": 138
+  },
+  {
+   "id": "n-phy-magnetic-force-ampere-biot",
+   "subject": "physics",
+   "unitId": "kb-phy-em",
+   "level": "JEE-NEET",
+   "title": "Magnetic force, Biot-Savart law and Ampere's law",
+   "aliases": [
+    "Lorentz force",
+    "magnetic field of a wire",
+    "solenoid",
+    "Ampere's circuital law",
+    "चुंबकीय क्षेत्र",
+    "लॉरेंज बल"
+   ],
+   "keyFormulas": [
+    "$\\vec F=q\\vec v\\times\\vec B$",
+    "$r=\\frac{mv}{qB}$",
+    "$B=\\frac{\\mu_0I}{2\\pi r}$ (long wire)",
+    "$B=\\mu_0nI$ (solenoid)",
+    "$\\oint\\vec B\\cdot d\\vec l=\\mu_0I_{enc}$"
+   ],
+   "body": "A magnetic field exerts a force only on moving charges, perpendicular to both velocity and field, so it changes direction but never speed or kinetic energy. A charge entering perpendicular to a uniform field moves in a circle of radius $r=mv/qB$. Moving charges (currents) create fields: Biot-Savart gives the field of any current element, and Ampere's law gives the field of symmetric currents quickly. The field inside a long solenoid is uniform, $\\mu_0nI$, and nearly zero outside. Two parallel currents in the same direction attract.\n\nCommon misconception: a magnetic force does no work on a moving charge.\n\nExample: a proton ($m=1.67\\times10^{-27}$ kg, $q=1.6\\times10^{-19}$ C) at $2\\times10^6$ m/s in 0.5 T moves on a circle of radius $r=0.0418$ m. The field 5 cm from a 10 A wire is $\\frac{4\\pi\\times10^{-7}\\times10}{2\\pi\\times0.05}=4.0e-05$ T.",
+   "source": "original",
+   "topic": "magnetic-force-ampere-biot",
+   "wordCount": 130
+  },
+  {
+   "id": "n-phy-magnetism-in-matter",
+   "subject": "physics",
+   "unitId": "kb-phy-em",
+   "level": "JEE-NEET",
+   "title": "Magnetism in matter",
+   "aliases": [
+    "diamagnetic paramagnetic ferromagnetic",
+    "hysteresis",
+    "magnetic susceptibility",
+    "चुंबकत्व",
+    "लौहचुंबकीय"
+   ],
+   "keyFormulas": [
+    "$\\vec B=\\mu_0(\\vec H+\\vec M)$",
+    "$\\chi=\\frac MH$",
+    "$\\mu_r=1+\\chi$",
+    "Curie law: $\\chi\\propto\\frac1T$"
+   ],
+   "body": "Materials respond to a magnetic field according to their atomic magnetic moments. **Diamagnetic** materials (copper, water, bismuth) are weakly repelled; their susceptibility is small and negative. **Paramagnetic** materials (aluminium, oxygen) are weakly attracted, and their susceptibility falls with temperature (Curie's law). **Ferromagnetic** materials (iron, nickel, cobalt) are strongly attracted and keep magnetisation after the field is removed, shown by a hysteresis loop; above the Curie temperature they turn paramagnetic. Soft iron has a narrow loop and suits transformer cores, steel has a wide loop and suits permanent magnets.\n\nCommon misconception: a bar magnet cannot be cut into separate north and south poles; every piece has both.\n\nExample: if $\\chi=2\\times10^{-5}$ for aluminium, $\\mu_r=1+0.00002=1.00002$. If a paramagnetic sample has $\\chi=0.003$ at 300 K, Curie's law gives $\\chi=0.006$ at 150 K.",
+   "source": "original",
+   "topic": "magnetism-in-matter",
+   "wordCount": 128
+  },
+  {
+   "id": "n-phy-maxwell-em-waves",
+   "subject": "physics",
+   "unitId": "kb-phy-em",
+   "level": "UG",
+   "title": "Maxwell's equations and electromagnetic waves",
+   "aliases": [
+    "Maxwell equations",
+    "displacement current",
+    "electromagnetic spectrum",
+    "Poynting vector",
+    "मैक्सवेल समीकरण",
+    "विद्युत चुंबकीय तरंग"
+   ],
+   "keyFormulas": [
+    "$\\nabla\\cdot\\vec E=\\rho/\\varepsilon_0$",
+    "$\\nabla\\cdot\\vec B=0$",
+    "$\\nabla\\times\\vec E=-\\partial_t\\vec B$",
+    "$\\nabla\\times\\vec B=\\mu_0\\vec J+\\mu_0\\varepsilon_0\\partial_t\\vec E$",
+    "$c=\\frac1{\\sqrt{\\mu_0\\varepsilon_0}}$"
+   ],
+   "body": "Maxwell's four equations unify electricity and magnetism: electric charges source electric fields (Gauss), there are no magnetic monopoles, a changing magnetic field makes an electric field (Faraday), and currents and a changing electric field make a magnetic field (Ampere-Maxwell). The last term, displacement current, predicts electromagnetic waves travelling at $c=1/\\sqrt{\\mu_0\\varepsilon_0}\\approx3\\times10^8$ m/s, identifying light as one. In the wave $\\vec E$ and $\\vec B$ are perpendicular to each other and to the direction of travel, with $E=cB$. The Poynting vector $\\frac1{\\mu_0}\\vec E\\times\\vec B$ gives the energy flow.\n\nCommon misconception: electromagnetic waves do not need a medium; there is no \"ether\".\n\nExample: $\\frac{1}{\\sqrt{4\\pi\\times10^{-7}\\times8.854\\times10^{-12}}}=2.998e+08$ m/s. A wave with $E=300$ V/m has $B=\\frac{300}{3\\times10^8}=1.0e-06$ T.",
+   "source": "original",
+   "topic": "maxwell-em-waves",
+   "wordCount": 110
+  },
+  {
+   "id": "n-phy-reflection-refraction-tir",
+   "subject": "physics",
+   "unitId": "kb-phy-em",
+   "level": "school",
+   "title": "Reflection, refraction and total internal reflection",
+   "aliases": [
+    "Snell's law",
+    "refractive index",
+    "critical angle",
+    "optical fibre",
+    "अपवर्तन",
+    "पूर्ण आंतरिक परावर्तन"
+   ],
+   "keyFormulas": [
+    "$\\theta_i=\\theta_r$",
+    "$n_1\\sin\\theta_1=n_2\\sin\\theta_2$",
+    "$n=\\frac cv$",
+    "$\\sin\\theta_c=\\frac{n_2}{n_1}$"
+   ],
+   "body": "Light reflects with angle of incidence equal to angle of reflection, both measured from the normal. On entering a denser medium it slows, bends towards the normal, and its wavelength shrinks while its frequency stays the same. Snell's law quantifies this. Total internal reflection occurs when light travels from a denser to a rarer medium at an angle beyond the critical angle; no light is refracted. It makes diamonds sparkle and carries signals in optical fibres, where light is trapped in the core.\n\nCommon misconception: the frequency (colour) of light does not change when it enters a new medium; its speed and wavelength do.\n\nExample: glass of $n=1.5$ gives critical angle $\\theta_c=\\sin^{-1}\\frac{1}{1.5}=41.8^\\circ$. Light entering from air at $30^\\circ$ refracts to $\\sin^{-1}\\frac{0.5}{1.5}=19.5^\\circ$. Speed in glass is $\\frac{3\\times10^8}{1.5}=2.00e+08$ m/s.",
+   "source": "original",
+   "topic": "reflection-refraction-tir",
+   "wordCount": 127
+  },
+  {
+   "id": "n-phy-prism-dispersion",
+   "subject": "physics",
+   "unitId": "kb-phy-em",
+   "level": "JEE-NEET",
+   "title": "Prisms, dispersion and optical instruments",
+   "aliases": [
+    "dispersion",
+    "minimum deviation",
+    "microscope",
+    "telescope",
+    "प्रिज्म",
+    "वर्ण विक्षेपण"
+   ],
+   "keyFormulas": [
+    "$n=\\frac{\\sin\\frac{A+\\delta_m}2}{\\sin\\frac A2}$",
+    "$\\delta=(n-1)A$ (thin prism)",
+    "$m_{telescope}=\\frac{f_o}{f_e}$",
+    "$m_{microscope}\\approx\\frac{L}{f_o}\\cdot\\frac{D}{f_e}$"
+   ],
+   "body": "A prism deviates light, and because refractive index differs with colour (higher for violet), white light is dispersed into a spectrum. At minimum deviation the ray passes symmetrically through the prism, and measuring $A$ and $\\delta_m$ gives $n$. A thin prism of small angle deviates light by $(n-1)A$. Instruments combine lenses: an astronomical telescope has a long-focus objective and short-focus eyepiece, with angular magnification $f_o/f_e$ in normal adjustment; a compound microscope uses two short-focus lenses. Chromatic aberration arises from dispersion and is reduced by achromatic doublets.\n\nCommon misconception: violet light deviates more than red in glass, because it has the larger refractive index, not the smaller.\n\nExample: a prism with $A=60^\\circ$ and $\\delta_m=37^\\circ$ gives $n=\\frac{\\sin48.5^\\circ}{\\sin30^\\circ}=1.498$. A telescope with $f_o=100$ cm, $f_e=2$ cm magnifies $50$ times.",
+   "source": "original",
+   "topic": "prism-dispersion",
+   "wordCount": 125
+  },
+  {
+   "id": "n-phy-diffraction-polarisation",
+   "subject": "physics",
+   "unitId": "kb-phy-em",
+   "level": "JEE-NEET",
+   "title": "Diffraction and polarisation of light",
+   "aliases": [
+    "single slit diffraction",
+    "Brewster's law",
+    "Malus law",
+    "resolving power",
+    "विवर्तन",
+    "ध्रुवण"
+   ],
+   "keyFormulas": [
+    "$a\\sin\\theta=n\\lambda$ (minima)",
+    "$I=I_0\\cos^2\\theta$",
+    "$\\tan\\theta_B=n$",
+    "$\\theta\\approx1.22\\frac\\lambda D$"
+   ],
+   "body": "Diffraction is the bending and spreading of waves around obstacles and through slits; it is noticeable when the slit width is comparable to the wavelength. In a single slit the central maximum is wide and bright with dark minima where $a\\sin\\theta=n\\lambda$. Diffraction limits the resolving power of telescopes, $\\theta\\approx1.22\\lambda/D$. Polarisation shows that light is a transverse wave: polaroids pass only one direction of the electric field, so intensity follows Malus's law. Reflected light is fully polarised at Brewster's angle.\n\nCommon misconception: sound cannot be polarised since it is longitudinal; only transverse waves can be.\n\nExample: unpolarised light through a polaroid halves in intensity; a second polaroid at $60^\\circ$ cuts it by $\\cos^2 60^\\circ=0.25$, leaving $0.125I_0$. Brewster's angle for glass ($n=1.5$) is $56.3^\\circ$.",
+   "source": "original",
+   "topic": "diffraction-polarisation",
+   "wordCount": 122
+  },
+  {
+   "id": "n-phy-semiconductor-diode",
+   "subject": "physics",
+   "unitId": "kb-phy-em",
+   "level": "JEE-NEET",
+   "title": "Semiconductors, p-n junction and diodes",
+   "aliases": [
+    "p-n junction",
+    "doping",
+    "rectifier",
+    "LED",
+    "Zener diode",
+    "अर्धचालक",
+    "डायोड"
+   ],
+   "keyFormulas": [
+    "$np=n_i^2$ (mass action)",
+    "forward bias: barrier decreases",
+    "$I=I_s(e^{V/V_T}-1)$",
+    "$V_T=\\frac{k_BT}q\\approx26$ mV"
+   ],
+   "body": "Pure silicon has few free charge carriers. Doping with a pentavalent atom (phosphorus) gives n-type material with extra electrons, while a trivalent atom (boron) gives p-type with holes. At a p-n junction, carriers diffuse across and leave an immobile depletion layer with a built-in barrier (about 0.7 V in silicon). Forward bias shrinks the barrier and current flows; reverse bias widens it and only a tiny leakage current flows. This one-way behaviour lets a diode rectify AC into pulsating DC. LEDs emit light on recombination; Zener diodes regulate voltage in reverse breakdown.\n\nCommon misconception: holes are not real positive particles; they are vacancies that behave like positive carriers.\n\nExample: a half-wave rectifier with a 10 V peak sine input and a silicon diode gives a peak output $10-0.7=9.3$ V, appearing only during the positive half cycles. A full-wave bridge uses two diodes at a time, so loses $2\\times0.7$ V.",
+   "source": "original",
+   "topic": "semiconductor-diode",
+   "wordCount": 149
+  },
+  {
+   "id": "n-phy-special-relativity",
+   "subject": "physics",
+   "unitId": "kb-phy-modern",
+   "level": "UG",
+   "title": "Special relativity: time dilation and length contraction",
+   "aliases": [
+    "time dilation",
+    "length contraction",
+    "Lorentz factor",
+    "mass-energy equivalence",
+    "विशेष सापेक्षता",
+    "समय विस्तार"
+   ],
+   "keyFormulas": [
+    "$\\gamma=\\frac{1}{\\sqrt{1-v^2/c^2}}$",
+    "$\\Delta t=\\gamma\\Delta t_0$",
+    "$L=\\frac{L_0}{\\gamma}$",
+    "$E=\\gamma mc^2,\\ E_0=mc^2$",
+    "$E^2=(pc)^2+(mc^2)^2$"
+   ],
+   "body": "Einstein's two postulates are: the laws of physics are the same in all inertial frames, and the speed of light in vacuum is the same for all observers. Consequences: moving clocks run slow (time dilation, $\\Delta t=\\gamma\\Delta t_0$ where $\\Delta t_0$ is the proper time measured in the clock's own frame), moving rods are shortened along the direction of motion, and simultaneity is relative. Nothing with mass can reach $c$; mass and energy are equivalent. These effects are tiny at everyday speeds, where $\\gamma\\approx1$, but essential in particle accelerators and for GPS satellites.\n\nCommon misconception: length contraction applies only along the direction of motion, and the rod's rest length is the longest measured length.\n\nExample: at $v=0.6c$, $\\gamma=\\frac{1}{\\sqrt{1-0.36}}=1.25$. A 1 m rod then measures $0.8$ m. A muon lifetime of 2.2 microseconds becomes $2.2\\times1.25=2.75$ microseconds as seen from Earth.",
+   "source": "original",
+   "topic": "special-relativity",
+   "wordCount": 139
+  },
+  {
+   "id": "n-phy-de-broglie-wave-particle",
+   "subject": "physics",
+   "unitId": "kb-phy-modern",
+   "level": "JEE-NEET",
+   "title": "Wave-particle duality and de Broglie wavelength",
+   "aliases": [
+    "matter waves",
+    "de Broglie wavelength",
+    "electron diffraction",
+    "द्रव्य तरंग",
+    "तरंग-कण द्वैत"
+   ],
+   "keyFormulas": [
+    "$\\lambda=\\frac hp=\\frac h{mv}$",
+    "$\\lambda=\\frac{h}{\\sqrt{2meV}}$",
+    "$\\lambda(\\text{nm})\\approx\\frac{1.226}{\\sqrt{V}}$ (electron, V in volts)",
+    "$E=h\\nu$, $p=\\frac h\\lambda$ (photon)"
+   ],
+   "body": "Light shows both wave behaviour (interference, diffraction) and particle behaviour (photoelectric effect, Compton scattering). De Broglie proposed that matter too has a wavelength $\\lambda=h/p$, confirmed by the Davisson-Germer electron diffraction experiment. Because Planck's constant is tiny, the wavelength of everyday objects is immeasurably small, so they show no wave effects, while electrons accelerated through volts have wavelengths comparable to atomic spacings, which is why electron microscopes have high resolution.\n\nCommon misconception: it is not that a particle \"is sometimes a wave and sometimes a particle\"; it is a quantum object whose measured behaviour depends on the experiment.\n\nExample: an electron accelerated through 100 V has $\\lambda=\\frac{6.626\\times10^{-34}}{\\sqrt{2(9.109\\times10^{-31})(1.602\\times10^{-19})(100)}}=0.1227$ nm. A 0.1 kg ball at 10 m/s has $\\lambda=6.6e-34$ m.",
+   "source": "original",
+   "topic": "de-broglie-wave-particle",
+   "wordCount": 117
+  },
+  {
+   "id": "n-phy-schrodinger-particle-in-box",
+   "subject": "physics",
+   "unitId": "kb-phy-modern",
+   "level": "UG",
+   "title": "Schrodinger equation and the particle in a box",
+   "aliases": [
+    "Schrodinger equation",
+    "wave function",
+    "quantum numbers",
+    "energy quantisation",
+    "श्रोडिंगर समीकरण"
+   ],
+   "keyFormulas": [
+    "$-\\frac{\\hbar^2}{2m}\\psi''+V\\psi=E\\psi$",
+    "$E_n=\\frac{n^2h^2}{8mL^2}$",
+    "$\\psi_n=\\sqrt{\\tfrac2L}\\sin\\frac{n\\pi x}L$",
+    "$|\\psi|^2$ = probability density"
+   ],
+   "body": "In quantum mechanics a particle is described by a wave function $\\psi$ whose squared modulus gives the probability density of finding it. Allowed energies come from solving the time-independent Schrodinger equation with boundary conditions. For a particle confined in a one-dimensional box of width $L$, the wave function must vanish at the walls, so only whole numbers of half-wavelengths fit and energy is quantised as $E_n\\propto n^2/L^2$. The lowest state has nonzero \"zero-point\" energy and the energy gaps grow with $n$; squeezing the box raises the energy.\n\nCommon misconception: the wave function itself is not a probability; its squared magnitude is.\n\nExample: an electron in a box of width $L=1$ nm has $E_1=\\frac{h^2}{8mL^2}=\\frac{(6.626\\times10^{-34})^2}{8(9.109\\times10^{-31})(10^{-9})^2}=0.376$ eV, and $E_2=4E_1=1.50$ eV.",
+   "source": "original",
+   "topic": "schrodinger-particle-in-box",
+   "wordCount": 117
+  },
+  {
+   "id": "n-phy-uncertainty-principle",
+   "subject": "physics",
+   "unitId": "kb-phy-modern",
+   "level": "UG",
+   "title": "Heisenberg uncertainty principle",
+   "aliases": [
+    "uncertainty principle",
+    "Heisenberg",
+    "zero-point energy",
+    "अनिश्चितता सिद्धांत"
+   ],
+   "keyFormulas": [
+    "$\\Delta x\\,\\Delta p\\ge\\frac\\hbar2$",
+    "$\\Delta E\\,\\Delta t\\gtrsim\\frac\\hbar2$",
+    "$\\hbar=\\frac h{2\\pi}=1.055\\times10^{-34}$ J s"
+   ],
+   "body": "The uncertainty principle states that the standard deviations of position and momentum satisfy $\\Delta x\\Delta p\\ge\\hbar/2$ for any quantum state. It is not a statement about clumsy instruments or about disturbance caused by measurement; it is a property of waves: a wave packet narrow in position must be built from a wide range of wavelengths and so a wide range of momenta. It explains why electrons cannot sit inside the nucleus without large energy and why atoms have zero-point energy. The energy-time version limits how long a state of uncertain energy can exist.\n\nCommon misconception: it does not say that quantum physics is vague; the probabilities are exactly predicted.\n\nExample: an electron confined to $\\Delta x=0.1$ nm has $\\Delta p\\ge\\frac{1.055\\times10^{-34}}{2\\times10^{-10}}=5.27e-25$ kg m/s, so $\\Delta v\\approx5.79e+05$ m/s, about 600 km/s. A 1 g ball at $\\Delta x=1$ micrometre has negligible $\\Delta v$.",
+   "source": "original",
+   "topic": "uncertainty-principle",
+   "wordCount": 141
+  },
+  {
+   "id": "n-phy-qho-tunnelling",
+   "subject": "physics",
+   "unitId": "kb-phy-modern",
+   "level": "UG",
+   "title": "Quantum harmonic oscillator and tunnelling",
+   "aliases": [
+    "quantum harmonic oscillator",
+    "tunnelling",
+    "barrier penetration",
+    "zero-point energy",
+    "क्वांटम टनलिंग"
+   ],
+   "keyFormulas": [
+    "$E_n=\\left(n+\\tfrac12\\right)\\hbar\\omega$",
+    "$T\\approx e^{-2\\kappa L},\\ \\kappa=\\frac{\\sqrt{2m(V_0-E)}}{\\hbar}$",
+    "$\\Delta E=\\hbar\\omega$"
+   ],
+   "body": "The quantum harmonic oscillator has equally spaced energy levels $E_n=(n+\\frac12)\\hbar\\omega$; the lowest has a zero-point energy $\\frac12\\hbar\\omega$, meaning the oscillator is never at rest. It models molecular vibrations (infrared spectra) and phonons in solids. Quantum tunnelling is the penetration of a particle through a potential barrier higher than its energy, because the wave function decays but does not drop to zero inside the barrier. The probability falls exponentially with barrier width and with the square root of its excess height. Tunnelling drives alpha decay, the scanning tunnelling microscope and nuclear fusion in the Sun.\n\nCommon misconception: tunnelling does not violate energy conservation; the particle emerges with its original energy.\n\nExample: a vibration with $\\omega=2\\times10^{14}$ rad/s has level spacing $\\hbar\\omega=0.132$ eV. An electron with $V_0-E=1$ eV through a 0.5 nm barrier: $\\kappa=5.121e+09$ m$^{-1}$, so $T\\approx e^{-2\\kappa L}=6.0e-03$.",
+   "source": "original",
+   "topic": "qho-tunnelling",
+   "wordCount": 136
+  },
+  {
+   "id": "n-phy-nuclear-binding-energy",
+   "subject": "physics",
+   "unitId": "kb-phy-modern",
+   "level": "JEE-NEET",
+   "title": "Nuclear binding energy, fission and fusion",
+   "aliases": [
+    "mass defect",
+    "binding energy per nucleon",
+    "fission",
+    "fusion",
+    "नाभिकीय ऊर्जा",
+    "द्रव्यमान क्षति"
+   ],
+   "keyFormulas": [
+    "$\\Delta m=Zm_p+(A-Z)m_n-m_{nucleus}$",
+    "$E_b=\\Delta m\\,c^2$",
+    "$1\\text{ u}=931.5$ MeV$/c^2$"
+   ],
+   "body": "The mass of a nucleus is less than the sum of its separate nucleons; this mass defect, converted by $E=mc^2$, is the binding energy that holds it together. The binding energy per nucleon rises steeply for light nuclei, peaks near iron-56 (about 8.8 MeV) and falls slowly for heavy nuclei. So both fusion of light nuclei (hydrogen into helium in stars) and fission of heavy nuclei (uranium) release energy, since each moves towards a more tightly bound product. Fusion needs very high temperature to overcome Coulomb repulsion; fission can be started by a slow neutron and sustained by a chain reaction.\n\nCommon misconception: energy is not created from nothing; a small fraction of mass turns into energy, which is why binding energy is large for tiny mass changes.\n\nExample: helium-4 has mass 4.0026 u; $2m_p+2m_n=2(1.00728)+2(1.00866)=4.03188$ u, but nuclear mass is 4.0015 u, so $\\Delta m=0.03037$ u and $E_b\\approx28.3$ MeV, i.e. about 7.1 MeV per nucleon.",
+   "source": "original",
+   "topic": "nuclear-binding-energy",
+   "wordCount": 155
+  }
+ ]
+}

@@ -3,7 +3,7 @@ import { buildMessages } from "@/lib/prompts";
 import { checkChatQuota, recordUsage, studentCode } from "@/lib/server/pilot";
 import { getProviderConfig, LLMError, streamChat } from "@/lib/server/llm";
 import { routerMode } from "@/lib/server/router";
-import { retrieve } from "@/lib/server/retrieval";
+import { retrieveEx } from "@/lib/server/retrieval";
 import { isFreeMode } from "@/lib/server/provider";
 import { preconnectSarvam } from "@/lib/server/sarvam";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
@@ -45,8 +45,9 @@ export async function POST(req: Request): Promise<Response> {
   const voice = parsed.mode === "voice";
   if (voice && !isFreeMode()) preconnectSarvam(1); // the first TTS request follows within ~0.5 s
   // Voice mode: fewer reference snippets keep the prompt short and the first token fast.
-  const context = await retrieve(lastUser, voice ? 2 : 4);
-  const messages = buildMessages(parsed, context);
+  // Voice skips the LLM keyword rewrite unless the alias map found nothing (latency); both fall back quietly.
+  const found = await retrieveEx(lastUser, { k: voice ? 2 : 4, rewrite: true, rewriteTimeoutMs: voice ? 1200 : 3000 });
+  const messages = buildMessages(parsed, found.snippets, { retrievalConfidence: found.confidence.level });
 
   let result: Awaited<ReturnType<typeof streamChat>>;
   try {

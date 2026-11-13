@@ -81,3 +81,22 @@ describe("historyToMessages", () => {
     expect(historyToMessages(Array.from({ length: 30 }, (_, i) => h(i % 2 ? "assistant" : "user", String(i))), 10)).toHaveLength(10);
   });
 });
+
+describe("short first sentence", () => {
+  it("sends a short opener to TTS as its own first piece, and still merges short later fragments", () => {
+    const p = createVoiceReplyParser({ minChars: 12, firstMinChars: 8 });
+    const out = [...p.push("Haan, sahi! Dekho, yahan v equals u plus a t lagega. Ab batao?"), ...p.end()];
+    expect(out[0]).toBe("Haan, sahi!");
+    expect(out[1]).toBe("Dekho, yahan v equals u plus a t lagega.");
+  });
+  it("without firstMinChars a short opener is merged with the next sentence (old behaviour)", () => {
+    const p = createVoiceReplyParser({ minChars: 12 });
+    const out = [...p.push("Haan, sahi! Dekho, yahan v equals u plus a t lagega. Ab batao?"), ...p.end()];
+    expect(out[0]).toBe("Haan, sahi! Dekho, yahan v equals u plus a t lagega.");
+  });
+  it("a one-word opener below firstMinChars still waits for the next sentence", () => {
+    const p = createVoiceReplyParser({ minChars: 12, firstMinChars: 8 });
+    const out = [...p.push("Achha. Dekho, force ka matlab push hai. Samjhe?"), ...p.end()];
+    expect(out[0]).toBe("Achha. Dekho, force ka matlab push hai.");
+  });
+});

@@ -9,3 +9,11 @@ next-env.d.ts
 vigya-hello.mp3
 gnani-hello*.mp3
 gnani-hello*.wav
+
+# voice benchmark audio (results JSON is kept)
+scripts/voice-bench/out/**/*.wav
+scripts/voice-bench/out/**/*.mp3
+scripts/voice-bench/out/*.wav
+scripts/voice-bench/out/*.mp3
+__pycache__/
+*.pyc

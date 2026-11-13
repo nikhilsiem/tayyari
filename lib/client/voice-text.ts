@@ -6,6 +6,8 @@ import { sanitizeSpoken, splitNotes } from "../prompts";
 export interface SplitterOptions {
   /** Sentences shorter than this are merged with the next one (default 12). */
   minChars?: number;
+  /** Same, for the FIRST piece of a reply only (default = minChars): a short opener ("Haan, sahi!") may go to TTS at once. */
+  firstMinChars?: number;
   /** Hard cap per piece; longer runs are cut at a comma or space (default 220). */
   maxChars?: number;
   /** Spoken language: lets the cleaner say "=" and "×" as words in that language. */
@@ -43,13 +45,17 @@ export function createSentenceSplitter(opts: SplitterOptions = {}) {
   const minChars = opts.minChars ?? 12;
   const maxChars = opts.maxChars ?? 220;
   let buf = "";
+  let emitted = 0;
 
   const drain = (final: boolean): string[] => {
     const out: string[] = [];
     const emit = (end: number) => {
       const piece = tidy(buf.slice(0, end));
       buf = buf.slice(end);
-      if (speakable(piece)) out.push(piece);
+      if (speakable(piece)) {
+        out.push(piece);
+        emitted++;
+      }
     };
     for (;;) {
       buf = buf.replace(/^\s+/, "");
@@ -65,7 +71,8 @@ export function createSentenceSplitter(opts: SplitterOptions = {}) {
       }
       // Merge very short fragments ("Achha.") with what follows.
       let waiting = false;
-      while (tidy(buf.slice(0, end)).length < minChars) {
+      const need = emitted === 0 && out.length === 0 ? Math.min(minChars, opts.firstMinChars ?? minChars) : minChars;
+      while (tidy(buf.slice(0, end)).length < need) {
         const next = findBoundary(buf, end, final);
         if (next < 0) {
           waiting = !final;

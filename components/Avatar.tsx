@@ -3,15 +3,35 @@
 //  - jaw: the strip below the mouth line is redrawn in vertical columns, each pushed down by a
 //    bell-shaped amount (full under the mouth, zero at the cheeks), so there are no side seams;
 //    the chin moves with the jaw and the neck below it is compressed back to its original edge.
-//  - mouth interior: a dark lens with a soft gradient, upper-teeth hint and tongue hint.
-//  - upper lip: compressed upwards a little.
-//  - blinks: the eyelid strip above each eye is stretched down over the eye (if eyes are set).
-//  - idle life: breathing scale + head bob, nods while speaking, tilt while thinking.
+//  - mouth shape: width and roundness follow the audio's spectral tilt (oo/oh round and narrow, ee wide).
+//    The band around the lips is first warped horizontally (a zero-sum stretch, so its outer edges do not
+//    move), then the jaw warp above runs on that result.
+//  - mouth interior: a dark lens (with teeth and tongue hints) painted on a small layer, then composited.
+//  - eyes: natural blinks (the lid strip is stretched down over the eye), and gaze: the iris region is
+//    shifted a pixel or two inside a soft elliptical mask.
+//  - brows: a raise that translates the brow band and stretches the skin between it and the eye.
+//  - head: breathing, idle sway, nods on stressed syllables, attentive micro-nods, thinking tilt.
+// Behaviour lives in lib/client/avatar-motion.ts (state machine) and avatar-voice.ts (mouth shape).
+// The draw loop allocates nothing: typed arrays and offscreen canvases are made once per portrait.
 // Works with any image the browser can decode (svg, jpg, png, webp).
 import { useEffect, useRef, type RefObject } from "react";
+import { AvatarMotion, seededRandom, type MotionState } from "@/lib/client/avatar-motion";
+import { shapeFromTilt, spectralTilt, type MouthShape } from "@/lib/client/avatar-voice";
+import { getVigyaAnalyser } from "@/lib/client/vigya-analyser";
 import type { Box } from "@/lib/persona";
 
 export type AvatarState = "idle" | "listening" | "thinking" | "speaking";
+
+/** Dev/test overrides (avatar lab, Playwright): pin parts of the pose. */
+export interface AvatarFreeze {
+  blink?: number;
+  gazeX?: number;
+  gazeY?: number;
+  brow?: number;
+  nod?: number;
+  /** Mouth shape tilt 0 (oo) .. 1 (ee). */
+  tilt?: number;
+}
 
 export interface AvatarProps {
   portrait: string;
@@ -21,6 +41,12 @@ export interface AvatarProps {
   level?: number;
   /** Mouth openness 0..1 updated at audio rate without React re-renders. */
   levelRef?: RefObject<number>;
+  /** Student mic level 0..1 (attentive micro-nods while they speak). */
+  userLevelRef?: RefObject<number>;
+  /** Mouth shape tilt 0..1, overriding the one measured from the audio spectrum. */
+  shapeRef?: RefObject<number>;
+  /** The sentence Vigya is saying now: a new value blinks, and a question raises the brows. */
+  captionRef?: RefObject<string>;
   state?: AvatarState;
   /** Draw calibration boxes (avatar lab). */
   showGuides?: boolean;
@@ -28,8 +54,22 @@ export interface AvatarProps {
   zoom?: number;
   /** Force a blink now (avatar lab): increment to trigger. */
   blinkSignal?: number;
+  /** Stop drawing (the hosted avatar's video is covering this one). */
+  paused?: boolean;
+  /** Publish the pose each frame on window.__avatarProbe (tests). */
+  probe?: boolean;
+  /** Test mode: no rAF; window.__avatarSim.step(ms) advances a virtual clock. `seed` makes it repeatable. */
+  sim?: { seed: number };
+  freeze?: AvatarFreeze;
   className?: string;
   alt?: string;
+}
+
+declare global {
+  interface Window {
+    __avatarProbe?: Record<string, number>;
+    __avatarSim?: { step(ms: number): void; now(): number };
+  }
 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -58,31 +98,189 @@ async function loadSource(url: string): Promise<HTMLCanvasElement> {
   return c;
 }
 
+/* ------------------------------------------------------------------------------------------ */
+/* Per-portrait scratch: offscreen canvases and typed arrays, built once, reused every frame    */
+/* ------------------------------------------------------------------------------------------ */
+
+const MAX_COLS = 240;
+const BROW_COLS = 14;
+const BLINK_COLS = 20;
+const STRIPS = 32; // horizontal strips of the mouth-width prepass
+// Piece edges of the mouth-width prepass in units of the half band width, and the share of the stretch each
+// piece gets (centre pieces stretch, shoulders compress; weights sum to zero so the band's edges stay put).
+const PIECE_EDGES = [-1, -0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6, 1];
+const PIECE_GAIN = [-0.47, -0.12, 0.53, 0.53, 0.53, 0.53, -0.12, -0.47];
+const GAIN_AT_CORNER = 0.53;
+
+// Gaze amplitude (fractions of the eye box) for a gaze value of 1, and the brow raise at brow = 1.
+const GAZE_AMP_X = 0.06;
+const GAZE_AMP_Y = 0.11;
+const BROW_RAISE = 0.22;
+
+interface Scratch {
+  src: HTMLCanvasElement;
+  mouthKey: string;
+  // mouth
+  band: HTMLCanvasElement;
+  bctx: CanvasRenderingContext2D;
+  layer: HTMLCanvasElement;
+  lctx: CanvasRenderingContext2D;
+  texInterior: HTMLCanvasElement;
+  texTeeth: HTMLCanvasElement;
+  texTongue: HTMLCanvasElement;
+  gapTop: Float32Array;
+  gapBot: Float32Array;
+  blurCss: string;
+  // eyes
+  eyeKey: string;
+  eyeCv: HTMLCanvasElement[];
+  eyeCtx: CanvasRenderingContext2D[];
+  eyeMask: HTMLCanvasElement[];
+  /** Average lid skin colour above each eye (veil for the closed lid). */
+  lidRgb: string[];
+  blinkY: Float32Array;
+}
+
+function mk(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  return [c, c.getContext("2d")!];
+}
+
+function makeScratch(src: HTMLCanvasElement): Scratch {
+  const [band, bctx] = mk(8, 8);
+  const [layer, lctx] = mk(8, 8);
+  // Interior shading, drawn "source-atop" the dark lens so it keeps the lens's soft edge.
+  const [texInterior, ti] = mk(4, 64);
+  let g = ti.createLinearGradient(0, 0, 0, 64);
+  g.addColorStop(0, "rgba(40,14,12,1)");
+  g.addColorStop(0.5, "rgba(24,7,7,1)");
+  g.addColorStop(1, "rgba(76,28,26,1)");
+  ti.fillStyle = g;
+  ti.fillRect(0, 0, 4, 64);
+  const [texTeeth, tt] = mk(4, 64);
+  g = tt.createLinearGradient(0, 0, 0, 64);
+  g.addColorStop(0, "rgba(236,228,218,1)");
+  g.addColorStop(1, "rgba(236,228,218,0)");
+  tt.fillStyle = g;
+  tt.fillRect(0, 0, 4, 64);
+  const [texTongue, tg] = mk(64, 64);
+  const rg = tg.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rg.addColorStop(0, "rgba(140,58,54,1)");
+  rg.addColorStop(1, "rgba(140,58,54,0)");
+  tg.fillStyle = rg;
+  tg.fillRect(0, 0, 64, 64);
+  return {
+    src,
+    mouthKey: "",
+    band,
+    bctx,
+    layer,
+    lctx,
+    texInterior,
+    texTeeth,
+    texTongue,
+    gapTop: new Float32Array(MAX_COLS),
+    gapBot: new Float32Array(MAX_COLS),
+    blurCss: "none",
+    eyeKey: "",
+    eyeCv: [],
+    eyeCtx: [],
+    eyeMask: [],
+    lidRgb: [],
+    blinkY: new Float32Array(32),
+  };
+}
+
+/** (Re)size the mouth band/layer for this portrait's mouth box. Runs only when the box changes. */
+function prepareMouth(sc: Scratch, m: Box): void {
+  const iw = sc.src.width;
+  const ih = sc.src.height;
+  const key = `${iw}x${ih}:${m.cx},${m.cy},${m.w},${m.h}`;
+  if (key === sc.mouthKey) return;
+  sc.mouthKey = key;
+  const mw = m.w * iw;
+  const mh = m.h * ih;
+  const jw = mw * 2.3;
+  const w = Math.ceil(jw) + 4;
+  const h = Math.ceil(mh * 1.3 + mh * 5) + 4;
+  sc.band.width = sc.layer.width = w;
+  sc.band.height = sc.layer.height = h;
+  sc.blurCss = `blur(${(Math.round(Math.max(0.6, mh * 0.05) * 4) / 4).toFixed(2)}px)`;
+}
+
+/** (Re)build the eye gaze layers: a small canvas per eye and its feathered elliptical mask. */
+function prepareEyes(sc: Scratch, eyes: { left: Box; right: Box } | undefined): void {
+  const iw = sc.src.width;
+  const ih = sc.src.height;
+  const key = eyes ? `${iw}x${ih}:${eyes.left.cx},${eyes.left.cy},${eyes.left.w},${eyes.left.h}:${eyes.right.cx},${eyes.right.cy},${eyes.right.w},${eyes.right.h}` : "";
+  if (key === sc.eyeKey) return;
+  sc.eyeKey = key;
+  sc.eyeCv = [];
+  sc.eyeCtx = [];
+  sc.eyeMask = [];
+  sc.lidRgb = [];
+  if (!eyes) return;
+  for (const e of [eyes.left, eyes.right]) {
+    const w = Math.ceil(e.w * iw * 1.0) + 2;
+    const h = Math.ceil(e.h * ih * 1.25) + 2;
+    const [cv, cx] = mk(w, h);
+    const [mask, mx] = mk(w, h);
+    // Opaque in the middle of the eye opening, fading to nothing before the lids: the shifted iris never
+    // drags the lid line with it.
+    mx.translate(w / 2, h / 2);
+    mx.scale(w / 2, h / 2);
+    const rg = mx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    rg.addColorStop(0, "rgba(0,0,0,1)");
+    rg.addColorStop(0.5, "rgba(0,0,0,1)");
+    rg.addColorStop(0.9, "rgba(0,0,0,0)");
+    mx.fillStyle = rg;
+    mx.fillRect(-1, -1, 2, 2);
+    // Average colour of the lid skin just above the eye (what a closed lid looks like).
+    try {
+      const ex = e.cx * iw;
+      const ey = e.cy * ih;
+      const gw = Math.max(2, Math.round(e.w * iw * 0.5));
+      const gh = Math.max(2, Math.round(e.h * ih * 0.35));
+      const d = sc.src.getContext("2d")!.getImageData(Math.round(ex - gw / 2), Math.round(ey - e.h * ih * 1.2), gw, gh).data;
+      let r = 0;
+      let g = 0;
+      let bl = 0;
+      const cnt = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) (r += d[i]!), (g += d[i + 1]!), (bl += d[i + 2]!);
+      sc.lidRgb.push(`rgb(${Math.round(r / cnt)},${Math.round(g / cnt)},${Math.round(bl / cnt)})`);
+    } catch {
+      sc.lidRgb.push("rgb(150,100,75)");
+    }
+    sc.eyeCv.push(cv);
+    sc.eyeCtx.push(cx);
+    sc.eyeMask.push(mask);
+  }
+}
+
 export default function Avatar(props: AvatarProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
-  const srcRef = useRef<HTMLCanvasElement | null>(null);
-  const blinkRef = useRef({ next: 2, start: -1, double: false });
+  const scratchRef = useRef<Scratch | null>(null);
+  const motionRef = useRef<AvatarMotion | null>(null);
+  const blinkSeen = useRef(props.blinkSignal);
 
   // Load / reload the portrait.
   useEffect(() => {
     let alive = true;
-    srcRef.current = null;
+    scratchRef.current = null;
     loadSource(props.portrait)
-      .then((c) => alive && (srcRef.current = c))
+      .then((c) => alive && (scratchRef.current = makeScratch(c)))
       .catch(() => {});
     return () => {
       alive = false;
     };
   }, [props.portrait]);
 
-  useEffect(() => {
-    blinkRef.current.start = -2; // request a blink on next frame
-  }, [props.blinkSignal]);
-
-  // Size the backing store to CSS size × devicePixelRatio.
+  // Size the backing store to CSS size x devicePixelRatio.
   useEffect(() => {
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
@@ -103,45 +301,114 @@ export default function Avatar(props: AvatarProps) {
   useEffect(() => {
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext("2d")!;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const rmq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let reduce = rmq?.matches ?? false;
+    const onRm = () => (reduce = rmq?.matches ?? false);
+    rmq?.addEventListener?.("change", onRm);
+    const simSeed = propsRef.current.sim?.seed;
+    const motion = (motionRef.current = new AvatarMotion(simSeed !== undefined ? seededRandom(simSeed) : Math.random));
+    const slow = (navigator.hardwareConcurrency ?? 8) <= 4 || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
+
     let raf = 0;
-    let last = performance.now();
+    let started = false;
+    let last = 0;
+    let lastDraw = 0;
     let L = 0; // smoothed level
-    let tilt = 0;
-    let nodAmp = 0;
+    let costEma = slow ? 10 : 3; // ms per drawn frame
+    let capped = slow; // draw at most ~30 fps
+    let tiltS = 0.45; // smoothed spectral tilt
+    let tiltHold = 0.45;
+    let lastCaption = "";
+    let mouthDrop = 0;
+    const shape: MouthShape = { width: 1, roundness: 2.7, jaw: 1 };
+    let freq: Float32Array<ArrayBuffer> | null = null;
+    const probe: Record<string, number> = {};
+    const guideEyes: Box[] = [];
 
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      const t = now / 1000;
       const p = propsRef.current;
-      const src = srcRef.current;
+      if (!p.sim) raf = requestAnimationFrame(frame);
+      if (p.paused) {
+        last = now;
+        return;
+      }
+      const sc = scratchRef.current;
+      if (!sc) return;
+      // ~30 fps cap on slow devices (measured: a frame that costs over 11 ms on average cannot hold 60).
+      if (capped && !p.sim && now - lastDraw < 30) return;
+      const t0 = performance.now();
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
+      last = now;
+      lastDraw = now;
+      const t = now / 1000;
+      if (!started) {
+        started = true;
+        motion.start(t);
+      }
+
+      const src = sc.src;
       const W = canvas.width;
       const H = canvas.height;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      if (!src) return;
 
-      // Level smoothing with attack/release.
-      const raw = clamp(p.levelRef ? p.levelRef.current ?? 0 : p.level ?? 0);
+      // ---- Inputs ----
+      const fz = p.freeze;
+      const raw = clamp(p.levelRef ? (p.levelRef.current ?? 0) : (p.level ?? 0));
       const tau = raw > L ? 0.03 : 0.085;
       L += (raw - L) * (1 - Math.exp(-dt / tau));
       if (L < 0.002) L = 0;
       const speaking = p.state === "speaking" || L > 0.02;
+      const state: MotionState = p.state ?? "idle";
+      if (p.blinkSignal !== blinkSeen.current) {
+        blinkSeen.current = p.blinkSignal;
+        motion.blinkNow(t);
+      }
+      const cap = p.captionRef?.current ?? "";
+      if (cap !== lastCaption) {
+        lastCaption = cap;
+        if (cap) motion.sentence(cap, t);
+      }
+      motion.update(t, dt, { state, level: L, userLevel: p.userLevelRef?.current ?? 0, reduce });
+      const blink = fz?.blink ?? motion.blink;
+      const gazeX = clamp(fz?.gazeX ?? motion.gazeX + motion.driftX, -1.2, 1.2);
+      const gazeY = clamp(fz?.gazeY ?? motion.gazeY + motion.driftY, -1.2, 1.2);
+      const brow = fz?.brow ?? motion.brow;
+      const nod = fz?.nod ?? motion.nod;
 
-      // Head motion.
-      const thinking = p.state === "thinking";
-      tilt += ((thinking ? -0.022 : 0) - tilt) * (1 - Math.exp(-dt / 0.35));
-      nodAmp += ((speaking ? 1 : 0) - nodAmp) * (1 - Math.exp(-dt / 0.4));
+      // ---- Mouth shape from the spectrum (or a synthetic vowel wobble when there is no audio to read) ----
+      let tiltTarget = tiltHold;
+      if (fz?.tilt !== undefined) tiltTarget = fz.tilt;
+      else if (p.shapeRef) tiltTarget = clamp(p.shapeRef.current ?? 0.45);
+      else if (L > 0.05) {
+        const an = getVigyaAnalyser();
+        if (an && speaking) {
+          if (!freq || freq.length !== an.frequencyBinCount) freq = new Float32Array(an.frequencyBinCount);
+          an.getFloatFrequencyData(freq);
+          const tl = spectralTilt(freq, an.context.sampleRate);
+          tiltTarget = tl >= 0 ? tl : tiltHold;
+        } else {
+          tiltTarget = 0.45 + 0.35 * Math.sin(t * 7.3) * Math.sin(t * 2.9 + 1);
+        }
+      } else tiltTarget = 0.45; // relax to neutral between words
+      tiltHold = tiltTarget;
+      tiltS += (tiltTarget - tiltS) * (1 - Math.exp(-dt / (reduce ? 0.2 : 0.07)));
+      const lvl = clamp(L * 1.1);
+      shapeFromTilt(tiltS, lvl, shape);
+
+      // ---- Head motion ----
       const breath = reduce ? 0 : Math.sin((t * 2 * Math.PI) / 4.2);
-      const bob = reduce ? 0 : breath * 0.0035 * H + nodAmp * Math.sin(t * 4.1) * 0.003 * H;
-      const scaleB = 1 + (reduce ? 0 : breath * 0.004);
+      const bob = reduce ? 0 : breath * 0.0035 * H + nod * 0.0065 * H;
+      const scaleB = 1 + (reduce ? 0 : breath * 0.004 + nod * 0.0015);
+      const rot = reduce ? 0 : motion.tilt + motion.swayRot + nod * 0.004;
+      const sway = reduce ? 0 : motion.swayX * W;
 
       const iw = src.width;
       const ih = src.height;
       const m = p.mouth;
       const eyes = p.eyes;
+      prepareMouth(sc, m);
+      prepareEyes(sc, eyes);
       const fx = m.cx;
       const fy = eyes ? (eyes.left.cy + m.cy) / 2 : m.cy - 0.08;
       const s = Math.max(W / iw, H / ih) * Math.max(1.02, p.zoom ?? 1.15);
@@ -151,9 +418,9 @@ export default function Avatar(props: AvatarProps) {
       oy = clamp(oy, H - ih * s, 0);
 
       ctx.translate(W / 2, H * 0.95);
-      ctx.rotate(reduce ? 0 : tilt);
+      ctx.rotate(rot);
       ctx.scale(scaleB, scaleB);
-      ctx.translate(-W / 2, -H * 0.95 + bob);
+      ctx.translate(-W / 2 + sway, -H * 0.95 + bob);
       ctx.translate(ox, oy);
       ctx.scale(s, s);
       ctx.imageSmoothingEnabled = true;
@@ -165,151 +432,237 @@ export default function Avatar(props: AvatarProps) {
       const my = m.cy * ih;
       const mw = m.w * iw;
       const mh = m.h * ih;
-      const lvl = clamp(L * 1.1);
       const jitter = speaking && !reduce ? 1 + 0.06 * Math.sin(t * 23) : 1;
-      const drop = lvl * mh * 0.85 * jitter;
+      const drop = lvl * mh * 0.85 * jitter * shape.jaw;
       const lift = drop * 0.12;
+      mouthDrop = drop;
       if (drop > 0.15) {
-        // 1) Warp: thin columns (about 2 source px) so the displacement is smooth with no visible
-        //    steps. Upper lip is lifted a little, lips + chin move down with the jaw, and the
-        //    neck strip below is compressed back to its original edge so nothing tears.
-        const hw = mw * 0.5 * (0.92 - 0.1 * lvl);
+        const hwBase = mw * 0.5 * (0.92 - 0.1 * lvl);
         const jw = mw * 2.3;
         const x0 = mx - jw / 2;
-        const N = Math.max(40, Math.min(220, Math.round(jw / 2)));
-        const cw = jw / N;
         const ulH = mh * 1.3;
         const chinH = mh * 2.9;
         const jawH = mh * 5.0;
-        // Per column: the interior opening [top, bot] (zero height outside the lips, tapering to
-        // the corners). Everything else is stretched or compressed to meet it, so there are no gaps.
-        const gx = (i: number) => x0 + (i + 0.5) * cw;
-        const gapTop: number[] = new Array(N);
-        const gapBot: number[] = new Array(N);
+        const bandY0 = Math.round(my - ulH);
+        const wsx = shape.width;
+        const needX = Math.abs(wsx - 1) > 0.004;
+        let S: HTMLCanvasElement = src;
+        const bx0 = Math.round(x0); // the band's left edge in source coordinates
+        let syOff = 0; // band-space y offset of source coordinates (0 when reading the photo directly)
+        const hw = hwBase * wsx;
+
+        // 0) Horizontal mouth-width prepass into `band`: thin strips, each stretched about the centre line by
+        //    an amount that fades to nothing at the top of the upper lip and at the chin, with a zero-sum
+        //    profile so the band's left/right edges map to themselves (no seams against the untouched face).
+        if (needX) {
+          const bctx = sc.bctx;
+          const bw = sc.band.width;
+          const bh = sc.band.height;
+          const Hh = jw / 2;
+          bctx.imageSmoothingEnabled = true;
+          bctx.drawImage(src, bx0, bandY0, bw, bh, 0, 0, bw, bh); // base: no holes at piece seams
+          const zoneH = Math.round(ulH + chinH);
+          for (let k = 0; k < STRIPS; k++) {
+            const y0 = bandY0 + Math.round((k * zoneH) / STRIPS);
+            const y1 = bandY0 + Math.round(((k + 1) * zoneH) / STRIPS);
+            if (y1 <= y0) continue;
+            const yy = ((y0 + y1) / 2 - my) / mh; // in lip heights, 0 = lip line
+            const vw = smooth(-1.3, -0.3, yy) * (1 - smooth(0.9, 2.7, yy));
+            const d = ((wsx - 1) * vw) / GAIN_AT_CORNER;
+            let dest = x0 - bx0; // band-space x where this strip's first piece lands
+            for (let j = 0; j < PIECE_GAIN.length; j++) {
+              const sw = (PIECE_EDGES[j + 1]! - PIECE_EDGES[j]!) * Hh;
+              const dw = sw * (1 + d * PIECE_GAIN[j]!);
+              bctx.drawImage(src, mx + PIECE_EDGES[j]! * Hh, y0, sw, y1 - y0, dest, y0 - bandY0, dw + 0.75, y1 - y0);
+              dest += dw;
+            }
+          }
+          S = sc.band;
+          syOff = bandY0;
+        }
+
+        // 1) Vertical jaw warp (columns of about 2.4 source px): upper lip lifted a little, lips + chin move down
+        //    with the jaw, the neck strip below is compressed back to its original edge.
+        const N = Math.max(40, Math.min(MAX_COLS, Math.round(jw / 2.4)));
+        const cw = jw / N;
+        const pe = shape.roundness;
+        const gapTop = sc.gapTop;
+        const gapBot = sc.gapBot;
+        let first = -1;
+        let lastI = -1;
         for (let i = 0; i < N; i++) {
           const cx0 = x0 + i * cw;
           const u = Math.abs((cx0 + cw / 2 - mx) / (jw / 2));
           const f = 1 - smooth(0.36, 1, u);
           const d = drop * f;
           const l = lift * f;
-          const um = Math.abs(gx(i) - mx) / hw;
-          const k = um >= 1 ? 0 : 1 - Math.pow(um, 2.4);
+          const um = Math.abs(cx0 + cw / 2 - mx) / hw;
+          const k = um >= 1 ? 0 : 1 - Math.pow(um, pe);
           const mid = my + (d - l) / 2;
           const half = ((d + l) / 2) * k;
           gapTop[i] = mid - half;
           gapBot[i] = mid + half;
           if (f <= 0.001) continue;
           const ww = cw + 0.75;
+          // source column in S's coordinates (band space when the width prepass ran)
+          const scx = needX ? cx0 - bx0 : cx0;
           // upper lip + philtrum: [my-ulH, my] -> [my-ulH, top]
-          ctx.drawImage(src, cx0, my - ulH, ww, ulH, cx0, my - ulH, ww, gapTop[i] - (my - ulH));
+          ctx.drawImage(S, scx, my - ulH - syOff, ww, ulH, cx0, my - ulH, ww, gapTop[i]! - (my - ulH));
           // lower lip + chin: [my, my+chinH] -> [bot, my+chinH+d]
-          ctx.drawImage(src, cx0, my, ww, chinH, cx0, gapBot[i], ww, my + chinH + d - gapBot[i]);
+          ctx.drawImage(S, scx, my - syOff, ww, chinH, cx0, gapBot[i]!, ww, my + chinH + d - gapBot[i]!);
           // under chin: [my+chinH, my+jawH] -> [my+chinH+d, my+jawH]
-          ctx.drawImage(src, cx0, my + chinH, ww, jawH - chinH, cx0, my + chinH + d, ww, jawH - chinH - d);
+          ctx.drawImage(S, scx, my + chinH - syOff, ww, jawH - chinH, cx0, my + chinH + d, ww, jawH - chinH - d);
+          if (gapBot[i]! - gapTop[i]! > 0.05) {
+            if (first < 0) first = i;
+            lastI = i;
+          }
         }
 
-        // 2) Mouth interior fills exactly the gap the warp opened, narrowed towards the corners
-        //    with a soft edge, so it never spills over the lips.
-        const pts: Array<[number, number, number]> = [];
-        for (let i = 0; i < N; i++) {
-          if (gapBot[i] - gapTop[i] > 0.05) pts.push([gx(i), gapTop[i], gapBot[i]]);
-        }
-        if (pts.length > 2) {
-          ctx.save();
-          const soft = Math.max(0.6, mh * 0.05);
-          try {
-            ctx.filter = `blur(${soft * s}px)`;
-          } catch {
-            /* older Safari: no canvas filter, hard edge is acceptable */
-          }
-          ctx.beginPath();
-          ctx.moveTo(pts[0][0], (pts[0][1] + pts[0][2]) / 2);
-          for (const [x, top] of pts) ctx.lineTo(x, top);
-          ctx.lineTo(pts[pts.length - 1][0], (pts[pts.length - 1][1] + pts[pts.length - 1][2]) / 2);
-          for (let j = pts.length - 1; j >= 0; j--) ctx.lineTo(pts[j][0], pts[j][2]);
-          ctx.closePath();
-          const g = ctx.createLinearGradient(0, my - lift, 0, my + drop);
-          g.addColorStop(0, "rgba(40,14,12,0.96)");
-          g.addColorStop(0.5, "rgba(26,8,8,0.97)");
-          g.addColorStop(1, "rgba(70,26,24,0.95)");
-          ctx.fillStyle = g;
-          ctx.fill();
-          ctx.filter = "none";
-          ctx.clip();
+        // 2) Mouth interior fills exactly the gap the warp opened. It is painted on a small layer (soft-edged
+        //    lens, then teeth and tongue shading source-atop, so they keep the lens's soft edge) and composited.
+        if (first >= 0 && lastI - first > 1) {
+          const lc = sc.lctx;
+          const lw = sc.layer.width;
+          const lh = sc.layer.height;
+          const lx0 = Math.round(x0);
+          lc.setTransform(1, 0, 0, 1, 0, 0);
+          lc.globalCompositeOperation = "source-over";
+          lc.clearRect(0, 0, lw, lh);
+          lc.translate(-lx0, -bandY0);
+          lc.filter = sc.blurCss;
+          lc.beginPath();
+          lc.moveTo(x0 + (first + 0.5) * cw, (gapTop[first]! + gapBot[first]!) / 2);
+          for (let i = first; i <= lastI; i++) if (gapBot[i]! - gapTop[i]! > 0.05) lc.lineTo(x0 + (i + 0.5) * cw, gapTop[i]!);
+          lc.lineTo(x0 + (lastI + 0.5) * cw, (gapTop[lastI]! + gapBot[lastI]!) / 2);
+          for (let i = lastI; i >= first; i--) if (gapBot[i]! - gapTop[i]! > 0.05) lc.lineTo(x0 + (i + 0.5) * cw, gapBot[i]!);
+          lc.closePath();
+          lc.fillStyle = "rgb(26,8,8)";
+          lc.fill();
+          lc.filter = "none";
+          lc.globalCompositeOperation = "source-atop";
+          const top = my - lift;
+          lc.globalAlpha = 0.96;
+          lc.drawImage(sc.texInterior, mx - hw, top, hw * 2, drop + lift);
           // Upper teeth: a faint band just under the upper lip, only when fairly open.
           const ta = clamp((lvl - 0.35) * 1.4) * 0.55;
           if (ta > 0) {
-            const tg = ctx.createLinearGradient(0, my - lift, 0, my - lift + drop * 0.35);
-            tg.addColorStop(0, `rgba(236,228,218,${ta})`);
-            tg.addColorStop(1, "rgba(236,228,218,0)");
-            ctx.fillStyle = tg;
-            ctx.fillRect(mx - hw, my - lift - 1, hw * 2, drop * 0.4);
+            lc.globalAlpha = ta;
+            lc.drawImage(sc.texTeeth, mx - hw, top - 1, hw * 2, drop * 0.4);
           }
           // Tongue: a soft warm glow low in the mouth.
-          const tr = ctx.createRadialGradient(mx, my + drop * 0.95, 0, mx, my + drop * 0.95, hw * 0.6);
-          tr.addColorStop(0, `rgba(140,58,54,${0.5 * clamp(lvl * 1.4)})`);
-          tr.addColorStop(1, "rgba(140,58,54,0)");
-          ctx.fillStyle = tr;
-          ctx.fillRect(mx - hw, my - lift, hw * 2, drop * 1.4);
-          ctx.restore();
+          lc.globalAlpha = 0.5 * clamp(lvl * 1.4);
+          lc.drawImage(sc.texTongue, mx - hw * 0.6, my + drop * 0.95 - hw * 0.6, hw * 1.2, hw * 1.2);
+          lc.globalAlpha = 1;
+          lc.globalCompositeOperation = "source-over";
+          lc.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.drawImage(sc.layer, lx0, bandY0);
         }
       }
 
-      // ---- Blinks ----
-      if (eyes) {
-        const b = blinkRef.current;
-        if (b.start === -2) b.start = t;
-        if (b.start < 0 && t >= b.next) {
-          b.start = t;
-          b.double = Math.random() < 0.15;
-        }
-        let amt = 0;
-        if (b.start >= 0) {
-          const e = t - b.start;
-          const one = (x: number) => (x < 0.07 ? x / 0.07 : x < 0.1 ? 1 : x < 0.22 ? 1 - (x - 0.1) / 0.12 : 0);
-          amt = Math.max(one(e), b.double ? one(e - 0.28) : 0);
-          if (e > (b.double ? 0.52 : 0.24)) {
-            b.start = -1;
-            b.next = t + (thinking ? 1.8 : 2.4) + Math.random() * 3.6;
+      // ---- Brows: translate the brow band up, stretch the skin between brow and eye, compress above ----
+      if (eyes && brow > 0.01) {
+        for (let b = 0; b < 2; b++) {
+          const eye = b === 0 ? eyes.left : eyes.right;
+          const ex = eye.cx * iw;
+          const ey = eye.cy * ih;
+          const ew = eye.w * iw;
+          const eh = eye.h * ih;
+          const R = brow * BROW_RAISE * eh;
+          const yA = ey - eh * 4.2;
+          const yB = ey - eh * 2.3;
+          const yC = ey - eh * 1.55;
+          const yD = ey - eh * 1.3;
+          const hwB = ew * 0.85;
+          const cwB = (2 * hwB) / BROW_COLS;
+          for (let i = 0; i < BROW_COLS; i++) {
+            const cx0 = ex - hwB + i * cwB;
+            const u = Math.abs((cx0 + cwB / 2 - ex) / hwB);
+            const r = R * (1 - smooth(0.25, 1, u));
+            if (r < 0.05) continue;
+            const ww = cwB + 0.6;
+            ctx.drawImage(src, cx0, yA, ww, yB - yA, cx0, yA, ww, yB - yA - r); // forehead above: compressed
+            ctx.drawImage(src, cx0, yB, ww, yC - yB, cx0, yB - r, ww, yC - yB); // the brow: moved up
+            ctx.drawImage(src, cx0, yC, ww, yD - yC, cx0, yC - r, ww, yD - yC + r); // skin below: stretched
           }
         }
-        if (amt > 0.01) {
-          for (const eye of [eyes.left, eyes.right]) {
-            const ex = eye.cx * iw;
-            const ey = eye.cy * ih;
-            const ew = eye.w * iw;
-            const eh = eye.h * ih;
-            const lw = ew * 1.25;
-            const lx0 = ex - lw / 2;
-            const top = ey - eh * 1.35;
-            const sh = eh * 0.85; // lid strip height (ends just above the opening)
-            const N = 16;
-            const cw = lw / N;
-            ctx.save();
-            ctx.strokeStyle = "rgba(25,12,8,0.75)";
-            ctx.lineWidth = Math.max(1, eh * 0.12);
+      }
+
+      // ---- Gaze: shift the iris region inside a soft elliptical mask ----
+      if (eyes && sc.eyeCv.length === 2 && (Math.abs(gazeX) > 0.01 || Math.abs(gazeY) > 0.01)) {
+        for (let b = 0; b < 2; b++) {
+          const eye = b === 0 ? eyes.left : eyes.right;
+          const cv = sc.eyeCv[b]!;
+          const gx = sc.eyeCtx[b]!;
+          const ex = eye.cx * iw;
+          const ey = eye.cy * ih;
+          const dx = gazeX * GAZE_AMP_X * eye.w * iw;
+          const dy = gazeY * GAZE_AMP_Y * eye.h * ih;
+          const rx = ex - cv.width / 2;
+          const ry = ey - cv.height / 2;
+          gx.globalCompositeOperation = "copy";
+          gx.drawImage(src, rx - dx, ry - dy, cv.width, cv.height, 0, 0, cv.width, cv.height);
+          gx.globalCompositeOperation = "destination-in";
+          gx.drawImage(sc.eyeMask[b]!, 0, 0);
+          gx.globalCompositeOperation = "source-over";
+          ctx.drawImage(cv, rx, ry);
+        }
+      }
+
+      // ---- Blink: the eyelid strip above each eye is stretched down over the eye, a lid-coloured veil
+      //      smooths the stretch, and a thin lash line marks the closed lid ----
+      if (eyes && blink > 0.01) {
+        for (let b = 0; b < 2; b++) {
+          const eye = b === 0 ? eyes.left : eyes.right;
+          const ex = eye.cx * iw;
+          const ey = eye.cy * ih;
+          const ew = eye.w * iw;
+          const eh = eye.h * ih;
+          const lw = ew * 1.2;
+          const lx0 = ex - lw / 2;
+          const top = ey - eh * 1.35;
+          const sh = eh * 0.85; // lid strip height (ends just above the opening)
+          const N = BLINK_COLS;
+          const cw = lw / N;
+          const lidTop = top + sh;
+          // lid edge per column: the opening is lens-shaped, so the lid meets the lower lid along (1-u^2)^0.9
+          const blinkY = sc.blinkY;
+          let n0 = -1;
+          let n1 = -1;
+          for (let i = 0; i < N; i++) {
+            const cx0 = lx0 + i * cw;
+            const u = (cx0 + cw / 2 - ex) / (lw / 2);
+            const f = Math.pow(clamp(1 - u * u), 0.9);
+            const cover = blink * f * eh * 1.0;
+            blinkY[i] = lidTop + cover;
+            if (cover <= 0.05) continue;
+            ctx.drawImage(src, cx0, top, cw + 0.6, sh, cx0, top, cw + 0.6, sh + cover);
+            if (n0 < 0) n0 = i;
+            n1 = i;
+          }
+          if (n0 >= 0 && n1 > n0) {
             ctx.beginPath();
-            let first = true;
-            for (let i = 0; i < N; i++) {
-              const cx0 = lx0 + i * cw;
-              const u = (cx0 + cw / 2 - ex) / (lw / 2);
-              const f = Math.sqrt(clamp(1 - u * u));
-              const cover = amt * f * eh * 1.15;
-              if (cover <= 0.05) continue;
-              ctx.drawImage(src, cx0, top, cw + 0.6, sh, cx0, top, cw + 0.6, sh + cover);
-              const yEdge = top + sh + cover;
-              if (first) ctx.moveTo(cx0, yEdge);
-              first = false;
-              ctx.lineTo(cx0 + cw, yEdge);
-            }
-            ctx.globalAlpha = amt;
+            ctx.moveTo(lx0 + n0 * cw, lidTop);
+            for (let i = n0; i <= n1; i++) ctx.lineTo(lx0 + (i + 0.5) * cw, blinkY[i]!);
+            ctx.lineTo(lx0 + (n1 + 1) * cw, lidTop);
+            ctx.closePath();
+            ctx.globalAlpha = 0.5 * blink;
+            ctx.fillStyle = sc.lidRgb[b] ?? "rgb(150,100,75)";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(lx0 + (n0 + 0.5) * cw, blinkY[n0]!);
+            for (let i = n0 + 1; i <= n1; i++) ctx.lineTo(lx0 + (i + 0.5) * cw, blinkY[i]!);
+            ctx.strokeStyle = "rgb(38,20,14)";
+            ctx.lineWidth = Math.max(0.8, eh * 0.07);
+            ctx.lineJoin = "round";
+            ctx.lineCap = "round";
+            ctx.globalAlpha = 0.55 * blink * blink;
             ctx.stroke();
-            ctx.restore();
+            ctx.globalAlpha = 1;
           }
         }
       }
 
-      // ---- Calibration guides ----
+      // ---- Calibration guides (avatar lab only; allocation here does not matter) ----
       if (p.showGuides) {
         ctx.save();
         ctx.lineWidth = 2 / s;
@@ -326,15 +679,57 @@ export default function Avatar(props: AvatarProps) {
         if (eyes) {
           ctx.setLineDash([]);
           ctx.strokeStyle = "#76ff03";
-          for (const e of [eyes.left, eyes.right]) {
-            ctx.strokeRect((e.cx - e.w / 2) * iw, (e.cy - e.h / 2) * ih, e.w * iw, e.h * ih);
-          }
+          guideEyes[0] = eyes.left;
+          guideEyes[1] = eyes.right;
+          for (const e of guideEyes) ctx.strokeRect((e.cx - e.w / 2) * iw, (e.cy - e.h / 2) * ih, e.w * iw, e.h * ih);
         }
         ctx.restore();
       }
+
+      // ---- Frame cost -> 30 fps cap on slow devices; probe for tests ----
+      const cost = performance.now() - t0;
+      costEma += (cost - costEma) * 0.05;
+      if (!capped && costEma > 11) capped = true;
+      else if (capped && !slow && costEma < 6) capped = false;
+      if (p.probe) {
+        probe.t = t;
+        probe.blink = blink;
+        probe.gazeX = gazeX;
+        probe.gazeY = gazeY;
+        probe.dxPx = gazeX * GAZE_AMP_X * (eyes?.left.w ?? 0) * iw;
+        probe.dyPx = gazeY * GAZE_AMP_Y * (eyes?.left.h ?? 0) * ih;
+        probe.brow = brow;
+        probe.nod = nod;
+        probe.width = shape.width;
+        probe.roundness = shape.roundness;
+        probe.jaw = shape.jaw;
+        probe.tilt = tiltS;
+        probe.level = L;
+        probe.drop = mouthDrop;
+        probe.costMs = costEma;
+        probe.capped = capped ? 1 : 0;
+        probe.blinks = motion.blinkLog.length;
+        probe.shifts = motion.gazeShifts;
+        window.__avatarProbe = probe;
+      }
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+
+    let virtual = 0;
+    if (propsRef.current.sim) {
+      window.__avatarSim = {
+        step: (ms: number) => {
+          virtual += ms;
+          frame(virtual);
+        },
+        now: () => virtual,
+      };
+      frame(0);
+    } else raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      rmq?.removeEventListener?.("change", onRm);
+      if (window.__avatarSim) delete window.__avatarSim;
+    };
   }, []);
 
   const state = props.state ?? "idle";

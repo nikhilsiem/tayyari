@@ -178,3 +178,64 @@ describe("Gnani requests", () => {
     expect(new Uint8Array(await res.arrayBuffer()).length).toBe(3);
   });
 });
+
+import { createSseAudioParser, gnaniTtsMode } from "./gnani";
+import { cleanWhisperText, groqSttModel, sttProvider, useGroqStt } from "./groq-stt";
+
+describe("Gnani SSE audio parser", () => {
+  const ev = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  const b64 = (s: string) => Buffer.from(s).toString("base64");
+  it("decodes chunks across arbitrary network splits and detects completion", () => {
+    const text = ev("start", { status: "streaming_started" }) + ev("chunk", { chunk_index: 1, audio: b64("abc"), is_final: false }) + ev("chunk", { chunk_index: 2, audio: b64("de"), is_final: false }) + ev("complete", { chunk_index: 3, audio: "", is_final: true });
+    for (const cut of [1, 7, 40, 90, text.length - 3]) {
+      const p = createSseAudioParser();
+      const got = [...p.push(text.slice(0, cut)), ...p.push(text.slice(cut))].map((u) => Buffer.from(u).toString());
+      expect(got.join("")).toBe("abcde");
+      expect(p.complete).toBe(true);
+    }
+  });
+  it("throws on an error event", () => {
+    const p = createSseAudioParser();
+    expect(() => p.push(ev("error", { type: "error", message: "bad text" }))).toThrow(/bad text/);
+  });
+  it("GNANI_TTS_MODE: sse by default, rest on request", () => {
+    delete process.env.GNANI_TTS_MODE;
+    expect(gnaniTtsMode()).toBe("sse");
+    process.env.GNANI_TTS_MODE = " REST ";
+    expect(gnaniTtsMode()).toBe("rest");
+    delete process.env.GNANI_TTS_MODE;
+  });
+});
+
+describe("STT_PROVIDER", () => {
+  const set = (o: Record<string, string | undefined>) => Object.entries(o).forEach(([k, v]) => (v === undefined ? delete process.env[k] : (process.env[k] = v)));
+  const groqEnv = { REASONING_API_BASE: "https://api.groq.com/openai/v1", REASONING_API_KEY: "g" };
+  afterEach(() => set({ STT_PROVIDER: undefined, GROQ_STT_MODEL: undefined, REASONING_API_BASE: undefined, REASONING_API_KEY: undefined }));
+  it("defaults to gnani; groq and auto are explicit", () => {
+    expect(sttProvider()).toBe("gnani");
+    set({ STT_PROVIDER: " Groq " });
+    expect(sttProvider()).toBe("groq");
+    set({ STT_PROVIDER: "bogus" });
+    expect(sttProvider()).toBe("gnani");
+  });
+  it("routes by language, and only when the reasoning provider is Groq", () => {
+    set({ ...groqEnv, STT_PROVIDER: "gnani" });
+    expect(useGroqStt("hi-IN")).toBe(false);
+    set({ STT_PROVIDER: "groq" });
+    expect(useGroqStt("ta-IN")).toBe(true);
+    set({ STT_PROVIDER: "auto" });
+    expect(useGroqStt("hi-IN")).toBe(true);
+    expect(useGroqStt("en-IN")).toBe(true);
+    expect(useGroqStt("ta-IN")).toBe(false);
+    set({ REASONING_API_BASE: "https://api.example.com/v1" });
+    expect(useGroqStt("hi-IN")).toBe(false);
+    set({ REASONING_API_BASE: undefined });
+    expect(useGroqStt("hi-IN")).toBe(false);
+  });
+  it("model default and Whisper hallucination filter", () => {
+    expect(groqSttModel()).toBe("whisper-large-v3");
+    expect(cleanWhisperText("Thank you.")).toBe("");
+    expect(cleanWhisperText("  you ")).toBe("");
+    expect(cleanWhisperText(" बल क्या है? ")).toBe("बल क्या है?");
+  });
+});

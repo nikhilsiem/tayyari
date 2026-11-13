@@ -1,0 +1,668 @@
+{
+ "version": "2026-11-13",
+ "license": "Original content written for this project (source: original). Unreviewed by a subject expert.",
+ "count": 27,
+ "concepts": [
+  {
+   "id": "n-che-atomic-structure-basics",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "school",
+   "title": "Atomic structure: protons, neutrons, electrons and isotopes",
+   "aliases": [
+    "atom",
+    "atomic number",
+    "mass number",
+    "isotopes",
+    "isobars",
+    "परमाणु संरचना",
+    "समस्थानिक"
+   ],
+   "keyFormulas": [
+    "$A=Z+N$",
+    "electron shells: $2n^2$",
+    "$\\text{avg atomic mass}=\\sum f_iM_i$"
+   ],
+   "body": "An atom has a tiny dense nucleus of protons and neutrons surrounded by electrons. The atomic number $Z$ (number of protons) defines the element; the mass number $A$ is protons plus neutrons. Isotopes have the same $Z$ but different $A$ (carbon-12 and carbon-14), isobars the same $A$ but different $Z$. Rutherford's gold-foil experiment showed that the positive charge and most mass sit in a small nucleus. In the Bohr picture a shell $n$ holds at most $2n^2$ electrons, and chemical behaviour is set by the outer (valence) electrons.\n\nCommon misconception: isotopes of an element behave almost identically in chemistry, because chemistry depends on electrons, not neutrons.\n\nExample: chlorine occurs as 75% chlorine-35 and 25% chlorine-37, so the average atomic mass is $0.75\\times35+0.25\\times37=35.5$ u. Sodium with $Z=11$ has electron arrangement 2, 8, 1; carbon-14 has $8$ neutrons.",
+   "source": "original",
+   "topic": "atomic-structure-basics",
+   "wordCount": 136
+  },
+  {
+   "id": "n-che-periodic-trends",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "JEE-NEET",
+   "title": "Periodic trends: radius, ionisation energy and electronegativity",
+   "aliases": [
+    "ionisation enthalpy",
+    "electron affinity",
+    "electronegativity",
+    "atomic radius",
+    "आवर्त सारणी",
+    "आयनन ऊर्जा"
+   ],
+   "keyFormulas": [
+    "$IE_1$ rises across a period, falls down a group",
+    "radius falls across a period",
+    "anomalies: $IE$(Be)$>IE$(B), $IE$(N)$>IE$(O)"
+   ],
+   "body": "Properties of elements vary periodically with atomic number. Across a period the nuclear charge increases while the electrons enter the same shell, so atomic radius decreases and ionisation energy and electronegativity increase. Down a group, extra shells increase the radius and shielding, so ionisation energy falls. There are well-known dips: boron is lower than beryllium because its electron is in a higher-energy $2p$ subshell, and oxygen is lower than nitrogen because of repulsion in a paired $2p$ orbital. Cations are smaller than their atoms and anions larger.\n\nCommon misconception: \"ionisation energy increases steadily across a period\" has exceptions as above.\n\nExample: the order of first ionisation energy for Na, Mg, Al, Si is Na < Al < Mg < Si, so Si is highest among them. Among isoelectronic ions O$^{2-}$, F$^-$, Na$^+$, Mg$^{2+}$ the radius falls as nuclear charge rises: Mg$^{2+}$ is smallest.",
+   "source": "original",
+   "topic": "periodic-trends",
+   "wordCount": 143
+  },
+  {
+   "id": "n-che-bonding-lattice-energy",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "school",
+   "title": "Ionic and covalent bonding",
+   "aliases": [
+    "ionic bond",
+    "covalent bond",
+    "lattice energy",
+    "Fajans rules",
+    "polarity",
+    "आयनिक बंध",
+    "सहसंयोजक बंध"
+   ],
+   "keyFormulas": [
+    "Born-Haber: $\\Delta H_f=\\Delta H_{sub}+\\tfrac12D+IE+\\Delta H_{EA}+U$",
+    "dipole moment $\\mu=q\\times d$",
+    "lattice energy $\\propto\\frac{q_+q_-}{r}$"
+   ],
+   "body": "An ionic bond forms by electron transfer between a metal and a non-metal, producing a lattice of ions held by electrostatic attraction. Lattice energy grows with ionic charge and falls with ionic size, so MgO is much harder to melt than NaCl. A covalent bond forms by sharing electron pairs; a polar covalent bond has unequal sharing because of an electronegativity difference. Ionic compounds conduct only when molten or dissolved, are brittle and have high melting points; simple molecular compounds have low melting points. Fajans' rules say that a small, highly charged cation polarises a large anion and gives a bond covalent character.\n\nCommon misconception: ionic and covalent are the ends of a continuum, not two boxes.\n\nExample: water has bond dipoles that do not cancel because the molecule is bent, so it is polar, while $\\text{CO}_2$ is linear and its dipoles cancel, so it is non-polar. The dipole of HCl is $1.08$ D, which for a bond length $127$ pm corresponds to a partial charge of about $0.18$ e.",
+   "source": "original",
+   "topic": "bonding-lattice-energy",
+   "wordCount": 170
+  },
+  {
+   "id": "n-che-intermolecular-forces",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "JEE-NEET",
+   "title": "Intermolecular forces and hydrogen bonding",
+   "aliases": [
+    "van der Waals forces",
+    "hydrogen bond",
+    "London dispersion",
+    "boiling point trend",
+    "अंतर-आणविक बल",
+    "हाइड्रोजन बंध"
+   ],
+   "keyFormulas": [
+    "London: $\\propto\\alpha^2/r^6$",
+    "ion-dipole > H-bond > dipole-dipole > dispersion"
+   ],
+   "body": "Forces between molecules decide boiling points, solubility and the state of matter. London dispersion forces act between all molecules and grow with molecular size and surface area; dipole-dipole forces act between polar molecules. A hydrogen bond is a strong dipole-dipole attraction between H bonded to N, O or F and a lone pair on another N, O or F. It explains the anomalously high boiling point of water compared with $\\text{H}_2\\text{S}$, the lower density of ice, and the double helix of DNA. \"Like dissolves like\" follows from matching interactions.\n\nCommon misconception: a hydrogen bond is an attraction between molecules, not a covalent bond inside one; it is about a tenth as strong.\n\nExample: boiling points rise from methane ($-162$ degrees C) to butane ($-1$ degrees C) because dispersion forces increase with size, and ethanol (78 degrees C) boils far above dimethyl ether ($-24$ degrees C) of the same formula because only ethanol forms hydrogen bonds. In ice each water molecule makes $4$ hydrogen bonds.",
+   "source": "original",
+   "topic": "intermolecular-forces",
+   "wordCount": 164
+  },
+  {
+   "id": "n-che-gaseous-state",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "JEE-NEET",
+   "title": "Gas laws and real gases",
+   "aliases": [
+    "ideal gas equation",
+    "Boyle's law",
+    "Charles's law",
+    "Dalton's law",
+    "van der Waals equation",
+    "गैस नियम",
+    "आदर्श गैस"
+   ],
+   "keyFormulas": [
+    "$PV=nRT$",
+    "$P_1V_1=P_2V_2$ (const $T$)",
+    "$P_i=x_iP_{total}$",
+    "$\\left(P+\\frac{an^2}{V^2}\\right)(V-nb)=nRT$",
+    "$r\\propto\\frac1{\\sqrt M}$ (Graham)"
+   ],
+   "body": "Ideal gases obey $PV=nRT$ with $T$ in kelvin. Boyle's law (constant $T$), Charles's law (constant $P$) and Avogadro's law are special cases. In a mixture, each gas exerts a partial pressure equal to its mole fraction times the total (Dalton). Graham's law says that lighter gases effuse faster in inverse proportion to the square root of molar mass. Real gases deviate at high pressure and low temperature because molecules occupy volume ($b$) and attract each other ($a$). The compressibility factor $Z=\\frac{PV}{nRT}$ equals 1 for an ideal gas.\n\nCommon misconception: using Celsius temperature in gas-law calculations gives nonsense; always convert to kelvin.\n\nExample: 2 mol of ideal gas at 273.15 K and 1 atm occupy $V=\\frac{2\\times0.0821\\times273.15}{1}=44.85$ L. Hydrogen effuses $\\sqrt{\\frac{32}{2}}=4$ times faster than oxygen.",
+   "source": "original",
+   "topic": "gaseous-state",
+   "wordCount": 123
+  },
+  {
+   "id": "n-che-chemical-equilibrium",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "JEE-NEET",
+   "title": "Chemical equilibrium and Le Chatelier's principle",
+   "aliases": [
+    "equilibrium constant",
+    "Le Chatelier",
+    "reaction quotient",
+    "Kp and Kc",
+    "रासायनिक साम्य",
+    "ले शातलिए सिद्धांत"
+   ],
+   "keyFormulas": [
+    "$K_c=\\frac{[C]^c[D]^d}{[A]^a[B]^b}$",
+    "$K_p=K_c(RT)^{\\Delta n_g}$",
+    "$\\Delta G^\\circ=-RT\\ln K$",
+    "$Q<K$: forward"
+   ],
+   "body": "At equilibrium the forward and reverse rates are equal and concentrations stop changing, although the reaction has not stopped. The equilibrium constant depends only on temperature. Compare the reaction quotient $Q$ with $K$ to predict the direction: $Q<K$ means the reaction proceeds forward. Le Chatelier's principle says that a system disturbed from equilibrium shifts to partly oppose the change: adding reactant shifts forward, raising pressure shifts to the side with fewer gas moles, and raising temperature favours the endothermic direction. A catalyst speeds both directions equally and changes neither $K$ nor the position.\n\nCommon misconception: a catalyst does not shift the equilibrium; it only helps it be reached sooner.\n\nExample: for $\\text{N}_2+3\\text{H}_2\\rightleftharpoons2\\text{NH}_3$ (exothermic) raising pressure favours ammonia ($4$ mol to $2$ mol gas), while a higher temperature lowers the yield. If $K_c=50$ and $Q=20$, the reaction goes forward; $\\Delta G^\\circ$ at 298 K is $-8.314\\times298\\ln50=-9.7$ kJ/mol.",
+   "source": "original",
+   "topic": "chemical-equilibrium",
+   "wordCount": 146
+  },
+  {
+   "id": "n-che-acid-base-theories",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "school",
+   "title": "Acids, bases and the pH scale",
+   "aliases": [
+    "Arrhenius",
+    "Bronsted-Lowry",
+    "Lewis acid",
+    "pH",
+    "pOH",
+    "अम्ल",
+    "क्षार",
+    "पीएच"
+   ],
+   "keyFormulas": [
+    "$pH=-\\log[H^+]$",
+    "$pH+pOH=14$ (25 C)",
+    "$K_w=[H^+][OH^-]=10^{-14}$",
+    "$K_a=\\frac{[H^+][A^-]}{[HA]}$"
+   ],
+   "body": "An Arrhenius acid gives $H^+$ in water and a base gives $OH^-$; a Bronsted-Lowry acid donates a proton and a base accepts one; a Lewis acid accepts an electron pair. pH is the negative logarithm of hydrogen-ion concentration, so a change of one pH unit is a tenfold change in concentration. A strong acid is fully ionised; a weak acid only partly, characterised by $K_a$. For a weak acid of concentration $C$, $[H^+]\\approx\\sqrt{K_aC}$ when ionisation is small. Very dilute acids (near $10^{-7}$ M) must include the ionisation of water.\n\nCommon misconception: the pH of $10^{-8}$ M HCl is not 8; it is about 6.98 because water contributes.\n\nExample: 0.01 M HCl has pH $=2$. For 0.1 M acetic acid with $K_a=1.8\\times10^{-5}$: $[H^+]=\\sqrt{1.8\\times10^{-6}}=1.342e-03$ and pH $=2.87$.",
+   "source": "original",
+   "topic": "acid-base-theories",
+   "wordCount": 125
+  },
+  {
+   "id": "n-che-redox-balancing",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "JEE-NEET",
+   "title": "Redox reactions and balancing",
+   "aliases": [
+    "oxidation number",
+    "half-reaction method",
+    "oxidising agent",
+    "disproportionation",
+    "उपचयन",
+    "अपचयन"
+   ],
+   "keyFormulas": [
+    "oxidation: loss of $e^-$ (LEO), reduction: gain (GER)",
+    "sum of oxidation numbers = net charge",
+    "$n$-factor method: eq. of oxidant = eq. of reductant"
+   ],
+   "body": "Oxidation is loss of electrons (rise in oxidation number) and reduction is gain. Both occur together; the oxidising agent is the species reduced. Assign oxidation numbers by rules: elements are 0, hydrogen is usually +1 and oxygen usually $-2$, and the total equals the charge of the species. Balance by the half-reaction method: balance atoms other than H and O, then O with water, H with $H^+$ (acid) or $OH^-$ (base), then charge with electrons, and equalise electrons before adding. A disproportionation reaction has the same species both oxidised and reduced, as chlorine in alkali.\n\nCommon misconception: oxidation numbers are bookkeeping and need not be physical charges.\n\nExample: in $K_2Cr_2O_7$, $2(+1)+2x+7(-2)=0$ gives $x=6$, so Cr is $+6$. In acid, $Cr_2O_7^{2-}$ takes $6$ electrons to become $2Cr^{3+}$, so its $n$-factor is 6; and 1 mol of $KMnO_4$ gives 5 electrons in acid.",
+   "source": "original",
+   "topic": "redox-balancing",
+   "wordCount": 141
+  },
+  {
+   "id": "n-che-solid-state",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "JEE-NEET",
+   "title": "Crystal structure and unit cells",
+   "aliases": [
+    "unit cell",
+    "packing efficiency",
+    "coordination number",
+    "crystal defects",
+    "ठोस अवस्था",
+    "एकक कोष्ठिका"
+   ],
+   "keyFormulas": [
+    "$Z_{sc}=1,\\ Z_{bcc}=2,\\ Z_{fcc}=4$",
+    "$\\rho=\\frac{ZM}{N_Aa^3}$",
+    "packing: sc 52%, bcc 68%, fcc 74%",
+    "fcc: $4r=\\sqrt2a$; bcc: $4r=\\sqrt3a$"
+   ],
+   "body": "Crystalline solids have atoms arranged in a repeating unit cell. The number of atoms per cell $Z$ is counted with sharing: corner atoms count $\\frac18$, face atoms $\\frac12$, body atoms 1. Close packing (fcc/ccp and hcp) fills 74% of space with coordination number 12. The relation between the radius and edge length depends on where atoms touch: along the face diagonal in fcc and the body diagonal in bcc. Density follows from $\\rho=\\frac{ZM}{N_Aa^3}$. Defects (Schottky, Frenkel, vacancies) explain properties like colour and conductivity.\n\nCommon misconception: in bcc the atoms touch along the *body diagonal*, not along the cube edge.\n\nExample: copper is fcc with $a=361$ pm and $M=63.5$ g/mol: $\\rho=\\frac{4\\times63.5}{6.022\\times10^{23}\\times(3.61\\times10^{-8})^3}=8.97$ g/cm$^3$. Then $r=\\frac{\\sqrt2a}{4}=127.6$ pm.",
+   "source": "original",
+   "topic": "solid-state",
+   "wordCount": 114
+  },
+  {
+   "id": "n-che-hess-law-thermochemistry",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "JEE-NEET",
+   "title": "Thermochemistry and Hess's law",
+   "aliases": [
+    "enthalpy of formation",
+    "Hess's law",
+    "bond enthalpy",
+    "calorimetry",
+    "ऊष्मारसायन",
+    "हेस का नियम"
+   ],
+   "keyFormulas": [
+    "$\\Delta H_{rxn}=\\sum\\Delta H_f(\\text{prod})-\\sum\\Delta H_f(\\text{react})$",
+    "$\\Delta H_{rxn}\\approx\\sum BE(\\text{broken})-\\sum BE(\\text{formed})$",
+    "$q=mc\\Delta T$"
+   ],
+   "body": "Enthalpy change is the heat exchanged at constant pressure. It is a state function, so Hess's law says the total enthalpy of a reaction is the same whether it occurs in one step or several; reactions can be added, reversed (change sign) or multiplied (scale $\\Delta H$). Standard enthalpy of formation of an element in its standard state is zero. With bond enthalpies you add the energy to break bonds and subtract the energy released on forming new ones; the result is approximate because values are averages.\n\nCommon misconception: a negative $\\Delta H$ does not guarantee a spontaneous reaction; entropy also matters ($\\Delta G=\\Delta H-T\\Delta S$).\n\nExample: $\\Delta H_f$ values (kJ/mol): $CO_2=-393.5$, $H_2O(l)=-285.8$, $CH_4=-74.8$. Methane combustion: $\\Delta H=[-393.5+2(-285.8)]-(-74.8)=-890.3$ kJ/mol.",
+   "source": "original",
+   "topic": "hess-law-thermochemistry",
+   "wordCount": 119
+  },
+  {
+   "id": "n-che-phase-equilibria-raoult",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "UG",
+   "title": "Phase equilibria, Raoult's law and the phase rule",
+   "aliases": [
+    "Raoult's law",
+    "vapour pressure",
+    "phase diagram",
+    "Gibbs phase rule",
+    "azeotrope",
+    "कला साम्य"
+   ],
+   "keyFormulas": [
+    "$P_A=x_AP_A^*$",
+    "$P=x_AP_A^*+x_BP_B^*$",
+    "$F=C-P+2$",
+    "$\\ln\\frac{P_2}{P_1}=-\\frac{\\Delta H_{vap}}R\\left(\\frac1{T_2}-\\frac1{T_1}\\right)$"
+   ],
+   "body": "Raoult's law says the partial pressure of a component in an ideal solution is its mole fraction times its pure-component vapour pressure; real solutions with attractions different from the pure liquids show positive or negative deviations and can form azeotropes that cannot be separated by simple distillation. Phase diagrams plot the regions where each phase is stable; at the triple point three phases coexist, and the Gibbs phase rule $F=C-P+2$ gives the number of independent intensive variables (degrees of freedom). The Clausius-Clapeyron equation relates vapour pressure to temperature.\n\nCommon misconception: the vapour above a binary mixture is richer in the *more volatile* component, so its composition differs from the liquid.\n\nExample: benzene ($P^*=95$ kPa) and toluene ($P^*=28$ kPa) in a 50:50 mole mixture: $P=0.5(95)+0.5(28)=61.5$ kPa, with benzene fraction in vapour $\\frac{47.5}{61.5}=0.772$. At the triple point of a pure substance $F=1-3+2=0$.",
+   "source": "original",
+   "topic": "phase-equilibria-raoult",
+   "wordCount": 140
+  },
+  {
+   "id": "n-che-kinetics-mechanisms-catalysis",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "UG",
+   "title": "Reaction mechanisms, steady state and catalysis",
+   "aliases": [
+    "rate-determining step",
+    "steady state approximation",
+    "Michaelis-Menten",
+    "catalyst",
+    "अभिक्रिया क्रियाविधि"
+   ],
+   "keyFormulas": [
+    "overall rate set by slowest step",
+    "steady state: $\\frac{d[I]}{dt}\\approx0$",
+    "$v=\\frac{V_{max}[S]}{K_m+[S]}$",
+    "$k=Ae^{-E_a/RT}$"
+   ],
+   "body": "Most reactions occur through a sequence of elementary steps. Molecularity is the number of species in an elementary step and, unlike order, is always a whole number; the rate law of an elementary step follows its stoichiometry. The slowest step is rate-determining. For a reactive intermediate, the steady-state approximation sets its net rate of change to zero, which lets you derive the rate law. A catalyst provides an alternative path with lower activation energy, without being consumed. Enzymes follow Michaelis-Menten kinetics, whose rate saturates at high substrate concentration at $V_{max}$.\n\nCommon misconception: the overall reaction order cannot be read from the balanced equation; it must be found from experiment or the mechanism.\n\nExample: if lowering the activation energy by 10 kJ/mol at 300 K, the rate rises by $e^{10000/(8.314\\times300)}=55$ times. For an enzyme with $K_m=2$ mM at $[S]=2$ mM the rate is $\\frac{V_{max}}{2}$.",
+   "source": "original",
+   "topic": "kinetics-mechanisms-catalysis",
+   "wordCount": 143
+  },
+  {
+   "id": "n-che-spectroscopy-ir-nmr",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "UG",
+   "title": "Spectroscopy: IR, NMR and UV-visible",
+   "aliases": [
+    "infrared spectroscopy",
+    "NMR",
+    "chemical shift",
+    "Beer-Lambert law",
+    "स्पेक्ट्रोस्कोपी"
+   ],
+   "keyFormulas": [
+    "$A=\\varepsilon cl$",
+    "$E=h\\nu=\\frac{hc}{\\lambda}$",
+    "$\\delta=\\frac{\\nu-\\nu_{ref}}{\\nu_{ref}}\\times10^6$ ppm",
+    "$n+1$ rule for splitting"
+   ],
+   "body": "Spectroscopy identifies molecules from how they absorb radiation. Infrared absorption occurs at frequencies matching bond vibrations: a strong band near $1700\\ \\text{cm}^{-1}$ signals a C=O group, and a broad band at $3300\\ \\text{cm}^{-1}$ an O-H. Proton NMR reports hydrogen environments by chemical shift, integration (ratio of hydrogens) and splitting (a signal with $n$ neighbouring hydrogens splits into $n+1$ peaks). UV-visible spectra relate to electronic transitions and concentration through the Beer-Lambert law. Combine techniques; no single spectrum fixes a structure.\n\nCommon misconception: equivalent hydrogens do not split each other; only non-equivalent neighbours do.\n\nExample: absorbance 0.6 for a solution with $\\varepsilon=12000$ L mol$^{-1}$cm$^{-1}$ in a 1 cm cell gives $c=\\frac{0.6}{12000}=5.0e-05$ mol/L. Ethyl acetate CH$_3$CH$_2$OC(O)CH$_3$ shows a quartet (CH$_2$ next to 3 H, $3+1=4$) and a triplet.",
+   "source": "original",
+   "topic": "spectroscopy-ir-nmr",
+   "wordCount": 125
+  },
+  {
+   "id": "n-che-iupac-nomenclature",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "school",
+   "title": "IUPAC nomenclature of organic compounds",
+   "aliases": [
+    "naming organic compounds",
+    "functional group",
+    "homologous series",
+    "IUPAC नामकरण"
+   ],
+   "keyFormulas": [
+    "alkane $C_nH_{2n+2}$, alkene $C_nH_{2n}$, alkyne $C_nH_{2n-2}$",
+    "prefix: meth, eth, prop, but, pent, hex"
+   ],
+   "body": "To name a compound: find the longest carbon chain containing the principal functional group, number it so that the functional group gets the lowest number, name the substituents with locants in alphabetical order, and assemble as locants + substituents + parent + suffix. Priority of groups: carboxylic acid, aldehyde, ketone, alcohol, amine. Chain names: 1 meth, 2 eth, 3 prop, 4 but, 5 pent, 6 hex. A homologous series differs by $\\text{CH}_2$ and shows regular trends in physical properties.\n\nCommon misconception: the longest chain is not always the horizontal one drawn; trace it through branches, and the chain with the functional group takes priority.\n\nExample: $CH_3CH(OH)CH_3$ is propan-2-ol (3 carbons, OH on carbon 2). $CH_3CH(CH_3)CH_2COOH$ is 3-methylbutanoic acid. Ethene has $5$ sigma bonds (4 C-H and 1 C-C) and 1 pi bond; $C_6H_{14}$ has formula $C_nH_{2n+2}$ with $n=6$: $2\\times6+2=14$ hydrogens.",
+   "source": "original",
+   "topic": "iupac-nomenclature",
+   "wordCount": 140
+  },
+  {
+   "id": "n-che-isomerism-stereochemistry",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "UG",
+   "title": "Isomerism, chirality and R/S configuration",
+   "aliases": [
+    "structural isomers",
+    "geometric isomers",
+    "enantiomers",
+    "chiral centre",
+    "CIP rules",
+    "समावयवता",
+    "प्रतिबिम्ब रूपता"
+   ],
+   "keyFormulas": [
+    "max stereoisomers $=2^n$ ($n$ stereocentres)",
+    "E/Z by CIP priority",
+    "$[\\alpha]=\\frac{\\alpha_{obs}}{l\\,c}$"
+   ],
+   "body": "Constitutional (structural) isomers have the same formula but different connectivity. Stereoisomers have the same connectivity but a different arrangement in space; geometric isomers (cis/trans or E/Z) arise from restricted rotation about a double bond or ring, and optical isomers (enantiomers) from chirality. A carbon bonded to four different groups is a stereocentre; its mirror-image form is non-superimposable. Assign R or S by ranking substituents by CIP priority (atomic number), pointing the lowest away and following the other three. Enantiomers have identical physical properties except that they rotate polarised light in opposite directions; a 50:50 mixture (racemic) is optically inactive. A molecule with an internal mirror plane (meso) is achiral despite stereocentres.\n\nCommon misconception: R and S labels do not tell the direction of optical rotation (+ or -).\n\nExample: 2,3-dihydroxybutanedioic acid (tartaric acid) has 2 stereocentres, so up to $2^2=4$ stereoisomers, but meso-tartaric acid reduces the count to $3$. $C_4H_{10}$ has $2$ structural isomers.",
+   "source": "original",
+   "topic": "isomerism-stereochemistry",
+   "wordCount": 154
+  },
+  {
+   "id": "n-che-substitution-sn1-sn2",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "UG",
+   "title": "Nucleophilic substitution: SN1 and SN2",
+   "aliases": [
+    "SN1",
+    "SN2",
+    "leaving group",
+    "Walden inversion",
+    "nucleophile",
+    "नाभिकस्नेही प्रतिस्थापन"
+   ],
+   "keyFormulas": [
+    "SN2: rate $=k[RX][Nu]$",
+    "SN1: rate $=k[RX]$",
+    "SN2 reactivity: $CH_3>1^\\circ>2^\\circ\\gg3^\\circ$",
+    "SN1 reactivity: $3^\\circ>2^\\circ>1^\\circ$"
+   ],
+   "body": "In SN2 the nucleophile attacks the carbon from the side opposite the leaving group in a single concerted step, giving inversion of configuration (Walden inversion) and second-order kinetics; it is fastest for methyl and primary substrates because bulky groups block the attack. SN1 is a two-step process: the leaving group departs to form a planar carbocation, then the nucleophile attacks from either face, giving racemisation and first-order kinetics; it favours tertiary substrates and polar protic solvents that stabilise ions. A good leaving group is a weak base (iodide is better than chloride), and polar aprotic solvents boost SN2.\n\nCommon misconception: SN1 does not always give a perfect 50:50 racemate; ion-pair effects often leave a slight excess of inversion.\n\nExample: tert-butyl bromide in aqueous ethanol reacts by SN1: doubling $[Nu]$ leaves the rate unchanged, while for methyl bromide with hydroxide doubling either concentration multiplies the rate by $2$.",
+   "source": "original",
+   "topic": "substitution-sn1-sn2",
+   "wordCount": 147
+  },
+  {
+   "id": "n-che-elimination-e1-e2",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "UG",
+   "title": "Elimination reactions: E1, E2 and Zaitsev's rule",
+   "aliases": [
+    "E2",
+    "E1",
+    "Zaitsev rule",
+    "dehydrohalogenation",
+    "विलोपन अभिक्रिया"
+   ],
+   "keyFormulas": [
+    "E2: rate $=k[RX][B]$",
+    "Zaitsev: more substituted alkene",
+    "anti-periplanar H and leaving group"
+   ],
+   "body": "Elimination removes H and a leaving group from adjacent carbons to form a double bond. E2 is a one-step reaction with a strong base, second order, and requires the H and the leaving group to be anti-periplanar (on opposite sides, in the same plane). E1 goes through a carbocation, as in SN1, and competes with it, especially on heating. Zaitsev's rule predicts the major product is the more substituted (more stable) alkene, although a bulky base such as tert-butoxide gives the less substituted Hofmann product. Higher temperature and strong, bulky bases favour elimination over substitution.\n\nCommon misconception: \"strong nucleophile\" and \"strong base\" are different roles; the same reagent decides between substitution and elimination.\n\nExample: 2-bromobutane with ethoxide gives mainly but-2-ene (the more substituted alkene, roughly 80%) rather than but-1-ene (roughly 20%).",
+   "source": "original",
+   "topic": "elimination-e1-e2",
+   "wordCount": 131
+  },
+  {
+   "id": "n-che-alkene-addition",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "JEE-NEET",
+   "title": "Electrophilic addition to alkenes",
+   "aliases": [
+    "Markovnikov rule",
+    "anti-Markovnikov",
+    "peroxide effect",
+    "hydration",
+    "इलेक्ट्रॉनस्नेही योग",
+    "मार्कोव्निकोव नियम"
+   ],
+   "keyFormulas": [
+    "$C=C+HX\\to$ Markovnikov product",
+    "$H_2O/H^+$: hydration",
+    "$HBr$ + peroxide: anti-Markovnikov"
+   ],
+   "body": "The pi bond of an alkene is electron-rich and attacks electrophiles. In addition of $HX$, the proton adds first to give the more stable carbocation; Markovnikov's rule states that hydrogen goes to the carbon that already has more hydrogens, so the halogen ends up on the more substituted carbon. Carbocations may rearrange by hydride or methyl shifts. With peroxides, HBr adds by a radical mechanism and the bromine goes to the less substituted carbon (anti-Markovnikov); this works only for HBr. Bromine adds to alkenes via a bromonium ion, giving anti addition, and decolourisation of bromine water is a test for unsaturation.\n\nCommon misconception: the peroxide effect is not observed with HCl or HI.\n\nExample: propene + HBr gives 2-bromopropane (major), while propene + HBr in peroxide gives 1-bromopropane. Ethene ($C_2H_4$) reacting with $Br_2$ gives 1,2-dibromoethane with molar mass $2(12)+4(1)+2(79.9)=187.8$ g/mol.",
+   "source": "original",
+   "topic": "alkene-addition",
+   "wordCount": 140
+  },
+  {
+   "id": "n-che-aromatic-substitution",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "JEE-NEET",
+   "title": "Aromaticity and electrophilic aromatic substitution",
+   "aliases": [
+    "benzene",
+    "Huckel rule",
+    "nitration",
+    "directing groups",
+    "ortho para meta",
+    "एरोमैटिकता"
+   ],
+   "keyFormulas": [
+    "Huckel: $4n+2$ pi electrons",
+    "$ArH+E^+\\to ArE+H^+$",
+    "activators: ortho/para; deactivators (except halogens): meta"
+   ],
+   "body": "A compound is aromatic if it is cyclic, planar, fully conjugated and has $4n+2$ pi electrons (Huckel's rule); benzene has 6, so it is unusually stable and prefers substitution over addition. Electrophilic aromatic substitution proceeds in two steps: attack of the electrophile to give a resonance-stabilised arenium ion, then loss of $H^+$ to restore aromaticity. Typical reactions are nitration ($HNO_3/H_2SO_4$), halogenation, sulphonation and Friedel-Crafts alkylation and acylation. Activating groups ($-OH$, $-NH_2$, alkyl) direct to ortho and para; deactivating groups ($-NO_2$, $-CN$, $-COOH$) direct to meta, while halogens deactivate but direct ortho/para.\n\nCommon misconception: Friedel-Crafts reactions fail on strongly deactivated rings such as nitrobenzene.\n\nExample: cyclobutadiene has 4 pi electrons ($4n$ with $n=1$) and is anti-aromatic; the cyclopentadienyl anion has $6$ pi electrons and is aromatic. Toluene nitration gives mainly ortho- and para-nitrotoluene.",
+   "source": "original",
+   "topic": "aromatic-substitution",
+   "wordCount": 132
+  },
+  {
+   "id": "n-che-carbonyl-chemistry",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "JEE-NEET",
+   "title": "Aldehydes and ketones: nucleophilic addition and aldol",
+   "aliases": [
+    "carbonyl group",
+    "aldol condensation",
+    "Cannizzaro reaction",
+    "Grignard reagent",
+    "एल्डिहाइड",
+    "कीटोन"
+   ],
+   "keyFormulas": [
+    "$RCHO+HCN\\to RCH(OH)CN$",
+    "aldol: $2CH_3CHO\\to CH_3CH(OH)CH_2CHO$",
+    "Grignard: $RMgX+R'CHO\\to R'CH(OH)R$"
+   ],
+   "body": "The carbonyl carbon is electrophilic, so aldehydes and ketones undergo nucleophilic addition; aldehydes are more reactive than ketones because they have less steric hindrance and less electron donation. Aldehydes with $\\alpha$-hydrogens undergo aldol addition in base; heating gives the conjugated aldol condensation product. Aldehydes without $\\alpha$-hydrogens (benzaldehyde, formaldehyde) undergo the Cannizzaro reaction in concentrated base: one molecule is oxidised and the other reduced. Tollens' and Fehling's tests distinguish aldehydes from ketones, and the iodoform test identifies methyl ketones and secondary alcohols of the type $CH_3CH(OH)R$.\n\nCommon misconception: ketones do not give Tollens' test, because they cannot be oxidised easily.\n\nExample: acetaldehyde ($CH_3CHO$, molar mass $44$ g/mol) dimerises in dilute NaOH to 3-hydroxybutanal; that has molar mass $88$ g/mol, double the monomer, because the aldol addition is a dimerisation.",
+   "source": "original",
+   "topic": "carbonyl-chemistry",
+   "wordCount": 128
+  },
+  {
+   "id": "n-che-amines-diazonium",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "JEE-NEET",
+   "title": "Amines and diazonium salts",
+   "aliases": [
+    "basicity of amines",
+    "Hinsberg test",
+    "diazotisation",
+    "Sandmeyer reaction",
+    "ऐमीन",
+    "डाइऐज़ोनियम लवण"
+   ],
+   "keyFormulas": [
+    "$ArNH_2+NaNO_2+HCl\\xrightarrow{0-5^\\circ C}ArN_2^+Cl^-$",
+    "Sandmeyer: $ArN_2^+\\to ArCl/ArBr/ArCN$ (CuX)",
+    "basicity (aq): $2^\\circ>3^\\circ>1^\\circ>NH_3$ for methyl amines"
+   ],
+   "body": "Amines are bases because the nitrogen lone pair accepts a proton. In water, alkyl groups donate electrons but also hinder solvation, so for methylamines the order is secondary > primary > tertiary > ammonia, while aromatic amines are much weaker because the lone pair is delocalised into the ring. The Hinsberg test separates primary, secondary and tertiary amines using benzenesulphonyl chloride. Primary aromatic amines react with nitrous acid at 0 to 5 degrees C to give diazonium salts, which are versatile intermediates: Sandmeyer reactions replace the diazonium group by Cl, Br or CN, and coupling with phenols or amines gives azo dyes.\n\nCommon misconception: aliphatic primary amines do not give stable diazonium salts; they decompose to alcohols and nitrogen.\n\nExample: aniline ($pK_b=9.4$) is weaker than methylamine ($pK_b=3.4$) by $6.0$ pK units. Converting 93 g of aniline (1 mol) to the diazonium salt needs 1 mol $NaNO_2=69$ g.",
+   "source": "original",
+   "topic": "amines-diazonium",
+   "wordCount": 147
+  },
+  {
+   "id": "n-che-biomolecules",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "JEE-NEET",
+   "title": "Biomolecules: carbohydrates, amino acids and proteins",
+   "aliases": [
+    "glucose",
+    "peptide bond",
+    "denaturation",
+    "zwitterion",
+    "isoelectric point",
+    "कार्बोहाइड्रेट",
+    "प्रोटीन",
+    "अमीनो अम्ल"
+   ],
+   "keyFormulas": [
+    "$C_6H_{12}O_6$ glucose",
+    "peptide bond: $-CO-NH-$",
+    "$pI=\\frac{pK_{a1}+pK_{a2}}2$",
+    "zwitterion at $pH=pI$"
+   ],
+   "body": "Carbohydrates are polyhydroxy aldehydes or ketones; glucose exists mostly as a ring (pyranose) formed by the aldehyde reacting with an OH group, giving alpha and beta anomers. Disaccharides join by a glycosidic bond (sucrose = glucose + fructose, a non-reducing sugar); starch, glycogen and cellulose are polymers of glucose. Amino acids have an amino and a carboxyl group and exist as zwitterions; they join by peptide bonds. Protein structure has four levels: primary (sequence), secondary (alpha helix, beta sheet via hydrogen bonds), tertiary (folding) and quaternary (subunits). Denaturation destroys the higher structures without breaking peptide bonds.\n\nCommon misconception: boiling an egg does not break the protein into amino acids; it unfolds and aggregates it.\n\nExample: glycine ($pK_{a1}=2.34$, $pK_{a2}=9.60$) has isoelectric point $pI=\\frac{2.34+9.60}{2}=5.97$. A tripeptide has $2$ peptide bonds, and glucose molar mass is $6(12)+12+6(16)=180$ g/mol.",
+   "source": "original",
+   "topic": "biomolecules",
+   "wordCount": 135
+  },
+  {
+   "id": "n-che-carbon-compounds-polymers",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "school",
+   "title": "Carbon compounds, polymers and everyday chemistry",
+   "aliases": [
+    "carbon and its compounds",
+    "soaps and detergents",
+    "addition polymer",
+    "condensation polymer",
+    "कार्बन और उसके यौगिक",
+    "बहुलक"
+   ],
+   "keyFormulas": [
+    "$n\\,CH_2{=}CH_2\\to(-CH_2-CH_2-)_n$",
+    "saponification: fat + NaOH $\\to$ soap + glycerol",
+    "esterification: acid + alcohol $\\rightleftharpoons$ ester + water"
+   ],
+   "body": "Carbon forms millions of compounds because of catenation (long chains and rings) and strong C-C bonds, and it forms four covalent bonds. Hydrocarbons burn to carbon dioxide and water; saturated ones have only single bonds and unsaturated ones have double or triple bonds. Soaps are sodium or potassium salts of long-chain fatty acids made by saponification; their hydrophobic tails dissolve in grease and their ionic heads in water, forming micelles. Polymers are long molecules built from repeating units: addition polymers (polythene, PVC) form from alkenes, while condensation polymers (nylon, polyester) release a small molecule such as water.\n\nCommon misconception: detergents do not \"dissolve\" dirt; they surround it with micelles so water can carry it away.\n\nExample: polythene with 1000 ethene units has mass $1000\\times28=28000$ u. Burning 16 g of methane ($CH_4$, 16 g/mol) gives $1$ mol of $CO_2$, i.e. $44$ g.",
+   "source": "original",
+   "topic": "carbon-compounds-polymers",
+   "wordCount": 141
+  },
+  {
+   "id": "n-che-s-p-block",
+   "subject": "chemistry",
+   "unitId": "kb-che-inorganic",
+   "level": "JEE-NEET",
+   "title": "s-block and p-block elements",
+   "aliases": [
+    "alkali metals",
+    "alkaline earth metals",
+    "halogens",
+    "noble gases",
+    "inert pair effect",
+    "s ब्लॉक",
+    "p ब्लॉक"
+   ],
+   "keyFormulas": [
+    "diagonal relationship: Li-Mg, Be-Al, B-Si",
+    "inert pair effect: $Tl^+,Pb^{2+}$ stable",
+    "oxoacid strength: $HClO_4>HClO_3>HClO_2>HClO$"
+   ],
+   "body": "Group 1 and 2 metals are strongly electropositive, with reactivity increasing down the group; they are stored under oil (sodium) because they react with water and air. Lithium resembles magnesium (diagonal relationship). In the p-block, going down a group the lower oxidation state becomes more stable (the inert pair effect): thallium(I) and lead(II) are common. Halogens are strong oxidising agents; fluorine is the strongest. Noble gases form few compounds ($XeF_2$, $XeF_4$, $XeF_6$). The acidity of oxoacids of one element rises with the number of oxygen atoms and the oxidation state, as in perchloric acid being the strongest of the chlorine oxoacids.\n\nCommon misconception: lithium is the strongest reducing agent in water (by electrode potential) even though sodium is more reactive towards water; hydration energy explains it.\n\nExample: in $XeF_2$ xenon has 8 valence electrons, 2 used in bonds, leaving $3$ lone pairs, so the steric number is $2+3=5$ and the shape is linear; $XeF_4$ (4 bond pairs, 2 lone pairs) is square planar.",
+   "source": "original",
+   "topic": "s-p-block",
+   "wordCount": 163
+  },
+  {
+   "id": "n-che-d-block-transition",
+   "subject": "chemistry",
+   "unitId": "kb-che-inorganic",
+   "level": "JEE-NEET",
+   "title": "d-block elements and their properties",
+   "aliases": [
+    "transition metals",
+    "variable oxidation states",
+    "lanthanoid contraction",
+    "KMnO4",
+    "संक्रमण तत्व",
+    "d ब्लॉक"
+   ],
+   "keyFormulas": [
+    "spin-only moment $\\mu=\\sqrt{n(n+2)}$ BM",
+    "$KMnO_4$ in acid: $MnO_4^-+8H^++5e^-\\to Mn^{2+}+4H_2O$",
+    "lanthanoid contraction"
+   ],
+   "body": "Transition elements have partly filled d subshells. They show variable oxidation states because $ns$ and $(n-1)d$ electrons have similar energies, form coloured ions through d-d transitions, are often paramagnetic and good catalysts, and form alloys and complexes. The lanthanoid contraction (poor shielding by 4f electrons) makes the second and third row elements (for example Zr and Hf) almost the same size. Potassium permanganate is a strong oxidiser, giving $Mn^{2+}$ in acid (purple to colourless), $MnO_2$ in neutral solution and manganate in strong base.\n\nCommon misconception: zinc is a d-block element but not a transition element, since $Zn^{2+}$ is $d^{10}$ with no partly filled d level.\n\nExample: $Fe^{3+}$ is $d^5$ with 5 unpaired electrons, so $\\mu=\\sqrt{5\\times7}=5.92$ BM. For $Cr^{3+}$ ($d^3$): $\\mu=\\sqrt{3\\times5}=3.87$ BM.",
+   "source": "original",
+   "topic": "d-block-transition",
+   "wordCount": 121
+  },
+  {
+   "id": "n-che-metallurgy",
+   "subject": "chemistry",
+   "unitId": "kb-che-inorganic",
+   "level": "school",
+   "title": "Metallurgy and extraction of metals",
+   "aliases": [
+    "ore",
+    "roasting",
+    "calcination",
+    "electrolytic refining",
+    "reactivity series",
+    "धातुकर्म",
+    "अयस्क"
+   ],
+   "keyFormulas": [
+    "$2ZnS+3O_2\\to2ZnO+2SO_2$ (roasting)",
+    "$ZnO+C\\to Zn+CO$",
+    "Fe: $Fe_2O_3+3CO\\to2Fe+3CO_2$"
+   ],
+   "body": "Metals are extracted from ores in three broad steps: concentration of the ore, conversion to a metal oxide (roasting for sulphides in air, calcination for carbonates and hydroxides in limited air), and reduction. The method depends on position in the reactivity series: very reactive metals (sodium, aluminium) need electrolysis of the molten compound; moderately reactive ones (zinc, iron) are reduced by carbon or carbon monoxide; unreactive metals (silver, gold) occur free or in simple compounds. The Ellingham diagram shows which reducing agent works at a given temperature. Impure metal is purified by electrolytic refining with the impure metal as anode.\n\nCommon misconception: roasting and calcination are different; roasting needs excess air and usually applies to sulphide ores.\n\nExample: reducing 160 kg of $Fe_2O_3$ (160 g/mol, 1 kmol) gives $111.7$ kg of iron. In the blast furnace carbon monoxide is the reducing agent at the upper part and carbon at the hot lower part.",
+   "source": "original",
+   "topic": "metallurgy",
+   "wordCount": 153
+  },
+  {
+   "id": "n-che-acids-bases-salts-school",
+   "subject": "chemistry",
+   "unitId": "kb-che-inorganic",
+   "level": "school",
+   "title": "Acids, bases and salts in everyday life",
+   "aliases": [
+    "indicators",
+    "neutralisation",
+    "baking soda",
+    "bleaching powder",
+    "plaster of Paris",
+    "अम्ल क्षार लवण"
+   ],
+   "keyFormulas": [
+    "acid + base $\\to$ salt + water",
+    "$NaHCO_3$ + acid $\\to$ salt + $H_2O$ + $CO_2$",
+    "$CaSO_4\\cdot\\tfrac12H_2O$ (plaster of Paris)"
+   ],
+   "body": "Acids turn blue litmus red, taste sour and release hydrogen with active metals; bases feel soapy and turn red litmus blue. A strong acid or base ionises fully in water. Neutralisation produces a salt and water; the pH of a salt solution depends on its parent acid and base (a salt of a strong acid and a weak base is acidic). Common compounds: baking soda (sodium hydrogencarbonate) for antacids and baking, washing soda ($Na_2CO_3\\cdot10H_2O$), bleaching powder for disinfecting water, and plaster of Paris which sets by taking up water to form gypsum. Never add water to concentrated acid; add acid slowly to water.\n\nCommon misconception: a salt is not always neutral; it depends on which acid and base made it.\n\nExample: 20 mL of 0.1 M HCl needs $20$ mL of 0.1 M NaOH to neutralise. Baking soda ($84$ g/mol) releases 1 mol $CO_2$ per mole, so 8.4 g releases $0.1$ mol, about $2.4$ L of gas at room temperature.",
+   "source": "original",
+   "topic": "acids-bases-salts-school",
+   "wordCount": 160
+  }
+ ]
+}
