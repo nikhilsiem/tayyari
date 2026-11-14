@@ -1,11 +1,11 @@
 import PracticeClient from "@/components/PracticeClient";
-import { loadQuestions } from "@/lib/ui/content";
+import { loadQuestions, samplePractice } from "@/lib/ui/content";
 
 export const metadata = { title: "Practice — Tayyari" };
-// Re-read content/questions.json per request so newly produced content shows up without a rebuild.
+// Re-read content/questions*.json per request so newly produced content shows up without a rebuild; imported PYQs are sampled.
 export const dynamic = "force-dynamic";
 
 export default async function PracticePage() {
-  const questions = await loadQuestions();
-  return <PracticeClient questions={questions} />;
+  const all = await loadQuestions();
+  return <PracticeClient questions={all && samplePractice(all)} />;
 }

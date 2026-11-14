@@ -88,7 +88,13 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
   const explainHref = q
     ? "/chat?q=" +
       encodeURIComponent(
-        [q.question, ...(q.options ?? []).map((o, i) => `(${LETTERS[i]}) ${o}`), "", `Answer: ${answerLabel}`].join("\n"),
+        [
+          q.question,
+          ...(q.options ?? []).map((o, i) => `(${LETTERS[i]}) ${o}`),
+          "",
+          // An imported key may be wrong: ask Vigya to solve it herself and compare, instead of explaining a possibly wrong answer.
+          q.trust === "community" ? `Answer key from a community source (may be wrong): ${answerLabel}. Solve it yourself step by step, then say whether the key is right.` : `Answer: ${answerLabel}`,
+        ].join("\n"),
       )
     : "/";
 
@@ -145,6 +151,19 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
               <div className="mt-1.5 text-[1.02rem]">
                 <Markdown text={q.question} />
               </div>
+              {q.trust === "community" && (
+                <p className="mt-2 text-xs text-muted">
+                  {t(lang, "pyqNote")}
+                  {q.source && (
+                    <>
+                      {" "}
+                      <a href={q.sourceUrl} target="_blank" rel="noreferrer" className="underline">
+                        {q.source}
+                      </a>
+                    </>
+                  )}
+                </p>
+              )}
 
               {q.type === "mcq" && q.options ? (
                 <div className="mt-4 flex flex-col gap-2" role="radiogroup">
@@ -212,16 +231,19 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
                     {t(lang, "check")}
                   </button>
                 )}
-                <button type="button" onClick={() => setShowSol((v) => !v)} className="press min-h-12 rounded-2xl border border-border bg-card px-4 font-semibold">
-                  {showSol ? t(lang, "hideSolution") : t(lang, "showSolution")}
-                </button>
+                {q.solution && (
+                  <button type="button" onClick={() => setShowSol((v) => !v)} className="press min-h-12 rounded-2xl border border-border bg-card px-4 font-semibold">
+                    {showSol ? t(lang, "hideSolution") : t(lang, "showSolution")}
+                  </button>
+                )}
               </div>
 
-              {showSol && (
+              {showSol && q.solution && (
                 <div className="fade-up mt-4 rounded-2xl bg-surface-2 p-4">
                   <Markdown text={q.solution} />
                 </div>
               )}
+              {checked && !q.solution && <p className="mt-3 text-sm text-muted">{t(lang, "noSolution")}</p>}
               <Link href={explainHref} className="press mt-3 flex min-h-12 items-center gap-3 rounded-2xl border border-accent-2/40 bg-accent-2-soft px-3 font-semibold text-accent-2">
                 <img src="/avatar/vigya-face.jpg" alt="" className="h-8 w-8 rounded-full object-cover object-center" />
                 <span className="flex-1">{t(lang, "explain")}</span>

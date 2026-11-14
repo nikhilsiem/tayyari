@@ -1,7 +1,7 @@
 {
  "version": "2026-11-13",
  "license": "Original content written for this project (source: original). Unreviewed by a subject expert.",
- "count": 34,
+ "count": 38,
  "concepts": [
   {
    "id": "n-phy-kinematics-1d",
@@ -837,6 +837,116 @@
    "source": "original",
    "topic": "nuclear-binding-energy",
    "wordCount": 155
+  },
+  {
+   "id": "n-phy-communication-systems",
+   "subject": "physics",
+   "unitId": "kb-phy-modern",
+   "level": "JEE-NEET",
+   "title": "Communication systems: modulation and bandwidth",
+   "aliases": [
+    "amplitude modulation",
+    "AM",
+    "carrier wave",
+    "sidebands",
+    "line of sight",
+    "संचार प्रणाली",
+    "आयाम मॉडुलन"
+   ],
+   "keyFormulas": [
+    "$m=\\frac{A_m}{A_c}$",
+    "$f_c\\pm f_m$",
+    "$\\text{AM bandwidth}=2f_m$",
+    "$d=\\sqrt{2Rh}$",
+    "$P_t=P_c\\left(1+\\frac{m^2}{2}\\right)$"
+   ],
+   "body": "A message signal (audio, low frequency) is too weak and too long-wavelength to radiate, so it rides on a high-frequency carrier. In amplitude modulation the carrier amplitude follows the message; the modulation index is $m=A_m/A_c$ and must stay at or below 1, otherwise the signal is over-modulated and distorted. The modulated wave contains the carrier $f_c$ and two sidebands $f_c\\pm f_m$, so the bandwidth is $2f_m$, twice the highest message frequency. Total power is $P_t=P_c(1+m^2/2)$. Space-wave (line-of-sight) communication is limited by the horizon: an antenna of height $h$ reaches $d=\\sqrt{2Rh}$, and two antennas reach $\\sqrt{2Rh_T}+\\sqrt{2Rh_R}$. Ground waves suit low frequencies, sky waves (reflected by the ionosphere) suit about 3-30 MHz, and TV and satellite links use space waves.\n\nCommon misconception: the bandwidth depends on the carrier frequency. It does not; it depends only on the message bandwidth.\n\nExample: a TV tower is 80 m tall and $R=6.4\\times10^6$ m, so $d=\\sqrt{2\\times6.4\\times10^6\\times80}\\approx32$ km.",
+   "source": "original",
+   "topic": "communication-systems",
+   "wordCount": 151
+  },
+  {
+   "id": "n-phy-potentiometer-meter-bridge-galvanometer",
+   "subject": "physics",
+   "unitId": "kb-phy-em",
+   "level": "JEE-NEET",
+   "title": "Potentiometer, meter bridge and galvanometer conversions",
+   "aliases": [
+    "potentiometer",
+    "meter bridge",
+    "ammeter shunt",
+    "voltmeter series resistance",
+    "null point",
+    "विभवमापी",
+    "मीटर सेतु"
+   ],
+   "keyFormulas": [
+    "$\\frac RS=\\frac{l}{100-l}$",
+    "$\\frac{E_1}{E_2}=\\frac{l_1}{l_2}$",
+    "$r=R\\left(\\frac{l_1}{l_2}-1\\right)$",
+    "$S=\\frac{I_gG}{I-I_g}$",
+    "$R_s=\\frac V{I_g}-G$"
+   ],
+   "body": "A meter bridge is a Wheatstone bridge on a 100 cm wire: at the null point $\\frac RS=\\frac{l}{100-l}$, where $l$ is measured from the end next to $R$. A potentiometer has a long uniform wire carrying a steady driver current, so the potential drop per unit length is constant. At the balance (null) point no current flows through the cell being tested, so it measures the true emf, unlike a voltmeter that draws current. Comparing emfs: $E_1/E_2=l_1/l_2$. For internal resistance, balance with the cell open ($l_1$) and then closed across $R$ ($l_2$): $r=R\\left(\\frac{l_1}{l_2}-1\\right)$. A galvanometer (resistance $G$, full-scale current $I_g$) becomes an ammeter with a small shunt in parallel, $S=\\frac{I_gG}{I-I_g}$, and a voltmeter with a large resistance in series, $R_s=\\frac V{I_g}-G$.\n\nCommon misconception: an ammeter has a high resistance. It must be low (connected in series) and a voltmeter high (connected in parallel).\n\nExample: $G=100\\ \\Omega$, $I_g=1$ mA. For 0-1 A, $S=\\frac{0.001\\times100}{0.999}\\approx0.1\\ \\Omega$; for 0-10 V, $R_s=\\frac{10}{0.001}-100=9900\\ \\Omega$.",
+   "source": "original",
+   "topic": "potentiometer-meter-bridge-galvanometer",
+   "wordCount": 158
+  },
+  {
+   "id": "n-phy-thermal-expansion-cooling-radiation",
+   "subject": "physics",
+   "unitId": "kb-phy-waves-thermo",
+   "level": "JEE-NEET",
+   "title": "Thermal expansion, Newton's law of cooling and blackbody radiation",
+   "aliases": [
+    "linear expansion",
+    "Newton's law of cooling",
+    "Stefan-Boltzmann law",
+    "Wien's displacement law",
+    "blackbody",
+    "ऊष्मीय प्रसार",
+    "न्यूटन का शीतलन नियम",
+    "स्टीफन का नियम"
+   ],
+   "keyFormulas": [
+    "$\\Delta L=L\\alpha\\Delta T$",
+    "$\\gamma=3\\alpha,\\ \\beta=2\\alpha$",
+    "$\\frac{dT}{dt}=-k(T-T_0)$",
+    "$P=\\sigma AeT^4$",
+    "$\\lambda_mT=2.9\\times10^{-3}\\ \\text{m K}$"
+   ],
+   "body": "Solids expand by $\\Delta L=L\\alpha\\Delta T$; area expansion is $\\beta=2\\alpha$ and volume expansion $\\gamma=3\\alpha$. A heated hole expands as if it were made of the same material, and a bimetallic strip bends towards the metal with the smaller $\\alpha$. Water is densest at 4 degrees C. Newton's law of cooling says the rate of heat loss is proportional to the temperature excess over the surroundings, $\\frac{dT}{dt}=-k(T-T_0)$, so the temperature decays exponentially and the law holds only for small differences. A body radiates power $P=\\sigma AeT^4$ ($\\sigma=5.67\\times10^{-8}$ W m$^{-2}$ K$^{-4}$) and a hot body also absorbs from its surroundings, so the net loss is $\\sigma Ae(T^4-T_0^4)$. Wien's law fixes the wavelength of peak emission, $\\lambda_mT=b$, so hotter bodies look bluer.\n\nCommon misconception: using Celsius in $T^4$ or in Wien's law. Both need kelvin; only temperature differences may stay in Celsius.\n\nExample: the Sun's spectrum peaks near 500 nm, so $T=\\frac{2.9\\times10^{-3}}{5\\times10^{-7}}=5800$ K. Doubling the temperature of a body multiplies its radiated power by $2^4=16$.",
+   "source": "original",
+   "topic": "thermal-expansion-cooling-radiation",
+   "wordCount": 162
+  },
+  {
+   "id": "n-phy-standing-waves-strings-pipes",
+   "subject": "physics",
+   "unitId": "kb-phy-waves-thermo",
+   "level": "JEE-NEET",
+   "title": "Standing waves in strings and organ pipes",
+   "aliases": [
+    "harmonics",
+    "overtone",
+    "closed organ pipe",
+    "open organ pipe",
+    "sonometer",
+    "end correction",
+    "तनी हुई डोरी",
+    "आर्गन पाइप",
+    "अनुनाद"
+   ],
+   "keyFormulas": [
+    "$f_n=\\frac n{2L}\\sqrt{\\frac T\\mu}$",
+    "$f_{\\text{closed}}=\\frac{(2n-1)v}{4L}$",
+    "$f_{\\text{open}}=\\frac{nv}{2L}$",
+    "$e\\approx0.6r$"
+   ],
+   "body": "A string fixed at both ends has nodes at the ends and supports $f_n=\\frac{n}{2L}\\sqrt{T/\\mu}$ with $n=1,2,3,\\dots$ (all harmonics), where $\\mu$ is the mass per unit length. An open pipe has antinodes at both ends and gives all harmonics, $f_n=\\frac{nv}{2L}$. A pipe closed at one end has a node at the closed end and an antinode at the open end, so only odd harmonics occur, $f=\\frac{(2n-1)v}{4L}$, and its fundamental is half that of an open pipe of equal length. Real pipes behave as if longer by an end correction of about $0.6r$ at each open end. In a sonometer wire, $f\\propto\\frac1L$, $f\\propto\\sqrt T$ and $f\\propto\\frac1{\\sqrt\\mu}$, which are the three laws of vibrating strings. Resonance happens when a driving frequency matches one of these natural frequencies.\n\nCommon misconception: the closed pipe has the harmonics $2f_1,3f_1$ too. It has only $f_1,3f_1,5f_1$.\n\nExample: for $L=0.5$ m and $v=340$ m/s the open pipe's fundamental is $340$ Hz; the closed pipe gives $170$, $510$ and $850$ Hz.",
+   "source": "original",
+   "topic": "standing-waves-strings-pipes",
+   "wordCount": 161
   }
  ]
 }
