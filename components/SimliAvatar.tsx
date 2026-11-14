@@ -4,6 +4,7 @@
 // student sees the canvas avatar (with the photo as poster) while connecting, between turns after an idle
 // disconnect, and whenever Simli is unavailable. Connection lifecycle lives in lib/client/simli.ts.
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { captureFrame, useAvatarFrame } from "@/lib/client/avatar-frame";
 import { getSimliLink } from "@/lib/client/simli";
 import type { LanguageCode } from "@/lib/types";
 import { t } from "@/lib/ui/i18n";
@@ -12,12 +13,15 @@ import { useSimliSnapshot } from "@/lib/ui/use-simli";
 export default function SimliAvatar({
   live,
   userLevelRef,
+  levelRef,
   poster,
   className,
 }: {
   /** A call is active: connect, and keep the connection only while there is speech. */
   live: boolean;
   userLevelRef: RefObject<number>;
+  /** Vigya's mouth level: a frame is only captured for the still while she is silent. */
+  levelRef?: RefObject<number>;
   poster: string;
   className?: string;
 }) {
@@ -25,6 +29,13 @@ export default function SimliAvatar({
   const audioRef = useRef<HTMLAudioElement>(null);
   const snap = useSimliSnapshot();
   const link = getSimliLink();
+  const frame = useAvatarFrame();
+
+  // First call on this deployment: keep a clean frame of the live video as the shared still picture.
+  useEffect(() => {
+    if (!link || !live || snap.status !== "ready" || !frame.checked || frame.src || !videoRef.current) return;
+    void captureFrame(videoRef.current, () => (levelRef?.current ?? 0) < 0.04);
+  }, [link, live, snap.status, frame.checked, frame.src, levelRef]);
 
   useEffect(() => {
     if (!link || !videoRef.current || !audioRef.current) return;
@@ -56,7 +67,7 @@ export default function SimliAvatar({
         autoPlay
         playsInline
         muted
-        poster={poster}
+        poster={frame.src ?? poster}
         aria-hidden
         data-simli-status={snap.status}
         className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${shown ? "opacity-100" : "opacity-0"} ${className ?? ""}`}
