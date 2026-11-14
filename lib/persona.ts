@@ -10,6 +10,8 @@ export interface Persona {
   tagline: string;
   /** Portrait photo shown by the avatar; mouth region (fractions of image size) is animated. */
   portrait: string;
+  /** How the hosted-avatar video frames the portrait (see Avatar's videoFrame). */
+  videoFrame?: { size: number; scale: number; eyeX: number; eyeY: number };
   mouth: { cx: number; cy: number; w: number; h: number };
   /** Optional eye boxes (fractions of image size) used for natural blinks. */
   eyes?: { left: Box; right: Box };
@@ -42,7 +44,10 @@ export const VIGYA: Persona = {
   name: "Vigya",
   tagline: "Your personal tutor for JEE, NEET and school",
   // Simli preset face "Zahra" (Trinity-2), the same face the hosted avatar shows. Boxes calibrated at /avatar-lab.
-  portrait: "/avatar/vigya-v2.jpg",
+  portrait: "/avatar/vigya-v3.jpg",
+  // How Simli frames this face, measured from a live call (1120x1472 stage): 768 px square video, picture at 0.9445
+  // video px per picture px, eye midpoint at (371, 282). The still uses it so the picture and the video line up.
+  videoFrame: { size: 768, scale: 0.9445, eyeX: 371, eyeY: 282 },
   mouth: { cx: 0.49, cy: 0.474, w: 0.092, h: 0.03 },
   eyes: {
     left: { cx: 0.431, cy: 0.353, w: 0.06, h: 0.024 },

@@ -54,6 +54,12 @@ export interface AvatarProps {
   zoom?: number;
   /** "center": plain centred cover-fit of the whole picture at `zoom` (default 1), exactly like a <video> with object-fit: cover, so a hosted-avatar video can replace the picture without the face jumping. Default "face". */
   fit?: "face" | "center";
+  /**
+   * How the hosted avatar's square video frames the picture (measured from a live call): the video is `size` px
+   * wide, shows the picture at `scale` video px per picture px, with the eye midpoint at (eyeX, eyeY) in video px.
+   * With fit="center" the picture is drawn into that same frame and the frame is cover-fitted like the <video>.
+   */
+  videoFrame?: { size: number; scale: number; eyeX: number; eyeY: number };
   /** Force a blink now (avatar lab): increment to trigger. */
   blinkSignal?: number;
   /** Stop drawing (the hosted avatar's video is covering this one). */
@@ -418,9 +424,14 @@ export default function Avatar(props: AvatarProps) {
       const fx = m.cx;
       const fy = eyes ? (eyes.left.cy + m.cy) / 2 : m.cy - 0.08;
       const centered = p.fit === "center";
-      const s = Math.max(W / iw, H / ih) * (centered ? Math.max(1, p.zoom ?? 1) : Math.max(1.02, p.zoom ?? 1.15));
-      let ox = centered ? (W - iw * s) / 2 : W / 2 - fx * iw * s;
-      let oy = centered ? (H - ih * s) / 2 : H * 0.5 - fy * ih * s;
+      const vf = centered ? p.videoFrame : undefined;
+      // video-frame mode: the picture is placed inside the video's square, which is cover-fitted into the stage
+      const vsc = vf ? Math.max(W, H) / vf.size : 1;
+      const eyeFx = eyes ? (eyes.left.cx + eyes.right.cx) / 2 : fx;
+      const eyeFy = eyes ? (eyes.left.cy + eyes.right.cy) / 2 : fy;
+      const s = vf ? vf.scale * vsc : Math.max(W / iw, H / ih) * (centered ? Math.max(1, p.zoom ?? 1) : Math.max(1.02, p.zoom ?? 1.15));
+      let ox = vf ? (W - vf.size * vsc) / 2 + (vf.eyeX - eyeFx * iw * vf.scale) * vsc : centered ? (W - iw * s) / 2 : W / 2 - fx * iw * s;
+      let oy = vf ? (H - vf.size * vsc) / 2 + (vf.eyeY - eyeFy * ih * vf.scale) * vsc : centered ? (H - ih * s) / 2 : H * 0.5 - fy * ih * s;
       if (!centered) {
         ox = clamp(ox, W - iw * s, 0);
         oy = clamp(oy, H - ih * s, 0);

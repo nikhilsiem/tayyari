@@ -188,7 +188,7 @@ export default function AvatarTest() {
         </label>
       </div>
       <div className="relative mx-auto aspect-square w-72 overflow-hidden rounded-2xl bg-black">
-        <video ref={videoRef} autoPlay playsInline muted poster="/avatar/vigya-v2.jpg" className="h-full w-full object-cover" data-testid="video" />
+        <video ref={videoRef} autoPlay playsInline muted poster="/avatar/vigya-v3.jpg" className="h-full w-full object-cover" data-testid="video" />
         <audio ref={audioRef} autoPlay />
         <canvas ref={faceRef} width={288} height={288} className="hidden" />
       </div>
