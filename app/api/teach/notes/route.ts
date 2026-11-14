@@ -32,10 +32,11 @@ export async function POST(req: Request): Promise<Response> {
       title = String(form.get("title") ?? "").trim() || file.name.replace(/\.[^.]+$/, "");
       source = `file: ${file.name}`;
     } else {
-      const b = (await req.json().catch(() => null)) as { title?: unknown; text?: unknown } | null;
+      const b = (await req.json().catch(() => null)) as { title?: unknown; text?: unknown; source?: unknown } | null;
       if (typeof b?.text !== "string") return jsonError("no_text", 400);
       text = b.text;
       title = typeof b.title === "string" ? b.title : "";
+      if (typeof b.source === "string" && /^(recording|typed): /.test(b.source)) source = b.source.slice(0, 100);
     }
     const chunks = chunkText(title, text);
     if ((await countNotes(t.id)) + chunks.length > MAX_NOTES) return jsonError("note_limit", 409, { message: `A teacher can keep up to ${MAX_NOTES} notes.` });

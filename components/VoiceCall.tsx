@@ -4,6 +4,8 @@
 // from a single rAF loop, so React renders only on state changes.
 import { useEffect, useRef, useState } from "react";
 import { VIGYA } from "@/lib/persona";
+import { useTeachers } from "@/lib/ui/teachers";
+import TeacherFace from "./TeacherFace";
 import type { LanguageCode, VoiceState } from "@/lib/types";
 import { t, type DictKey } from "@/lib/ui/i18n";
 import { readFlag, writeFlag, type Mode } from "@/lib/ui/prefs";
@@ -188,6 +190,8 @@ export default function VoiceCall({
   const live = call.phase === "live";
   const simliShown = useSimliSnapshot().status === "ready" && call.phase === "live";
   const frame = useAvatarFrame();
+  const { current: teacher } = useTeachers();
+  const vigya = teacher.builtIn;
   const videoBoxes = frameBoxes(VIGYA);
   const st = call.state;
   const fatal = live && st === "error" && FATAL_VOICE_ERRORS.has(call.detail ?? "");
@@ -260,22 +264,35 @@ export default function VoiceCall({
     >
       <div className="call-backdrop" aria-hidden />
       <div className="call-portrait" aria-hidden={live ? undefined : true}>
-        <Avatar
-          portrait={frame.src ?? VIGYA.portrait}
-          mouth={frame.src ? videoBoxes.mouth : VIGYA.mouth}
-          eyes={frame.src ? videoBoxes.eyes : VIGYA.eyes}
-          levelRef={call.vigyaLevelRef}
-          userLevelRef={call.userLevelRef}
-          captionRef={call.captionRef}
-          state={live ? AVATAR[st] : "idle"}
-          alt={VIGYA.name}
-          fit="center"
-          blinks={false}
-          videoFrame={frame.src ? undefined : VIGYA.videoFrame}
-          className="h-full w-full"
-          paused={simliShown}
-        />
-        <SimliAvatar live={live} userLevelRef={call.userLevelRef} levelRef={call.vigyaLevelRef} poster={VIGYA.portrait} />
+        {vigya ? (
+          <>
+          <Avatar
+            portrait={frame.src ?? VIGYA.portrait}
+            mouth={frame.src ? videoBoxes.mouth : VIGYA.mouth}
+            eyes={frame.src ? videoBoxes.eyes : VIGYA.eyes}
+            levelRef={call.vigyaLevelRef}
+            userLevelRef={call.userLevelRef}
+            captionRef={call.captionRef}
+            state={live ? AVATAR[st] : "idle"}
+            alt={VIGYA.name}
+            fit="center"
+            blinks={false}
+            videoFrame={frame.src ? undefined : VIGYA.videoFrame}
+            className="h-full w-full"
+            paused={simliShown}
+          />
+          <SimliAvatar live={live} userLevelRef={call.userLevelRef} levelRef={call.vigyaLevelRef} poster={VIGYA.portrait} />
+          </>
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center bg-[#1b2a2f]">
+            {teacher.photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={teacher.photo} alt={teacher.name} className="h-full w-full object-cover" style={{ objectPosition: "50% 30%" }} />
+            ) : (
+              <TeacherFace teacher={teacher} size={168} className="rounded-full" />
+            )}
+          </div>
+        )}
       </div>
       <div className="call-vignette" aria-hidden />
       <div className="call-dim" aria-hidden />
@@ -295,7 +312,7 @@ export default function VoiceCall({
       <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-xl items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
         {live ? (
           <div className="pointer-events-auto mx-auto flex flex-col items-center text-center">
-            <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">{VIGYA.name}</span>
+            <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">{teacher.name}</span>
             <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums text-white">
               <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />
               <CallTimer since={call.startedAt} />
@@ -307,7 +324,7 @@ export default function VoiceCall({
           <div className="pointer-events-auto flex w-full items-center justify-between gap-2">
             <span className="call-pill inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-bold">
               <span className="h-2 w-2 rounded-full bg-[#4ade80]" aria-hidden />
-              {VIGYA.name}
+              {teacher.name}
               {demo && <span className="rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
             </span>
             <ModeSwitch lang={lang} mode="voice" onMode={onMode} tone="dark" />
@@ -352,7 +369,7 @@ export default function VoiceCall({
         {!live && summary ? (
           <div className="fade-up rounded-[28px] bg-card p-5 text-fg shadow-[var(--shadow-lg)]" role="status">
             <div className="flex items-center gap-3">
-              <img src={VIGYA.portrait} alt="" className="h-11 w-11 rounded-full object-cover object-[50%_28%]" />
+              <TeacherFace teacher={teacher} size={44} className="h-11 w-11 rounded-full object-cover" />
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-extrabold leading-tight">{t(lang, "summaryTitle")}</h2>
                 {title && <p className="truncate text-sm text-muted">{title}</p>}

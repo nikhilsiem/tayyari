@@ -2,7 +2,8 @@
 // Text mode: a polished chat over the shared history. Voice turns from calls appear here with a
 // "from your call" badge. Streams via askVigya (mode "text"); each answer can be played aloud.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { VIGYA } from "@/lib/persona";
+import { useTeachers } from "@/lib/ui/teachers";
+import TeacherFace from "./TeacherFace";
 import type { ChatMessage, Exam, HistoryItem, LanguageCode, Subject } from "@/lib/types";
 import { askVigya, VigyaError } from "@/lib/client/ai";
 import { ListenError, startListening, type ListenSession } from "@/lib/client/listen";
@@ -75,6 +76,7 @@ interface Props {
 }
 
 export default function TextChat({ lang, exam, onExam, name, level, readAloud, items, onAppend, onRemove, autoSend, onBack, call, demo, prefill, onMode }: Props) {
+  const { current } = useTeachers();
   const [input, setInput] = useState("");
   const [image, setImage] = useState<string | null>(null);
   const [pending, setPending] = useState<{ id: string; content: string } | null>(null);
@@ -179,7 +181,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
         const res = demo
           ? await demoAsk(onToken, ac.signal)
           : await askVigya(
-              { messages, language: lang, exam, level, mode: "text" },
+              { messages, language: lang, exam, level, mode: "text", ...(current.builtIn ? {} : { teacher: current.id }) },
               {
                 onToken: (_d, display) => onToken(display),
                 onModelProgress: (p) => setModel(p.progress >= 1 ? null : { progress: p.progress }),
@@ -199,7 +201,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
         setFailed(e instanceof VigyaError && e.code === "daily_limit" ? tp(lang, "dailyLimit") : e instanceof VigyaError && e.code === "rate_limited" ? e.message : t(lang, "error"));
       }
     },
-    [demo, exam, onAppend, lang, level, play, readAloud, stopPlay],
+    [demo, exam, onAppend, lang, level, play, readAloud, stopPlay, current.builtIn, current.id],
   );
 
   const send = (raw: string) => {
@@ -302,12 +304,12 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
           <ChevronLeftIcon className="h-6 w-6" />
         </button>
         <span className={`relative shrink-0 rounded-full ${vigyaBusy ? "speak-ring" : ""}`}>
-          <img src={VIGYA.portrait} alt="" width={42} height={42} className="h-[42px] w-[42px] rounded-full object-cover object-[50%_28%]" />
+          <TeacherFace teacher={current} size={42} className="h-[42px] w-[42px] rounded-full object-cover object-[50%_28%]" />
           {!vigyaBusy && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-bg bg-[#22c55e]" aria-hidden />}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
           <div className="flex items-center gap-1.5">
-            <h1 className="truncate text-base font-extrabold tracking-tight">{VIGYA.name}</h1>
+            <h1 className="truncate text-base font-extrabold tracking-tight">{current.name}</h1>
             {demo && <span className="rounded bg-accent-soft px-1 text-[0.65rem] font-bold uppercase text-accent-strong">{t(lang, "demoMode")}</span>}
           </div>
           <div className="truncate text-xs text-muted" aria-live="polite">
@@ -342,7 +344,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
             <div className="fade-up flex flex-1 flex-col">
               <div className="flex flex-col items-center pt-4 text-center">
                 <span className="relative">
-                  <img src={VIGYA.portrait} alt="" width={88} height={88} className="h-[88px] w-[88px] rounded-full object-cover object-[50%_28%] shadow-[var(--shadow)] ring-4 ring-card" />
+                  <TeacherFace teacher={current} size={88} className="h-[88px] w-[88px] rounded-full object-cover object-[50%_28%] shadow-[var(--shadow)] ring-4 ring-card" />
                   <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-card bg-[#22c55e]" aria-hidden />
                 </span>
                 <h2 className="mt-3 text-[1.35rem] font-extrabold leading-snug tracking-tight">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</h2>
@@ -413,7 +415,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                   </div>
                 ) : (
                   <div className="bubble-in flex max-w-full gap-2">
-                    <img src={VIGYA.portrait} alt="" width={28} height={28} className="mt-1 h-7 w-7 shrink-0 rounded-full object-cover object-[50%_28%]" />
+                    <TeacherFace teacher={current} size={28} className="mt-1 h-7 w-7 shrink-0 rounded-full object-cover object-[50%_28%]" />
                     <div className="min-w-0 flex-1">
                       {m.via === "voice" && <VoiceBadge lang={lang} />}
                       <div className="rounded-[22px] rounded-tl-md border border-border bg-card px-4 py-3 shadow-[var(--shadow-sm)]">
@@ -453,7 +455,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
 
           {pending && (
             <div className="bubble-in flex gap-2">
-              <img src={VIGYA.portrait} alt="" width={28} height={28} className="mt-1 h-7 w-7 shrink-0 rounded-full object-cover object-[50%_28%]" />
+              <TeacherFace teacher={current} size={28} className="mt-1 h-7 w-7 shrink-0 rounded-full object-cover object-[50%_28%]" />
               <div className="min-w-0 flex-1 rounded-[22px] rounded-tl-md border border-border bg-card px-4 py-3 shadow-[var(--shadow-sm)]">
                 {pending.content ? (
                   <Markdown text={pending.content} streaming />

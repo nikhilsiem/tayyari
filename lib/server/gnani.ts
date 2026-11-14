@@ -36,8 +36,9 @@ export function gnaniVoice(): { model: string; voice: string; speed: number } {
   return { model: g.model, voice: process.env.GNANI_TTS_VOICE?.trim() || g.voice, speed: Math.min(1.15, Math.max(0.85, speed)) };
 }
 
-export function ttsBody(text: string, language: LanguageCode) {
-  const { model, voice, speed } = gnaniVoice();
+export function ttsBody(text: string, language: LanguageCode, voiceOverride?: string) {
+  const { model, voice: defaultVoice, speed } = gnaniVoice();
+  const voice = voiceOverride || defaultVoice;
   return {
     text,
     voice,
@@ -104,12 +105,12 @@ async function call(what: string, url: string, init: () => RequestInit, signal?:
   });
 }
 
-export async function gnaniSpeak(text: string, language: LanguageCode, signal?: AbortSignal): Promise<{ audio: Uint8Array; contentType: string }> {
+export async function gnaniSpeak(text: string, language: LanguageCode, signal?: AbortSignal, voice?: string): Promise<{ audio: Uint8Array; contentType: string }> {
   const k = key();
   const res = await call(
     "tts",
     `${GNANI_BASE}/api/v1/tts/inference`,
-    () => ({ method: "POST", headers: { "X-API-Key-ID": k, "Content-Type": "application/json", Accept: "audio/mpeg" }, body: JSON.stringify(ttsBody(text, language)) }),
+    () => ({ method: "POST", headers: { "X-API-Key-ID": k, "Content-Type": "application/json", Accept: "audio/mpeg" }, body: JSON.stringify(ttsBody(text, language, voice)) }),
     signal,
   );
   const audio = new Uint8Array(await res.arrayBuffer());
@@ -166,7 +167,7 @@ export function createSseAudioParser() {
  * before sending headers) with a stream of the MP3 bytes. The one-request gate is released when the stream ends,
  * errors or is cancelled.
  */
-export async function gnaniSpeakStream(text: string, language: LanguageCode, signal?: AbortSignal): Promise<{ stream: ReadableStream<Uint8Array>; contentType: string }> {
+export async function gnaniSpeakStream(text: string, language: LanguageCode, signal?: AbortSignal, voice?: string): Promise<{ stream: ReadableStream<Uint8Array>; contentType: string }> {
   const k = key();
   const release = await acquire();
   let released = false;
@@ -188,7 +189,7 @@ export async function gnaniSpeakStream(text: string, language: LanguageCode, sig
   try {
     let res: Response | null = null;
     for (let attempt = 0; ; attempt++) {
-      res = await fetch(`${GNANI_BASE}/api/v1/tts/sse`, { method: "POST", headers: { "X-API-Key-ID": k, "Content-Type": "application/json" }, body: JSON.stringify(ttsBody(text, language)), signal: ctl.signal });
+      res = await fetch(`${GNANI_BASE}/api/v1/tts/sse`, { method: "POST", headers: { "X-API-Key-ID": k, "Content-Type": "application/json" }, body: JSON.stringify(ttsBody(text, language, voice)), signal: ctl.signal });
       if (res.ok) break;
       if (res.status === 429 && attempt < RETRY_DELAYS_MS.length) {
         await res.arrayBuffer().catch(() => undefined);

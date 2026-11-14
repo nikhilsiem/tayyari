@@ -37,6 +37,8 @@ export interface ChatRequest {
    * spoken part sentence by sentence into TTS so Vigya starts talking within ~1-2 s.
    */
   mode?: "text" | "voice";
+  /** Which teacher answers (lib/teachers); default Vigya. */
+  teacher?: string;
 }
 
 /** Separates the spoken reply from the optional on-record notes in voice mode. */
@@ -131,6 +133,8 @@ export interface VoiceSessionOptions {
   language: LanguageCode;
   exam?: Exam;
   level?: string;
+  /** Which teacher the student chose (default Vigya). */
+  teacher?: string;
   /** Prior turns for context (most recent last). */
   history: HistoryItem[];
   onState: (s: VoiceState, detail?: string) => void;

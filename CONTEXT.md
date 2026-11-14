@@ -32,5 +32,11 @@ Where a Teacher is: draft, submitted, live or suspended. Students can only talk 
 The face a Teacher shows: the hosted video (Simli) when connected, otherwise the animated photo.
 _Avoid_: character, bot
 
+**Voice**:
+One of Gnani's 13 Timbre v3.0 voices a Teacher speaks with. Each speaks every language, and its gender decides how the Teacher speaks about themselves.
+
+**Recording**:
+An audio or video lecture a Teacher uploads. It is cut into slices in the browser, turned into text, and saved as Notes; the audio itself is not kept.
+
 **Student**:
 Someone who talks to a Teacher, identified in the pilot by an access code.

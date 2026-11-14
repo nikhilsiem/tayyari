@@ -376,6 +376,7 @@ class ServerSpeaker implements Speaker {
     private audio: SharedAudio,
     private language: LanguageCode,
     private cb: SpeakerCallbacks,
+    private teacher?: string,
   ) {}
 
   hold(on: boolean): void {
@@ -405,7 +406,7 @@ class ServerSpeaker implements Speaker {
   }
 
   private url(text: string): string {
-    return `/api/tts/stream?lang=${encodeURIComponent(this.language)}&text=${encodeURIComponent(text)}`;
+    return `/api/tts/stream?lang=${encodeURIComponent(this.language)}&text=${encodeURIComponent(text)}${this.teacher ? `&teacher=${encodeURIComponent(this.teacher)}` : ""}`;
   }
 
   private pump(): void {
@@ -724,6 +725,10 @@ class Session implements VoiceSession {
   private lastFrameSentAt = 0;
   private serverEndAt = 0;
   private finalAt = 0;
+
+  private isOtherTeacher(): boolean {
+    return !!this.opts.teacher && this.opts.teacher !== "vigya";
+  }
 
   constructor(private opts: VoiceSessionOptions) {
     this.audio = getSharedAudio(); // synchronous: we are still inside the user's tap
@@ -1318,6 +1323,7 @@ class Session implements VoiceSession {
       exam: this.opts.exam,
       level: this.opts.level,
       mode: "voice",
+      ...(this.isOtherTeacher() ? { teacher: this.opts.teacher } : {}),
     };
     try {
       if (this.cfg?.serverLLM) await this.streamServer(req, turn, (d) => parser.push(d).forEach(onSentence));
@@ -1401,7 +1407,9 @@ class Session implements VoiceSession {
     };
     if (!this.cfg?.serverTTS) return new BrowserSpeaker(this.opts.language, cb);
     // Hosted avatar (Simli): the reply audio goes to Simli; the <audio> speaker is its fallback.
-    const plain = () => new ServerSpeaker(this.audio, this.opts.language, cb);
+    const plain = () => new ServerSpeaker(this.audio, this.opts.language, cb, this.isOtherTeacher() ? this.opts.teacher : undefined);
+    // The hosted avatar (Simli) is Vigya's face; another teacher speaks through the plain audio pipeline.
+    if (this.isOtherTeacher()) return plain();
     return maybeSimliSpeaker(this.audio.ctx, this.opts.language, cb, plain) ?? plain();
   }
 

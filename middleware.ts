@@ -18,7 +18,7 @@ export async function middleware(req: NextRequest) {
   if (!code) {
     // A signed-in teacher may preview their own avatar in the portal (the chat route checks which teacher).
     const t = req.cookies.get(TEACHER_COOKIE)?.value;
-    if (req.nextUrl.pathname === "/api/chat" && t && (await verifyPilotCookie(t, secret))) {
+    if ((req.nextUrl.pathname === "/api/chat" || req.nextUrl.pathname === "/api/tts/stream") && t && (await verifyPilotCookie(t, secret))) {
       const h = new Headers(req.headers);
       h.delete("x-pilot-student");
       return NextResponse.next({ request: { headers: h } });

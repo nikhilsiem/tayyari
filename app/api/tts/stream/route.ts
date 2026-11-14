@@ -2,6 +2,8 @@ import { getProviderConfig } from "@/lib/server/llm";
 import { GnaniError, gnaniSpeak, gnaniSpeakStream, gnaniTtsMode } from "@/lib/server/gnani";
 import { isFreeMode } from "@/lib/server/provider";
 import { SarvamError, ttsStream } from "@/lib/server/sarvam";
+import { teacherIdFromRequest } from "@/lib/teachers/auth";
+import { canTalkTo, getTeacher } from "@/lib/teachers/registry";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -25,6 +27,15 @@ export async function GET(req: Request): Promise<Response> {
   if (text.length > LIMITS.maxTtsStreamChars) return jsonError("text_too_long", 400);
   if (!isLanguage(lang)) return jsonError("invalid_language", 400);
 
+  // Another teacher's voice (live teachers for students; a teacher can always hear their own).
+  let voice: string | undefined;
+  const wanted = url.searchParams.get("teacher");
+  if (wanted && wanted !== "vigya") {
+    const t = await getTeacher(wanted.slice(0, 32));
+    if (!t || !canTalkTo(t, await teacherIdFromRequest(req))) return jsonError("unknown_teacher", 404);
+    voice = t.voice;
+  }
+
   let body!: BodyInit;
   let contentType = "audio/mpeg";
   try {
@@ -34,7 +45,7 @@ export async function GET(req: Request): Promise<Response> {
       let streamed = false;
       if (gnaniTtsMode() === "sse") {
         try {
-          const out = await gnaniSpeakStream(text, lang, req.signal);
+          const out = await gnaniSpeakStream(text, lang, req.signal, voice);
           body = out.stream;
           contentType = out.contentType;
           streamed = true;
@@ -44,7 +55,7 @@ export async function GET(req: Request): Promise<Response> {
         }
       }
       if (!streamed) {
-        const out = await gnaniSpeak(text, lang, req.signal);
+        const out = await gnaniSpeak(text, lang, req.signal, voice);
         body = out.audio as BodyInit;
         contentType = out.contentType;
       }

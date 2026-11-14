@@ -2,6 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { dbEnabled, sql, type Row } from "@/lib/server/db";
 import { STATUSES, type KnowledgeSnippet, type Teacher, type TeacherStatus } from "./types";
+import { DEFAULT_VOICE, genderOf, isVoice } from "./voices";
 
 let ensured = false;
 async function ensure(): Promise<void> {
@@ -11,6 +12,8 @@ async function ensure(): Promise<void> {
     id text primary key, slug text unique not null, name text not null, tagline text not null default '',
     subjects text not null default '', style text not null default '', status text not null default 'draft',
     invite_hash text not null, email text, created_at timestamptz not null default now())`;
+  await q`alter table teachers add column if not exists voice text not null default 'Vasudha'`;
+  await q`alter table teachers add column if not exists photo text`;
   await q`create table if not exists teacher_notes (
     id bigserial primary key, teacher_id text not null, title text not null, body text not null,
     tokens text[] not null default '{}', source text not null default 'typed', created_at timestamptz not null default now())`;
@@ -40,6 +43,9 @@ function toTeacher(r: Row): Teacher {
     tagline: String(r.tagline ?? ""),
     subjects: String(r.subjects ?? "").split(",").map((s) => s.trim()).filter(Boolean),
     style: String(r.style ?? ""),
+    voice: isVoice(r.voice) ? r.voice : DEFAULT_VOICE,
+    gender: genderOf(isVoice(r.voice) ? r.voice : DEFAULT_VOICE),
+    hasPhoto: r.has_photo === true,
     status: (STATUSES as readonly string[]).includes(String(r.status)) ? (r.status as TeacherStatus) : "draft",
     builtIn: false,
   };
@@ -52,44 +58,44 @@ export async function createTeacher(input: { name: string; subjects?: string[]; 
   const token = randomBytes(24).toString("base64url");
   const slug = `${slugify(input.name)}-${id.slice(2, 6).toLowerCase()}`;
   const rows = await sql()`insert into teachers (id, slug, name, tagline, subjects, invite_hash)
-    values (${id}, ${slug}, ${input.name.slice(0, 80)}, ${(input.tagline ?? "").slice(0, 160)}, ${(input.subjects ?? []).join(",").slice(0, 200)}, ${hash(token)}) returning *`;
+    values (${id}, ${slug}, ${input.name.slice(0, 80)}, ${(input.tagline ?? "").slice(0, 160)}, ${(input.subjects ?? []).join(",").slice(0, 200)}, ${hash(token)}) returning id, slug, name, tagline, subjects, style, status, voice, (photo is not null) as has_photo`;
   return { teacher: toTeacher(rows[0]!), inviteToken: token };
 }
 
 export async function teacherByInvite(token: string): Promise<Teacher | null> {
   if (!token || token.length < 16 || token.length > 80) return null;
   await ensure();
-  const rows = await sql()`select * from teachers where invite_hash = ${hash(token)}`;
+  const rows = await sql()`select id, slug, name, tagline, subjects, style, status, voice, (photo is not null) as has_photo from teachers where invite_hash = ${hash(token)}`;
   return rows[0] ? toTeacher(rows[0]) : null;
 }
 
 export async function teacherById(id: string): Promise<Teacher | null> {
   await ensure();
-  const rows = await sql()`select * from teachers where id = ${id}`;
+  const rows = await sql()`select id, slug, name, tagline, subjects, style, status, voice, (photo is not null) as has_photo from teachers where id = ${id}`;
   return rows[0] ? toTeacher(rows[0]) : null;
 }
 
 export async function listTeachers(onlyLive = false): Promise<Teacher[]> {
   await ensure();
   const rows = onlyLive
-    ? await sql()`select * from teachers where status = 'live' order by created_at`
-    : await sql()`select * from teachers order by created_at desc`;
+    ? await sql()`select id, slug, name, tagline, subjects, style, status, voice, (photo is not null) as has_photo from teachers where status = 'live' order by created_at`
+    : await sql()`select id, slug, name, tagline, subjects, style, status, voice, (photo is not null) as has_photo from teachers order by created_at desc`;
   return rows.map(toTeacher);
 }
 
-export async function updateProfile(id: string, p: { name?: string; tagline?: string; subjects?: string[]; style?: string }): Promise<Teacher | null> {
+export async function updateProfile(id: string, p: { name?: string; tagline?: string; subjects?: string[]; style?: string; voice?: string }): Promise<Teacher | null> {
   await ensure();
   const cur = await teacherById(id);
   if (!cur) return null;
   const name = (p.name ?? cur.name).trim().slice(0, 80) || cur.name;
   const rows = await sql()`update teachers set name = ${name}, tagline = ${(p.tagline ?? cur.tagline).slice(0, 160)},
-    subjects = ${(p.subjects ?? cur.subjects).join(",").slice(0, 200)}, style = ${(p.style ?? cur.style).slice(0, 1200)} where id = ${id} returning *`;
+    subjects = ${(p.subjects ?? cur.subjects).join(",").slice(0, 200)}, style = ${(p.style ?? cur.style).slice(0, 1200)}, voice = ${isVoice(p.voice) ? p.voice : cur.voice} where id = ${id} returning id, slug, name, tagline, subjects, style, status, voice, (photo is not null) as has_photo`;
   return rows[0] ? toTeacher(rows[0]) : null;
 }
 
 export async function setStatus(id: string, status: TeacherStatus): Promise<Teacher | null> {
   await ensure();
-  const rows = await sql()`update teachers set status = ${status} where id = ${id} returning *`;
+  const rows = await sql()`update teachers set status = ${status} where id = ${id} returning id, slug, name, tagline, subjects, style, status, voice, (photo is not null) as has_photo`;
   return rows[0] ? toTeacher(rows[0]) : null;
 }
 
@@ -149,4 +155,17 @@ export async function searchNotes(teacherId: string, query: string, k = 4): Prom
     from teacher_notes where teacher_id = ${teacherId} and tokens && string_to_array(${joined}, ' ')
     order by score desc, id desc limit ${k}`;
   return rows.map((r) => ({ id: `n${r.id}`, kind: "note", title: String(r.title), text: String(r.body).slice(0, 2400), score: Number(r.score) / toks.length }));
+}
+
+/** Store a profile photo (base64 JPEG, already resized by the browser) or clear it with null. */
+export async function setPhoto(id: string, base64: string | null): Promise<void> {
+  await ensure();
+  await sql()`update teachers set photo = ${base64} where id = ${id}`;
+}
+
+export async function getPhoto(id: string): Promise<Buffer | null> {
+  await ensure();
+  const rows = await sql()`select photo from teachers where id = ${id}`;
+  const b = rows[0]?.photo;
+  return typeof b === "string" ? Buffer.from(b, "base64") : null;
 }

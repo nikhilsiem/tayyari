@@ -3,9 +3,10 @@
 import { VIGYA } from "@/lib/persona";
 import { storeEnabled, listTeachers, teacherById } from "./store";
 import { VIGYA_ID, type Teacher } from "./types";
+import { genderOf } from "./voices";
 
 export function vigyaTeacher(): Teacher {
-  return { id: VIGYA_ID, slug: "vigya", name: VIGYA.name, tagline: VIGYA.tagline, subjects: VIGYA.subjects, style: "", status: "live", builtIn: true };
+  return { id: VIGYA_ID, slug: "vigya", name: VIGYA.name, tagline: VIGYA.tagline, subjects: VIGYA.subjects, style: "", voice: VIGYA.voice.gnani.voice, gender: genderOf(VIGYA.voice.gnani.voice), hasPhoto: false, status: "live", builtIn: true };
 }
 
 export async function getTeacher(id: string | null | undefined): Promise<Teacher | null> {

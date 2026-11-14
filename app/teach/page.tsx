@@ -2,8 +2,11 @@
 // Teacher portal: profile, add notes (paste or upload), see what is saved, and try your own avatar's answers.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { splitSpeak } from "@/lib/prompts";
+import { RATE, SLICE_SECONDS, decodeToMono16k, encodeWav, sliceAtPauses } from "@/lib/teachers/client-audio";
+import { VOICES } from "@/lib/teachers/voices";
 
-interface Teacher { id: string; name: string; tagline: string; subjects: string[]; style: string; status: "draft" | "submitted" | "live" | "suspended" }
+interface Teacher { id: string; name: string; tagline: string; subjects: string[]; style: string; voice: string; hasPhoto: boolean; status: "draft" | "submitted" | "live" | "suspended" }
+const LANGS: [string, string][] = [["", "Detect automatically"], ["en", "English"], ["hi", "Hindi"], ["ta", "Tamil"], ["te", "Telugu"], ["mr", "Marathi"], ["bn", "Bengali"], ["kn", "Kannada"]];
 interface Note { id: number; title: string; source: string; words: number; createdAt: string }
 
 const STATUS_TEXT: Record<Teacher["status"], string> = {
@@ -24,6 +27,10 @@ export default function TeachPage() {
   const [q, setQ] = useState("");
   const [answer, setAnswer] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const recRef = useRef<HTMLInputElement>(null);
+  const [recLang, setRecLang] = useState("");
+  const [photoKey, setPhotoKey] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/teach/me").catch(() => null);
@@ -71,6 +78,68 @@ export default function TeachPage() {
     setBusy(false);
   };
 
+  const addRecording = async (file: File) => {
+    if (file.size > 150 * 1024 * 1024) return setMsg("That recording is larger than 150 MB. Please split it into shorter parts.");
+    setBusy(true);
+    try {
+      setMsg("Opening the recording...");
+      const pcm = await decodeToMono16k(file).catch(() => null);
+      if (!pcm) {
+        setMsg("This browser could not open that file. Try an MP3, M4A or WAV recording, or a short MP4 video in Chrome.");
+        return;
+      }
+      if (pcm.length / RATE > 40 * 60) {
+        setMsg("That recording is longer than 40 minutes. Please upload it in parts.");
+        return;
+      }
+      const slices = sliceAtPauses(pcm, SLICE_SECONDS);
+      const parts: string[] = [];
+      for (let i = 0; i < slices.length; i++) {
+        setMsg(`Listening... part ${i + 1} of ${slices.length}`);
+        const res = await fetch(`/api/teach/transcribe${recLang ? `?lang=${recLang}` : ""}`, { method: "POST", headers: { "Content-Type": "audio/wav" }, body: encodeWav(slices[i]!) as BodyInit }).catch(() => null);
+        if (!res?.ok) {
+          setMsg(`Stopped at part ${i + 1} of ${slices.length}: could not transcribe it. Nothing was saved; please try again.`);
+          return;
+        }
+        parts.push(((await res.json()) as { text: string }).text);
+      }
+      const text = parts.join("\n\n").trim();
+      if (text.split(/\s+/).length < 8) return setMsg("I could not hear any speech in that recording.");
+      const res = await fetch("/api/teach/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: title.trim() || file.name.replace(/\.[^.]+$/, ""), text, source: `recording: ${file.name}` }) }).catch(() => null);
+      const d = (await res?.json().catch(() => ({}))) as { added?: number; message?: string };
+      setMsg(res?.ok ? `Saved ${d.added} note${d.added === 1 ? "" : "s"} from your recording.` : d.message ?? "Could not save the transcript.");
+      if (res?.ok) (setTitle(""), await load());
+    } finally {
+      setBusy(false);
+      if (recRef.current) recRef.current.value = "";
+    }
+  };
+
+  const addPhoto = async (file: File) => {
+    const img = await createImageBitmap(file).catch(() => null);
+    if (!img) return setMsg("I could not open that picture.");
+    const k = Math.min(1, 640 / Math.max(img.width, img.height));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(img.width * k);
+    cv.height = Math.round(img.height * k);
+    cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height);
+    const blob = await new Promise<Blob | null>((r) => cv.toBlob(r, "image/jpeg", 0.85));
+    if (!blob) return setMsg("I could not prepare that picture.");
+    const res = await fetch("/api/teach/photo", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob }).catch(() => null);
+    setMsg(res?.ok ? "Photo saved." : "Could not save the photo.");
+    if (res?.ok) (setPhotoKey((n) => n + 1), await load());
+  };
+
+  const chooseVoice = async (voice: string) => {
+    if (!teacher) return;
+    setTeacher({ ...teacher, voice });
+    await fetch("/api/teach/me", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice }) });
+    audioRef.current?.pause();
+    const a = new Audio(`/api/tts/stream?lang=en-IN&teacher=${teacher.id}&text=${encodeURIComponent(`Hello, I am ${teacher.name}. Let us learn something new today.`)}`);
+    audioRef.current = a;
+    void a.play().catch(() => setMsg("Voice saved. (Could not play the sample.)"));
+  };
+
   const remove = async (id: number) => {
     await fetch(`/api/teach/notes?id=${id}`, { method: "DELETE" });
     await load();
@@ -115,13 +184,43 @@ export default function TeachPage() {
           <textarea className={`${field} min-h-24 py-2`} value={teacher!.style} onChange={(e) => setTeacher({ ...teacher!, style: e.target.value })} placeholder="How do you teach? Tone, habits, favourite examples." aria-label="Teaching style" />
           <button className="press min-h-11 rounded-xl bg-accent px-5 font-bold text-on-accent">Save</button>
         </form>
+        <div className="flex items-center gap-4 pt-2">
+          {teacher!.hasPhoto ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={photoKey} src={`/api/teach/photo?v=${photoKey}`} alt="Your photo" className="h-20 w-20 rounded-full object-cover" />
+          ) : (
+            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-surface-2 text-2xl font-bold">{teacher!.name.slice(0, 1)}</span>
+          )}
+          <label className="text-sm font-semibold">
+            Your photo
+            <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && void addPhoto(e.target.files[0])} className="mt-1 block w-full text-sm font-normal" />
+          </label>
+        </div>
+        <label className="block text-sm font-semibold">
+          Your voice (tap to hear it)
+          <select className={`${field} mt-1`} value={teacher!.voice} onChange={(e) => void chooseVoice(e.target.value)} aria-label="Voice">
+            {VOICES.map((v) => (
+              <option key={v.name} value={v.name}>{v.name} · {v.gender} · {v.feel}</option>
+            ))}
+          </select>
+        </label>
       </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold">Add your notes</h2>
-        <p className="text-sm text-muted">Upload a PDF, Word (.docx), text or Markdown file (up to 4 MB), or paste text below. Audio and video are coming next; for now paste the transcript.</p>
+        <p className="text-sm text-muted">Upload a PDF, Word (.docx), text or Markdown file (up to 4 MB), or paste text below. Recordings are turned into text for you.</p>
         <input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title (optional)" aria-label="Title" />
         <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.md,.markdown,.csv" disabled={busy} onChange={(e) => e.target.files?.[0] && void addFile(e.target.files[0])} className="block w-full text-sm" aria-label="Upload a file" />
+        <div className="rounded-2xl border border-border p-3 text-sm">
+          <b>Audio or video lecture</b> (MP3, M4A, WAV, MP4; up to 40 minutes at a time)
+          <select className={`${field} mt-2`} value={recLang} onChange={(e) => setRecLang(e.target.value)} aria-label="Language of the recording">
+            {LANGS.map(([c, n]) => (
+              <option key={c} value={c}>{n}</option>
+            ))}
+          </select>
+          <input ref={recRef} type="file" accept="audio/*,video/*" disabled={busy} onChange={(e) => e.target.files?.[0] && void addRecording(e.target.files[0])} className="mt-2 block w-full" aria-label="Upload a recording" />
+          <p className="mt-1 text-muted">It is turned into text in your browser and on our server; only the text is kept.</p>
+        </div>
         <textarea className={`${field} min-h-40 py-2`} value={text} onChange={(e) => setText(e.target.value)} placeholder="...or paste your notes here" aria-label="Paste notes" />
         <button onClick={() => void addText()} disabled={busy || text.trim().length < 20} className="press min-h-11 rounded-xl bg-accent px-5 font-bold text-on-accent disabled:opacity-50">Save notes</button>
         {msg && <p role="status" className="text-sm font-semibold">{msg}</p>}

@@ -22,6 +22,7 @@ const KEYS = {
   mode: "tayyari.mode",
   readAloud: "tayyari.readAloud",
   theme: "tayyari.theme",
+  teacher: "tayyari.teacher",
 } as const;
 
 function read<T>(key: string): T | null {
@@ -61,6 +62,7 @@ export function usePrefs() {
   const [mode, setModeState] = useState<Mode>("voice");
   const [readAloud, setReadAloudState] = useState(true);
   const [theme, setThemeState] = useState<Theme>("system");
+  const [teacher, setTeacherState] = useState<string>("vigya");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -76,6 +78,8 @@ export function usePrefs() {
       setReadAloudState(read<boolean>(KEYS.readAloud) ?? true);
       const th = read<string>(KEYS.theme);
       setThemeState(th === "light" || th === "dark" ? th : "system");
+      const tc = read<string>(KEYS.teacher);
+      setTeacherState(typeof tc === "string" && /^(vigya|T-[A-Z0-9]{8})$/.test(tc) ? tc : "vigya");
       setReady(true);
     };
     load();
@@ -98,6 +102,7 @@ export function usePrefs() {
     write(KEYS.exam, p.exam);
   }, []);
 
+  const setTeacher = useCallback((id: string) => write(KEYS.teacher, id), []);
   const setMode = useCallback((m: Mode) => write(KEYS.mode, m), []);
   const setReadAloud = useCallback((v: boolean) => write(KEYS.readAloud, v), []);
   const setTheme = useCallback((th: Theme) => {
@@ -105,7 +110,7 @@ export function usePrefs() {
     applyTheme(th);
   }, []);
 
-  return { lang, exam, profile, mode, readAloud, theme, ready, setLang, setExam, setProfile, setMode, setReadAloud, setTheme };
+  return { lang, exam, profile, mode, readAloud, theme, teacher, ready, setLang, setExam, setProfile, setMode, setReadAloud, setTheme, setTeacher };
 }
 
 export function applyTheme(th: Theme) {

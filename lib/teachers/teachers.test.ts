@@ -6,7 +6,7 @@ import { noteTokens, queryTokens, slugify } from "./store";
 import type { Teacher } from "./types";
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(" ");
-const teacher: Teacher = { id: "T-ABCD2345", slug: "asha", name: "Asha Rao", tagline: "", subjects: ["Maths"], style: "I use cricket examples.", status: "draft", builtIn: false };
+const teacher: Teacher = { id: "T-ABCD2345", slug: "asha", name: "Asha Rao", tagline: "", subjects: ["Maths"], style: "I use cricket examples.", voice: "Avinash", gender: "male", hasPhoto: false, status: "draft", builtIn: false };
 
 describe("chunkText", () => {
   it("keeps short text as one note, titled as given", () => {
@@ -65,5 +65,26 @@ describe("teacher access and prompt", () => {
     expect(sys).toMatch(/from Asha Rao's own notes/);
     const vigya = buildMessages(req, [], { teacher: vigyaTeacher() })[0]!.content;
     expect(vigya).not.toMatch(/YOUR IDENTITY/);
+  });
+});
+
+import { genderOf, isVoice, VOICES } from "./voices";
+import { ttsBody } from "@/lib/server/gnani";
+
+describe("voices", () => {
+  it("knows the 13 Timbre v3.0 voices and their gender", () => {
+    expect(VOICES).toHaveLength(13);
+    expect(genderOf("Avinash")).toBe("male");
+    expect(genderOf("Vasudha")).toBe("female");
+    expect(isVoice("Nalini")).toBe(false); // a v2.5 voice is not valid for v3.0
+  });
+  it("sends a teacher's own voice to Gnani, and Vigya's default otherwise", () => {
+    expect(ttsBody("hi", "hi-IN", "Avinash").voice).toBe("Avinash");
+    expect(ttsBody("hi", "hi-IN").voice).toBeTruthy();
+  });
+  it("a male teacher's prompt says masculine forms, a female teacher's feminine", () => {
+    const req = { messages: [{ role: "user" as const, content: "hi" }], language: "hi-IN" as const };
+    expect(buildMessages(req, [], { teacher })[0]!.content).toMatch(/You are a man/);
+    expect(buildMessages(req, [], { teacher: { ...teacher, gender: "female" } })[0]!.content).toMatch(/You are a woman/);
   });
 });

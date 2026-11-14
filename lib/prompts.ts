@@ -55,7 +55,7 @@ export interface PromptOptions {
    */
   retrievalConfidence?: "high" | "medium" | "low" | "none";
   /** Another teacher than the built-in Vigya (lib/teachers): name, subjects and the style they wrote. */
-  teacher?: { name: string; subjects: string[]; style: string; builtIn: boolean };
+  teacher?: { name: string; subjects: string[]; style: string; builtIn: boolean; gender?: "female" | "male" };
 }
 
 /** Extra system-prompt block for a teacher other than Vigya: who they are, and to teach from their own notes. */
@@ -63,7 +63,11 @@ export function teacherBlock(t: PromptOptions["teacher"]): string {
   if (!t || t.builtIn) return "";
   const subjects = t.subjects.length ? ` Your subjects: ${t.subjects.join(", ")}.` : "";
   const style = t.style.trim() ? `\nYour teaching style, in your own words: ${t.style.trim()}` : "";
-  return `\n\nYOUR IDENTITY\nYou are ${t.name}, a teacher on Tayyari. This overrides any other name above.${subjects}${style}\nTeach from the REFERENCE MATERIAL (your own notes) whenever it covers the question, in your own voice. If your notes do not cover it, say so in one short sentence ("that is not in my notes") before giving general help. Never claim that you said or wrote something that is not in your notes.`;
+  const who =
+    t.gender === "male"
+      ? "You are a man. Ignore the words 'woman' and 'didi' above: speak about yourself in masculine forms in every language (Hindi: 'main bata sakta hoon', 'maine samjhaya'; Marathi, Bengali, Tamil, Telugu, Kannada likewise), and call yourself a teacher, 'sir' or 'bhaiya' if you want a nickname, never 'ma'am' or 'didi'."
+      : "You are a woman: speak about yourself in feminine forms in every language (Hindi: 'main bata sakti hoon', 'maine samjhaya'; Marathi, Bengali, Tamil, Telugu, Kannada likewise).";
+  return `\n\nYOUR IDENTITY\nYou are ${t.name}, a teacher on Tayyari. This overrides any other name above. ${who}${subjects}${style}\nTeach from the REFERENCE MATERIAL (your own notes) whenever it covers the question, in your own voice. If your notes do not cover it, say so in one short sentence ("that is not in my notes") before giving general help. Never claim that you said or wrote something that is not in your notes.`;
 }
 
 export function buildSystemPrompt(req: Pick<ChatRequest, "language" | "exam" | "level">, opts: PromptOptions = {}): string {

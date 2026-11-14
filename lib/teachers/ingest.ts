@@ -31,7 +31,7 @@ export async function extractText(name: string, bytes: Uint8Array): Promise<stri
     throw new IngestError("unreadable", "I couldn't read that file. If it is a scanned PDF (a picture of pages), paste the text instead.");
   }
   if (["mp3", "wav", "m4a", "ogg", "mp4", "mov", "webm", "mkv"].includes(e))
-    throw new IngestError("unsupported", "Audio and video are coming next. For now, paste the transcript or upload it as a PDF, Word or text file.");
+    throw new IngestError("unsupported", "Use the recording upload box on the portal for audio and video lectures.");
   throw new IngestError("unsupported", "I can read PDF, Word (.docx), text and Markdown files, or pasted text.");
 }
 

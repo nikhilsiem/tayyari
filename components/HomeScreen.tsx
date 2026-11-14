@@ -5,6 +5,8 @@ import Link from "next/link";
 import { VIGYA } from "@/lib/persona";
 import { useConversations } from "@/lib/ui/history";
 import { starters, t } from "@/lib/ui/i18n";
+import { useTeachers } from "@/lib/ui/teachers";
+import TeacherFace from "./TeacherFace";
 import { usePrefs } from "@/lib/ui/prefs";
 import { useProgress } from "@/lib/ui/progress";
 import AppShell from "./AppShell";
@@ -20,6 +22,7 @@ export default function HomeScreen() {
   const prog = useProgress();
   const [latest, ...rest] = list;
   const name = profile?.name;
+  const { teachers, current, setTeacher } = useTeachers();
 
   return (
     <AppShell>
@@ -39,6 +42,28 @@ export default function HomeScreen() {
               </span>
             </div>
           </section>
+
+          {/* Teacher picker: only when there is a choice */}
+          {teachers.length > 1 && (
+            <section className="mt-5" aria-label="Choose your teacher">
+              <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">Your teacher</h2>
+              <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+                {teachers.map((tc) => (
+                  <button
+                    key={tc.id}
+                    type="button"
+                    onClick={() => setTeacher(tc.id)}
+                    aria-pressed={tc.id === current.id}
+                    className={`press flex w-28 shrink-0 flex-col items-center gap-2 rounded-2xl border p-3 text-center ${tc.id === current.id ? "border-accent bg-accent-soft" : "border-border bg-card"}`}
+                  >
+                    <TeacherFace teacher={tc} size={56} className="h-14 w-14 rounded-full object-cover" />
+                    <span className="w-full truncate text-sm font-bold">{tc.name}</span>
+                    <span className="w-full truncate text-[0.7rem] text-muted">{tc.subjects.slice(0, 2).join(", ") || tc.tagline}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Primary actions */}
           <div className="mt-4 grid grid-cols-2 gap-3">
