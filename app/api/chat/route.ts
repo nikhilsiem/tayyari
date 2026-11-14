@@ -3,9 +3,11 @@ import { buildMessages } from "@/lib/prompts";
 import { checkChatQuota, recordUsage, studentCode } from "@/lib/server/pilot";
 import { getProviderConfig, LLMError, streamChat } from "@/lib/server/llm";
 import { routerMode } from "@/lib/server/router";
-import { retrieveEx } from "@/lib/server/retrieval";
 import { isFreeMode } from "@/lib/server/provider";
 import { preconnectSarvam } from "@/lib/server/sarvam";
+import { teacherIdFromRequest } from "@/lib/teachers/auth";
+import { searchKnowledge } from "@/lib/teachers/knowledge";
+import { canTalkTo, getTeacher } from "@/lib/teachers/registry";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -46,8 +48,14 @@ export async function POST(req: Request): Promise<Response> {
   if (voice && !isFreeMode()) preconnectSarvam(1); // the first TTS request follows within ~0.5 s
   // Voice mode: fewer reference snippets keep the prompt short and the first token fast.
   // Voice skips the LLM keyword rewrite unless the alias map found nothing (latency); both fall back quietly.
-  const found = await retrieveEx(lastUser, { k: voice ? 2 : 4, rewrite: true, rewriteTimeoutMs: voice ? 1200 : 3000 });
-  const messages = buildMessages(parsed, found.snippets, { retrievalConfidence: found.confidence.level });
+  // Which teacher answers: Vigya by default; another live teacher when the request names one; a teacher can always
+  // try their own (portal preview, signed-in teacher cookie).
+  const wanted = typeof (body as { teacher?: unknown }).teacher === "string" ? ((body as { teacher: string }).teacher.slice(0, 32)) : null;
+  const teacher = await getTeacher(wanted);
+  if (!teacher) return jsonError("unknown_teacher", 404);
+  if (!canTalkTo(teacher, wanted ? await teacherIdFromRequest(req) : null)) return jsonError("teacher_not_live", 403);
+  const found = await searchKnowledge(teacher, lastUser, { k: voice ? 2 : 4, voice });
+  const messages = buildMessages(parsed, found.snippets, { retrievalConfidence: found.confidence, teacher });
 
   let result: Awaited<ReturnType<typeof streamChat>>;
   try {

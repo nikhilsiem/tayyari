@@ -6,7 +6,7 @@ import { VIGYA } from "./persona";
 /** A retrieved snippet of curriculum content (see lib/server/retrieval.ts). */
 export interface ContextSnippet {
   id: string;
-  kind: "concept" | "question";
+  kind: "concept" | "question" | "note";
   title: string;
   text: string;
   score?: number;
@@ -54,9 +54,23 @@ export interface PromptOptions {
    * caution so the model does not present an unsupported answer as sure.
    */
   retrievalConfidence?: "high" | "medium" | "low" | "none";
+  /** Another teacher than the built-in Vigya (lib/teachers): name, subjects and the style they wrote. */
+  teacher?: { name: string; subjects: string[]; style: string; builtIn: boolean };
+}
+
+/** Extra system-prompt block for a teacher other than Vigya: who they are, and to teach from their own notes. */
+export function teacherBlock(t: PromptOptions["teacher"]): string {
+  if (!t || t.builtIn) return "";
+  const subjects = t.subjects.length ? ` Your subjects: ${t.subjects.join(", ")}.` : "";
+  const style = t.style.trim() ? `\nYour teaching style, in your own words: ${t.style.trim()}` : "";
+  return `\n\nYOUR IDENTITY\nYou are ${t.name}, a teacher on Tayyari. This overrides any other name above.${subjects}${style}\nTeach from the REFERENCE MATERIAL (your own notes) whenever it covers the question, in your own voice. If your notes do not cover it, say so in one short sentence ("that is not in my notes") before giving general help. Never claim that you said or wrote something that is not in your notes.`;
 }
 
 export function buildSystemPrompt(req: Pick<ChatRequest, "language" | "exam" | "level">, opts: PromptOptions = {}): string {
+  return buildSystemPromptBase(req, opts) + teacherBlock(opts.teacher);
+}
+
+function buildSystemPromptBase(req: Pick<ChatRequest, "language" | "exam" | "level">, opts: PromptOptions = {}): string {
   const lang = languageName(req.language);
   const exam = req.exam ? EXAM_LABEL[req.exam] : "JEE, NEET and Class 9-12 boards";
   const level = req.level ? `The student is at this level: ${req.level}. Pitch the explanation for them.` : "";
@@ -116,7 +130,11 @@ Great question! We use v equals u plus a t, so the final speed is twenty metres 
  * NOTES_MARKER and optional brief markdown notes. The client streams the spoken part sentence by
  * sentence into TTS, so it must be plain speakable text from the very first token.
  */
-export function buildVoiceSystemPrompt(req: Pick<ChatRequest, "language" | "exam" | "level">): string {
+export function buildVoiceSystemPrompt(req: Pick<ChatRequest, "language" | "exam" | "level">, opts: PromptOptions = {}): string {
+  return buildVoiceSystemPromptBase(req) + teacherBlock(opts.teacher);
+}
+
+function buildVoiceSystemPromptBase(req: Pick<ChatRequest, "language" | "exam" | "level">): string {
   const lang = languageName(req.language);
   const exam = req.exam ? EXAM_LABEL[req.exam] : "JEE, NEET and Class 9-12 boards";
   const level = req.level ? `The student is at this level: ${req.level}.` : "";
@@ -175,8 +193,9 @@ export function buildMessages(
   opts: PromptOptions = {},
 ): ChatMessage[] {
   const ctx = formatContext(retrievedContext);
-  let system = req.mode === "voice" ? buildVoiceSystemPrompt(req) : buildSystemPrompt(req, opts);
-  if (ctx) system += `\n\nREFERENCE MATERIAL (from the Tayyari syllabus notes; may be partial)\n"""\n${ctx}\n"""`;
+  let system = req.mode === "voice" ? buildVoiceSystemPrompt(req, opts) : buildSystemPrompt(req, opts);
+  const from = opts.teacher && !opts.teacher.builtIn ? `${opts.teacher.name}'s own notes` : "the Tayyari syllabus notes";
+  if (ctx) system += `\n\nREFERENCE MATERIAL (from ${from}; may be partial)\n"""\n${ctx}\n"""`;
   const conf = opts.retrievalConfidence;
   if (conf === "none" || (conf === "low" && ctx))
     system += `\n\nNOTE: ${conf === "none" ? "No reference note matched this question." : "The reference notes above matched this question only weakly."} Answer from your own knowledge only where you are sure; for anything you are not sure of, say so and suggest how to verify it.`;
