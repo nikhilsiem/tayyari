@@ -5,11 +5,11 @@ import type { Question, Subject } from "@/lib/types";
 import type { PracticeQuestion } from "@/lib/ui/content";
 import { t, type DictKey } from "@/lib/ui/i18n";
 import { usePrefs } from "@/lib/ui/prefs";
-import { recordAttempt } from "@/lib/ui/progress";
+import { recordAttempt, useProgress } from "@/lib/ui/progress";
 import ExamPicker from "./ExamPicker";
 import Markdown from "./Markdown";
 import AppShell from "./AppShell";
-import { ChevronRightIcon, SparkleIcon } from "./icons";
+import { ChevronRightIcon, FilterIcon, FlameIcon, SparkleIcon } from "./icons";
 
 const SUBJECTS: Subject[] = ["physics", "chemistry", "maths", "biology"];
 const LEVELS: { v: 1 | 2 | 3; key: DictKey }[] = [
@@ -41,7 +41,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`press min-h-10 shrink-0 rounded-full border px-3.5 text-sm font-semibold ${
+      className={`press min-h-11 shrink-0 rounded-full border px-3.5 text-sm font-semibold ${
         on ? "border-fg bg-fg text-bg" : "border-border bg-card hover:border-accent"
       }`}
     >
@@ -59,6 +59,9 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
   const [numeric, setNumeric] = useState("");
   const [checked, setChecked] = useState(false);
   const [showSol, setShowSol] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [session, setSession] = useState({ n: 0, c: 0 });
+  const prog = useProgress();
 
   const list = useMemo(
     () =>
@@ -101,30 +104,55 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
   return (
     <AppShell>
       <div className="scroll-area absolute inset-0">
-        <header className="glass sticky top-0 z-10 border-b border-border px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <h1 className="page-col text-2xl font-extrabold tracking-tight">{t(lang, "practice")}</h1>
-          <p className="page-col text-sm text-muted">{t(lang, "practiceSub")}</p>
-        </header>
-        <main className="page-col px-4 pb-10 pt-4">
-          <div className="space-y-3">
-            <ExamPicker lang={lang} exam={exam} onExam={(e) => (setExam(e), go(0))} />
-            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label={t(lang, "subject")}>
-              <Chip on={subject === "all"} onClick={() => (setSubject("all"), go(0))}>{t(lang, "all")}</Chip>
-              {SUBJECTS.map((s) => (
-                <Chip key={s} on={subject === s} onClick={() => (setSubject(s), go(0))}>
-                  {t(lang, s)}
-                </Chip>
-              ))}
+        <header className="glass sticky top-0 z-10 border-b border-border px-4 pb-2.5 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <div className="page-col flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-2xl font-extrabold tracking-tight">{t(lang, "practice")}</h1>
+              <p className="hidden text-sm text-muted sm:block">{t(lang, "practiceSub")}</p>
             </div>
-            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label={t(lang, "difficulty")}>
-              <Chip on={level === 0} onClick={() => (setLevel(0), go(0))}>{t(lang, "all")}</Chip>
-              {LEVELS.map((l) => (
-                <Chip key={l.v} on={level === l.v} onClick={() => (setLevel(l.v), go(0))}>
-                  {t(lang, l.key)}
-                </Chip>
-              ))}
-            </div>
+            <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-sm font-bold text-accent-strong tabular-nums" aria-label={prog.streak > 0 ? t(lang, "streakDays", { n: prog.streak }) : t(lang, "practiceToday", { n: prog.today })}>
+              <FlameIcon className="h-4 w-4" />
+              {prog.streak > 0 ? t(lang, "streakDays", { n: prog.streak }) : t(lang, "practiceToday", { n: prog.today })}
+            </span>
           </div>
+        </header>
+        <main className="page-col px-4 pb-4 pt-3">
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="practice-filters"
+            onClick={() => setFiltersOpen((v) => !v)}
+            className="press flex min-h-12 w-full items-center gap-2 rounded-2xl border border-border bg-card px-3 text-left text-sm font-semibold shadow-[var(--shadow-sm)]"
+          >
+            <FilterIcon className="h-4 w-4 shrink-0 text-muted" />
+            <span className="min-w-0 flex-1 truncate">
+              {t(lang, exam === "jee" ? "examJee" : exam === "neet" ? "examNeet" : "examSchool")} · {subject === "all" ? t(lang, "all") : t(lang, subject)}
+              {level ? ` · ${t(lang, LEVELS[level - 1]!.key)}` : ""}
+            </span>
+            <span className="text-xs font-bold text-accent-2">{t(lang, "filters")}</span>
+            <ChevronRightIcon className={`h-4 w-4 shrink-0 text-muted transition-transform ${filtersOpen ? "rotate-90" : ""}`} />
+          </button>
+          {filtersOpen && (
+            <div id="practice-filters" className="fade-up mt-3 space-y-3">
+              <ExamPicker lang={lang} exam={exam} onExam={(e) => (setExam(e), go(0))} />
+              <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label={t(lang, "subject")}>
+                <Chip on={subject === "all"} onClick={() => (setSubject("all"), go(0))}>{t(lang, "all")}</Chip>
+                {SUBJECTS.map((s) => (
+                  <Chip key={s} on={subject === s} onClick={() => (setSubject(s), go(0))}>
+                    {t(lang, s)}
+                  </Chip>
+                ))}
+              </div>
+              <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label={t(lang, "difficulty")}>
+                <Chip on={level === 0} onClick={() => (setLevel(0), go(0))}>{t(lang, "all")}</Chip>
+                {LEVELS.map((l) => (
+                  <Chip key={l.v} on={level === l.v} onClick={() => (setLevel(l.v), go(0))}>
+                    {t(lang, l.key)}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+          )}
 
           {!questions || questions.length === 0 ? (
             <div className="card mt-6 p-6 text-center">
@@ -139,16 +167,13 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
           ) : (
             <article className="card mt-5 p-4" key={q.id}>
               <div className="flex items-center gap-2 text-xs font-semibold text-muted">
-                <span className="tabular-nums">{t(lang, "questionOf", { i: Math.min(idx, list.length - 1) + 1, n: list.length })}</span>
+                <span className="tabular-nums">{session.n > 0 ? t(lang, "sessionScore", { c: session.c, n: session.n }) : t(lang, "questionNo", { i: Math.min(idx, list.length - 1) + 1 })}</span>
                 <span className="ml-auto rounded-full bg-surface-2 px-2.5 py-1">{t(lang, LEVELS[q.difficulty - 1]?.key ?? "medium")}</span>
               </div>
-              <div className="progress mt-2 !h-1.5" aria-hidden>
-                <div style={{ width: `${((Math.min(idx, list.length - 1) + 1) / list.length) * 100}%` }} />
+              <div className="mt-3 text-sm font-semibold text-accent-2">
+                {t(lang, q.subject)} <span aria-hidden>·</span> <span className="font-medium text-muted">{q.topic}</span>
               </div>
-              <div className="mt-3 text-xs font-bold uppercase tracking-wider text-accent-2">
-                {t(lang, q.subject)} · <span className="normal-case tracking-normal">{q.topic}</span>
-              </div>
-              <div className="mt-1.5 text-[1.02rem]">
+              <div className="mt-2 text-[1.02rem]">
                 <Markdown text={q.question} />
               </div>
               {q.trust === "community" && (
@@ -177,7 +202,7 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
                         aria-checked={picked === i}
                         disabled={checked}
                         onClick={() => setPicked(i)}
-                        className={`press flex min-h-12 items-start gap-3 rounded-2xl border-2 px-3 py-2.5 text-left ${
+                        className={`press flex min-h-14 items-start gap-3 rounded-2xl border-2 px-3 py-3 text-left ${
                           state === "right"
                             ? "border-success bg-success/10"
                             : state === "wrong"
@@ -221,18 +246,8 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
               )}
 
               <div className="mt-4 flex flex-wrap gap-2">
-                {!checked && (
-                  <button
-                    type="button"
-                    disabled={q.type === "mcq" ? picked === null : !numeric.trim()}
-                    onClick={() => (setChecked(true), setShowSol(true), recordAttempt(isRight))}
-                    className="press min-h-12 flex-1 rounded-2xl bg-accent-strong px-5 font-bold text-on-accent disabled:opacity-45"
-                  >
-                    {t(lang, "check")}
-                  </button>
-                )}
                 {q.solution && (
-                  <button type="button" onClick={() => setShowSol((v) => !v)} className="press min-h-12 rounded-2xl border border-border bg-card px-4 font-semibold">
+                  <button type="button" onClick={() => setShowSol((v) => !v)} aria-expanded={showSol} className="press min-h-11 rounded-2xl border border-border bg-card px-4 font-semibold">
                     {showSol ? t(lang, "hideSolution") : t(lang, "showSolution")}
                   </button>
                 )}
@@ -250,17 +265,37 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
                 <SparkleIcon className="h-4 w-4" />
               </Link>
 
-              <div className="mt-5 flex justify-between gap-2">
-                <button type="button" disabled={idx <= 0} onClick={() => go(idx - 1)} className="press min-h-12 rounded-2xl border border-border px-4 font-semibold disabled:opacity-40">
-                  ← {t(lang, "prev")}
-                </button>
-                <button type="button" disabled={idx >= list.length - 1} onClick={() => go(idx + 1)} className="press inline-flex min-h-12 items-center gap-1 rounded-2xl bg-fg px-4 font-semibold text-bg disabled:opacity-40">
-                  {t(lang, "next")} <ChevronRightIcon className="h-4 w-4" />
-                </button>
-              </div>
             </article>
           )}
         </main>
+        {q && (
+          <div className="sticky bottom-0 z-10 border-t border-border bg-bg/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+            <div className="page-col flex gap-2">
+              <button type="button" disabled={idx <= 0} onClick={() => go(idx - 1)} aria-label={t(lang, "prev")} className="press inline-flex min-h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-border bg-card disabled:opacity-40">
+                <ChevronRightIcon className="h-5 w-5 rotate-180" />
+              </button>
+              {!checked ? (
+                <button
+                  type="button"
+                  disabled={q.type === "mcq" ? picked === null : !numeric.trim()}
+                  onClick={() => {
+                    setChecked(true);
+                    setShowSol(true);
+                    recordAttempt(isRight);
+                    setSession((x) => ({ n: x.n + 1, c: x.c + (isRight ? 1 : 0) }));
+                  }}
+                  className="press min-h-12 flex-1 rounded-2xl bg-accent-strong px-5 font-bold text-on-accent disabled:bg-surface-3 disabled:text-muted"
+                >
+                  {t(lang, "check")}
+                </button>
+              ) : (
+                <button type="button" disabled={idx >= list.length - 1} onClick={() => go(idx + 1)} className="press inline-flex min-h-12 flex-1 items-center justify-center gap-1 rounded-2xl bg-accent-strong px-5 font-bold text-on-accent disabled:opacity-50">
+                  {t(lang, "next")} <ChevronRightIcon className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </AppShell>
   );
