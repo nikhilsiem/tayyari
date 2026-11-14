@@ -2,6 +2,7 @@
 // Voice mode: an immersive "call with Vigya". No transcript on screen; state is shown through
 // motion (ring, aura, shimmer, lips) plus one tiny label. Levels reach the DOM as CSS variables
 // from a single rAF loop, so React renders only on state changes.
+import LanguageChip from "./LanguageChip";
 import { useEffect, useRef, useState } from "react";
 import { VIGYA } from "@/lib/persona";
 import type { LanguageCode, VoiceState } from "@/lib/types";
@@ -390,10 +391,13 @@ export default function VoiceCall({
                 </li>
               ))}
             </ul>
+            <div className="mt-4 flex justify-center">
+              <LanguageChip tone="dark" />
+            </div>
             <button
               type="button"
               onClick={begin}
-              className="cta-glow press mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#f07a45] to-[#c2410c] px-6 text-[1.05rem] font-extrabold text-white"
+              className="cta-glow press mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#f07a45] to-[#c2410c] px-6 text-[1.05rem] font-extrabold text-white"
             >
               <PhoneIcon className="h-5 w-5" />
               {t(lang, "startCall")}

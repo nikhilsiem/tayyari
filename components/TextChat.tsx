@@ -33,6 +33,7 @@ import {
 } from "./icons";
 import Markdown from "./Markdown";
 import ReportAnswer from "./ReportAnswer";
+import LanguageChip from "./LanguageChip";
 import { tp } from "@/lib/ui/i18n-pilot";
 import ModeSwitch from "./ModeSwitch";
 import { CallTimer } from "./VoiceCall";
@@ -120,7 +121,10 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
   const stick = useRef(true);
   useLayoutEffect(() => {
     const el = scrollRef.current;
-    if (el && stick.current) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    // The welcome screen starts at the top (it can be taller than the screen); a conversation sticks to the bottom.
+    if (items.length === 0 && !pending) el.scrollTop = 0;
+    else if (stick.current) el.scrollTop = el.scrollHeight;
   }, [items, pending, failed]);
   const onScroll = () => {
     const el = scrollRef.current;
@@ -348,8 +352,9 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                 </span>
                 <h2 className="mt-3 text-[1.35rem] font-extrabold leading-snug tracking-tight">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</h2>
                 <p className="mt-1 max-w-xs text-[0.95rem] text-muted">{t(lang, "greetingBody")}</p>
-                <div className="mt-4">
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <ExamPicker lang={lang} exam={exam} onExam={(e) => (onExam(e), setSubject("all"))} />
+                  <LanguageChip />
                 </div>
               </div>
               <h3 className="mb-2 mt-6 text-xs font-bold uppercase tracking-wider text-muted">{t(lang, "tryAsking")}</h3>
@@ -361,7 +366,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                     role="radio"
                     aria-checked={subject === s}
                     onClick={() => setSubject(s)}
-                    className={`press inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold ${
+                    className={`press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold ${
                       subject === s ? "border-fg bg-fg text-bg" : "border-border bg-card"
                     }`}
                   >
@@ -378,9 +383,11 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                     onClick={() => send(s.q)}
                     className="press card flex min-h-14 items-center gap-3 px-4 py-3 text-left text-[0.95rem] hover:border-accent"
                   >
-                    <span className="h-8 w-1 shrink-0 rounded-full" style={{ background: SUBJECT_DOT[s.subject] }} aria-hidden />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[0.7rem] font-bold uppercase tracking-wider text-muted">{t(lang, s.subject)}</span>
+                      <span className="mb-0.5 flex items-center gap-1.5 text-xs font-semibold text-muted">
+                        <span className="h-2 w-2 rounded-full" style={{ background: SUBJECT_DOT[s.subject] }} aria-hidden />
+                        {t(lang, s.subject)}
+                      </span>
                       {s.q}
                     </span>
                     <ArrowUpIcon className="h-4 w-4 shrink-0 rotate-45 text-muted" />

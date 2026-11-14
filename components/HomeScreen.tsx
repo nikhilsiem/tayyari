@@ -10,6 +10,7 @@ import { useProgress } from "@/lib/ui/progress";
 import AppShell from "./AppShell";
 import { ChatRow } from "./ChatsScreen";
 import ExamPicker from "./ExamPicker";
+import LanguageChip from "./LanguageChip";
 import { ChevronRightIcon, FlameIcon, KeyboardIcon, PhoneIcon } from "./icons";
 
 const DOT = { physics: "#3b82f6", chemistry: "#a855f7", maths: "#ea6a33", biology: "#16a34a" } as const;
@@ -30,7 +31,7 @@ export default function HomeScreen() {
             <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" aria-hidden />
             <div className="relative flex items-center gap-4">
               <div className="min-w-0 flex-1">
-                <h1 className="text-[1.45rem] font-extrabold leading-tight tracking-tight">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</h1>
+                <h1 className="text-[1.3rem] font-extrabold leading-tight tracking-tight min-[400px]:text-[1.45rem]">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</h1>
                 <p className="mt-1 text-sm leading-snug text-white">{t(lang, "tagline")}</p>
               </div>
               <span className="relative shrink-0">
@@ -78,7 +79,10 @@ export default function HomeScreen() {
             <div className="mb-2 flex items-center gap-2">
               <h2 className="flex-1 text-xs font-bold uppercase tracking-wider text-muted">{t(lang, "quickStart")}</h2>
             </div>
-            <ExamPicker lang={lang} exam={exam} onExam={setExam} />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <ExamPicker lang={lang} exam={exam} onExam={setExam} />
+              <LanguageChip />
+            </div>
             <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
               {starters(lang, exam).map((s) => (
                 <Link
