@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { buildMessages } from "@/lib/prompts";
+import { detectLanguage } from "@/lib/language-detect";
 import { checkChatQuota, recordUsage, studentCode } from "@/lib/server/pilot";
 import { getProviderConfig, LLMError, streamChat } from "@/lib/server/llm";
 import { routerMode } from "@/lib/server/router";
@@ -40,6 +41,9 @@ export async function POST(req: Request): Promise<Response> {
   }
   const parsed = parseChatRequest(body);
   if (typeof parsed === "string") return jsonError(parsed, 400);
+  // The reply follows the language the student just used (script of the message), not only the settings language.
+  const lastMsg = parsed.messages[parsed.messages.length - 1]!;
+  if (lastMsg.role === "user") parsed.language = detectLanguage(lastMsg.content, parsed.language);
 
   const lastUser = parsed.messages[parsed.messages.length - 1]!.content;
   const voice = parsed.mode === "voice";

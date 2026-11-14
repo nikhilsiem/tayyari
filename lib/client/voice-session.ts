@@ -21,6 +21,7 @@ import { dlog } from "./debug-log";
 // Usage (call from a tap so audio can start):
 //   const s = await startVoiceSession({ language, history, onState, onVigyaLevel, onUserLevel, onTurn });
 //   s.setMuted(true); s.sendText("integrate x squared"); s.interrupt(); s.end();
+import { detectLanguage } from "../language-detect";
 import type { ChatRequest, HistoryItem, LanguageCode, ProviderConfig, VoiceSession, VoiceSessionOptions, VoiceState } from "../types";
 import { voiceTurnContent } from "../prompts";
 import { getConfig } from "./config";
@@ -636,6 +637,10 @@ interface Turn {
   speculative?: boolean;
   userText?: string;
   pendingUser?: HistoryItem;
+  /** Language the recogniser reported for this turn (detected_language_code), if any. */
+  sttLang?: string;
+  /** Language of this turn: the picker language unless the student used another one (see lib/language-detect.ts). */
+  lang?: LanguageCode;
 }
 
 /** AbortSignal.any with a fallback for older Android WebViews. */
@@ -1269,7 +1274,9 @@ class Session implements VoiceSession {
     try {
       const res = await fetch("/api/stt", { method: "POST", body: form, signal: anySignal([turn.ctl.signal, timeoutSignal(15_000)]) });
       if (!res.ok) throw new Error(`stt ${res.status}`);
-      text = ((await res.json()) as { text?: string }).text?.trim() ?? "";
+      const j = (await res.json()) as { text?: string; language?: string };
+      text = j.text?.trim() ?? "";
+      turn.sttLang = j.language;
     } catch (e) {
       dlog("error", (e as Error)?.name + ": " + (e as Error)?.message);
       if (turn.ctl.signal.aborted || this.turn !== turn) return;
@@ -1300,7 +1307,10 @@ class Session implements VoiceSession {
     if (this.turn !== turn || this.ended) return;
     turn.stage = "thinking";
     if (!turn.speculative) this.setState("thinking");
-    const parser = createVoiceReplyParser({ minChars: 110, firstMinChars: 8, maxChars: 260, language: this.opts.language });
+    const said = turn.pendingUser ?? this.history[this.history.length - 1];
+    turn.lang = said && said.role === "user" ? detectLanguage(said.content, this.opts.language, turn.sttLang) : this.opts.language;
+    const turnLang = turn.lang;
+    const parser = createVoiceReplyParser({ minChars: 110, firstMinChars: 8, maxChars: 260, language: turnLang });
     const speaker = this.makeSpeaker(turn);
     turn.speaker = speaker;
     if (turn.speculative) speaker.hold(true);
@@ -1314,7 +1324,7 @@ class Session implements VoiceSession {
     };
     const req: ChatRequest = {
       messages: historyToMessages(turn.pendingUser ? [...this.history, turn.pendingUser] : this.history, 10),
-      language: this.opts.language,
+      language: turnLang,
       exam: this.opts.exam,
       level: this.opts.level,
       mode: "voice",
@@ -1399,10 +1409,11 @@ class Session implements VoiceSession {
         }
       },
     };
-    if (!this.cfg?.serverTTS) return new BrowserSpeaker(this.opts.language, cb);
+    const lang = turn.lang ?? this.opts.language;
+    if (!this.cfg?.serverTTS) return new BrowserSpeaker(lang, cb);
     // Hosted avatar (Simli): the reply audio goes to Simli; the <audio> speaker is its fallback.
-    const plain = () => new ServerSpeaker(this.audio, this.opts.language, cb);
-    return maybeSimliSpeaker(this.audio.ctx, this.opts.language, cb, plain) ?? plain();
+    const plain = () => new ServerSpeaker(this.audio, lang, cb);
+    return maybeSimliSpeaker(this.audio.ctx, lang, cb, plain) ?? plain();
   }
 
   /** Stop the current turn. Records what Vigya already said if she was interrupted mid-reply. */

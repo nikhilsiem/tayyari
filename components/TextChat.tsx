@@ -1,6 +1,7 @@
 "use client";
 // Text mode: a polished chat over the shared history. Voice turns from calls appear here with a
 // "from your call" badge. Streams via askVigya (mode "text"); each answer can be played aloud.
+import { detectLanguage } from "@/lib/language-detect";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { VIGYA } from "@/lib/persona";
 import type { ChatMessage, Exam, HistoryItem, LanguageCode, Subject } from "@/lib/types";
@@ -147,7 +148,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
       unlockAudio();
       setPlayingId(id);
       try {
-        await speak(text, lang);
+        await speak(text, detectLanguage(text, lang)); // the voice follows the script of the reply
       } catch {
         /* best effort: the answer is on screen */
       } finally {

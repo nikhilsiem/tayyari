@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SPEAK_MARKER, type ChatRequest } from "./types";
-import { buildMessages, buildSystemPrompt, createThinkStripper, splitSpeak } from "./prompts";
+import { buildMessages, buildSystemPrompt, buildVoiceSystemPrompt, createThinkStripper, GENDER_EXAMPLES, splitSpeak } from "./prompts";
+import { LANGUAGES } from "./types";
 
 const req: ChatRequest = {
   language: "ta-IN",
@@ -11,6 +12,35 @@ const req: ChatRequest = {
     { role: "user", content: "What is a mole?", image: "data:image/png;base64,AAAA" },
   ],
 };
+
+describe("gender rule (Vigya is a woman)", () => {
+  const MUST: Record<string, string[]> = {
+    "en-IN": ["no gendered verbs"],
+    "hi-IN": ["सकती हूँ", "समझाती हूँ", "मैंने बताया", "sakti hoon", "samjhati hoon"],
+    "mr-IN": ["सांगते", "समजावते"],
+    "bn-IN": ["দিদি"],
+    "ta-IN": ["ஆசிரியை"],
+    "te-IN": ["అక్క"],
+    "kn-IN": ["ಶಿಕ್ಷಕಿ"],
+  };
+  for (const l of LANGUAGES) {
+    it(`both prompts carry the feminine rule with ${l.name} examples`, () => {
+      expect(GENDER_EXAMPLES[l.code].length).toBeGreaterThan(40);
+      for (const prompt of [buildSystemPrompt({ language: l.code }), buildVoiceSystemPrompt({ language: l.code })]) {
+        expect(prompt).toContain("GENDER: you are a woman");
+        expect(prompt).toContain("feminine form");
+        for (const frag of MUST[l.code]!) expect(prompt).toContain(frag);
+      }
+    });
+  }
+  it("Hindi forbids the masculine forms", () => {
+    expect(buildVoiceSystemPrompt({ language: "hi-IN" })).toContain('never "सकता"');
+  });
+  it("tells the model to follow the student's language", () => {
+    expect(buildSystemPrompt({ language: "en-IN" })).toContain("language and script the student used");
+    expect(buildVoiceSystemPrompt({ language: "en-IN" })).toContain("language and script the student used");
+  });
+});
 
 describe("prompts", () => {
   it("system prompt carries the language, exam, marker and LaTeX rules", () => {
