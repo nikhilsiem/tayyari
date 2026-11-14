@@ -34,7 +34,7 @@ export default function HomeScreen() {
                 <p className="mt-1 text-sm leading-snug text-white">{t(lang, "tagline")}</p>
               </div>
               <span className="relative shrink-0">
-                <img src={VIGYA.portrait} alt={VIGYA.name} width={80} height={80} className="h-20 w-20 rounded-full object-cover object-[50%_28%] ring-4 ring-white/30" />
+                <img src="/avatar/vigya-face.jpg" alt={VIGYA.name} width={80} height={80} className="h-20 w-20 rounded-full object-cover object-center ring-4 ring-white/30" />
                 <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-[#b94317] bg-[#4ade80]" aria-hidden />
               </span>
             </div>
@@ -43,7 +43,7 @@ export default function HomeScreen() {
           {/* Primary actions */}
           <div className="mt-4 grid grid-cols-2 gap-3">
             <Link href="/live" className="press relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[24px] bg-[#0f3b37] p-4 text-white shadow-[var(--shadow)]">
-              <img src={VIGYA.portrait} alt="" className="absolute -right-6 -top-2 h-28 w-28 rounded-full object-cover object-[50%_28%] opacity-35" aria-hidden />
+              <img src="/avatar/vigya-face.jpg" alt="" className="absolute -right-6 -top-2 h-28 w-28 rounded-full object-cover object-center opacity-35" aria-hidden />
               <span className="relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#45bfac] text-[#04201b]">
                 <PhoneIcon className="h-5 w-5" />
               </span>

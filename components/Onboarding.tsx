@@ -47,7 +47,7 @@ export default function Onboarding({
             <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" aria-hidden />
             <div className="absolute -bottom-16 right-16 h-32 w-32 rounded-full bg-[#0f766e]/40" aria-hidden />
             <div className="relative flex items-center gap-4">
-              <img src="/avatar/vigya.jpg" alt="" width={72} height={72} className="h-[72px] w-[72px] shrink-0 rounded-full object-cover object-[50%_28%] ring-4 ring-white/30" />
+              <img src="/avatar/vigya-face.jpg" alt="" width={72} height={72} className="h-[72px] w-[72px] shrink-0 rounded-full object-cover object-center ring-4 ring-white/30" />
               <div>
                 <h2 id="ob-title" className="text-[1.4rem] font-extrabold leading-tight tracking-tight">{t(lang, "welcome")}</h2>
                 <p className="mt-0.5 text-sm text-white/90">{t(lang, "welcomeBody")}</p>

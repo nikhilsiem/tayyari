@@ -136,7 +136,7 @@ export default function SettingsSheet({ open, onClose, prefs }: { open: boolean;
           </Link>
         </div>
         <p className="mt-4 flex gap-3 rounded-2xl bg-surface-2 p-4 text-sm text-muted">
-          <img src="/avatar/vigya.jpg" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-cover object-[50%_30%]" />
+          <img src="/avatar/vigya-face.jpg" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-cover object-center" />
           <span>{t(lang, "aboutVigya")}</span>
         </p>
       </Section>

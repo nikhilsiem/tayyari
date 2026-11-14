@@ -122,7 +122,7 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
 
           {!questions || questions.length === 0 ? (
             <div className="card mt-6 p-6 text-center">
-              <img src="/avatar/vigya.jpg" alt="" className="mx-auto h-24 w-24 rounded-full object-cover object-[50%_28%]" />
+              <img src="/avatar/vigya-face.jpg" alt="" className="mx-auto h-24 w-24 rounded-full object-cover object-center" />
               <p className="mt-3 font-semibold">{t(lang, "contentSoon")}</p>
               <Link href="/" className="press mt-4 inline-flex min-h-11 items-center rounded-full bg-accent-strong px-5 font-bold text-on-accent">
                 {t(lang, "ask")} Vigya
@@ -223,7 +223,7 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
                 </div>
               )}
               <Link href={explainHref} className="press mt-3 flex min-h-12 items-center gap-3 rounded-2xl border border-accent-2/40 bg-accent-2-soft px-3 font-semibold text-accent-2">
-                <img src="/avatar/vigya.jpg" alt="" className="h-8 w-8 rounded-full object-cover object-[50%_28%]" />
+                <img src="/avatar/vigya-face.jpg" alt="" className="h-8 w-8 rounded-full object-cover object-center" />
                 <span className="flex-1">{t(lang, "explain")}</span>
                 <SparkleIcon className="h-4 w-4" />
               </Link>

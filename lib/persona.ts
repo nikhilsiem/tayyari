@@ -41,12 +41,12 @@ export const VIGYA: Persona = {
   id: "vigya",
   name: "Vigya",
   tagline: "Your personal tutor for JEE, NEET and school",
-  // AI-generated portrait (no real person). Boxes calibrated at /avatar-lab.
-  portrait: "/avatar/vigya.jpg",
-  mouth: { cx: 0.523, cy: 0.481, w: 0.17, h: 0.032 },
+  // Simli preset face "Zahra" (Trinity-2), the same face the hosted avatar shows. Boxes calibrated at /avatar-lab.
+  portrait: "/avatar/vigya-v2.jpg",
+  mouth: { cx: 0.49, cy: 0.474, w: 0.092, h: 0.03 },
   eyes: {
-    left: { cx: 0.419, cy: 0.326, w: 0.095, h: 0.026 },
-    right: { cx: 0.631, cy: 0.326, w: 0.095, h: 0.026 },
+    left: { cx: 0.431, cy: 0.353, w: 0.06, h: 0.024 },
+    right: { cx: 0.544, cy: 0.351, w: 0.06, h: 0.024 },
   },
   sarvamSpeaker: "simran",
   voice: {
