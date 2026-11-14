@@ -5,7 +5,7 @@ import json, os, sys, collections, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(HERE, "notes"))
 import common
-for m in ["src_math", "src_phys", "src_chem", "src_bio", "src_eng"]:
+for m in ["src_math", "src_phys", "src_chem", "src_bio", "src_eng", "src_pyq"]:
     importlib.import_module(m)
 N = common.NOTES
 ids = [x["id"] for x in N]

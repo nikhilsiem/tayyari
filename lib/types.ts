@@ -85,6 +85,12 @@ export interface Question {
   options?: string[];
   answer: string;
   solution: string;
+  /** Imported previous-year questions (content/questions-pyq.json): where they came from. */
+  source?: string;
+  licence?: string;
+  sourceUrl?: string;
+  /** "community": typed or OCR'd by third parties, answer key and solution unverified. */
+  trust?: "community";
 }
 
 export interface Concept {

@@ -1,7 +1,7 @@
 {
  "version": "2026-11-13",
  "license": "Original content written for this project (source: original). Unreviewed by a subject expert.",
- "count": 27,
+ "count": 36,
  "concepts": [
   {
    "id": "n-che-atomic-structure-basics",
@@ -663,6 +663,237 @@
    "source": "original",
    "topic": "acids-bases-salts-school",
    "wordCount": 160
+  },
+  {
+   "id": "n-che-alcohols-phenols-ethers",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "JEE-NEET",
+   "title": "Alcohols, phenols and ethers",
+   "aliases": [
+    "Lucas test",
+    "Williamson synthesis",
+    "Reimer-Tiemann",
+    "acidity of phenol",
+    "dehydration of alcohols",
+    "ऐल्कोहॉल",
+    "फीनॉल",
+    "ईथर"
+   ],
+   "keyFormulas": [
+    "$R\\text{-ONa}+R'X\\to R\\text{-O-}R'$",
+    "$\\text{ROH}\\xrightarrow{443\\,K}\\text{alkene}$",
+    "$\\text{ROH}\\xrightarrow{413\\,K}\\text{ether}$"
+   ],
+   "body": "Alcohols are classified as primary, secondary or tertiary by the carbon carrying OH. In the Lucas test (ZnCl$_2$/conc. HCl) tertiary alcohols turn cloudy at once, secondary in about 5 minutes and primary only on heating. Conc. H$_2$SO$_4$ dehydrates ethanol to ethene at 443 K but gives diethyl ether at 413 K. PCC stops oxidation of a primary alcohol at the aldehyde; strong oxidants give the acid. Phenol is more acidic than alcohols (about pK$_a$ 10 against 16) because the phenoxide ion is stabilised by resonance, and electron-withdrawing groups such as $-\\text{NO}_2$ raise acidity further; phenol still does not liberate CO$_2$ from NaHCO$_3$. Phenol with bromine water gives 2,4,6-tribromophenol (white precipitate); with CHCl$_3$/NaOH it gives salicylaldehyde (Reimer-Tiemann); CO$_2$/NaOH then acid gives salicylic acid (Kolbe). Ethers form by the Williamson synthesis, which needs a primary alkyl halide, otherwise elimination competes.\n\nCommon misconception: tertiary alkyl halides work in the Williamson synthesis. They eliminate to alkenes.\n\nExample: to make methyl tert-butyl ether, use sodium tert-butoxide with methyl iodide, not sodium methoxide with tert-butyl chloride.",
+   "source": "original",
+   "topic": "alcohols-phenols-ethers",
+   "wordCount": 170
+  },
+  {
+   "id": "n-che-carboxylic-acids-derivatives",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "JEE-NEET",
+   "title": "Carboxylic acids and their derivatives",
+   "aliases": [
+    "Hell-Volhard-Zelinsky",
+    "esterification",
+    "acyl chloride",
+    "acidity of carboxylic acids",
+    "decarboxylation",
+    "कार्बोक्सिलिक अम्ल",
+    "एस्टरीकरण"
+   ],
+   "keyFormulas": [
+    "$\\text{RCOCl}>(\\text{RCO})_2\\text{O}>\\text{RCOOR}'>\\text{RCONH}_2$",
+    "$\\text{RCH}_2\\text{COOH}\\xrightarrow{X_2,\\ P}\\text{RCHXCOOH}$"
+   ],
+   "body": "Carboxylic acids are acidic because the carboxylate ion is stabilised by resonance between two equivalent oxygens. Electron-withdrawing groups near the carboxyl group increase acidity and electron-donating groups decrease it, so the order is HCOOH > CH$_3$COOH, and ClCH$_2$COOH (pK$_a$ 2.86) is far stronger than CH$_3$COOH (4.76). Acids dissolve in NaHCO$_3$ with CO$_2$ effervescence, which separates them from phenols. Fischer esterification (acid + alcohol, H$^+$ catalyst) is reversible. The Hell-Volhard-Zelinsky reaction (X$_2$/red P) puts a halogen on the alpha carbon. Heating the sodium salt with soda lime removes CO$_2$ to give an alkane with one carbon fewer. LiAlH$_4$ reduces acids to primary alcohols, but NaBH$_4$ does not. Reactivity towards nucleophilic acyl substitution falls in the order acyl chloride > anhydride > ester > amide, and a more reactive derivative can be converted into a less reactive one but not the reverse.\n\nCommon misconception: the carbonyl carbon of an acid undergoes addition like an aldehyde. It undergoes substitution because the OH or other group can leave.\n\nExample: ethanoic acid with ethanol and a little conc. H$_2$SO$_4$ gives ethyl ethanoate; removing water drives the equilibrium to the ester.",
+   "source": "original",
+   "topic": "carboxylic-acids-derivatives",
+   "wordCount": 185
+  },
+  {
+   "id": "n-che-haloalkanes-haloarenes",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "JEE-NEET",
+   "title": "Haloalkanes and haloarenes",
+   "aliases": [
+    "alkyl halide",
+    "aryl halide",
+    "Finkelstein reaction",
+    "Swarts reaction",
+    "Sandmeyer reaction",
+    "Wurtz-Fittig",
+    "हैलोऐल्केन",
+    "हैलोऐरीन"
+   ],
+   "keyFormulas": [
+    "$R\\text{-I}>R\\text{-Br}>R\\text{-Cl}>R\\text{-F}\\ (\\text{reactivity})$",
+    "$\\text{R-X}+\\text{NaI}\\xrightarrow{\\text{acetone}}\\text{R-I}$"
+   ],
+   "body": "In haloalkanes the C-X bond strength falls from C-F to C-I, so reactivity in substitution rises in the opposite order, R-I > R-Br > R-Cl > R-F. Preparations: free-radical halogenation of alkanes, addition of HX to alkenes, and ROH with SOCl$_2$ (best, as the by-products are gases). Halogen exchange: the Finkelstein reaction (NaI in dry acetone, NaCl/NaBr precipitate) gives iodides and the Swarts reaction (AgF, Hg$_2$F$_2$ or SbF$_3$) gives fluorides. Aryl halides resist nucleophilic substitution because the C-X bond has partial double-bond character (resonance) and the carbon is sp$^2$; a nitro group ortho or para to the halogen makes it react. Sandmeyer (CuCl or CuBr) and Gattermann reactions turn diazonium salts into aryl halides, while Wurtz, Fittig and Wurtz-Fittig reactions couple halides with sodium. Haloarenes undergo electrophilic substitution at the ortho and para positions even though the halogen deactivates the ring.\n\nCommon misconception: C-F is the most reactive because fluorine is the most electronegative. Its bond is the strongest, so it is the least reactive.\n\nExample: chlorobenzene needs 623 K and 300 atm with NaOH to give phenol, but 2,4-dinitrochlorobenzene reacts at 368 K.",
+   "source": "original",
+   "topic": "haloalkanes-haloarenes",
+   "wordCount": 184
+  },
+  {
+   "id": "n-che-surface-chemistry",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "JEE-NEET",
+   "title": "Surface chemistry: adsorption, catalysis and colloids",
+   "aliases": [
+    "adsorption isotherm",
+    "Freundlich",
+    "physisorption",
+    "chemisorption",
+    "colloid",
+    "Tyndall effect",
+    "Hardy-Schulze rule",
+    "पृष्ठ रसायन",
+    "अधिशोषण",
+    "कोलॉइड"
+   ],
+   "keyFormulas": [
+    "$\\frac xm=kP^{1/n}$",
+    "$\\log\\frac xm=\\log k+\\frac1n\\log P$",
+    "Hardy-Schulze: $\\text{Al}^{3+}>\\text{Ba}^{2+}>\\text{Na}^+$"
+   ],
+   "body": "Adsorption is the accumulation of a substance on a surface; absorption is uniform uptake throughout the bulk. Physisorption (van der Waals forces, low enthalpy, reversible, multilayer, decreases as temperature rises) differs from chemisorption (chemical bonds, high enthalpy, irreversible, monolayer, needs activation energy). Freundlich's isotherm $\\frac xm=kP^{1/n}$ is a straight line of slope $1/n$ on a log-log plot. Catalysts alter rate by a different pathway; enzymes are highly specific. A colloid has particles of 1-1000 nm; it shows the Tyndall effect (light scattering) and Brownian motion, and its particles carry a charge. The Hardy-Schulze rule says the coagulating power of an ion of opposite charge rises with its charge, so $\\text{Al}^{3+}$ coagulates a negative sol (such as As$_2$S$_3$) better than $\\text{Na}^+$. The gold number measures the protective power of a lyophilic colloid. Dialysis purifies sols, and emulsions can be oil-in-water or water-in-oil.\n\nCommon misconception: physisorption and chemisorption both increase steadily with temperature. Physisorption decreases; chemisorption first rises, then falls.\n\nExample: if a plot of $\\log(x/m)$ against $\\log P$ has slope $0.5$ then $1/n=0.5$, so $n=2$.",
+   "source": "original",
+   "topic": "surface-chemistry",
+   "wordCount": 174
+  },
+  {
+   "id": "n-che-qualitative-salt-analysis",
+   "subject": "chemistry",
+   "unitId": "kb-che-inorganic",
+   "level": "JEE-NEET",
+   "title": "Qualitative salt analysis: tests for ions",
+   "aliases": [
+    "salt analysis",
+    "flame test",
+    "brown ring test",
+    "group reagent",
+    "cation groups",
+    "लवण विश्लेषण",
+    "ज्वाला परीक्षण"
+   ],
+   "keyFormulas": [
+    "Group I: $\\text{HCl}$; II: $\\text{H}_2\\text{S}/\\text{HCl}$; III: $\\text{NH}_4\\text{OH}/\\text{NH}_4\\text{Cl}$",
+    "Group IV: $\\text{H}_2\\text{S}/\\text{NH}_4\\text{OH}$; V: $(\\text{NH}_4)_2\\text{CO}_3$"
+   ],
+   "body": "Cations are separated by group reagents in a fixed order: Group I ($\\text{Pb}^{2+}$, $\\text{Ag}^+$, $\\text{Hg}_2^{2+}$) as chlorides with dilute HCl; Group II ($\\text{Cu}^{2+}$, $\\text{Cd}^{2+}$, $\\text{Bi}^{3+}$, $\\text{As}^{3+}$) with H$_2$S in acid; Group III ($\\text{Fe}^{3+}$, $\\text{Al}^{3+}$, $\\text{Cr}^{3+}$) as hydroxides with NH$_4$Cl and NH$_4$OH; Group IV ($\\text{Zn}^{2+}$, $\\text{Mn}^{2+}$, $\\text{Co}^{2+}$, $\\text{Ni}^{2+}$) with H$_2$S in basic medium; Group V ($\\text{Ca}^{2+}$, $\\text{Sr}^{2+}$, $\\text{Ba}^{2+}$) with (NH$_4$)$_2$CO$_3$; $\\text{NH}_4^+$ (zero group) gives ammonia with NaOH and a brown precipitate with Nessler's reagent. Flame colours: Na golden yellow, K lilac, Ca brick red, Sr crimson, Ba apple green, Cu blue-green. Anions: carbonate gives CO$_2$ that turns lime water milky; sulphide gives H$_2$S that blackens lead acetate paper; Cl$^-$ gives a white curdy AgCl soluble in NH$_3$; Br$^-$ a pale yellow and I$^-$ a yellow precipitate; sulphate gives white BaSO$_4$ insoluble in HCl; nitrate gives the brown ring ($[\\text{Fe}(\\text{H}_2\\text{O})_5\\text{NO}]^{2+}$) with FeSO$_4$ and conc. H$_2$SO$_4$.\n\nCommon misconception: the order of groups can be changed. A later group reagent would precipitate ions of earlier groups too, so the order is fixed by the solubility products.\n\nExample: a white precipitate with HCl that dissolves in hot water and gives a yellow precipitate with KI points to $\\text{Pb}^{2+}$.",
+   "source": "original",
+   "topic": "qualitative-salt-analysis",
+   "wordCount": 193
+  },
+  {
+   "id": "n-che-equivalent-concept-titrations",
+   "subject": "chemistry",
+   "unitId": "kb-che-physical",
+   "level": "JEE-NEET",
+   "title": "Equivalent concept, n-factor and titrations",
+   "aliases": [
+    "n-factor",
+    "normality",
+    "equivalent weight",
+    "redox titration",
+    "milliequivalents",
+    "तुल्यांक",
+    "नॉर्मलता",
+    "अनुमापन"
+   ],
+   "keyFormulas": [
+    "$E=\\frac Mn$",
+    "$N=M\\times n$",
+    "$\\text{meq}_1=\\text{meq}_2:\\ N_1V_1=N_2V_2$"
+   ],
+   "body": "The equivalent concept avoids writing the balanced equation. The n-factor of a species is the number of electrons it gains or loses per formula unit in a redox reaction, or the number of $\\text{H}^+$ or $\\text{OH}^-$ per formula unit in an acid-base reaction. Equivalent weight is $E=M/n$, normality $N=M\\times n$, and at the end point the equivalents (or milliequivalents, $N\\times V$ in mL) of the two reactants are equal. Useful n-factors: $\\text{KMnO}_4$ is 5 in acid ($\\text{Mn}^{7+}\\to\\text{Mn}^{2+}$), 3 in neutral and 1 in basic medium; $\\text{K}_2\\text{Cr}_2\\text{O}_7$ is 6; $\\text{Fe}^{2+}\\to\\text{Fe}^{3+}$ is 1; oxalic acid as a reductant is 2 ($\\text{C}_2\\text{O}_4^{2-}\\to2\\text{CO}_2$); $\\text{H}_2\\text{SO}_4$ as an acid is 2. For a mixture, add the milliequivalents of each component. Back titrations and double titrations (phenolphthalein then methyl orange for carbonate and bicarbonate) use the same idea.\n\nCommon misconception: normality is a fixed property of a solution. It depends on the reaction through n, while molarity does not.\n\nExample: 20 mL of 0.1 M $\\text{KMnO}_4$ in acid takes $0.1\\times20\\times5=10$ meq. It oxidises $\\text{Fe}^{2+}$ (n = 1) in $\\frac{10}{0.1}=100$ mL of 0.1 M $\\text{FeSO}_4$.",
+   "source": "original",
+   "topic": "equivalent-concept-titrations",
+   "wordCount": 177
+  },
+  {
+   "id": "n-che-hydrocarbons-alkanes-alkynes",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "JEE-NEET",
+   "title": "Hydrocarbons: alkanes, free-radical halogenation and alkynes",
+   "aliases": [
+    "free radical substitution",
+    "selectivity of bromination",
+    "alkyne acidity",
+    "Lindlar catalyst",
+    "Kolbe electrolysis",
+    "हाइड्रोकार्बन",
+    "ऐल्केन",
+    "ऐल्काइन"
+   ],
+   "keyFormulas": [
+    "$\\text{R-H}+X_2\\xrightarrow{h\\nu}\\text{R-X}+HX$",
+    "$\\text{HC}\\equiv\\text{CH}\\xrightarrow{HgSO_4/H_2SO_4}\\text{CH}_3\\text{CHO}$"
+   ],
+   "body": "Alkanes react by free-radical chain halogenation: initiation (X$_2\\to2X\\cdot$ by light), propagation (X$\\cdot$ takes an H, the alkyl radical takes X from X$_2$) and termination (radicals combine). The more stable the radical (3° > 2° > 1°), the faster the H is replaced. Chlorine is unselective (relative rates per hydrogen about 5 : 3.8 : 1 for 3°, 2°, 1°), whereas bromine is highly selective (about 1600 : 82 : 1). Wurtz coupling and Kolbe electrolysis of carboxylate salts make higher alkanes. Terminal alkynes are acidic (pK$_a$ about 25, the C-H bond is sp hybridised) and react with NaNH$_2$ or ammoniacal AgNO$_3$ and Cu$_2$Cl$_2$ to give metal acetylides, which distinguishes them from alkenes and from internal alkynes. Hydration with dilute H$_2$SO$_4$ and HgSO$_4$ gives a ketone (acetylene gives acetaldehyde). H$_2$ with Lindlar's catalyst gives the cis alkene, and Na in liquid NH$_3$ gives the trans alkene.\n\nCommon misconception: chlorination of propane gives mostly the product of the most stable radical. The statistical factor of six primary hydrogens matters too.\n\nExample: the products from propane and Cl$_2$ are in the ratio $6\\times1:2\\times3.8=6:7.6$, that is about 44% 1-chloropropane and 56% 2-chloropropane.",
+   "source": "original",
+   "topic": "hydrocarbons-alkanes-alkynes",
+   "wordCount": 188
+  },
+  {
+   "id": "n-che-named-organic-reactions",
+   "subject": "chemistry",
+   "unitId": "kb-che-organic",
+   "level": "JEE-NEET",
+   "title": "Named reactions in organic chemistry: reagents and results",
+   "aliases": [
+    "Clemmensen",
+    "Wolff-Kishner",
+    "Rosenmund",
+    "Etard",
+    "Stephen reaction",
+    "Gattermann-Koch",
+    "Hofmann bromamide",
+    "Gabriel phthalimide",
+    "carbylamine",
+    "नामित अभिक्रियाएँ"
+   ],
+   "keyFormulas": [
+    "Clemmensen: $\\text{Zn-Hg/HCl}$",
+    "Wolff-Kishner: $\\text{N}_2\\text{H}_4/\\text{KOH}$",
+    "Hofmann: $\\text{RCONH}_2+\\text{Br}_2/\\text{NaOH}\\to\\text{RNH}_2$"
+   ],
+   "body": "Learn each name with its reagent and the change it makes. Reductions of $\\text{C=O}$ to $\\text{CH}_2$: Clemmensen (Zn-Hg/conc. HCl, acidic) and Wolff-Kishner (hydrazine, KOH, heat, basic); pick by which group in the molecule survives. Rosenmund (H$_2$, Pd-BaSO$_4$) turns an acyl chloride into an aldehyde; Stephen (SnCl$_2$/HCl, then water) turns a nitrile into an aldehyde; Etard (CrO$_2$Cl$_2$) oxidises toluene to benzaldehyde; Gattermann-Koch (CO, HCl, AlCl$_3$) formylates benzene. Aldol (dilute base, aldehydes with alpha hydrogen) and Cannizzaro (conc. base, aldehydes with no alpha hydrogen, one molecule is oxidised and another reduced) are opposite in this respect. Amine chemistry: Hofmann bromamide (amide to a primary amine with one carbon fewer), Gabriel phthalimide (pure primary amines from alkyl halides, fails for aryl halides) and carbylamine (primary amine + CHCl$_3$ + KOH gives a foul isocyanide, a test for primary amines). Others: Sandmeyer, Kolbe, Reimer-Tiemann, Wurtz, Friedel-Crafts, Williamson, Finkelstein and Swarts.\n\nCommon misconception: Hofmann bromamide keeps the carbon count. The carbonyl carbon is lost as carbonate.\n\nExample: $\\text{CH}_3\\text{CONH}_2\\to\\text{CH}_3\\text{NH}_2$ (two carbons in the amide, one in the amine).",
+   "source": "original",
+   "topic": "named-organic-reactions",
+   "wordCount": 172
+  },
+  {
+   "id": "n-che-hydrogen-water-hydrogen-peroxide",
+   "subject": "chemistry",
+   "unitId": "kb-che-inorganic",
+   "level": "JEE-NEET",
+   "title": "Hydrogen, hardness of water and hydrogen peroxide",
+   "aliases": [
+    "hard water",
+    "Calgon",
+    "Clark's method",
+    "heavy water",
+    "volume strength",
+    "H2O2",
+    "कठोर जल",
+    "हाइड्रोजन परॉक्साइड"
+   ],
+   "keyFormulas": [
+    "$2\\text{H}_2\\text{O}_2\\to2\\text{H}_2\\text{O}+\\text{O}_2$",
+    "$\\text{volume strength}=11.2\\times M$"
+   ],
+   "body": "Hydrogen has three isotopes: protium, deuterium (D) and tritium (T, radioactive). Heavy water D$_2$O is used as a moderator in nuclear reactors. Temporary hardness of water is due to bicarbonates of calcium and magnesium and is removed by boiling or by Clark's method (adding lime); permanent hardness is due to chlorides and sulphates and is removed by washing soda, by Calgon (sodium hexametaphosphate, which sequesters Ca$^{2+}$ and Mg$^{2+}$ as soluble complexes) or by ion-exchange resins. Hydrogen peroxide has an open-book structure with a dihedral angle of about 111.5 degrees in the gas phase, is a weak acid, and acts as an oxidising agent in acidic and basic medium and as a reducing agent towards strong oxidants such as acidified KMnO$_4$. It decomposes on standing, so it is stored in dark plastic bottles with a stabiliser. Its strength is quoted as volume strength: the volume of O$_2$ at STP released by 1 mL.\n\nCommon misconception: 10-volume H$_2$O$_2$ means 10% by mass. It means 1 mL gives 10 mL of O$_2$ at STP.\n\nExample: $2\\times34=68$ g of H$_2$O$_2$ gives 22.4 L of O$_2$, so 10 L per litre needs $\\frac{68\\times10}{22.4}\\approx30.4$ g, about 3% w/v.",
+   "source": "original",
+   "topic": "hydrogen-water-hydrogen-peroxide",
+   "wordCount": 192
   }
  ]
 }

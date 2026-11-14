@@ -1,7 +1,7 @@
 {
  "version": "2026-11-13",
  "license": "Original content written for this project (source: original). Unreviewed by a subject expert.",
- "count": 47,
+ "count": 51,
  "concepts": [
   {
    "id": "n-mat-ap-gp",
@@ -1126,6 +1126,106 @@
    "source": "original",
    "topic": "modular-arithmetic-number-theory",
    "wordCount": 115
+  },
+  {
+   "id": "n-mat-inverse-trigonometric-functions",
+   "subject": "mathematics",
+   "unitId": "kb-math-calculus",
+   "level": "JEE-NEET",
+   "title": "Inverse trigonometric functions: principal values and identities",
+   "aliases": [
+    "arcsin",
+    "arctan",
+    "principal value",
+    "inverse trig identities",
+    "ITF",
+    "प्रतिलोम त्रिकोणमितीय फलन"
+   ],
+   "keyFormulas": [
+    "$\\sin^{-1}x+\\cos^{-1}x=\\frac\\pi2$",
+    "$\\tan^{-1}x+\\tan^{-1}y=\\tan^{-1}\\frac{x+y}{1-xy}\\ (xy<1)$",
+    "$\\cos^{-1}(-x)=\\pi-\\cos^{-1}x$"
+   ],
+   "body": "Each inverse function is defined on a restricted range, the principal value branch: $\\sin^{-1}x\\in[-\\frac\\pi2,\\frac\\pi2]$, $\\cos^{-1}x\\in[0,\\pi]$, $\\tan^{-1}x\\in(-\\frac\\pi2,\\frac\\pi2)$, $\\cot^{-1}x\\in(0,\\pi)$, $\\sec^{-1}x\\in[0,\\pi]-\\{\\frac\\pi2\\}$ and $\\csc^{-1}x\\in[-\\frac\\pi2,\\frac\\pi2]-\\{0\\}$. Key identities: $\\sin^{-1}x+\\cos^{-1}x=\\frac\\pi2$ for $|x|\\le1$; $\\tan^{-1}x+\\cot^{-1}x=\\frac\\pi2$; $\\sin^{-1}(-x)=-\\sin^{-1}x$; $\\cos^{-1}(-x)=\\pi-\\cos^{-1}x$. Also $\\tan^{-1}x\\pm\\tan^{-1}y=\\tan^{-1}\\frac{x\\pm y}{1\\mp xy}$ when $xy<1$ (add or subtract $\\pi$ when it is not). Double-angle forms: $2\\tan^{-1}x=\\sin^{-1}\\frac{2x}{1+x^2}$ for $|x|\\le1$, $=\\cos^{-1}\\frac{1-x^2}{1+x^2}$ for $x\\ge0$ and $=\\tan^{-1}\\frac{2x}{1-x^2}$ for $|x|<1$. The domain of $\\sin^{-1}$ and $\\cos^{-1}$ is $[-1,1]$ and of $\\tan^{-1}$ and $\\cot^{-1}$ all real numbers; $\\sin^{-1}$ and $\\tan^{-1}$ are odd and increasing, $\\cos^{-1}$ and $\\cot^{-1}$ are decreasing. Useful conversions: $\\sin(\\cos^{-1}x)=\\sqrt{1-x^2}$ and $\\tan(\\sin^{-1}x)=\\frac x{\\sqrt{1-x^2}}$. Always bring the angle into the principal range before simplifying.\n\nCommon misconception: $\\sin^{-1}(\\sin x)=x$ for all $x$. It holds only for $x\\in[-\\frac\\pi2,\\frac\\pi2]$; for example $\\sin^{-1}(\\sin\\frac{2\\pi}3)=\\frac\\pi3$.\n\nExample: $\\tan^{-1}\\frac12+\\tan^{-1}\\frac13=\\tan^{-1}\\frac{5/6}{1-1/6}=\\tan^{-1}1=\\frac\\pi4$.",
+   "source": "original",
+   "topic": "inverse-trigonometric-functions",
+   "wordCount": 115
+  },
+  {
+   "id": "n-mat-properties-of-triangles",
+   "subject": "mathematics",
+   "unitId": "kb-math-algebra",
+   "level": "JEE-NEET",
+   "title": "Properties of triangles: sine rule, cosine rule and radii",
+   "aliases": [
+    "sine rule",
+    "cosine rule",
+    "circumradius",
+    "inradius",
+    "Heron's formula",
+    "projection formula",
+    "त्रिभुज के गुण"
+   ],
+   "keyFormulas": [
+    "$\\frac a{\\sin A}=2R$",
+    "$a^2=b^2+c^2-2bc\\cos A$",
+    "$\\Delta=\\sqrt{s(s-a)(s-b)(s-c)}$",
+    "$r=\\frac\\Delta s,\\ R=\\frac{abc}{4\\Delta}$"
+   ],
+   "body": "In a triangle with sides $a,b,c$ opposite angles $A,B,C$ and semi-perimeter $s=\\frac{a+b+c}2$, the sine rule says $\\frac a{\\sin A}=\\frac b{\\sin B}=\\frac c{\\sin C}=2R$, where $R$ is the circumradius. The cosine rule is $a^2=b^2+c^2-2bc\\cos A$, so $\\cos A=\\frac{b^2+c^2-a^2}{2bc}$. The area is $\\Delta=\\frac12ab\\sin C=\\sqrt{s(s-a)(s-b)(s-c)}$ (Heron). Radii: $r=\\frac\\Delta s$ for the incircle and $R=\\frac{abc}{4\\Delta}$ for the circumcircle. Half-angle formulas: $\\tan\\frac A2=\\sqrt{\\frac{(s-b)(s-c)}{s(s-a)}}$ and $\\sin\\frac A2=\\sqrt{\\frac{(s-b)(s-c)}{bc}}$. The projection formula is $a=b\\cos C+c\\cos B$, and the median satisfies $m_a^2=\\frac{2b^2+2c^2-a^2}4$. In the SSA case there may be zero, one or two triangles, so check the number of solutions.\n\nCommon misconception: the sine rule tells you whether an angle is obtuse. Since $\\sin A=\\sin(\\pi-A)$ it cannot; use the sign of $\\cos A$ from the cosine rule.\n\nExample: for $a=13,b=14,c=15$: $s=21$, $\\Delta=\\sqrt{21\\cdot8\\cdot7\\cdot6}=84$, $r=\\frac{84}{21}=4$ and $R=\\frac{13\\cdot14\\cdot15}{4\\cdot84}=\\frac{65}8$.",
+   "source": "original",
+   "topic": "properties-of-triangles",
+   "wordCount": 126
+  },
+  {
+   "id": "n-mat-modulus-and-inequalities",
+   "subject": "mathematics",
+   "unitId": "kb-math-algebra",
+   "level": "JEE-NEET",
+   "title": "Modulus and inequalities: absolute value and the wavy curve method",
+   "aliases": [
+    "absolute value",
+    "|x|",
+    "triangle inequality",
+    "wavy curve method",
+    "rational inequality",
+    "मापांक",
+    "असमिकाएँ"
+   ],
+   "keyFormulas": [
+    "$|x|<a\\iff-a<x<a$",
+    "$|x|>a\\iff x<-a\\ \\text{or}\\ x>a$",
+    "$|a+b|\\le|a|+|b|$"
+   ],
+   "body": "The modulus $|x|$ is the distance of $x$ from 0, so $|x-a|$ is the distance from $a$. For $a>0$: $|x|<a$ means $-a<x<a$, and $|x|>a$ means $x<-a$ or $x>a$; for $|f(x)|=|g(x)|$ square both sides or take $f=\\pm g$. The triangle inequality is $|a+b|\\le|a|+|b|$, with equality when $a$ and $b$ have the same sign, and $\\big||a|-|b|\\big|\\le|a-b|$. A polynomial or rational inequality is solved with the wavy curve method: write it as a product of linear factors compared with zero, mark the critical points (zeros of numerator and denominator) on the number line, after making every factor's leading coefficient positive, start with a positive sign to the right of the largest point, and flip the sign across every factor of odd power (not across even powers). Denominator zeros are always excluded. Equations with several moduli are solved by splitting the line at the points where each modulus expression is zero.\n\nCommon misconception: multiply both sides of an inequality by an expression to clear the denominator. If its sign is unknown, the inequality may reverse; use the wavy curve method instead.\n\nExample: for $\\frac{(x-1)(x-3)}{x-2}\\ge0$ the critical points are $1,2,3$ and the sign pattern gives $[1,2)\\cup[3,\\infty)$.",
+   "source": "original",
+   "topic": "modulus-and-inequalities",
+   "wordCount": 191
+  },
+  {
+   "id": "n-mat-statistics-variance-grouped-data",
+   "subject": "mathematics",
+   "unitId": "kb-math-stats",
+   "level": "JEE-NEET",
+   "title": "Statistics: mean deviation, variance and standard deviation",
+   "aliases": [
+    "standard deviation",
+    "variance",
+    "mean deviation",
+    "coefficient of variation",
+    "grouped data",
+    "प्रसरण",
+    "मानक विचलन"
+   ],
+   "keyFormulas": [
+    "$\\sigma^2=\\frac{\\sum f_ix_i^2}N-\\bar x^2$",
+    "$\\text{CV}=\\frac\\sigma{\\bar x}\\times100$",
+    "$\\sigma^2_{x+c}=\\sigma^2_x$"
+   ],
+   "body": "Measures of spread describe how far data sit from the centre. The mean deviation about the mean $\\bar x$ is $\\frac{\\sum f_i|x_i-\\bar x|}N$ and about the median is defined the same way, and it is least about the median. The variance is $\\sigma^2=\\frac{\\sum f_i(x_i-\\bar x)^2}N=\\frac{\\sum f_ix_i^2}N-\\bar x^2$ and the standard deviation is its square root. Adding a constant to every value leaves the variance and standard deviation unchanged, while multiplying every value by $k$ multiplies the standard deviation by $|k|$ and the variance by $k^2$. For grouped data, the step-deviation method uses $u_i=\\frac{x_i-A}h$ and $\\sigma=h\\sigma_u$. The coefficient of variation $\\frac\\sigma{\\bar x}\\times100$ compares the consistency of two data sets with different units or means: the smaller it is, the more consistent the data. For two groups the combined mean is $\\frac{n_1\\bar x_1+n_2\\bar x_2}{n_1+n_2}$.\n\nCommon misconception: shifting the data changes the variance. A shift moves the mean by the same amount but leaves the spread unchanged.\n\nExample: for $2,4,6,8$ the mean is $5$ and $\\sigma^2=\\frac{9+1+1+9}4=5$; for $4,8,12,16$ the variance is $4\\times5=20$.",
+   "source": "original",
+   "topic": "statistics-variance-grouped-data",
+   "wordCount": 169
   }
  ]
 }

@@ -70,8 +70,17 @@ export async function loadNotes(dir: string): Promise<NoteLike[]> {
   return out;
 }
 
+/** questions.json plus every questions-*.json (imported previous-year questions, see scripts/kb/import-pyqs.mjs). */
 export async function loadQuestions(dir: string): Promise<QuestionLike[]> {
-  return loadJson<QuestionLike>(path.join(dir, "questions.json"), "questions");
+  const out = await loadJson<QuestionLike>(path.join(dir, "questions.json"), "questions");
+  let files: string[] = [];
+  try {
+    files = (await readdir(dir)).filter((f) => /^questions-.*\.json$/.test(f)).sort();
+  } catch {
+    /* no folder */
+  }
+  for (const f of files) out.push(...(await loadJson<QuestionLike>(path.join(dir, f), "questions")));
+  return out;
 }
 
 async function loadAliasTable(dir: string): Promise<AliasMatcher | undefined> {

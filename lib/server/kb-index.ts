@@ -132,6 +132,8 @@ export interface QuestionLike {
   options?: (string | { key?: string; text: string })[];
   answer: string;
   solution?: string;
+  /** "community" = imported PYQ with an unverified key: its solution is not shown or indexed. */
+  trust?: string;
 }
 
 /** BM25F-lite field weights (term counts are multiplied by these before saturation). */
@@ -159,7 +161,7 @@ export function questionSnippet(q: QuestionLike): Snippet {
     id: q.id,
     kind: "question",
     title: `${q.subject}: ${q.topic} (${(q.exam ?? []).join("/").toUpperCase()})`,
-    text: clip(`Q: ${q.question}${opts}\nAnswer: ${q.answer}\nSolution: ${q.solution ?? ""}`),
+    text: clip(q.trust === "community" ? `Previous-year question (community-sourced, key unverified): ${q.question}${opts}\nAnswer key: ${q.answer}` : `Q: ${q.question}${opts}\nAnswer: ${q.answer}\nSolution: ${q.solution ?? ""}`),
   };
 }
 
@@ -215,7 +217,7 @@ export function buildIndex(concepts: NoteLike[], questions: QuestionLike[]): Ind
       fields: [
         [`${q.topic} ${q.subject}`, W.topic],
         [`${q.question} ${(q.options ?? []).map(optText).join(" ")}`, W.question],
-        [q.solution ?? "", W.solution],
+        [q.trust === "community" ? "" : (q.solution ?? ""), W.solution],
       ],
     });
   }
