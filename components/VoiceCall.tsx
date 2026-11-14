@@ -5,7 +5,7 @@
 import LanguageChip from "./LanguageChip";
 import { useEffect, useRef, useState } from "react";
 import { VIGYA } from "@/lib/persona";
-import type { LanguageCode, VoiceState } from "@/lib/types";
+import { LANGUAGES, type HistoryItem, type LanguageCode, type VoiceState } from "@/lib/types";
 import { t, type DictKey } from "@/lib/ui/i18n";
 import { readFlag, writeFlag, type Mode } from "@/lib/ui/prefs";
 import { FATAL_VOICE_ERRORS } from "@/lib/ui/voice-engine";
@@ -16,7 +16,9 @@ import { frameBoxes, useAvatarFrame } from "@/lib/client/avatar-frame";
 import { getSimliLink } from "@/lib/client/simli";
 import { useSimliSnapshot } from "@/lib/ui/use-simli";
 import {
+  CaptionsIcon,
   ChatIcon,
+  GlobeIcon,
   HandIcon,
   HeadphonesIcon,
   KeyboardIcon,
@@ -27,6 +29,7 @@ import {
   SendIcon,
   SparkleIcon,
 } from "./icons";
+import Markdown from "./Markdown";
 import ModeSwitch from "./ModeSwitch";
 import Sheet from "./Sheet";
 
@@ -171,6 +174,7 @@ export default function VoiceCall({
   title,
   summary,
   onDismissSummary,
+  turns = [],
 }: {
   lang: LanguageCode;
   call: Call;
@@ -180,17 +184,20 @@ export default function VoiceCall({
   title?: string;
   summary?: { ms: number; exchanges: number } | null;
   onDismissSummary?: () => void;
+  /** This call's turns so far (voice items), shown in the desktop transcript panel. */
+  turns?: HistoryItem[];
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [primer, setPrimer] = useState(false);
   const [typing, setTyping] = useState(false);
-  const [hint, setHint] = useState(false);
-  const hintShown = useRef(false);
+  const [captionsOff, setCaptionsOff] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
   const live = call.phase === "live";
   const simliShown = useSimliSnapshot().status === "ready" && call.phase === "live";
   const frame = useAvatarFrame();
   const videoBoxes = frameBoxes(VIGYA);
   const st = call.state;
+  const { caption, heard } = call;
   const fatal = live && st === "error" && FATAL_VOICE_ERRORS.has(call.detail ?? "");
 
   const { preload } = call;
@@ -219,22 +226,17 @@ export default function VoiceCall({
     return () => cancelAnimationFrame(raf);
   }, [live, call.userLevelRef, call.vigyaLevelRef]);
 
-  // "Tap or just speak to interrupt": first three calls in which Vigya speaks.
+  useEffect(() => setCaptionsOff(readFlag("captionsOff") === 1), []);
+  const toggleCaptions = () => {
+    const off = !captionsOff;
+    setCaptionsOff(off);
+    writeFlag("captionsOff", off ? 1 : 0);
+  };
+  // Keep the transcript panel at the newest line.
   useEffect(() => {
-    if (!live) {
-      hintShown.current = false;
-      setHint(false);
-      return;
-    }
-    if (st === "speaking" && !hintShown.current) {
-      hintShown.current = true;
-      const n = readFlag("interruptHint");
-      if (n < 3 || demo) {
-        writeFlag("interruptHint", n + 1);
-        setHint(true);
-      }
-    }
-  }, [live, st, demo]);
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [turns.length, live]);
 
   const begin = () => {
     getSimliLink()?.unlockAudio(); // inside the tap (iOS autoplay for the hosted avatar's audio)
@@ -254,6 +256,7 @@ export default function VoiceCall({
       data-state={live ? st : "idle"}
       data-tone={live ? TONE[st] : "listen"}
       data-dim={!live || st === "paused" || fatal ? "true" : "false"}
+      data-panel={live ? "true" : "false"}
       style={{ ["--face-y" as string]: "43%" }}
       onClick={(e) => {
         if (speaking && e.target === e.currentTarget) call.interrupt();
@@ -295,14 +298,32 @@ export default function VoiceCall({
       {/* Top bar */}
       <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-xl items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
         {live ? (
-          <div className="pointer-events-auto mx-auto flex flex-col items-center text-center">
-            <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">{VIGYA.name}</span>
-            <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />
-              <CallTimer since={call.startedAt} />
-              {demo && <span className="ml-1 rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
+          <div className="pointer-events-auto grid w-full grid-cols-[1fr_auto_1fr] items-start gap-2">
+            <span
+              className="call-pill inline-flex min-h-9 items-center gap-1.5 justify-self-start rounded-full px-3 text-xs font-semibold"
+              aria-label={`${t(lang, "callLanguage")}: ${LANGUAGES.find((l) => l.code === lang)?.native ?? ""}`}
+            >
+              <GlobeIcon className="h-3.5 w-3.5" />
+              <span lang={lang.slice(0, 2)}>{LANGUAGES.find((l) => l.code === lang)?.native}</span>
             </span>
-            <SimliMeter lang={lang} live={live} />
+            <div className="flex flex-col items-center text-center">
+              <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">{VIGYA.name}</span>
+              <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums text-white">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />
+                <CallTimer since={call.startedAt} />
+                {demo && <span className="ml-1 rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
+              </span>
+              <SimliMeter lang={lang} live={live} />
+            </div>
+            <button
+              type="button"
+              onClick={toggleCaptions}
+              aria-pressed={!captionsOff}
+              aria-label={t(lang, "captions")}
+              className={`press inline-flex h-11 w-11 items-center justify-center justify-self-end rounded-full border ${captionsOff ? "call-pill text-white/70" : "border-transparent bg-white text-[#1d1712]"}`}
+            >
+              <CaptionsIcon className="h-5 w-5" />
+            </button>
           </div>
         ) : (
           <div className="pointer-events-auto flex w-full items-center justify-between gap-2">
@@ -405,37 +426,38 @@ export default function VoiceCall({
           </div>
         ) : (
           <>
-            <div className="flex flex-col items-center gap-2">
-              {speaking && (
-                <button type="button" onClick={call.interrupt} className="fade-up call-pill press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold">
-                  <HandIcon className="h-4 w-4" />
-                  {t(lang, "interrupt")}
-                </button>
+            <div className="flex min-h-[8.5rem] flex-col items-center justify-end gap-2 text-center">
+              {!captionsOff && heard && (st === "transcribing" || st === "thinking" || st === "speaking") && (
+                <p className="line-clamp-2 max-w-sm text-sm text-white/75 [text-shadow:0_1px_6px_rgb(0_0_0/0.6)]">
+                  <span className="font-bold text-white/90">{t(lang, "youSaid")}:</span> {heard}
+                </p>
               )}
-              <div className="inline-flex min-h-8 items-center gap-2.5 text-[0.95rem] font-semibold" aria-live="polite" aria-atomic="true">
-                <span className="status-dot" aria-hidden />
-                <span className={st === "thinking" || st === "transcribing" || st === "connecting" ? "shimmer-text" : "text-white/95"}>{label}</span>
+              {!captionsOff && speaking && caption && (
+                <p className="line-clamp-4 max-w-sm text-[1.15rem] font-semibold leading-snug text-white [text-shadow:0_1px_10px_rgb(0_0_0/0.75)]">{caption}</p>
+              )}
+              <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+                <div className="inline-flex min-h-8 items-center gap-2.5 text-[0.95rem] font-semibold" aria-live="polite" aria-atomic="true">
+                  <span className="status-dot" aria-hidden />
+                  <span className={st === "thinking" || st === "transcribing" || st === "connecting" ? "shimmer-text" : "text-white/95"}>{label}</span>
+                </div>
+                {speaking && (
+                  <button type="button" onClick={call.interrupt} className="fade-up call-pill press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold">
+                    <HandIcon className="h-4 w-4" />
+                    {t(lang, "interrupt")}
+                  </button>
+                )}
               </div>
-              <p className={`h-5 text-xs text-white/70 transition-opacity ${speaking && hint ? "opacity-100" : "opacity-0"}`} aria-hidden={!(speaking && hint)}>
-                {t(lang, "interruptHint")}
-              </p>
             </div>
-            <div className="mt-3 grid grid-cols-4 gap-2">
+            <div className="mt-4 flex items-end justify-between px-1">
               {[
-                { key: "mute", on: call.muted, label: call.muted ? t(lang, "unmute") : t(lang, "mute"), Icon: call.muted ? MicOffIcon : MicIcon, onClick: call.toggleMute, pressed: call.muted },
+                { key: "mute", label: call.muted ? t(lang, "unmute") : t(lang, "mute"), Icon: call.muted ? MicOffIcon : MicIcon, onClick: call.toggleMute, pressed: call.muted },
                 { key: "type", label: t(lang, "keyboard"), aria: t(lang, "keyboardLabel"), Icon: KeyboardIcon, onClick: () => setTyping(true) },
                 { key: "chat", label: t(lang, "openChat"), aria: t(lang, "openChatLabel"), Icon: ChatIcon, onClick: () => onMode("text") },
                 { key: "end", label: t(lang, "endCall"), aria: t(lang, "endCallLabel"), Icon: PhoneEndIcon, onClick: call.end, end: true },
               ].map((b) => (
                 <div key={b.key} className="flex flex-col items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={b.onClick}
-                    aria-label={b.aria ?? b.label}
-                    aria-pressed={b.pressed}
-                    className={`call-btn ${b.end ? "end" : ""}`}
-                  >
-                    <b.Icon className="h-6 w-6" />
+                  <button type="button" onClick={b.onClick} aria-label={b.aria ?? b.label} aria-pressed={b.pressed} className={`call-btn ${b.end ? "end" : ""}`}>
+                    <b.Icon className={b.end ? "h-7 w-7" : "h-6 w-6"} />
                   </button>
                   <span className="call-label" aria-hidden>
                     {b.label}
@@ -446,6 +468,27 @@ export default function VoiceCall({
           </>
         )}
       </div>
+
+      {/* Desktop: the conversation so far, with formulas and notes, beside the portrait. */}
+      {live && (
+        <aside className="call-panel" aria-label={t(lang, "transcriptTitle")}>
+          <h2 className="px-5 pb-3 pt-5 text-lg font-extrabold tracking-tight">{t(lang, "transcriptTitle")}</h2>
+          <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-5">
+            {turns.length === 0 && <p className="text-sm text-white/70">{t(lang, "transcriptEmpty")}</p>}
+            {turns.map((m) =>
+              m.role === "user" ? (
+                <div key={m.id} className="ml-8 rounded-2xl rounded-br-md bg-white/15 px-3.5 py-2.5 text-[0.95rem]">
+                  {m.content}
+                </div>
+              ) : (
+                <div key={m.id} className="mr-4 rounded-2xl rounded-bl-md bg-black/30 px-3.5 py-2.5 text-[0.95rem]">
+                  <Markdown text={m.content} />
+                </div>
+              ),
+            )}
+          </div>
+        </aside>
+      )}
 
       <Primer
         lang={lang}
