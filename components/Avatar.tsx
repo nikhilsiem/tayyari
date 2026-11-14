@@ -52,6 +52,8 @@ export interface AvatarProps {
   showGuides?: boolean;
   /** Extra zoom on the face beyond cover-fit (default 1.15). */
   zoom?: number;
+  /** "center": plain centred cover-fit of the whole picture at `zoom` (default 1), exactly like a <video> with object-fit: cover, so a hosted-avatar video can replace the picture without the face jumping. Default "face". */
+  fit?: "face" | "center";
   /** Force a blink now (avatar lab): increment to trigger. */
   blinkSignal?: number;
   /** Stop drawing (the hosted avatar's video is covering this one). */
@@ -104,7 +106,7 @@ async function loadSource(url: string): Promise<HTMLCanvasElement> {
 
 const MAX_COLS = 240;
 const BROW_COLS = 14;
-const BLINK_COLS = 20;
+const BLINK_COLS = 40;
 const STRIPS = 32; // horizontal strips of the mouth-width prepass
 // Piece edges of the mouth-width prepass in units of the half band width, and the share of the stretch each
 // piece gets (centre pieces stretch, shoulders compress; weights sum to zero so the band's edges stay put).
@@ -189,7 +191,7 @@ function makeScratch(src: HTMLCanvasElement): Scratch {
     eyeCtx: [],
     eyeMask: [],
     lidRgb: [],
-    blinkY: new Float32Array(32),
+    blinkY: new Float32Array(BLINK_COLS + 1),
   };
 }
 
@@ -237,21 +239,25 @@ function prepareEyes(sc: Scratch, eyes: { left: Box; right: Box } | undefined): 
     rg.addColorStop(0.9, "rgba(0,0,0,0)");
     mx.fillStyle = rg;
     mx.fillRect(-1, -1, 2, 2);
-    // Average colour of the lid skin just above the eye (what a closed lid looks like).
+    // Closed-lid colour: halfway between the (shadowed, often made-up) lid skin above the lash line and the
+    // cheek skin below the eye, so a closed lid is lighter than the open fold but still the same person's skin.
     try {
       const ex = e.cx * iw;
       const ey = e.cy * ih;
       const gw = Math.max(2, Math.round(e.w * iw * 0.5));
-      const gh = Math.max(2, Math.round(e.h * ih * 0.35));
-      const d = sc.src.getContext("2d")!.getImageData(Math.round(ex - gw / 2), Math.round(ey - e.h * ih * 1.2), gw, gh).data;
-      let r = 0;
-      let g = 0;
-      let bl = 0;
-      const cnt = d.length / 4;
-      for (let i = 0; i < d.length; i += 4) (r += d[i]!), (g += d[i + 1]!), (bl += d[i + 2]!);
-      sc.lidRgb.push(`rgb(${Math.round(r / cnt)},${Math.round(g / cnt)},${Math.round(bl / cnt)})`);
+      const gh = Math.max(2, Math.round(e.h * ih * 0.22));
+      const c2d = sc.src.getContext("2d")!;
+      const mean = (y: number) => {
+        const d = c2d.getImageData(Math.round(ex - gw / 2), Math.round(y), gw, gh).data;
+        const m = [0, 0, 0];
+        for (let i = 0; i < d.length; i += 4) (m[0]! += d[i]!), (m[1]! += d[i + 1]!), (m[2]! += d[i + 2]!);
+        return m.map((v) => (v * 4) / d.length);
+      };
+      const lid = mean(ey - e.h * ih * 0.62);
+      const cheek = mean(ey + e.h * ih * 2.2);
+      sc.lidRgb.push(lid.map((v, k) => Math.round(v * 0.5 + cheek[k]! * 0.5)).join(","));
     } catch {
-      sc.lidRgb.push("rgb(150,100,75)");
+      sc.lidRgb.push("180,125,100");
     }
     sc.eyeCv.push(cv);
     sc.eyeCtx.push(cx);
@@ -411,11 +417,14 @@ export default function Avatar(props: AvatarProps) {
       prepareEyes(sc, eyes);
       const fx = m.cx;
       const fy = eyes ? (eyes.left.cy + m.cy) / 2 : m.cy - 0.08;
-      const s = Math.max(W / iw, H / ih) * Math.max(1.02, p.zoom ?? 1.15);
-      let ox = W / 2 - fx * iw * s;
-      let oy = H * 0.5 - fy * ih * s;
-      ox = clamp(ox, W - iw * s, 0);
-      oy = clamp(oy, H - ih * s, 0);
+      const centered = p.fit === "center";
+      const s = Math.max(W / iw, H / ih) * (centered ? Math.max(1, p.zoom ?? 1) : Math.max(1.02, p.zoom ?? 1.15));
+      let ox = centered ? (W - iw * s) / 2 : W / 2 - fx * iw * s;
+      let oy = centered ? (H - ih * s) / 2 : H * 0.5 - fy * ih * s;
+      if (!centered) {
+        ox = clamp(ox, W - iw * s, 0);
+        oy = clamp(oy, H - ih * s, 0);
+      }
 
       ctx.translate(W / 2, H * 0.95);
       ctx.rotate(rot);
@@ -608,57 +617,76 @@ export default function Avatar(props: AvatarProps) {
         }
       }
 
-      // ---- Blink: the eyelid strip above each eye is stretched down over the eye, a lid-coloured veil
-      //      smooths the stretch, and a thin lash line marks the closed lid ----
+      // ---- Blink: the upper lid comes down over the eye. The closed lid is skin painted in the colour sampled
+      //      above the lash line (lighter than the lash shadow, darker toward the lash line), faded in above the
+      //      open lid so there is no seam, with a curved lash line and a few lashes on its edge. The brow and
+      //      the skin above the lid never move. The lid edge ends just below the lower lash line, so no sliver
+      //      of eye white stays visible when closed. ----
       if (eyes && blink > 0.01) {
+        const N = BLINK_COLS;
+        const edge = sc.blinkY;
         for (let b = 0; b < 2; b++) {
           const eye = b === 0 ? eyes.left : eyes.right;
           const ex = eye.cx * iw;
           const ey = eye.cy * ih;
           const ew = eye.w * iw;
           const eh = eye.h * ih;
-          const lw = ew * 1.2;
-          const lx0 = ex - lw / 2;
-          const top = ey - eh * 1.35;
-          const sh = eh * 0.85; // lid strip height (ends just above the opening)
-          const N = BLINK_COLS;
-          const cw = lw / N;
-          const lidTop = top + sh;
-          // lid edge per column: the opening is lens-shaped, so the lid meets the lower lid along (1-u^2)^0.9
-          const blinkY = sc.blinkY;
-          let n0 = -1;
-          let n1 = -1;
+          const hw = ew * 0.54; // half width of the eye opening, corners included
+          const rgb = sc.lidRgb[b] ?? "150,100,75";
+          const [lr, lg, lb] = rgb.split(",").map(Number) as [number, number, number];
+          const up = (u: number) => ey - eh * 0.5 * Math.pow(clamp(1 - u * u), 0.7); // upper lash line
+          const low = (u: number) => ey + eh * 0.5 * Math.pow(clamp(1 - u * u), 0.8) + eh * 0.12; // just below the lower lash line
+          for (let i = 0; i <= N; i++) {
+            const u = (i / N) * 2 - 1;
+            edge[i] = up(u) + (low(u) - up(u)) * blink;
+          }
+          const x = (i: number) => ex - hw + (i / N) * hw * 2;
+          // 1. the real lid skin (its tone, grain and crease shadow) stretched down over the eye, column by column
+          const cw = (hw * 2) / N;
+          const y0 = ey - eh * 0.78; // common top: the brow and the skin above this line never move
           for (let i = 0; i < N; i++) {
-            const cx0 = lx0 + i * cw;
-            const u = (cx0 + cw / 2 - ex) / (lw / 2);
-            const f = Math.pow(clamp(1 - u * u), 0.9);
-            const cover = blink * f * eh * 1.0;
-            blinkY[i] = lidTop + cover;
-            if (cover <= 0.05) continue;
-            ctx.drawImage(src, cx0, top, cw + 0.6, sh, cx0, top, cw + 0.6, sh + cover);
-            if (n0 < 0) n0 = i;
-            n1 = i;
+            const u = ((i + 0.5) / N) * 2 - 1;
+            const srcH = up(u) - y0;
+            const dh = (edge[i]! + edge[i + 1]!) / 2 - y0;
+            if (srcH < 1 || dh - srcH < 0.3) continue;
+            ctx.drawImage(src, x(i), y0, cw + 0.6, srcH, x(i), y0, cw + 0.6, dh);
           }
-          if (n0 >= 0 && n1 > n0) {
-            ctx.beginPath();
-            ctx.moveTo(lx0 + n0 * cw, lidTop);
-            for (let i = n0; i <= n1; i++) ctx.lineTo(lx0 + (i + 0.5) * cw, blinkY[i]!);
-            ctx.lineTo(lx0 + (n1 + 1) * cw, lidTop);
-            ctx.closePath();
-            ctx.globalAlpha = 0.5 * blink;
-            ctx.fillStyle = sc.lidRgb[b] ?? "rgb(150,100,75)";
-            ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(lx0 + (n0 + 0.5) * cw, blinkY[n0]!);
-            for (let i = n0 + 1; i <= n1; i++) ctx.lineTo(lx0 + (i + 0.5) * cw, blinkY[i]!);
-            ctx.strokeStyle = "rgb(38,20,14)";
-            ctx.lineWidth = Math.max(0.8, eh * 0.07);
-            ctx.lineJoin = "round";
-            ctx.lineCap = "round";
-            ctx.globalAlpha = 0.55 * blink * blink;
-            ctx.stroke();
-            ctx.globalAlpha = 1;
+          // 2. a soft veil in the closed-lid colour smooths the stretch; its edges feather out (shadowBlur)
+          ctx.save();
+          ctx.shadowColor = `rgba(${lr},${lg},${lb},${0.4 * blink})`;
+          ctx.shadowBlur = Math.max(1, eh * 0.12 * s * scaleB);
+          ctx.beginPath();
+          ctx.moveTo(x(0), up(-1));
+          for (let i = 0; i <= N; i++) ctx.lineTo(x(i), up((i / N) * 2 - 1));
+          for (let i = N; i >= 0; i--) ctx.lineTo(x(i), edge[i]!);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(${lr},${lg},${lb},${0.38 * blink})`;
+          ctx.fill();
+          ctx.restore();
+          // lash line along the lid edge, thickest in the middle
+          ctx.beginPath();
+          ctx.moveTo(x(0), edge[0]!);
+          for (let i = 1; i <= N; i++) ctx.lineTo(x(i), edge[i]!);
+          ctx.strokeStyle = "rgb(34,20,16)";
+          ctx.lineWidth = Math.max(1, eh * 0.11);
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.globalAlpha = 0.85 * clamp(blink * 1.6);
+          ctx.stroke();
+          // short lashes along the edge, pointing down and a little outward
+          ctx.lineWidth = Math.max(0.7, eh * 0.04);
+          ctx.globalAlpha = 0.55 * blink;
+          ctx.beginPath();
+          const outward = b === 0 ? -1 : 1;
+          for (let i = 2; i < N - 1; i += 2) {
+            const bx = x(i);
+            const by = edge[i]!;
+            const len = eh * (0.22 + 0.1 * Math.sin(i * 1.9));
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + outward * len * 0.35 * (i / N), by + len);
           }
+          ctx.stroke();
+          ctx.globalAlpha = 1;
         }
       }
 
