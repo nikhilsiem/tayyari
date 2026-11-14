@@ -354,10 +354,6 @@ interface QueueItem {
   playRequested: boolean;
   started: boolean;
   timer?: ReturnType<typeof setTimeout>;
-  /** Sentences after the first are downloaded whole (blob) ahead of time, one request at a time. */
-  fetching?: boolean;
-  blobUrl?: string;
-  failed?: boolean;
 }
 
 /**
@@ -371,8 +367,6 @@ class ServerSpeaker implements Speaker {
   private stopped = false;
   private fallback: BrowserSpeaker | null = null;
   private held = false;
-  private chain: Promise<void> = Promise.resolve();
-  private ctl = new AbortController();
   private smoothed = 0;
   private buf: Float32Array<ArrayBuffer> | null = null;
   private resolve!: () => void;
@@ -401,13 +395,10 @@ class ServerSpeaker implements Speaker {
   stop(): void {
     if (this.stopped) return;
     this.stopped = true;
-    this.ctl.abort();
     for (const it of this.items) {
       clearTimeout(it.timer);
       if (it.p) releaseEl(it.p);
       it.p = null;
-      if (it.blobUrl) URL.revokeObjectURL(it.blobUrl);
-      it.blobUrl = undefined;
     }
     this.fallback?.stop();
     this.resolve();
@@ -417,57 +408,29 @@ class ServerSpeaker implements Speaker {
     return `/api/tts/stream?lang=${encodeURIComponent(this.language)}&text=${encodeURIComponent(text)}`;
   }
 
-  /**
-   * Sentence 1 streams straight into an <audio> (first sound as early as possible). Every later sentence is
-   * downloaded in full, one request at a time (Gnani allows one active request, and parallel calls cost a
-   * 1-2 s retry), starting as soon as the text exists, so it is ready before the previous sentence ends. A
-   * whole file also cannot under-run mid-sentence the way a half-generated stream can.
-   */
-  private fetchBytes(it: QueueItem): void {
-    if (it.fetching) return;
-    it.fetching = true;
-    this.chain = this.chain.then(async () => {
-      for (let attempt = 0; attempt < 2 && !this.stopped; attempt++) {
-        try {
-          const res = await fetch(this.url(it.text), { signal: this.ctl.signal });
-          if (!res.ok) throw new Error(String(res.status));
-          const blob = await res.blob();
-          if (!blob.size) throw new Error("empty");
-          if (this.stopped) return;
-          it.blobUrl = URL.createObjectURL(blob);
-          break;
-        } catch {
-          if (this.ctl.signal.aborted) return;
-        }
-      }
-      if (!it.blobUrl) it.failed = true;
-      this.pump();
-    });
-  }
-
   private pump(): void {
     if (this.stopped) return;
-    const first = this.items[0];
-    const warm = this.cur > 0 || !!first?.started;
-    if (warm) for (let i = Math.max(1, this.cur); i < this.items.length; i++) this.fetchBytes(this.items[i]!);
-    // Give the current sentence and the next one an <audio> as soon as they have something to play.
-    for (let i = this.cur; i < this.items.length && i < this.cur + 2; i++) {
+    // Load the current sentence; prefetch the next ones only once it is playing, so the first
+    // sentence does not share bandwidth/upstream capacity with the prefetches.
+    // Only ONE extra sentence ahead: the current one has finished downloading by the time it plays, so
+    // at most one voice request is ever in flight. Gnani allows a single active request per account
+    // (parallel prefetches got 429 and the later sentences were lost).
+    const ahead = this.items[this.cur]?.started ? 2 : 1;
+    for (let i = this.cur; i < this.items.length && i < this.cur + ahead; i++) {
       const it = this.items[i]!;
-      if (it.p || it.failed) continue;
-      if (i > 0 && !it.blobUrl) continue;
-      if (i > 0 && !warm) break;
+      if (it.p) continue;
       const p = this.audio.pool.find((x) => !x.busy);
       if (!p) break;
       p.busy = true;
       it.p = p;
       p.el.onplaying = p.el.onended = p.el.onerror = null;
       p.el.preload = "auto";
-      p.el.src = it.blobUrl ?? this.url(it.text);
+      p.el.src = this.url(it.text);
       p.el.load();
       // A load error before its turn is handled when it becomes current.
       p.el.onerror = () => {
         if (this.items[this.cur] === it && !this.held) this.fail(it);
-        else it.failed = true;
+        else (it as QueueItem & { failed?: boolean }).failed = true;
       };
     }
     const it = this.items[this.cur];
@@ -475,9 +438,8 @@ class ServerSpeaker implements Speaker {
       if (this.closed && !this.fallback) this.finish();
       return;
     }
-    if (this.fallback || it.playRequested || this.held) return;
-    if (it.failed) return this.fail(it);
-    if (!it.p) return;
+    if (this.fallback || it.playRequested || !it.p || this.held) return;
+    if ((it as QueueItem & { failed?: boolean }).failed) return this.fail(it);
     it.playRequested = true;
     const el = it.p.el;
     el.onplaying = () => {
@@ -502,8 +464,6 @@ class ServerSpeaker implements Speaker {
     clearTimeout(it.timer);
     if (it.p) releaseEl(it.p);
     it.p = null;
-    if (it.blobUrl) URL.revokeObjectURL(it.blobUrl);
-    it.blobUrl = undefined;
     if (this.items[this.cur] === it) this.cur++;
     this.pump();
   }
@@ -1340,7 +1300,7 @@ class Session implements VoiceSession {
     if (this.turn !== turn || this.ended) return;
     turn.stage = "thinking";
     if (!turn.speculative) this.setState("thinking");
-    const parser = createVoiceReplyParser({ minChars: 45, firstMinChars: 8, maxChars: 220, language: this.opts.language });
+    const parser = createVoiceReplyParser({ minChars: 110, firstMinChars: 8, maxChars: 260, language: this.opts.language });
     const speaker = this.makeSpeaker(turn);
     turn.speaker = speaker;
     if (turn.speculative) speaker.hold(true);
