@@ -60,6 +60,8 @@ export interface AvatarProps {
    * With fit="center" the picture is drawn into that same frame and the frame is cover-fitted like the <video>.
    */
   videoFrame?: { size: number; scale: number; eyeX: number; eyeY: number };
+  /** false: the eyelids never close (gaze, head and mouth still move). Used while the hosted video is not live. */
+  blinks?: boolean;
   /** Force a blink now (avatar lab): increment to trigger. */
   blinkSignal?: number;
   /** Stop drawing (the hosted avatar's video is covering this one). */
@@ -382,7 +384,7 @@ export default function Avatar(props: AvatarProps) {
         if (cap) motion.sentence(cap, t);
       }
       motion.update(t, dt, { state, level: L, userLevel: p.userLevelRef?.current ?? 0, reduce });
-      const blink = fz?.blink ?? motion.blink;
+      const blink = p.blinks === false ? 0 : fz?.blink ?? motion.blink;
       const gazeX = clamp(fz?.gazeX ?? motion.gazeX + motion.driftX, -1.2, 1.2);
       const gazeY = clamp(fz?.gazeY ?? motion.gazeY + motion.driftY, -1.2, 1.2);
       const brow = fz?.brow ?? motion.brow;

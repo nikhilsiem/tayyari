@@ -270,6 +270,7 @@ export default function VoiceCall({
           state={live ? AVATAR[st] : "idle"}
           alt={VIGYA.name}
           fit="center"
+          blinks={false}
           videoFrame={frame.src ? undefined : VIGYA.videoFrame}
           className="h-full w-full"
           paused={simliShown}
