@@ -60,7 +60,7 @@ export default function SimliAvatar({
         aria-hidden
         data-simli-status={snap.status}
         className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${shown ? "opacity-100" : "opacity-0"} ${className ?? ""}`}
-        style={{ objectPosition: "50% 30%" }}
+        style={{ objectPosition: "50% 50%" }}
       />
       <audio ref={audioRef} autoPlay />
     </>

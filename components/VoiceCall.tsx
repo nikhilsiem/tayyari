@@ -266,7 +266,7 @@ export default function VoiceCall({
           captionRef={call.captionRef}
           state={live ? AVATAR[st] : "idle"}
           alt={VIGYA.name}
-          zoom={1.12}
+          fit="center"
           className="h-full w-full"
           paused={simliShown}
         />
