@@ -40,7 +40,8 @@ export async function groqTranscribe(audio: Blob, language: LanguageCode, filena
   const form = new FormData();
   form.append("file", audio, filename);
   form.append("model", groqSttModel());
-  form.append("language", language.slice(0, 2));
+  // English picker: let Whisper detect the language (forcing "en" turns Bengali/Hindi speech into English text).
+  if (language !== "en-IN") form.append("language", language.slice(0, 2));
   form.append("response_format", "json");
   form.append("temperature", "0");
   const timeout = AbortSignal.timeout(12_000);

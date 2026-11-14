@@ -124,7 +124,10 @@ describe("Gnani requests", () => {
 
   it("maps our languages", () => {
     expect(gnaniSttLanguage("hi-IN")).toBe("hi-IN,en-IN");
-    for (const l of ["en-IN", "ta-IN", "te-IN", "mr-IN", "bn-IN", "kn-IN"] as const) {
+    // English listens for every Indian language (a bare en-IN hint turned Bengali into romanised English)
+    expect(gnaniSttLanguage("en-IN")).toBe("indic-auto");
+    expect(gnaniSttFormat("en-IN")).toBe("transcribe");
+    for (const l of ["ta-IN", "te-IN", "mr-IN", "bn-IN", "kn-IN"] as const) {
       expect(gnaniSttLanguage(l)).toBe(l);
       expect(gnaniSttFormat(l)).toBe("transcribe");
     }

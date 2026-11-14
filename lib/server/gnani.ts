@@ -22,8 +22,14 @@ export class GnaniError extends Error {
   }
 }
 
-/** Our language codes are Gnani's own. Hindi students mix English in, so STT hints both. */
+/**
+ * Our language codes are Gnani's own, but for prisma-v3.0 they are only HINTS ("the transcript follows the language
+ * actually spoken", docs.gnani.ai). Hindi students mix English in, so Hindi hints both. With the picker on English,
+ * a hint of en-IN alone made Bengali/Tamil/Hindi speech come back as romanised Latin text (so the app never
+ * noticed the language): English therefore listens for Indian languages too (`indic-auto`: all 10 languages).
+ */
 export function gnaniSttLanguage(language: LanguageCode): string {
+  if (language === "en-IN") return "indic-auto";
   return language === "hi-IN" ? "hi-IN,en-IN" : language;
 }
 export const gnaniTtsLanguage = (language: LanguageCode): string => language;

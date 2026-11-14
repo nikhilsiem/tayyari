@@ -1,5 +1,6 @@
 // Browser-only: ask Vigya. Streams from /api/chat; on 503/502, a provider 429 (llm_busy) or a network error falls back to
 // the on-device model (webllm.ts).
+import { detectLanguage } from "../language-detect";
 import { SPEAK_MARKER, type ChatRequest } from "../types";
 import { buildMessages, splitSpeak } from "../prompts";
 import { chatWebLLM, hasWebGPU, type WebLLMProgress } from "./webllm";
@@ -103,6 +104,9 @@ async function tryServer(req: ChatRequest, opts: AskOptions): Promise<string | n
  * plain-language text to speak.
  */
 export async function askVigya(req: ChatRequest, opts: AskOptions = {}): Promise<VigyaAnswer> {
+  // Reply in the language the student just used (the server does the same; this covers the on-device fallback).
+  const last = req.messages[req.messages.length - 1];
+  if (last?.role === "user") req = { ...req, language: detectLanguage(last.content, req.language) };
   const server = await tryServer(req, opts);
   if (server !== null) return { ...splitSpeak(server), source: "server" };
 

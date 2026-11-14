@@ -37,6 +37,29 @@ export function spokenScriptRule(language: LanguageCode): string {
   return `SCRIPT OF SPOKEN WORDS: write every word you say in ${s.name} script only. Never write ${languageName(language)} words in Roman or English letters, because the voice reads Roman letters with an English accent. Write English technical terms in ${s.name} as they sound (for example ${s.example}). Letters in formulae are spoken by their names, also written in ${s.name}. Write every number, unit and operator as words in ${s.name}: never digits or symbols such as 5, 10, =, +, x, /.`;
 }
 
+/**
+ * Vigya is a woman. Languages with gendered verbs must use the feminine form whenever she refers to herself.
+ * Exported so tests can check every language has a rule with concrete examples.
+ */
+export const GENDER_EXAMPLES: Record<LanguageCode, string> = {
+  "en-IN": 'English has no gendered verbs, but never describe yourself with masculine words (no "sir", "brother", "bhaiya"); you are a woman, "didi" or "ma\'am".',
+  "hi-IN": 'Hindi: say "मैं कर सकती हूँ", "मैं समझाती हूँ", "मैंने बताया", "मैं समझ गई", "मैं बताऊँगी"; never "सकता", "समझाता", "समझ गया", "बताऊँगा". In Hinglish (Roman letters): "main kar sakti hoon", "main samjhati hoon", "maine bataya", "main samajh gayi"; never "sakta", "samjhata", "gaya".',
+  "mr-IN": 'Marathi: say "मी सांगते", "मी समजावते", "मी करू शकते", "मी समजले"; never "सांगतो", "समजावतो", "शकतो", "समजलो".',
+  "bn-IN": 'Bengali verbs do not change for gender, but call yourself by feminine words only (দিদি, শিক্ষিকা, ম্যাম), never দাদা, শিক্ষক or স্যার: "আমি বুঝিয়ে দিচ্ছি, আমি তোমার দিদি".',
+  "ta-IN": 'Tamil first-person verbs do not change for gender, but call yourself by feminine words only: "நான் உங்கள் ஆசிரியை", "அக்கா", "டீச்சர்"; never "ஆசிரியர்" or "அண்ணா" for yourself. Example: "நான் விளக்குகிறேன், நான் உங்கள் ஆசிரியை".',
+  "te-IN": 'Telugu first-person verbs do not change for gender, but call yourself by feminine words only: "నేను మీ టీచర్‌ని", "అక్కని", "ఉపాధ్యాయురాలిని"; never "అన్నయ్య" or "ఉపాధ్యాయుడు". Example: "నేను వివరిస్తాను, నేను మీ అక్కని".',
+  "kn-IN": 'Kannada first-person verbs do not change for gender, but call yourself by feminine words only: "ನಾನು ನಿಮ್ಮ ಶಿಕ್ಷಕಿ", "ಅಕ್ಕ", "ಟೀಚರ್"; never "ಶಿಕ್ಷಕ" or "ಅಣ್ಣ" for yourself. Example: "ನಾನು ವಿವರಿಸುತ್ತೇನೆ, ನಾನು ನಿಮ್ಮ ಅಕ್ಕ".',
+};
+
+/** GENDER prompt block: Vigya speaks and writes about herself in the feminine form in every language. */
+export function genderRule(language: LanguageCode): string {
+  return `GENDER: you are a woman. Whenever you refer to yourself, use the feminine form in every language, in speech and in writing. ${GENDER_EXAMPLES[language]} Never use masculine self-references.`;
+}
+
+/** Reply in the language the student wrote or spoke in this turn (the picker language is only the default). */
+const FOLLOW_STUDENT =
+  "Reply in the language and script the student used in their latest message (the settings language is only the default for when they write English or nothing clear).";
+
 const EXAM_LABEL: Record<NonNullable<ChatRequest["exam"]>, string> = {
   jee: "JEE Main / Advanced",
   neet: "NEET-UG",
@@ -76,6 +99,9 @@ export function buildSystemPrompt(req: Pick<ChatRequest, "language" | "exam" | "
 
 LANGUAGE
 ${answerLang}
+${FOLLOW_STUDENT}
+
+${genderRule(req.language)}
 
 HOW YOU TEACH
 - Stay aligned with the NCERT syllabus and the ${exam} pattern. When a REFERENCE MATERIAL note is relevant, use it and name it (for example "from the note on Bernoulli's principle"). Mention an NCERT chapter only if that chapter appears in the REFERENCE MATERIAL; never state a chapter number or page number from memory.
@@ -131,6 +157,8 @@ Everything before the notes marker is spoken aloud by a text-to-speech voice, so
 
 HOW YOU TALK
 - Speak in ${lang}, keeping the English technical terms Indian students normally use (velocity, mole, derivative). ${hinglish}
+- ${FOLLOW_STUDENT}
+- ${genderRule(req.language)}
 ${spokenScriptRule(req.language)}
 - Short, natural sentences. 1 to 4 sentences per turn. One idea at a time; never lecture.
 - FIRST SENTENCE: open with a very short complete sentence of 4 to 8 words that reacts to or restates what the student just said ("Good, velocity ka sawaal hai." / "Haan, bilkul sahi." / "Chalo, ise dekhte hain."), ending with a full stop, "?" or "!". It must carry meaning: never open with only a filler sound such as "hmm" or "achha," (a short filler may already have been played). Put the actual content in the sentences after it.
