@@ -122,12 +122,14 @@ export default function PracticeClient({ questions }: { questions: PracticeQuest
             aria-expanded={filtersOpen}
             aria-controls="practice-filters"
             onClick={() => setFiltersOpen((v) => !v)}
-            className="press flex min-h-12 w-full items-center gap-2 rounded-2xl border border-border bg-card px-3 text-left text-sm font-semibold shadow-[var(--shadow-sm)]"
+            className="press flex min-h-14 w-full items-center gap-2 rounded-2xl border border-border bg-card px-3 text-left text-sm font-semibold shadow-[var(--shadow-sm)]"
           >
             <FilterIcon className="h-4 w-4 shrink-0 text-muted" />
-            <span className="min-w-0 flex-1 truncate">
-              {t(lang, exam === "jee" ? "examJee" : exam === "neet" ? "examNeet" : "examSchool")} · {subject === "all" ? t(lang, "all") : t(lang, subject)}
-              {level ? ` · ${t(lang, LEVELS[level - 1]!.key)}` : ""}
+            <span className="min-w-0 flex-1 py-1.5 leading-tight">
+              <span className="block truncate font-bold">{t(lang, exam === "jee" ? "examJee" : exam === "neet" ? "examNeet" : "examSchool")}</span>
+              <span className="block truncate text-xs font-medium text-muted">
+                {subject === "all" ? t(lang, "allSubjects") : t(lang, subject)} · {level ? t(lang, LEVELS[level - 1]!.key) : t(lang, "allLevels")}
+              </span>
             </span>
             <span className="text-xs font-bold text-accent-2">{t(lang, "filters")}</span>
             <ChevronRightIcon className={`h-4 w-4 shrink-0 text-muted transition-transform ${filtersOpen ? "rotate-90" : ""}`} />
