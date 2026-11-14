@@ -11,6 +11,7 @@ import { FATAL_VOICE_ERRORS } from "@/lib/ui/voice-engine";
 import type { VoiceCall as Call } from "@/lib/ui/use-voice-call";
 import Avatar, { type AvatarState } from "./Avatar";
 import SimliAvatar, { SimliMeter } from "./SimliAvatar";
+import { frameBoxes, useAvatarFrame } from "@/lib/client/avatar-frame";
 import { getSimliLink } from "@/lib/client/simli";
 import { useSimliSnapshot } from "@/lib/ui/use-simli";
 import {
@@ -186,6 +187,8 @@ export default function VoiceCall({
   const hintShown = useRef(false);
   const live = call.phase === "live";
   const simliShown = useSimliSnapshot().status === "ready" && call.phase === "live";
+  const frame = useAvatarFrame();
+  const videoBoxes = frameBoxes(VIGYA);
   const st = call.state;
   const fatal = live && st === "error" && FATAL_VOICE_ERRORS.has(call.detail ?? "");
 
@@ -258,20 +261,20 @@ export default function VoiceCall({
       <div className="call-backdrop" aria-hidden />
       <div className="call-portrait" aria-hidden={live ? undefined : true}>
         <Avatar
-          portrait={VIGYA.portrait}
-          mouth={VIGYA.mouth}
-          eyes={VIGYA.eyes}
+          portrait={frame.src ?? VIGYA.portrait}
+          mouth={frame.src ? videoBoxes.mouth : VIGYA.mouth}
+          eyes={frame.src ? videoBoxes.eyes : VIGYA.eyes}
           levelRef={call.vigyaLevelRef}
           userLevelRef={call.userLevelRef}
           captionRef={call.captionRef}
           state={live ? AVATAR[st] : "idle"}
           alt={VIGYA.name}
           fit="center"
-          videoFrame={VIGYA.videoFrame}
+          videoFrame={frame.src ? undefined : VIGYA.videoFrame}
           className="h-full w-full"
           paused={simliShown}
         />
-        <SimliAvatar live={live} userLevelRef={call.userLevelRef} poster={VIGYA.portrait} />
+        <SimliAvatar live={live} userLevelRef={call.userLevelRef} levelRef={call.vigyaLevelRef} poster={VIGYA.portrait} />
       </div>
       <div className="call-vignette" aria-hidden />
       <div className="call-dim" aria-hidden />

@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { PILOT_COOKIE, verifyPilotCookie } from "@/lib/pilot-token";
 
 export const config = {
-  matcher: ["/api/chat", "/api/stt", "/api/tts", "/api/tts/:path*", "/api/simli/:path*", "/api/feedback", "/api/voice-token"],
+  matcher: ["/api/chat", "/api/stt", "/api/tts", "/api/tts/:path*", "/api/simli/:path*", "/api/feedback", "/api/voice-token", "/api/avatar-frame"],
 };
 
 export async function middleware(req: NextRequest) {
