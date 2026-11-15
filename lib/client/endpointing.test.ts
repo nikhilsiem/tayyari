@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyTranscript, DEFAULT_ENDPOINT, hasSpeech, joinFinals, TurnDetector, wordCount, type EndpointConfig } from "./endpointing";
+import { classifyTranscript, DEFAULT_ENDPOINT, hasSpeech, joinFinals, restHoldMs, TurnDetector, wordCount, type EndpointConfig } from "./endpointing";
 
 describe("classifyTranscript", () => {
   it("terminal punctuation means complete", () => {
@@ -158,5 +158,26 @@ describe("TurnDetector", () => {
     d.reset();
     expect(d.active).toBe(false);
     expect(d.poll(99999).action).toBe("none");
+  });
+});
+
+describe("restHoldMs (REST path: how much longer to wait before replying)", () => {
+  const c = DEFAULT_ENDPOINT;
+  it("replies at once to a finished-sounding sentence", () => {
+    expect(restHoldMs("What is Newton's second law?", 0)).toBe(0);
+    expect(restHoldMs("न्यूटन का दूसरा नियम क्या है?", 100)).toBe(0);
+  });
+  it("waits longer when the sentence sounds unfinished", () => {
+    expect(restHoldMs("Explain the relation between force and", 0)).toBe(c.incompleteMs);
+    expect(restHoldMs("So, if the mass doubles,", 0)).toBe(c.incompleteMs);
+    expect(restHoldMs("newton ka doosra niyam aur", 0)).toBe(c.incompleteMs);
+  });
+  it("waits a short while for a sentence with no end mark", () => {
+    expect(restHoldMs("explain newton's second law", 0)).toBe(c.ambiguousMs);
+  });
+  it("counts transcription time: a slow transcript adds no extra delay", () => {
+    expect(restHoldMs("explain newton's second law", 300)).toBe(c.ambiguousMs - 300);
+    expect(restHoldMs("explain newton's second law", 5000)).toBe(0);
+    expect(restHoldMs("explain the relation between force and", c.incompleteMs + 1)).toBe(0);
   });
 });

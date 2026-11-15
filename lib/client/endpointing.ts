@@ -84,6 +84,20 @@ export function joinFinals(parts: readonly string[]): string {
 /** Does the text contain something worth sending to the LLM? */
 export const hasSpeech = (text: string): boolean => /[\p{L}\p{N}]/u.test(text);
 
+/**
+ * REST path (no streaming socket): the pause detector fired and the transcript is back. How much LONGER to wait
+ * before replying, if the sentence does not sound finished? `sinceVadEndMs` is how long ago the pause detector fired
+ * (transcription time counts, so a slow transcript adds no extra delay). 0 = reply now.
+ *   complete   (ends with . ? ! or a danda)                  -> now
+ *   ambiguous  (no terminal mark, no hesitation)             -> ambiguousMs after the pause
+ *   incomplete (comma, "...", filler, conjunction, article)  -> incompleteMs after the pause
+ */
+export function restHoldMs(text: string, sinceVadEndMs: number, cfg: EndpointConfig = DEFAULT_ENDPOINT): number {
+  const c = classifyTranscript(text);
+  const total = c === "complete" ? 0 : c === "ambiguous" ? cfg.ambiguousMs : cfg.incompleteMs;
+  return Math.max(0, total - Math.max(0, sinceVadEndMs));
+}
+
 export type TurnAction =
   | { action: "none" }
   /** Start the reply now but hold its audio (text does not look incomplete). */
