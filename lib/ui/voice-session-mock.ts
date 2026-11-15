@@ -52,7 +52,11 @@ export async function startVoiceSession(opts: VoiceSessionOptions): Promise<Voic
     set("thinking");
     later(1300, () => {
       set("speaking");
+      // Sentence-by-sentence captions, as the real engine reports them.
+      const sentences = s.a.match(/[^.!?]+[.!?]+/g)?.map((x) => x.trim()) ?? [s.a];
+      sentences.forEach((x, i) => setTimeout(() => !ended && state === "speaking" && opts.onCaption?.(x), i * (5000 / sentences.length)));
       later(5200, () => {
+        opts.onCaption?.("");
         opts.onTurn(turn("assistant", `${s.a}\n\n${s.notes}`, s.a));
         step++;
         listen();

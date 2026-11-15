@@ -204,3 +204,10 @@ export const FilterIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M4 6h16M7 12h10M10 18h4" />
   </svg>
 );
+
+export const CaptionsIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <rect x="3" y="5" width="18" height="14" rx="3" />
+    <path d="M7 10.5h6M7 14h3M13 14h4" />
+  </svg>
+);

@@ -460,7 +460,7 @@ button {
 .call-btn:hover { background: rgb(255 255 255 / 0.24); }
 .call-btn:active { transform: scale(0.92); }
 .call-btn[aria-pressed="true"] { background: #fff; color: #1d1712; }
-.call-btn.end { background: #e5372b; border-color: transparent; }
+.call-btn.end { width: 72px; height: 72px; background: #e5372b; border-color: transparent; }
 .call-btn.end:hover { background: #f04a3e; }
 .call-label {
   font-size: 0.75rem;
@@ -612,5 +612,30 @@ textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: el
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Desktop call: the transcript sits beside the portrait. Hidden on phones, where the Chat button shows it. */
+.call-panel { display: none; }
+@media (min-width: 1024px) {
+  .call-stage[data-panel="true"] { padding-right: 380px; }
+  .call-stage[data-panel="true"] .call-portrait { left: calc((100% - 380px) / 2); width: min(calc(100% - 380px), 560px); }
+  .call-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    width: 380px;
+    color: #fff;
+    background: rgb(14 11 10 / 0.55);
+    border-left: 1px solid rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(24px) saturate(1.2);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    --surface-2: rgb(255 255 255 / 0.12);
+    --border: rgb(255 255 255 / 0.18);
+    --muted: #d8cdc2;
   }
 }

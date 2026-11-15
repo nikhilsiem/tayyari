@@ -101,6 +101,7 @@ export default function ConversationScreen({ initialMode }: { initialMode: Mode 
           title={convo?.title}
           summary={summary}
           onDismissSummary={() => setSummary(null)}
+          turns={items.filter((i) => i.via === "voice" && i.at >= call.startedAt)}
         />
       ) : (
         <TextChat
