@@ -30,7 +30,7 @@ import { chooseVoice } from "./speech";
 import { FeatureExtractor, Vad, type FrameFeatures } from "./vad";
 import { encodeWav, framesToWav } from "./wav";
 import { createVoiceReplyParser, historyToMessages } from "./voice-text";
-import { DEFAULT_ENDPOINT, hasSpeech, TurnDetector } from "./endpointing";
+import { DEFAULT_ENDPOINT, hasSpeech, joinFinals, restHoldMs, TurnDetector } from "./endpointing";
 import { floatToPcm16, PcmChunker, StreamResampler } from "./pcm-stream";
 import { speculationEnabled, streamingEnabled, SttStream } from "./stt-stream";
 import { AckPlayer } from "./voice-ack";
@@ -691,6 +691,11 @@ class Session implements VoiceSession {
   private ringMax = 40;
   private utter: Float32Array[] | null = null;
   private carry: Float32Array[] | null = null;
+  /**
+   * REST path: the transcript of a pause-delimited utterance that does not yet sound finished. Vigya keeps listening
+   * for a moment; if the student carries on, the next transcript is merged into it, otherwise it is committed as a turn.
+   */
+  private held: { text: string; sttLang?: string; marks: { speechEnd: number; vadEnd: number }; timer?: ReturnType<typeof setTimeout> } | null = null;
   private turn: Turn | null = null;
   private history: HistoryItem[];
   private muted = false;
@@ -773,6 +778,7 @@ class Session implements VoiceSession {
   }
 
   private release(): void {
+    this.dropHold();
     cancelAnimationFrame(this.raf);
     clearTimeout(this.srTimer);
     clearTimeout(this.tdTimer);
@@ -845,6 +851,7 @@ class Session implements VoiceSession {
     this.muted = muted;
     this.mic?.stream.getAudioTracks().forEach((t) => (t.enabled = !muted));
     if (muted) {
+      this.dropHold();
       this.utter = null;
       this.vad?.reset();
       this.userLevel = 0;
@@ -913,6 +920,7 @@ class Session implements VoiceSession {
         }
       }
       this.utter = this.ring.slice(Math.max(0, first - pre));
+      this.clearHoldTimer(); // the student is talking again: whatever was held stays held, but the clock stops
       warmServer();
       if (this.turn?.speculative) {
         // The student kept talking after a pause: the speculative reply was premature. The transcript so
@@ -957,6 +965,7 @@ class Session implements VoiceSession {
         console.debug("[voice] discarded short utterance", Math.round(voicedMs), "ms");
         this.carry = null;
         this.toIdle();
+        if (this.held) this.armHold(400); // a cough or click after a held fragment: carry on towards the commit
         return;
       }
       if (this.carry) {
@@ -965,7 +974,7 @@ class Session implements VoiceSession {
       }
       const turn = this.newTurn({ speechEnd, vadEnd: now }, "speech");
       turn.frames = frames;
-      this.scheduleAck(turn);
+      // No acknowledgement yet: a pause is not the end of the turn. It is armed once the turn is committed.
       void this.transcribe(turn, frames);
     }
   }
@@ -1288,11 +1297,54 @@ class Session implements VoiceSession {
     console.debug(`[voice] transcript in ${Math.round(turn.latency.marks.transcript - turn.latency.marks.vadEnd)} ms:`, text);
     if (!/[\p{L}\p{N}]/u.test(text)) {
       this.turn = null;
-      return this.toIdle();
+      this.toIdle();
+      if (this.held) this.armHold(0); // the later noise held nothing: commit what was held
+      return;
     }
     turn.frames = undefined;
-    this.userTurn(text);
+    const full = this.held ? joinFinals([this.held.text, text]) : text;
+    const wait = restHoldMs(full, performance.now() - turn.latency.marks.vadEnd);
+    if (wait > 60) {
+      // Does not sound finished yet: keep listening for a moment instead of replying to half a sentence.
+      dlog("turn:hold", `${wait}ms "${full.slice(-40)}"`);
+      this.dropHold();
+      this.held = { text: full, sttLang: turn.sttLang, marks: { speechEnd: turn.latency.marks.speechEnd ?? 0, vadEnd: turn.latency.marks.vadEnd } };
+      this.turn = null;
+      this.toIdle();
+      this.armHold(wait);
+      return;
+    }
+    this.dropHold();
+    this.userTurn(full);
+    this.scheduleAck(turn);
     await this.reply(turn);
+  }
+
+  private clearHoldTimer(): void {
+    if (this.held?.timer) clearTimeout(this.held.timer);
+    if (this.held) this.held.timer = undefined;
+  }
+  private dropHold(): void {
+    this.clearHoldTimer();
+    this.held = null;
+  }
+  private armHold(ms: number): void {
+    if (!this.held) return;
+    this.clearHoldTimer();
+    this.held.timer = setTimeout(() => this.commitHeld(), Math.max(0, ms));
+  }
+  /** The student stayed quiet long enough: the held text is the turn. */
+  private commitHeld(): void {
+    const h = this.held;
+    if (!h || this.ended) return;
+    if (this.turn || this.utter || this.state === "hearing") return this.armHold(400); // busy: look again shortly
+    this.held = null;
+    const turn = this.newTurn({ speechEnd: h.marks.speechEnd, vadEnd: h.marks.vadEnd, transcript: performance.now() }, "speech");
+    turn.sttLang = h.sttLang;
+    dlog("turn:commit-held", `"${h.text.slice(-40)}"`);
+    this.userTurn(h.text);
+    this.scheduleAck(turn);
+    void this.reply(turn);
   }
 
   private userTurn(text: string): void {
