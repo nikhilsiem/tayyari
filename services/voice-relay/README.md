@@ -1,7 +1,8 @@
 # voice-relay
 
-A tiny stateless WebSocket relay that lets the Tayyari browser app use **Sarvam streaming speech-to-text**
-(`saaras:v3-realtime`) without exposing `SARVAM_API_KEY`.
+A tiny stateless WebSocket relay that lets the Tayyari browser app use **streaming speech-to-text** without exposing
+a vendor key. Two providers, chosen with `STT_PROVIDER`: **Sarvam** `saaras:v3-realtime` (default) or **Gnani**
+`prisma-v3.0` (the provider used in `AI_PROVIDER=free` mode; see "Gnani provider" below).
 
 ```
 browser --wss://relay/stt?token=...&lang=hi-IN--> relay --wss + Api-Subscription-Key header--> Sarvam
@@ -35,11 +36,42 @@ audio frames and Sarvam's JSON events and enforces connection limits.
   a session after 60 s without audio. The Tayyari client therefore only streams while the student is speaking (plus
   a short tail); the relay pings Sarvam every 20 s so an idle call stays open at no cost.
 
+## Gnani provider (`STT_PROVIDER=gnani`)
+
+Verified against docs.gnani.ai/api/STT/stt-websocket (Nov 2026) and tested against a protocol-faithful mock
+(`dev/mock-gnani-stream.mjs`); **not yet run against the real Gnani service** (no key in the build environment).
+
+```
+browser --wss://relay/stt?token&lang--> relay --wss + upgrade headers (x-api-key-id, language_code, model, ...)--> wss://api.vachana.ai/stt/v3/stream
+```
+
+- Gnani takes **binary PCM16 frames of exactly 1024 bytes** (32 ms at 16 kHz) at real-time pace; the browser sends
+  1280-byte (40 ms) frames, so the relay re-chunks them (`Rechunker`).
+- Gnani runs its own VAD and answers each segment with one **final** transcript (no partials): `connected`,
+  `speech_start`, `processing`, `transcript`. The relay translates them into the events the client already understands
+  (`session.begin`, `vad.speech_start`, `vad.speech_end`, `transcript.final`), so the client's turn detector
+  (`lib/client/endpointing.ts`) is unchanged and does the "has the student finished?" judgement.
+- Options are sent as upgrade headers: `language_code` (English listens for all Indian languages with `indic-auto`,
+  Hindi `hi-IN,en-IN`, others their own code, the same hints as REST), `model=prisma-v3.0`, `format` (`codemix` for Hindi,
+  else `transcribe`), `x-sample-rate=16000`, `x-min-silence-ms` (= `STT_SILENCE_MS` or the browser's `sil=`),
+  `x-vad-threshold=0.55`, `x-idle-timeout-sec=900`.
+- A Gnani session lasts at most 15 minutes, so the relay closes a Gnani session at 14 minutes with `4002` and the client
+  reconnects. Gnani documents a concurrent-session cap per account (the number is not published): when it is hit the
+  upstream sends an `error` and the app falls back to REST for that turn.
+- Control events from the browser (`flush`, `speech_end`) are not forwarded: Gnani has none.
+
+Set `STT_PROVIDER=gnani` and `GNANI_API_KEY` (instead of `SARVAM_API_KEY`) on the relay. On the Next app set
+`VOICE_RELAY_URL`, `VOICE_RELAY_SECRET` and `NEXT_PUBLIC_STREAMING_STT=1` (build-time). `/api/voice-token` now works in
+free mode; the relay's own setting decides which vendor it talks to.
+
 ## Environment variables
 
 | Name | Required | Default | Meaning |
 |---|---|---|---|
-| `SARVAM_API_KEY` | yes | | Sarvam key. Lives only here and in the Next app. |
+| `STT_PROVIDER` | no | sarvam | `sarvam` or `gnani`. |
+| `SARVAM_API_KEY` | with `sarvam` | | Sarvam key. Lives only here and in the Next app. |
+| `GNANI_API_KEY` | with `gnani` | | Gnani (Vachana) key. Lives only here and in the Next app. |
+| `GNANI_STT_UPSTREAM_URL` | no | wss://api.vachana.ai/stt/v3/stream | Override for tests (`dev/mock-gnani-stream.mjs`). |
 | `VOICE_RELAY_SECRET` | yes | | HMAC secret, **identical** to the Next app's `VOICE_RELAY_SECRET`. Use 32+ random bytes (`openssl rand -base64 48`). |
 | `PORT` | no | 8080 | Listen port (Railway/Fly set it). |
 | `ALLOWED_ORIGINS` | recommended | any | Comma-separated browser origins, e.g. `https://tayyari.example,https://www.tayyari.example`. |
