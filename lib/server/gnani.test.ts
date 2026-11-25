@@ -67,12 +67,13 @@ describe("AI_PROVIDER flag", () => {
     expect(reasoningProvider()!.extra).toBeUndefined();
   });
 
-  it("/api/config and /api/voice-token follow the active mode", async () => {
+  it("/api/config follows the mode; /api/voice-token needs the relay settings, in free mode too (the relay picks the vendor)", async () => {
     process.env.GNANI_API_KEY = "gn";
     expect(await config().json()).toEqual({ serverLLM: false, serverSTT: true, serverTTS: true, vision: false });
-    Object.assign(process.env, { VOICE_RELAY_SECRET: "x".repeat(32), VOICE_RELAY_URL: "wss://r.example" });
     const req = () => new Request("http://x/api/voice-token", { method: "POST" });
-    expect(voiceToken(req()).status).toBe(503);
+    expect(voiceToken(req()).status).toBe(503); // no relay configured
+    Object.assign(process.env, { VOICE_RELAY_SECRET: "x".repeat(32), VOICE_RELAY_URL: "wss://r.example" });
+    expect(voiceToken(req()).status).toBe(200); // free mode
     process.env.AI_PROVIDER = "sarvam";
     expect(voiceToken(req()).status).toBe(200);
   });

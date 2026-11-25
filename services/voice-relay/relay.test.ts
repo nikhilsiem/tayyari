@@ -1,20 +1,20 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
-import { audioMessage, createRelay, envConfig, upstreamUrl, type RelayConfig, type UpstreamLike } from "./src/relay.mjs";
+import { audioMessage, createRelay, envConfig, gnaniHeaders, gnaniSttFormat, gnaniSttLanguage, Rechunker, translateGnani, upstreamUrl, type RelayConfig, type UpstreamLike } from "./src/relay.mjs";
 import { mintVoiceToken } from "./src/token.mjs";
 
 const SECRET = "relay-test-secret";
 const KEY = "sk-test-NOT-A-REAL-KEY";
 
 class FakeUpstream implements UpstreamLike {
-  sent: string[] = [];
+  sent: (string | Uint8Array)[] = [];
   closed = false;
   onopen: (() => void) | null = null;
   onmessage: ((e: { data: unknown }) => void) | null = null;
   onclose: ((e?: { code?: number }) => void) | null = null;
   onerror: ((e?: unknown) => void) | null = null;
-  constructor(public url: string, public key: string) {}
-  send(d: string) {
+  constructor(public url: string, public key: string, public headers?: Record<string, string>) {}
+  send(d: string | Uint8Array) {
     this.sent.push(d);
   }
   close() {
@@ -33,8 +33,8 @@ afterEach(() => {
 async function start(over: Partial<RelayConfig> = {}) {
   const ups: FakeUpstream[] = [];
   const relay = createRelay(cfg(over), {
-    connectUpstream: (url, key) => {
-      const u = new FakeUpstream(url, key);
+    connectUpstream: (url, key, headers) => {
+      const u = new FakeUpstream(url, key, headers);
       ups.push(u);
       queueMicrotask(() => u.onopen?.());
       return u;
@@ -109,7 +109,7 @@ describe("relay", () => {
     ws.send("not json");
     ws.send(new Uint8Array(3)); // odd byte count: dropped
     await tick();
-    expect(s.ups[0]!.sent.map((m) => JSON.parse(m).event)).toEqual(["audio_input", "flush"]);
+    expect(s.ups[0]!.sent.map((m) => JSON.parse(String(m)).event)).toEqual(["audio_input", "flush"]);
 
     s.ups[0]!.onmessage?.({ data: JSON.stringify({ event: "transcript.final", utterance_idx: 0, text: "hello" }) });
     await tick();
@@ -187,5 +187,92 @@ describe("relay", () => {
   it("refuses to start without secrets", () => {
     expect(() => createRelay(cfg({ secret: "" }))).toThrow(/VOICE_RELAY_SECRET/);
     expect(() => createRelay(cfg({ sarvamKey: "" }))).toThrow(/SARVAM_API_KEY/);
+  });
+});
+
+describe("Gnani provider (STT_PROVIDER=gnani)", () => {
+  const GKEY = "gn-test-NOT-A-REAL-KEY";
+  const gcfg = (over: Partial<RelayConfig> = {}) => ({ provider: "gnani" as const, gnaniKey: GKEY, gnaniUpstreamBase: "wss://gnani.example/stt/v3/stream", ...over });
+  const frame = (bytes: number) => new Uint8Array(bytes).fill(1);
+
+  it("mirrors the REST language hints and formats", () => {
+    expect(gnaniSttLanguage("en-IN")).toBe("indic-auto");
+    expect(gnaniSttLanguage("hi-IN")).toBe("hi-IN,en-IN");
+    expect(gnaniSttLanguage("bn-IN")).toBe("bn-IN");
+    expect(gnaniSttFormat("hi-IN")).toBe("codemix");
+    expect(gnaniSttFormat("ta-IN")).toBe("transcribe");
+    expect(envConfig({ VOICE_RELAY_SECRET: SECRET, STT_PROVIDER: " Gnani ", GNANI_API_KEY: GKEY }).provider).toBe("gnani");
+    expect(envConfig({ VOICE_RELAY_SECRET: SECRET, SARVAM_API_KEY: KEY }).provider).toBe("sarvam");
+  });
+
+  it("re-chunks PCM into exact 1024-byte frames and keeps the remainder", () => {
+    const r = new Rechunker();
+    expect(r.push(frame(1280)).map((b) => b.length)).toEqual([1024]);
+    expect(r.push(frame(1280)).map((b) => b.length)).toEqual([1024]); // 256 + 1280 = 1536 -> 1 frame, 512 left
+    expect(r.push(frame(512)).map((b) => b.length)).toEqual([1024]);
+    expect(r.push(frame(100))).toEqual([]);
+  });
+
+  it("translates Gnani's messages into the events the browser client already handles", () => {
+    expect(translateGnani('{"type":"connected","config":{}}').map((m) => JSON.parse(m))).toEqual([{ event: "session.begin" }]);
+    expect(translateGnani('{"type":"speech_start"}').map((m) => JSON.parse(m))).toEqual([{ event: "vad.speech_start" }]);
+    expect(translateGnani('{"type":"processing"}').map((m) => JSON.parse(m))).toEqual([{ event: "vad.speech_end" }]);
+    expect(JSON.parse(translateGnani('{"type":"transcript","text":"नमस्ते","detected_language_code":"hi-IN","segment_index":1}')[0]!)).toEqual({ event: "transcript.final", text: "नमस्ते", language_code: "hi-IN" });
+    expect(JSON.parse(translateGnani('{"type":"error","message":"cap reached"}')[0]!)).toEqual({ event: "error", message: "cap reached" });
+    expect(translateGnani('{"type":"settings_updated"}')).toEqual([]);
+    expect(translateGnani("not json")).toEqual([]);
+  });
+
+  it("sets the key and options as upgrade headers, not in the URL", () => {
+    const h = gnaniHeaders({ key: GKEY, lang: "hi-IN", silenceMs: 400 });
+    expect(h).toMatchObject({ "x-api-key-id": GKEY, language_code: "hi-IN,en-IN", model: "prisma-v3.0", format: "codemix", "x-sample-rate": "16000", "x-min-silence-ms": "400" });
+    expect(gnaniHeaders({ key: GKEY, lang: "en-IN" }).language_code).toBe("indic-auto");
+    expect(gnaniHeaders({ key: GKEY, lang: "en-IN", silenceMs: 5 })["x-min-silence-ms"]).toBe("100"); // clamped to Gnani's range
+  });
+
+  it("bridges: binary 1024-byte frames up, Sarvam-shaped events down, no key to the browser, no control events upstream", async () => {
+    const s = await start(gcfg());
+    const { ws, msgs } = await open(s.url(`token=${mintVoiceToken(SECRET).token}&lang=en-IN`));
+    await tick();
+    expect(s.ups).toHaveLength(1);
+    expect(s.ups[0]!.url).toBe("wss://gnani.example/stt/v3/stream");
+    expect(s.ups[0]!.headers).toMatchObject({ "x-api-key-id": GKEY, language_code: "indic-auto" });
+
+    for (let i = 0; i < 5; i++) ws.send(frame(1280)); // 6400 bytes = 6 frames + 256 left over
+    ws.send(JSON.stringify({ event: "flush" })); // Gnani has no control events
+    ws.send(JSON.stringify({ event: "speech_end" }));
+    await tick();
+    const sent = s.ups[0]!.sent;
+    expect(sent).toHaveLength(6);
+    expect(sent.every((m) => typeof m !== "string" && m.length === 1024)).toBe(true);
+
+    for (const m of [{ type: "connected" }, { type: "speech_start" }, { type: "processing" }, { type: "transcript", text: "force kya hai", detected_language_code: "hi-IN" }]) {
+      s.ups[0]!.onmessage?.({ data: JSON.stringify(m) });
+    }
+    await tick();
+    expect(msgs.map((m) => JSON.parse(m).event)).toEqual(["session.begin", "vad.speech_start", "vad.speech_end", "transcript.final"]);
+    expect(JSON.parse(msgs[3]!)).toMatchObject({ text: "force kya hai", language_code: "hi-IN" });
+    expect(msgs.join("")).not.toContain(GKEY);
+    ws.close();
+  });
+
+  it("uses the configured silence by default and the browser's `sil` override when given (and clamps it)", async () => {
+    const a = await start(gcfg({ silenceMs: 350 }));
+    const x = await open(a.url(`token=${mintVoiceToken(SECRET).token}&lang=hi-IN`));
+    const y = await open(a.url(`token=${mintVoiceToken(SECRET).token}&lang=hi-IN&sil=900`));
+    const z = await open(a.url(`token=${mintVoiceToken(SECRET).token}&lang=hi-IN&sil=5`));
+    await tick();
+    expect(a.ups.map((u) => u.headers!["x-min-silence-ms"])).toEqual(["350", "900", "100"]);
+    for (const c of [x, y, z]) c.ws.close();
+    const sarvam = await start({ silenceMs: 300 });
+    const w = await open(sarvam.url(`token=${mintVoiceToken(SECRET).token}&lang=hi-IN`));
+    await tick();
+    expect(new URL(sarvam.ups[0]!.url).searchParams.get("silence_duration_ms")).toBe("300");
+    w.ws.close();
+  });
+
+  it("needs GNANI_API_KEY, not SARVAM_API_KEY, in this mode", () => {
+    expect(() => createRelay(cfg({ ...gcfg(), gnaniKey: "" }))).toThrow(/GNANI_API_KEY/);
+    expect(() => createRelay(cfg({ ...gcfg(), sarvamKey: "" }))).not.toThrow();
   });
 });
