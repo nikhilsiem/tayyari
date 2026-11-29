@@ -73,6 +73,7 @@ export default function ConversationScreen({ initialMode }: { initialMode: Mode 
     lang,
     exam,
     level: levelHint(profile),
+    name: profile?.name || undefined,
     demo,
     getHistory: useCallback(() => itemsRef.current, []),
     onTurn: append,

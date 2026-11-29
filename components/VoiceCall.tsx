@@ -245,7 +245,7 @@ export default function VoiceCall({
   };
 
   const speaking = live && st === "speaking";
-  const label = live ? t(lang, LABEL[st]) : "";
+  const label = live ? t(lang, st === "listening" && call.detail === "unclear" ? "vsUnclear" : LABEL[st]) : "";
   const errMsg =
     call.detail === "mic_denied" || call.detail === "no_microphone" ? t(lang, "errMic") : call.detail === "network" ? t(lang, "errNetwork") : t(lang, "errUnsupported");
 

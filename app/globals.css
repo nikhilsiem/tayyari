@@ -620,6 +620,9 @@ textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: el
 @media (min-width: 1024px) {
   .call-stage[data-panel="true"] { padding-right: 380px; }
   .call-stage[data-panel="true"] .call-portrait { left: calc((100% - 380px) / 2); width: min(calc(100% - 380px), 560px); }
+  /* The ring and the glow follow the portrait, which sits left of the transcript panel. */
+  .call-stage[data-panel="true"] .voice-ring { left: calc((100% - 380px) / 2); }
+  .call-stage[data-panel="true"] .aura { left: calc(-25% - 190px); right: calc(-25% + 190px); }
   .call-panel {
     position: absolute;
     top: 0;

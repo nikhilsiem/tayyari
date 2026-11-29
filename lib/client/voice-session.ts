@@ -135,6 +135,17 @@ const SORRY: Record<LanguageCode, string> = {
   "kn-IN": "ಕ್ಷಮಿಸಿ, ಸ್ವಲ್ಪ ತೊಂದರೆ ಆಯಿತು. ಮತ್ತೊಮ್ಮೆ ಹೇಳುತ್ತೀರಾ?",
 };
 
+/** Spoken when the call connects, so the student hears that Vigya is there and knows to talk. {n} = ", Name" or "". */
+const GREETING: Record<LanguageCode, string> = {
+  "en-IN": "Hi{n}! I'm Vigya. Ask me any doubt, in any language you like.",
+  "hi-IN": "नमस्ते{n}! मैं विज्ञा हूँ। कोई भी सवाल पूछिए, किसी भी भाषा में।",
+  "ta-IN": "வணக்கம்{n}! நான் விக்யா. உங்கள் சந்தேகத்தை எந்த மொழியிலும் கேளுங்கள்.",
+  "te-IN": "నమస్కారం{n}! నేను విజ్ఞ. మీ సందేహం ఏ భాషలోనైనా అడగండి.",
+  "mr-IN": "नमस्कार{n}! मी विज्ञा. तुमची कोणतीही शंका कोणत्याही भाषेत विचारा.",
+  "bn-IN": "নমস্কার{n}! আমি বিজ্ঞা। যেকোনো প্রশ্ন যেকোনো ভাষায় জিজ্ঞেস করো।",
+  "kn-IN": "ನಮಸ್ಕಾರ{n}! ನಾನು ವಿಜ್ಞಾ. ನಿಮ್ಮ ಸಂದೇಹವನ್ನು ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ಕೇಳಿ.",
+};
+
 const BUSY: Partial<Record<LanguageCode, string>> = {
   "en-IN": "I'm a bit busy right now. Please try again in a minute.",
   "hi-IN": "मैं अभी थोड़ी बिज़ी हूँ। कृपया एक मिनट बाद फिर कोशिश कीजिए।",
@@ -768,6 +779,25 @@ class Session implements VoiceSession {
     document.addEventListener("visibilitychange", this.onVisibility);
     this.loop();
     this.toIdle();
+    void this.greet();
+  }
+
+  /** Vigya says hello with her real voice. The student can talk over it (barge-in) like any reply. */
+  private async greet(): Promise<void> {
+    if (this.ended || this.turn || this.history.length > 0 || !this.cfg?.serverTTS) return;
+    const now = performance.now();
+    const turn = this.newTurn({ speechEnd: now, vadEnd: now, transcript: now }, "text");
+    turn.system = true;
+    turn.stage = "thinking";
+    turn.lang = this.opts.language;
+    const name = this.opts.name?.trim().split(/\s+/)[0];
+    const speaker = this.makeSpeaker(turn);
+    turn.speaker = speaker;
+    speaker.enqueue((GREETING[this.opts.language] ?? GREETING["en-IN"]).replace("{n}", name ? `, ${name}` : ""));
+    speaker.close();
+    await speaker.done.catch(() => {});
+    if (this.turn !== turn) return; // the student started talking: barge-in already took over
+    this.finishTurn(turn, false, "");
   }
 
   end(): void {
@@ -1298,6 +1328,7 @@ class Session implements VoiceSession {
     if (!/[\p{L}\p{N}]/u.test(text)) {
       this.turn = null;
       this.toIdle();
+      if (!this.held) this.setState("listening", "unclear"); // UI: "Didn't catch that, please say it again"
       if (this.held) this.armHold(0); // the later noise held nothing: commit what was held
       return;
     }

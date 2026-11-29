@@ -148,6 +148,8 @@ export interface VoiceSessionOptions {
   onTurn: (item: HistoryItem) => void;
   /** Optional live caption of what Vigya is currently saying (UI may ignore it). */
   onCaption?: (text: string) => void;
+  /** Student's first name: Vigya greets them by name when the call starts. */
+  name?: string;
 }
 
 export interface VoiceSession {

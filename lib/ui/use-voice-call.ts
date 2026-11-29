@@ -13,6 +13,7 @@ interface Opts {
   lang: LanguageCode;
   exam: Exam;
   level?: string;
+  name?: string;
   demo: boolean;
   getHistory: () => HistoryItem[];
   onTurn: (item: HistoryItem) => void;
@@ -70,6 +71,7 @@ export function useVoiceCall(o: Opts) {
           language: p.lang,
           exam: p.exam,
           level: p.level,
+          name: p.name,
           history: p.getHistory().slice(-12),
           onState: (s, d) => {
             if (gen !== genRef.current) return;
