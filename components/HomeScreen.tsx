@@ -10,6 +10,7 @@ import { useProgress } from "@/lib/ui/progress";
 import AppShell from "./AppShell";
 import { ChatRow } from "./ChatsScreen";
 import ExamPicker from "./ExamPicker";
+import KeysBanner from "./KeysBanner";
 import LanguageChip from "./LanguageChip";
 import { ChevronRightIcon, FlameIcon, KeyboardIcon, PhoneIcon } from "./icons";
 
@@ -40,6 +41,8 @@ export default function HomeScreen() {
               </span>
             </div>
           </section>
+
+          <KeysBanner />
 
           {/* Primary actions */}
           <div className="mt-4 grid grid-cols-2 gap-3">

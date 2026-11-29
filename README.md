@@ -2,7 +2,17 @@
 
 Vigya is a voice tutor for Indian JEE, NEET and Class 9–12 students. Students ask a doubt by voice, text or a photo of the question in **English, Hindi, Tamil, Telugu, Marathi, Bengali or Kannada**. She explains it with step-by-step working on screen (KaTeX) and speaks a short summary while her photo avatar's lips move.
 
-## Run it
+## Run with Docker (one command)
+
+```bash
+docker compose up --build     # then open http://localhost:3000
+```
+
+No `.env` is needed: the app starts, shows the home screen and a yellow **"API key not set"** banner. In that state chat runs on the in-browser model (WebGPU) and speech on the browser's own recogniser. `/live?demo=1` and `/chat?demo=1` show a scripted call and chat that need nothing at all.
+
+For the real voice (Gnani speech in 7 Indian languages + Groq `gpt-oss-120b`), `cp .env.example .env`, fill `GNANI_API_KEY` and the three `REASONING_API_*` values, and run `docker compose up --build` again. The optional streaming speech relay starts with `docker compose --profile streaming up`.
+
+## Run it (Node)
 
 ```bash
 npm install

@@ -1,0 +1,27 @@
+# One command: `docker compose up --build`, then open http://localhost:3000
+# No .env needed. To enable Gnani speech + Groq chat (or Sarvam), copy .env.example to .env and fill keys.
+services:
+  app:
+    build: .
+    image: tayyari-app
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AI_PROVIDER: ${AI_PROVIDER:-free}
+    restart: unless-stopped
+
+  # Optional streaming speech-to-text relay (WebSocket). Start with: docker compose --profile streaming up
+  # Needs GNANI_API_KEY (or SARVAM_API_KEY) and VOICE_RELAY_SECRET in .env, plus VOICE_RELAY_URL=ws://localhost:8787 (host port 8787 -> relay 8080)
+  # and a rebuild with NEXT_PUBLIC_STREAMING_STT=1 on the app.
+  voice-relay:
+    profiles: ["streaming"]
+    build: ./services/voice-relay
+    ports:
+      - "8787:8080"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

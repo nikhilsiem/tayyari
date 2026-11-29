@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Vigya — Tayyari pitch deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Noto Sans", "DejaVu Sans", Arial, sans-serif; color: #1c1917; background: #fff; }
+.s { width: 1280px; height: 720px; padding: 56px 72px; position: relative; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; }
+.s:last-child { page-break-after: auto; }
+.k { font-size: 15px; font-weight: 800; letter-spacing: 0; text-transform: uppercase; color: #c2410c; }
+h1 { font-size: 64px; line-height: 1.05; font-weight: 900; letter-spacing: -.02em; }
+h2 { font-size: 40px; line-height: 1.12; font-weight: 900; letter-spacing: -.015em; margin: 10px 0 26px; }
+p, li { font-size: 21px; line-height: 1.45; }
+ul { padding-left: 26px; } li { margin: 6px 0; }
+.foot { position: absolute; bottom: 26px; left: 72px; right: 72px; display: flex; justify-content: space-between; font-size: 13px; color: #78716c; }
+.grid { display: grid; gap: 22px; }
+.g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: 1fr 1fr 1fr; }
+.card { border: 1.5px solid #e7e5e4; border-radius: 20px; padding: 22px 24px; background: #fafaf9; }
+.card h3 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.card p, .card li { font-size: 17px; }
+.big { font-size: 54px; font-weight: 900; color: #c2410c; line-height: 1; }
+.cover { background: linear-gradient(135deg, #d9581f, #a93305); color: #fff; }
+.cover .k { color: #fed7aa; }
+.dark { background: #0f3b37; color: #fff; } .dark .k { color: #5eead4; } .dark .card { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.2); }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #e7e5e4; vertical-align: top; line-height: 1.35; }
+th { font-size: 13px; text-transform: uppercase; color: #78716c; }
+td:first-child { font-weight: 800; white-space: nowrap; }
+.pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #ffedd5; color: #9a3412; font-weight: 700; font-size: 15px; margin: 3px 4px 3px 0; }
+.quote { font-size: 26px; line-height: 1.4; font-weight: 700; border-left: 6px solid #fdba74; padding-left: 22px; }
+.tl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.tl .card { border-top: 6px solid #ea580c; }
+.muted { color: #57534e; }
+</style></head><body>
+
+<section class="s cover">
+  <p class="k">Scaler × Wispr Flow · India Runs on Voice · Round 2</p>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+    <h1>Vigya: a voice tutor that<br>speaks your language.</h1>
+    <p style="font-size:26px; margin-top:22px; max-width:900px;">JEE, NEET and Class 9–12 doubts solved by voice, in English, Hindi, Hinglish, Tamil, Telugu, Marathi, Bengali and Kannada. Spoken step-by-step explanations, with the working shown on screen.</p>
+    <p style="margin-top:30px;"><span class="pill">Live pilot running</span><span class="pill">7 Indian languages</span><span class="pill">Runs with one command: docker compose up</span></p>
+  </div>
+  <div class="foot" style="color:#fed7aa"><span>Tayyari · Vigya</span><span>github.com/nikhilsiem/tayyari</span></div>
+</section>
+
+<section class="s">
+  <p class="k">1 · The problem</p>
+  <h2>The best help for exam doubts is in English, typed, and costs money.</h2>
+  <div class="grid g2" style="flex:1">
+    <div>
+      <ul>
+        <li>Most students preparing for JEE, NEET and the boards think in Hindi, Tamil or Hinglish, but most explanations online are English-first.</li>
+        <li>A doubt at 10 pm waits for the next coaching class, or it is never asked. Shy students don't ask in class at all.</li>
+        <li>Typing a physics question in Hindi on a phone keyboard is slow. Formulas are worse.</li>
+        <li>Home tuition costs Rs 2,000–10,000 a month, which is out of reach for many families in tier-2 and tier-3 towns.</li>
+      </ul>
+    </div>
+    <div class="card" style="align-self:start">
+      <p class="quote">“Sir, yeh projectile wala question samajh nahi aaya. Range kab maximum hoti hai?”</p>
+      <p class="muted" style="margin-top:16px; font-size:18px;">The question students actually ask: spoken, code-mixed, in a noisy room. A text box doesn't capture it. A voice does.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Tayyari · Vigya</span><span>Problem</span></div>
+</section>
+
+<section class="s">
+  <p class="k">2 · The solution</p>
+  <h2>Ask out loud. Vigya explains, step by step, in your language.</h2>
+  <div class="grid g3">
+    <div class="card"><h3>🎙 Voice first</h3><p>Students call Vigya like a phone call. Gnani speech recognition picks up Indian accents and Hinglish. Vigya replies in the language the student used, not the one set in Settings.</p></div>
+    <div class="card"><h3>📐 Explains, not just answers</h3><p>The working is shown on screen with proper maths (KaTeX). The spoken summary is short. A check question at the end confirms the student understood.</p></div>
+    <div class="card"><h3>📚 Grounded in the syllabus</h3><p>Answers are retrieved from 231 expert notes and 1,816 practice questions (NCERT-aligned plus previous-year JEE and NEET questions). Practice mode scores each session.</p></div>
+    <div class="card"><h3>🗣 Natural turn-taking</h3><p>Semantic end-of-turn detection waits while a student pauses mid-thought, so she doesn't cut them off. Students can interrupt her. Live captions and a transcript are shown.</p></div>
+    <div class="card"><h3>📸 Photo and text too</h3><p>Students can photograph a question from their book, or type. With Wispr Flow, typed doubts can be dictated in any app.</p></div>
+    <div class="card"><h3>🛟 Never a dead end</h3><p>With no keys or no network it still works: an in-browser model and the browser's own speech. Students can report any answer, and the report goes to a review queue.</p></div>
+  </div>
+  <div class="foot"><span>Tayyari · Vigya</span><span>Solution</span></div>
+</section>
+
+<section class="s">
+  <p class="k">3 · Who uses it, and how many</p>
+  <h2>Built for the students English-first edtech misses.</h2>
+  <div class="grid g3" style="margin-bottom:26px">
+    <div class="card"><div class="big">~38 lakh</div><p style="margin-top:10px">students register for JEE Main and NEET-UG each year (NTA, 2025 cycle; JEE Main counts unique candidates).</p></div>
+    <div class="card"><div class="big">Crores</div><p style="margin-top:10px">more sit the Class 10 and 12 boards (CBSE plus state boards), many of them in Hindi-medium or regional-medium schools.</p></div>
+    <div class="card"><div class="big">30 → 10k</div><p style="margin-top:10px">students: from today's pilot to 10,000 a day within a year, and 1 lakh registered.</p></div>
+  </div>
+  <p><b>First users:</b> students in Classes 11–12 preparing for JEE or NEET in tier-2 and tier-3 towns who can't afford a tutor, and who think in Hindi, Tamil, Telugu, Marathi, Bengali or Kannada.</p>
+  <p style="margin-top:10px"><b>How we'll know it works:</b> at least 70% of students answer the follow-up check correctly; previous-year-question accuracy rises after four weeks; students come back 3+ days a week; at least half of sessions are in a language other than English.</p>
+  <div class="foot"><span>Tayyari · Vigya</span><span>Users and market size</span></div>
+</section>
+
+<section class="s dark">
+  <p class="k">4 · What is built (working today)</p>
+  <h2>A production voice tutor, not a mock-up.</h2>
+  <div class="grid g2">
+    <div class="card"><h3>The voice loop</h3>
+      <ul><li>Mic → voice activity detection → Gnani STT (REST, or streaming over a WebSocket relay)</li>
+      <li>→ language detection for each turn (script plus Hinglish)</li>
+      <li>→ syllabus retrieval (BM25 over notes and previous-year questions)</li>
+      <li>→ Groq gpt-oss-120b, streamed</li>
+      <li>→ sentence-by-sentence Gnani TTS → speaker, with an avatar and captions</li></ul></div>
+    <div class="card"><h3>Engineering</h3>
+      <ul><li>Next.js 15 PWA that works on any phone browser</li>
+      <li>33 commits and about 11,000 lines added during the hackathon</li>
+      <li>Typecheck, unit tests and an end-to-end streaming test in CI</li>
+      <li>Pilot access codes, per-student daily caps, rate limits</li>
+      <li><b>docker compose up</b> → localhost:3000, no keys needed</li></ul></div>
+  </div>
+  <div class="foot" style="color:#99f6e4"><span>Tayyari · Vigya</span><span>Product</span></div>
+</section>
+
+<section class="s">
+  <p class="k">5 · Dependencies, and what if they get costly or stop</p>
+  <h2>Every paid service already has a fallback.</h2>
+  <table>
+    <tr><th>Dependency</th><th>Used for</th><th>If it gets expensive</th><th>If it stops working</th></tr>
+    <tr><td>Gnani (Vachana)</td><td>Speech-to-text and the female voice, 7 languages</td><td>Cache audio for common answers; keep spoken replies short; negotiate volume pricing</td><td>One flag (AI_PROVIDER=sarvam) switches to Sarvam speech; otherwise the browser's own speech engine</td></tr>
+    <tr><td>Groq (gpt-oss-120b)</td><td>Tutor reasoning</td><td>Route easy doubts to a cheaper model (router built); cache frequent answers</td><td>Any OpenAI-compatible API (Sarvam-105b, Together, self-hosted vLLM), selected by environment variable; last resort is the in-browser model</td></tr>
+    <tr><td>Vercel (Mumbai)</td><td>Hosting</td><td>The same Docker image runs on any VM or Kubernetes</td><td>docker compose up anywhere</td></tr>
+    <tr><td>Neon Postgres</td><td>Pilot codes, usage counts</td><td>Any Postgres</td><td>The app runs without it; history stays on the device</td></tr>
+    <tr><td>Simli avatar</td><td>Optional lip-synced video face</td><td>Capped minutes per student</td><td>The free canvas avatar is the default</td></tr>
+    <tr><td>Wispr Flow</td><td>Dictation into typed chat, in any app</td><td>Not required</td><td>The app's own voice mode and keyboard still work</td></tr>
+  </table>
+  <p class="muted" style="margin-top:14px; font-size:17px">Biggest cost risk: spoken audio (TTS). At 10k students a day, the model comes to about Rs 9–23 lakh a month (Rs 90–230 per daily student) at list prices. That is before caching or a cheaper TTS tier, the two biggest levers (docs/ARCHITECTURE.md).</p>
+  <div class="foot"><span>Tayyari · Vigya</span><span>Dependencies and risk</span></div>
+</section>
+
+<section class="s">
+  <p class="k">6 · Launch plan</p>
+  <h2>From a 30-student pilot to 10,000 students a day.</h2>
+  <div class="tl">
+    <div class="card"><h3>Now · Pilot</h3><p>30 students with access codes. Measure check-question accuracy, language mix, how often students correct the transcript, and reported answers. Teachers review every report.</p></div>
+    <div class="card"><h3>Month 1–2 · Fix and speed up</h3><p>Turn on streaming speech, cache TTS, run a second-model check on hard problems. Target: Vigya starts replying in under 1.5 s.</p></div>
+    <div class="card"><h3>Month 3–6 · Grow through partners</h3><p>Through coaching centres and school teachers in 3 states (Hindi belt, Tamil Nadu, Maharashtra), plus student WhatsApp and Telegram groups. Free tier with a daily cap.</p></div>
+    <div class="card"><h3>Month 6–12 · Scale</h3><p>Load-test at twice the target. Sign speech contracts with a guaranteed concurrency of about 160 live calls. Rs 99/month plan; schools pay per seat.</p></div>
+  </div>
+  <p style="margin-top:28px"><b>Main risk:</b> a confident wrong answer, said out loud to a student who trusts her. <b>How we reduce it:</b> all working is shown on screen; hard problems get a second-model check; she says “I'm not sure, check your NCERT book” instead of guessing; every answer has a Report button that teachers review.</p>
+  <div class="foot"><span>Tayyari · Vigya</span><span>Launch plan</span></div>
+</section>
+
+<section class="s cover">
+  <p class="k">Try it</p>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+    <h1>India runs on voice.<br>So should its tutors.</h1>
+    <ul style="margin-top:30px; font-size:24px; list-style:none; padding:0">
+      <li>▶ <b>Run:</b> git clone github.com/nikhilsiem/tayyari &amp;&amp; docker compose up --build → localhost:3000</li>
+      <li>▶ <b>No keys?</b> Open /live?demo=1 for the scripted voice call</li>
+      <li>▶ <b>Architecture:</b> docs/ARCHITECTURE.md (today, and at 10k students a day)</li>
+    </ul>
+  </div>
+  <div class="foot" style="color:#fed7aa"><span>Tayyari · Vigya</span><span>Thank you</span></div>
+</section>
+</body></html>
