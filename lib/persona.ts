@@ -48,7 +48,7 @@ export const VIGYA: Persona = {
   // How Simli frames this face, measured from a live call (1120x1472 stage): 768 px square video, picture at 0.9445
   // video px per picture px, eye midpoint at (371, 282). The still uses it so the picture and the video line up.
   videoFrame: { size: 768, scale: 0.9445, eyeX: 371, eyeY: 282 },
-  mouth: { cx: 0.49, cy: 0.474, w: 0.092, h: 0.03 },
+  mouth: { cx: 0.49, cy: 0.467, w: 0.092, h: 0.03 }, // cy = the line between the lips (row 478 of 1024)
   eyes: {
     left: { cx: 0.431, cy: 0.353, w: 0.06, h: 0.024 },
     right: { cx: 0.544, cy: 0.351, w: 0.06, h: 0.024 },
