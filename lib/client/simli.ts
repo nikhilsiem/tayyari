@@ -18,10 +18,14 @@ import { encodeWav } from "./wav";
 
 let silentUrl: string | null = null;
 
+import { isDefaultTeacher } from "./current-teacher";
+
 export type AvatarMode = "simli" | "canvas";
 
 /** NEXT_PUBLIC_AVATAR=simli turns the hosted avatar on; anything else is the free canvas avatar. */
 export function avatarMode(): AvatarMode {
+  // The hosted face is Vigya's: created teachers always use the canvas avatar with their own photo.
+  if (typeof window !== "undefined" && !isDefaultTeacher()) return "canvas";
   return process.env.NEXT_PUBLIC_AVATAR === "simli" ? "simli" : "canvas";
 }
 

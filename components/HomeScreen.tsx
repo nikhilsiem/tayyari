@@ -2,7 +2,7 @@
 // Home: greeting, the two primary actions (Live call / Ask by typing), continue card, quick
 // starts, practice streak and recent chats.
 import Link from "next/link";
-import { VIGYA } from "@/lib/persona";
+import { useTeacher } from "@/lib/ui/teacher";
 import { useConversations } from "@/lib/ui/history";
 import { starters, t } from "@/lib/ui/i18n";
 import { usePrefs } from "@/lib/ui/prefs";
@@ -12,7 +12,7 @@ import { ChatRow } from "./ChatsScreen";
 import ExamPicker from "./ExamPicker";
 import KeysBanner from "./KeysBanner";
 import LanguageChip from "./LanguageChip";
-import { ChevronRightIcon, FlameIcon, KeyboardIcon, PhoneIcon } from "./icons";
+import { ChevronRightIcon, FlameIcon, KeyboardIcon, PhoneIcon, SparkleIcon } from "./icons";
 
 const DOT = { physics: "#3b82f6", chemistry: "#a855f7", maths: "#ea6a33", biology: "#16a34a" } as const;
 
@@ -22,6 +22,8 @@ export default function HomeScreen() {
   const prog = useProgress();
   const [latest, ...rest] = list;
   const name = profile?.name;
+  const { teacher } = useTeacher();
+  const face = teacher.builtin ? "/avatar/vigya-face.jpg" : teacher.portrait;
 
   return (
     <AppShell>
@@ -33,10 +35,13 @@ export default function HomeScreen() {
             <div className="relative flex items-center gap-4">
               <div className="min-w-0 flex-1">
                 <h1 className="text-[1.3rem] font-extrabold leading-tight tracking-tight min-[400px]:text-[1.45rem]">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</h1>
-                <p className="mt-1 text-sm leading-snug text-white">{t(lang, "tagline")}</p>
+                <p className="mt-1 text-sm leading-snug text-white">{teacher.builtin ? t(lang, "tagline") : teacher.tagline || t(lang, "tagline")}</p>
+                <Link href="/teachers" className="mt-2 inline-flex min-h-9 items-center gap-1 rounded-full bg-white/15 px-3 text-xs font-bold text-white hover:bg-white/25">
+                  {teacher.name} · Change teacher <ChevronRightIcon className="h-3.5 w-3.5" />
+                </Link>
               </div>
               <span className="relative shrink-0">
-                <img src="/avatar/vigya-face.jpg" alt={VIGYA.name} width={80} height={80} className="h-20 w-20 rounded-full object-cover object-center ring-4 ring-white/30" />
+                <img src={face} alt={teacher.name} width={80} height={80} className="h-20 w-20 rounded-full object-cover object-[50%_30%] ring-4 ring-white/30" />
                 <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-[#b94317] bg-[#4ade80]" aria-hidden />
               </span>
             </div>
@@ -47,7 +52,7 @@ export default function HomeScreen() {
           {/* Primary actions */}
           <div className="mt-4 grid grid-cols-2 gap-3">
             <Link href="/live" className="press relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[24px] bg-[#0f3b37] p-4 text-white shadow-[var(--shadow)]">
-              <img src="/avatar/vigya-face.jpg" alt="" className="absolute -right-6 -top-2 h-28 w-28 rounded-full object-cover object-center opacity-35" aria-hidden />
+              <img src={face} alt="" className="absolute -right-6 -top-2 h-28 w-28 rounded-full object-cover object-[50%_30%] opacity-35" aria-hidden />
               <span className="relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#45bfac] text-[#04201b]">
                 <PhoneIcon className="h-5 w-5" />
               </span>
@@ -111,6 +116,18 @@ export default function HomeScreen() {
             <span className="min-w-0 flex-1">
               <span className="block font-extrabold">{prog.streak > 0 ? t(lang, "streakDays", { n: prog.streak }) : t(lang, "practice")}</span>
               <span className="block text-sm text-muted">{prog.today > 0 ? t(lang, "practiceToday", { n: prog.today }) : t(lang, "practiceStart")}</span>
+            </span>
+            <ChevronRightIcon className="h-5 w-5 text-muted" />
+          </Link>
+
+          {/* For teachers */}
+          <Link href="/for-teachers" className="press mt-4 flex items-center gap-3 rounded-[24px] border border-dashed border-accent/60 bg-accent-soft/40 p-4">
+            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-white">
+              <SparkleIcon className="h-6 w-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-extrabold">Are you a teacher?</span>
+              <span className="block text-sm text-muted">Create your own AI teacher with your face, voice and notes. Your students can study with you anytime.</span>
             </span>
             <ChevronRightIcon className="h-5 w-5 text-muted" />
           </Link>

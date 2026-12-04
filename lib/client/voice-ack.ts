@@ -8,6 +8,7 @@
 //
 // Pure helpers (variant rotation, URL, flag) are unit-tested in voice-ack.test.ts.
 import type { LanguageCode } from "../types";
+import { isDefaultTeacher } from "./current-teacher";
 
 export const ACK_VARIANTS = 3;
 /** Play the clip only if the real reply has not started this long after the turn was confirmed finished. */
@@ -17,6 +18,8 @@ const YIELD_FADE_MS = 90;
 
 /** NEXT_PUBLIC_VOICE_ACK: on unless "0" / "false" / "off" / "no". Inlined at build time. */
 export function ackEnabled(raw: string | undefined = process.env.NEXT_PUBLIC_VOICE_ACK): boolean {
+  // The clips are recorded in Vigya's voice: another teacher's voice would change mid-turn.
+  if (typeof window !== "undefined" && !isDefaultTeacher()) return false;
   return !/^(0|false|off|no)$/i.test((raw ?? "").trim());
 }
 

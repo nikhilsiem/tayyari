@@ -17,7 +17,7 @@ The numbers are assumptions to test with real teachers before 13 Dec (see Phase 
 
 ## Phases
 
-### Phase 1: one teacher becomes many (engine) — 4-5 Dec
+### Phase 1: one teacher becomes many (engine) — done 4 Dec
 - [x] A teacher model (`lib/teachers.ts`): name, gender, subjects, tagline, teaching style, voice, portrait, mouth and eye boxes.
   Vigya is the built-in teacher.
 - [x] A voice catalogue: male and female Gnani `timbre-v3.0` voices (all of them speak all 10 languages), with Sarvam and
@@ -30,13 +30,18 @@ The numbers are assumptions to test with real teachers before 13 Dec (see Phase 
 - [x] Chat and speech use the selected teacher (a `tayyari_teacher` cookie, so every request carries it, including `<audio>`
   requests). The teacher's own notes are searched and given to the model before the shared notes.
 
-### Phase 2: the screens — 5-7 Dec
+### Phase 2: the screens — done 4 Dec (and `/for-teachers` from Phase 3)
 - [x] `/teachers`: students choose a teacher.
 - [x] `/t/[id]`: a teacher's share link, which opens the app with that teacher selected.
 - [x] `/teach/new`: a teacher creates their AI teacher in about 2 minutes (photo, lips and eyes alignment, voice with preview,
   subjects, style, notes).
 - [x] `/teach/[id]`: manage the teacher (edit, share link, delete).
-- [x] Home, Live call and Chat show the chosen teacher's face, name and voice.
+- [x] Home, Live call and Chat show the chosen teacher's face, name and voice. The UI strings swap Vigya's name for the
+  teacher's, with he/him (and the common Hindi masculine endings) for male teachers. The call greets in the teacher's name.
+- [x] Only Vigya uses the hosted video avatar and the pre-recorded "hmm" clips (they are her face and voice); created
+  teachers use the canvas avatar with their own photo, and blink.
+- Checked end to end in a browser (create, share link, student selects, chat request answered as the new teacher with their
+  own note). Not yet checked with real Gnani voices: needs the keys.
 
 ### Phase 3: make it sellable — 7-9 Dec
 - [ ] Teacher dashboard: how many students, how many questions, top topics, and questions the AI could not answer well.
@@ -44,7 +49,7 @@ The numbers are assumptions to test with real teachers before 13 Dec (see Phase 
 - [ ] Listing approval in `/admin`: new teachers are reachable by link at once, and appear in the public list only after
   approval (`TEACHERS_AUTO_LIST=1` lists them at once, for the demo).
 - [ ] PDF notes upload (pdf.js in the browser, text only).
-- [ ] A `/for-teachers` page: the offer, prices and "Create your AI teacher".
+- [x] A `/for-teachers` page: the offer, prices and "Create your AI teacher".
 
 ### Phase 4: finale readiness — 9-12 Dec (not code)
 - [ ] Ask on Discord / the finalist email for the finale format: demo length, criteria, and whether there is an on-site build.
@@ -67,7 +72,7 @@ The numbers are assumptions to test with real teachers before 13 Dec (see Phase 
 5. **2:20** Teacher dashboard and who pays. Pilot numbers. Ask.
 
 ## Honest limits (say them before a judge asks)
-- The voice is chosen from 34 Indian voices. Cloning a teacher's own voice is on the roadmap. No current vendor in our
+- The voice is chosen from 8 Indian voices (Gnani has 34; adding more is a one-line change in `lib/teachers.ts`). Cloning a teacher's own voice is on the roadmap. No current vendor in our
   stack clones voices in Indian languages for this price.
 - The face is the teacher's photo, animated in the browser (lips, blinks). The photo must be the teacher's own, or used
   with consent. The creation page asks for that.

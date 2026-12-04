@@ -5,7 +5,8 @@
 //  - speechSynthesis (no audio stream): synthesized from word-boundary events plus a syllable-rate
 //    jitter envelope.
 import type { LanguageCode } from "../types";
-import { VIGYA } from "../persona";
+import { browserVoiceHints } from "../teachers";
+import { currentTeacher } from "./current-teacher";
 import { getConfig } from "./config";
 
 export interface SpeakOptions {
@@ -208,7 +209,7 @@ function loadVoices(): Promise<SpeechSynthesisVoice[]> {
 }
 
 /** Score voices: language match first, then female/persona hints; avoid known male voices. */
-export function chooseVoice(voices: SpeechSynthesisVoice[], language: LanguageCode, hints = VIGYA.browserVoiceHints): SpeechSynthesisVoice | null {
+export function chooseVoice(voices: SpeechSynthesisVoice[], language: LanguageCode, hints = browserVoiceHints(currentTeacher().gender)): SpeechSynthesisVoice | null {
   const lang = language.toLowerCase();
   const base = lang.split("-")[0]!;
   let best: SpeechSynthesisVoice | null = null;

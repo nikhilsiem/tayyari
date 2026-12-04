@@ -34,6 +34,7 @@ import { DEFAULT_ENDPOINT, hasSpeech, joinFinals, restHoldMs, TurnDetector } fro
 import { floatToPcm16, PcmChunker, StreamResampler } from "./pcm-stream";
 import { speculationEnabled, streamingEnabled, SttStream } from "./stt-stream";
 import { AckPlayer } from "./voice-ack";
+import { currentTeacher, isDefaultTeacher } from "./current-teacher";
 import { maybeSimliSpeaker } from "./simli-speaker";
 import { setVigyaAnalyser } from "./vigya-analyser";
 import { tp } from "@/lib/ui/i18n-pilot";
@@ -144,6 +145,17 @@ const GREETING: Record<LanguageCode, string> = {
   "mr-IN": "नमस्कार{n}! मी विज्ञा. तुमची कोणतीही शंका कोणत्याही भाषेत विचारा.",
   "bn-IN": "নমস্কার{n}! আমি বিজ্ঞা। যেকোনো প্রশ্ন যেকোনো ভাষায় জিজ্ঞেস করো।",
   "kn-IN": "ನಮಸ್ಕಾರ{n}! ನಾನು ವಿಜ್ಞಾ. ನಿಮ್ಮ ಸಂದೇಹವನ್ನು ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ಕೇಳಿ.",
+};
+
+/** A created teacher's greeting ({t} = their name, said as written). */
+const GREETING_TEACHER: Record<LanguageCode, string> = {
+  "en-IN": "Hi{n}! I'm {t}. Ask me any doubt, in any language you like.",
+  "hi-IN": "नमस्ते{n}! मैं {t} हूँ। कोई भी सवाल पूछिए, किसी भी भाषा में।",
+  "ta-IN": "வணக்கம்{n}! நான் {t}. உங்கள் சந்தேகத்தை எந்த மொழியிலும் கேளுங்கள்.",
+  "te-IN": "నమస్కారం{n}! నేను {t}. మీ సందేహం ఏ భాషలోనైనా అడగండి.",
+  "mr-IN": "नमस्कार{n}! मी {t}. तुमची कोणतीही शंका कोणत्याही भाषेत विचारा.",
+  "bn-IN": "নমস্কার{n}! আমি {t}। যেকোনো প্রশ্ন যেকোনো ভাষায় জিজ্ঞেস করো।",
+  "kn-IN": "ನಮಸ್ಕಾರ{n}! ನಾನು {t}. ನಿಮ್ಮ ಸಂದೇಹವನ್ನು ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ಕೇಳಿ.",
 };
 
 const BUSY: Partial<Record<LanguageCode, string>> = {
@@ -793,7 +805,11 @@ class Session implements VoiceSession {
     const name = this.opts.name?.trim().split(/\s+/)[0];
     const speaker = this.makeSpeaker(turn);
     turn.speaker = speaker;
-    speaker.enqueue((GREETING[this.opts.language] ?? GREETING["en-IN"]).replace("{n}", name ? `, ${name}` : ""));
+    const teacher = currentTeacher();
+    const hello = isDefaultTeacher(teacher)
+      ? GREETING[this.opts.language] ?? GREETING["en-IN"]
+      : (GREETING_TEACHER[this.opts.language] ?? GREETING_TEACHER["en-IN"]).replace("{t}", teacher.name);
+    speaker.enqueue(hello.replace("{n}", name ? `, ${name}` : ""));
     speaker.close();
     await speaker.done.catch(() => {});
     if (this.turn !== turn) return; // the student started talking: barge-in already took over

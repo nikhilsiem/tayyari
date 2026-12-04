@@ -5,6 +5,7 @@
 import LanguageChip from "./LanguageChip";
 import { useEffect, useRef, useState } from "react";
 import { VIGYA } from "@/lib/persona";
+import { useTeacher } from "@/lib/ui/teacher";
 import { LANGUAGES, type HistoryItem, type LanguageCode, type VoiceState } from "@/lib/types";
 import { t, type DictKey } from "@/lib/ui/i18n";
 import { readFlag, writeFlag, type Mode } from "@/lib/ui/prefs";
@@ -194,7 +195,11 @@ export default function VoiceCall({
   const listRef = useRef<HTMLDivElement>(null);
   const live = call.phase === "live";
   const simliShown = useSimliSnapshot().status === "ready" && call.phase === "live";
-  const frame = useAvatarFrame();
+  const { teacher } = useTeacher();
+  const vigya = teacher.builtin;
+  const vigyaFrame = useAvatarFrame();
+  // Only Vigya has the hosted-video frame; a created teacher shows their own photo.
+  const frame = vigya ? vigyaFrame : { src: null as string | null };
   const videoBoxes = frameBoxes(VIGYA);
   const st = call.state;
   const { caption, heard } = call;
@@ -265,21 +270,22 @@ export default function VoiceCall({
       <div className="call-backdrop" aria-hidden />
       <div className="call-portrait" aria-hidden={live ? undefined : true}>
         <Avatar
-          portrait={frame.src ?? VIGYA.portrait}
-          mouth={frame.src ? videoBoxes.mouth : VIGYA.mouth}
-          eyes={frame.src ? videoBoxes.eyes : VIGYA.eyes}
+          key={teacher.id}
+          portrait={frame.src ?? teacher.portrait}
+          mouth={frame.src ? videoBoxes.mouth : teacher.mouth}
+          eyes={frame.src ? videoBoxes.eyes : teacher.eyes}
           levelRef={call.vigyaLevelRef}
           userLevelRef={call.userLevelRef}
           captionRef={call.captionRef}
           state={live ? AVATAR[st] : "idle"}
-          alt={VIGYA.name}
+          alt={teacher.name}
           fit="center"
-          blinks={false}
-          videoFrame={frame.src ? undefined : VIGYA.videoFrame}
+          blinks={!vigya}
+          videoFrame={frame.src || !vigya ? undefined : VIGYA.videoFrame}
           className="h-full w-full"
           paused={simliShown}
         />
-        <SimliAvatar live={live} userLevelRef={call.userLevelRef} levelRef={call.vigyaLevelRef} poster={VIGYA.portrait} />
+        {vigya && <SimliAvatar live={live} userLevelRef={call.userLevelRef} levelRef={call.vigyaLevelRef} poster={VIGYA.portrait} />}
       </div>
       <div className="call-vignette" aria-hidden />
       <div className="call-dim" aria-hidden />
@@ -307,7 +313,7 @@ export default function VoiceCall({
               <span lang={lang.slice(0, 2)}>{LANGUAGES.find((l) => l.code === lang)?.native}</span>
             </span>
             <div className="flex flex-col items-center text-center">
-              <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">{VIGYA.name}</span>
+              <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">{teacher.name}</span>
               <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums text-white">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />
                 <CallTimer since={call.startedAt} />
@@ -329,7 +335,7 @@ export default function VoiceCall({
           <div className="pointer-events-auto flex w-full items-center justify-between gap-2">
             <span className="call-pill inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-bold">
               <span className="h-2 w-2 rounded-full bg-[#4ade80]" aria-hidden />
-              {VIGYA.name}
+              {teacher.name}
               {demo && <span className="rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
             </span>
             <ModeSwitch lang={lang} mode="voice" onMode={onMode} tone="dark" />
@@ -374,7 +380,7 @@ export default function VoiceCall({
         {!live && summary ? (
           <div className="fade-up rounded-[28px] bg-card p-5 text-fg shadow-[var(--shadow-lg)]" role="status">
             <div className="flex items-center gap-3">
-              <img src={VIGYA.portrait} alt="" className="h-11 w-11 rounded-full object-cover object-[50%_28%]" />
+              <img src={teacher.portrait} alt="" className="h-11 w-11 rounded-full object-cover object-[50%_28%]" />
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-extrabold leading-tight">{t(lang, "summaryTitle")}</h2>
                 {title && <p className="truncate text-sm text-muted">{title}</p>}

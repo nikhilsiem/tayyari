@@ -2,6 +2,8 @@
 // Per-device preferences and profile, stored only in localStorage (DPDP: nothing leaves the device).
 import { useCallback, useEffect, useState } from "react";
 import { LANGUAGES, type Exam, type LanguageCode } from "@/lib/types";
+import { currentTeacher, isDefaultTeacher } from "@/lib/client/current-teacher";
+import { setUiTeacher } from "./i18n";
 
 export interface Profile {
   name: string;
@@ -62,9 +64,12 @@ export function usePrefs() {
   const [readAloud, setReadAloudState] = useState(true);
   const [theme, setThemeState] = useState<Theme>("system");
   const [ready, setReady] = useState(false);
+  const [, setTeacherRev] = useState(0); // re-render t() strings when the teacher changes
 
   useEffect(() => {
     const load = () => {
+      const tc = currentTeacher();
+      setUiTeacher(isDefaultTeacher(tc) ? null : { name: tc.name, gender: tc.gender });
       const l = read<string>(KEYS.lang);
       setLangState(isLang(l) ? l : guessLang());
       const e = read<string>(KEYS.exam);
@@ -77,11 +82,14 @@ export function usePrefs() {
       const th = read<string>(KEYS.theme);
       setThemeState(th === "light" || th === "dark" ? th : "system");
       setReady(true);
+      setTeacherRev((n) => n + 1);
     };
     load();
     window.addEventListener("tayyari:prefs", load);
+    window.addEventListener("tayyari:teacher", load);
     window.addEventListener("storage", load);
     return () => {
+      window.removeEventListener("tayyari:teacher", load);
       window.removeEventListener("tayyari:prefs", load);
       window.removeEventListener("storage", load);
     };

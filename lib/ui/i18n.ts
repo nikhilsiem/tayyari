@@ -1417,8 +1417,27 @@ const DICTS: Record<LanguageCode, Dict> = {
   "kn-IN": kn,
 };
 
+/* The UI is written for Vigya. When the student chose another teacher, her name (in every script) becomes theirs, and for
+ * a male teacher the English pronouns and the common Hindi feminine verb endings become masculine. Set from usePrefs after
+ * mount (never during the first render, so hydration matches). */
+let uiTeacher: { name: string; gender: "female" | "male" } | null = null;
+export function setUiTeacher(t: { name: string; gender: "female" | "male" } | null): void {
+  uiTeacher = t;
+}
+const VIGYA_NAMES = /Vigya|विज्ञा|விக்யா|విజ్ఞ|বিজ্ঞা|ವಿಜ್ಞಾ/g;
+function forTeacher(s: string, lang: LanguageCode): string {
+  if (!uiTeacher) return s;
+  let out = s.replace(VIGYA_NAMES, uiTeacher.name);
+  if (uiTeacher.gender === "male") {
+    if (lang === "en-IN") out = out.replace(/\bshe\b/g, "he").replace(/\bShe\b/g, "He").replace(/\bherself\b/g, "himself");
+    if (lang === "hi-IN" || lang === "mr-IN")
+      out = out.replace(/रही/g, "रहा").replace(/सकती/g, "सकता").replace(/([ेएो])गी/g, "$1गा").replace(/ती है/g, "ता है");
+  }
+  return out;
+}
+
 export function t(lang: LanguageCode, key: DictKey, vars?: Record<string, string | number>): string {
-  let s = (DICTS[lang] ?? en)[key] ?? en[key];
+  let s = forTeacher((DICTS[lang] ?? en)[key] ?? en[key], lang);
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
   return s;
 }

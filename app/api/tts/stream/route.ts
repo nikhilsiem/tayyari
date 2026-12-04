@@ -3,6 +3,7 @@ import { GnaniError, gnaniSpeak, gnaniSpeakStream, gnaniTtsMode } from "@/lib/se
 import { isFreeMode } from "@/lib/server/provider";
 import { SarvamError, ttsStream } from "@/lib/server/sarvam";
 import { requestTeacherId, resolveTeacher } from "@/lib/server/teachers";
+import { VOICES } from "@/lib/teachers";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -26,7 +27,9 @@ export async function GET(req: Request): Promise<Response> {
   if (text.length > LIMITS.maxTtsStreamChars) return jsonError("text_too_long", 400);
   if (!isLanguage(lang)) return jsonError("invalid_language", 400);
 
-  const voiceId = (await resolveTeacher(requestTeacherId(req))).voiceId;
+  // ?voice= previews a catalogue voice (the teacher creator); otherwise the request's teacher.
+  const preview = url.searchParams.get("voice");
+  const voiceId = VOICES.some((v) => v.id === preview) ? preview! : (await resolveTeacher(requestTeacherId(req))).voiceId;
   let body!: BodyInit;
   let contentType = "audio/mpeg";
   try {

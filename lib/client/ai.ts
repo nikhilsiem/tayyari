@@ -3,6 +3,7 @@
 import { detectLanguage } from "../language-detect";
 import { SPEAK_MARKER, type ChatRequest } from "../types";
 import { buildMessages, splitSpeak } from "../prompts";
+import { currentTeacher } from "./current-teacher";
 import { chatWebLLM, hasWebGPU, type WebLLMProgress } from "./webllm";
 
 export type AnswerSource = "server" | "webllm";
@@ -118,7 +119,8 @@ export async function askVigya(req: ChatRequest, opts: AskOptions = {}): Promise
   }
   opts.onSource?.("webllm");
   // Small on-device models are weak in Indic languages: steps in English, spoken summary in the chosen language.
-  const messages = buildMessages(req, undefined, { stepsInEnglish: true });
+  const tc = currentTeacher();
+  const messages = buildMessages(req, undefined, { stepsInEnglish: true, teacher: { name: tc.name, gender: tc.gender, subjects: tc.subjects, style: tc.style } });
   let full = "";
   try {
     full = await chatWebLLM(messages, {
