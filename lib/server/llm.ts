@@ -118,8 +118,20 @@ export function reasoningProvider(): Provider | null {
   };
 }
 
+/**
+ * Photo questions when the chat model is text-only: REASONING_VISION_MODEL on the same endpoint and key
+ * (e.g. Groq qwen/qwen3.8-27b next to openai/gpt-oss-120b). Used only for messages with an image.
+ */
+export function reasoningVisionProvider(): Provider | null {
+  const r = reasoningProvider();
+  const model = env("REASONING_VISION_MODEL");
+  if (r?.vision) return r;
+  if (!r || !model) return null;
+  return { id: "reasoning", url: r.url, headers: r.headers, model, vision: true };
+}
+
 export function getProviderConfig(): ProviderConfig {
-  const reasoning = reasoningProvider();
+  const reasoning = reasoningVisionProvider() ?? reasoningProvider();
   if (isFreeMode()) {
     const speech = gnaniConfigured();
     return { serverLLM: !!reasoning, serverSTT: speech, serverTTS: speech, vision: !!reasoning?.vision };
@@ -180,8 +192,9 @@ export function chooseRoute(messages: ChatMessage[], opts: RouteOptions = {}): R
   // Photos: Sarvam's hosted vision model first (same key, no extra setup), then the optional
   // reasoning provider if it can see images. Photos never enter the cascade.
   const vision = sarvamProvider("vision");
-  if (hasImage && vision) return { primary: vision, fallback: reasoning?.vision ? reasoning : null, imagesDropped: false };
-  if (hasImage && reasoning?.vision) return { primary: reasoning, fallback: fast, imagesDropped: false };
+  if (hasImage && vision) return { primary: vision, fallback: reasoningVisionProvider(), imagesDropped: false };
+  const reasoningSees = reasoningVisionProvider();
+  if (hasImage && reasoningSees) return { primary: reasoningSees, fallback: fast, imagesDropped: false };
   const imagesDropped = hasImage;
   // Voice: speed beats depth on a call, so the fast model always answers first.
   if (opts.voice && fast) return { primary: fast, fallback: reasoning, imagesDropped };

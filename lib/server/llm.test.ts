@@ -181,3 +181,22 @@ describe("photo routing", () => {
     expect(getProviderConfig().vision).toBe(true);
   });
 });
+
+describe("REASONING_VISION_MODEL (photo questions with a text-only chat model)", () => {
+  it("routes images to the vision model on the same endpoint and reports vision", async () => {
+    const { chooseRoute, getProviderConfig } = await import("./llm");
+    const keep = { ...process.env };
+    Object.assign(process.env, { AI_PROVIDER: "free", REASONING_API_BASE: "https://api.groq.com/openai/v1", REASONING_API_KEY: "k", REASONING_MODEL: "openai/gpt-oss-120b", REASONING_VISION_MODEL: "qwen/qwen3.8-27b" });
+    delete process.env.REASONING_VISION;
+    delete process.env.SARVAM_API_KEY;
+    try {
+      expect(getProviderConfig().vision).toBe(true);
+      const photo = chooseRoute([{ role: "user", content: "solve this", image: "data:image/png;base64,AAAA" }]);
+      expect(photo?.primary.model).toBe("qwen/qwen3.8-27b");
+      expect(photo?.imagesDropped).toBe(false);
+      expect(chooseRoute([{ role: "user", content: "hi" }])?.primary.model).toBe("openai/gpt-oss-120b");
+    } finally {
+      process.env = keep;
+    }
+  });
+});
