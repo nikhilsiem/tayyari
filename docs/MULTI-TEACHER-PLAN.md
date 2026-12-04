@@ -43,12 +43,15 @@ The numbers are assumptions to test with real teachers before 13 Dec (see Phase 
 - Checked end to end in a browser (create, share link, student selects, chat request answered as the new teacher with their
   own note). Not yet checked with real Gnani voices: needs the keys.
 
-### Phase 3: make it sellable — 7-9 Dec
-- [ ] Teacher dashboard: how many students, how many questions, top topics, and questions the AI could not answer well.
-  (`usage_events` gains a `teacher_id` column.)
-- [ ] Listing approval in `/admin`: new teachers are reachable by link at once, and appear in the public list only after
-  approval (`TEACHERS_AUTO_LIST=1` lists them at once, for the demo).
-- [ ] PDF notes upload (pdf.js in the browser, text only).
+### Phase 3: make it sellable — done 4 Dec
+- [x] Teacher dashboard on `/teach/[id]`: students, questions per day, top topics, languages, how often the teacher's own
+  notes answered, and questions no notes covered (with "Add a note", which opens the editor with a heading for it). Live
+  refresh every 20 s, for the demo. Stored in a new `teacher_events` table (anonymous student hash per teacher, question
+  cut to 240 characters, no answers, no names). A voice turn sent twice (speculative + confirmed) counts once.
+- [x] Listing approval in `/admin` ("AI teachers" section, `GET/POST /api/admin/teachers`): new teachers are reachable by
+  link at once, and appear in the public list only after approval (`TEACHERS_AUTO_LIST=1` lists them at once, for the demo).
+- [x] PDF notes upload (pdf.js, loaded only in the creator; text PDFs only, scanned pages are skipped and the teacher is
+  told). Notes limit raised to 150,000 characters (about 75 pages).
 - [x] A `/for-teachers` page: the offer, prices and "Create your AI teacher".
 
 ### Phase 4: finale readiness — 9-12 Dec (not code)

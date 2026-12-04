@@ -16,7 +16,7 @@ export async function GET(req: Request): Promise<Response> {
 export async function POST(req: Request): Promise<Response> {
   // Creating is cheap but stores a photo: a few per IP per hour is plenty for a real teacher.
   if (!rateLimit(`teachers-new:${clientIp(req)}`, 0.2, 6)) return tooManyRequests();
-  if (Number(req.headers.get("content-length") ?? 0) > 700_000) return jsonError("body_too_large", 413);
+  if (Number(req.headers.get("content-length") ?? 0) > 1_200_000) return jsonError("body_too_large", 413);
   let body: unknown;
   try {
     body = await req.json();

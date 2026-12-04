@@ -5,6 +5,43 @@ import { useEffect, useState } from "react";
 
 type Row = Record<string, string | number | null>;
 interface Summary { today: Row[]; month: Row[]; feedback: Row[] }
+interface AdminTeacher { id: string; name: string; tagline: string; portrait: string; approved: boolean; questions7d: number; notesChars?: number; createdAt?: string }
+
+/** Created teachers: approve to show them in the public list (they are always reachable by their own link). */
+function TeacherApprovals({ token }: { token: string }) {
+  const [list, setList] = useState<AdminTeacher[] | null>(null);
+  const load = () =>
+    fetch("/api/admin/teachers", { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => (r.ok ? r.json() : { teachers: [] }))
+      .then((j: { teachers: AdminTeacher[] }) => setList(j.teachers))
+      .catch(() => setList([]));
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+  const toggle = async (t: AdminTeacher) => {
+    await fetch("/api/admin/teachers", { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ id: t.id, listed: !t.approved }) });
+    void load();
+  };
+  if (!list) return <p className="mt-2 text-muted">Loading teachers…</p>;
+  if (!list.length) return <p className="mt-2 text-muted">No teachers created yet.</p>;
+  return (
+    <div className="mt-2 grid gap-2">
+      {list.map((t) => (
+        <div key={t.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 text-sm">
+          <img src={t.portrait} alt="" className="h-12 w-12 rounded-xl object-cover object-[50%_28%]" />
+          <div className="min-w-0 flex-1">
+            <a href={`/t/${t.id}`} target="_blank" rel="noreferrer" className="font-bold">{t.name}</a>
+            <div className="truncate text-muted">{t.tagline} · {t.questions7d} questions in 7 days · {(t.notesChars ?? 0).toLocaleString()} chars of notes · {String(t.createdAt ?? "").slice(0, 10)}</div>
+          </div>
+          <button type="button" onClick={() => void toggle(t)} className={`min-h-10 rounded-full px-4 font-bold ${t.approved ? "border border-border" : "bg-accent text-on-accent"}`}>
+            {t.approved ? "Hide from list" : "Approve"}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function AdminPage() {
   const [token, setToken] = useState("");
@@ -58,6 +95,8 @@ export default function AdminPage() {
             ))}
             {!data.today.some((r) => Number(r.answers) > 0) && <span className="text-muted">No answers yet today.</span>}
           </div>
+          <h2 className="mt-8 text-lg font-bold">AI teachers</h2>
+          <TeacherApprovals token={token} />
           <h2 className="mt-8 text-lg font-bold">Reported answers ({data.feedback.length})</h2>
           <div className="mt-2 grid gap-3">
             {data.feedback.map((f, i) => (

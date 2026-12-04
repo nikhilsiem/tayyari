@@ -173,11 +173,33 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
 
   const toggleSubject = (s: TeacherSubject) => setSubjects((cur) => (cur.includes(s) ? (cur.length > 1 ? cur.filter((x) => x !== s) : cur) : [...cur, s]));
 
+  const [notesInfo, setNotesInfo] = useState<string | null>(null);
   const onNotesFile = async (f: File | undefined) => {
     if (!f) return;
-    if (!/\.(txt|md|markdown|csv)$/i.test(f.name) && !f.type.startsWith("text/")) return setError("For now, notes must be a .txt or .md file. You can also paste the text.");
-    const text = await f.text();
-    setNotes((n) => (n ? `${n}\n\n` : "") + text.slice(0, TEACHER_LIMITS.notes));
+    setError(null);
+    const room = TEACHER_LIMITS.notes - notes.length - 2;
+    if (room < 200) return setError("Your notes are full. Remove some text first.");
+    const append = (text: string) => setNotes((n) => ((n ? `${n}\n\n` : "") + text).slice(0, TEACHER_LIMITS.notes));
+    if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") {
+      setNotesInfo(`Reading ${f.name}…`);
+      try {
+        const { pdfToText } = await import("@/lib/client/pdf-text");
+        const r = await pdfToText(f, room);
+        if (!r.text) {
+          setNotesInfo(null);
+          return setError("This PDF has no text we can read (it looks like scanned pages). Paste the text, or upload a typed PDF.");
+        }
+        append(r.text);
+        setNotesInfo(`Added ${r.pages - r.emptyPages} of ${r.pages} pages from ${f.name}${r.emptyPages ? ` (${r.emptyPages} scanned pages skipped)` : ""}${r.text.length >= room ? ". Notes are now full; the rest was left out." : "."}`);
+      } catch {
+        setNotesInfo(null);
+        setError("Could not read that PDF. Try another file, or paste the text.");
+      }
+      return;
+    }
+    if (!/\.(txt|md|markdown|csv)$/i.test(f.name) && !f.type.startsWith("text/")) return setError("Notes can be a PDF, .txt or .md file. You can also paste the text.");
+    append((await f.text()).slice(0, room));
+    setNotesInfo(`Added ${f.name}.`);
   };
 
   const submit = async () => {
@@ -346,13 +368,14 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
         <textarea value={notes} onChange={(e) => setNotes(e.target.value.slice(0, TEACHER_LIMITS.notes))} rows={7} placeholder={"# Projectile motion\nRange R = u² sin 2θ / g. Maximum at 45°, because sin 90° = 1.\nMy trick: complementary angles give the same range.\n\n# Friction\n..."} className="block w-full rounded-xl border border-border bg-bg p-3 font-mono text-xs" />
         <div className="mt-2 flex items-center gap-2 text-xs text-muted">
           <label className="press inline-flex min-h-9 cursor-pointer items-center rounded-full border border-border px-3 font-semibold text-fg">
-            Add a .txt or .md file
-            <input type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" className="sr-only" onChange={(e) => void onNotesFile(e.target.files?.[0])} />
+            Add a PDF, .txt or .md file
+            <input type="file" accept=".pdf,application/pdf,.txt,.md,.markdown,text/plain,text/markdown" className="sr-only" onChange={(e) => (void onNotesFile(e.target.files?.[0]), (e.target.value = ""))} />
           </label>
           <span className="ml-auto">
             {notes.length.toLocaleString()}/{TEACHER_LIMITS.notes.toLocaleString()} characters
           </span>
         </div>
+        {notesInfo && <p className="mt-2 text-xs font-semibold text-accent-strong">{notesInfo}</p>}
       </Section>
 
       {!editing && (

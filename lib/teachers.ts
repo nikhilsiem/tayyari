@@ -85,7 +85,7 @@ export const TEACHER_LIMITS = {
   name: 40,
   tagline: 90,
   style: 600,
-  notes: 60_000,
+  notes: 150_000,
   portraitBytes: 400_000,
 } as const;
 

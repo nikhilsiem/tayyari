@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import TeacherDashboard from "./TeacherDashboard";
 import TeacherEditor, { type EditorInitial } from "./TeacherEditor";
 import { CheckIcon, ChevronLeftIcon, CopyIcon, PhoneIcon, TrashIcon } from "./icons";
 import { fetchTeacher, forgetTeacher, ownedTeachers, selectTeacher } from "@/lib/ui/teacher";
@@ -34,6 +35,11 @@ export default function TeacherManage({ id }: { id: string }) {
       </main>
     );
   if (editing && key) return <TeacherEditor initial={t} editKey={key} />;
+  /** "Add a note" on an uncovered question: open the editor with a heading for it at the end of the notes. */
+  const addNote = (q: string) => {
+    setT((cur) => (cur ? { ...cur, notes: `${cur.notes ? `${cur.notes.trimEnd()}\n\n` : ""}# ${q.slice(0, 80)}\n` } : cur));
+    setEditing(true);
+  };
 
   const link = `${origin}/t/${id}`;
   const share = `Study with my AI teacher ${t.name} on Tayyari: ask any doubt by voice, in your language, any time. ${link}`;
@@ -80,6 +86,7 @@ export default function TeacherManage({ id }: { id: string }) {
           Share on WhatsApp
         </a>
       </section>
+      {key && <TeacherDashboard id={id} editKey={key} onAddNote={addNote} />}
       <button
         type="button"
         onClick={() => {

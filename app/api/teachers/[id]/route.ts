@@ -22,7 +22,7 @@ export async function GET(req: Request, ctx: Ctx): Promise<Response> {
 export async function PATCH(req: Request, ctx: Ctx): Promise<Response> {
   const { id } = await ctx.params;
   if (!rateLimit(`teacher-edit:${clientIp(req)}`, 10, 10)) return tooManyRequests();
-  if (Number(req.headers.get("content-length") ?? 0) > 700_000) return jsonError("body_too_large", 413);
+  if (Number(req.headers.get("content-length") ?? 0) > 1_200_000) return jsonError("body_too_large", 413);
   let body: unknown;
   try {
     body = await req.json();

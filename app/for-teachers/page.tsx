@@ -15,7 +15,7 @@ const STEPS = [
 
 const PLANS = [
   { name: "Starter", price: "Free", who: "Try it with one batch", points: ["1 AI teacher", "Up to 20 students", "Voice and text in 7 languages"] },
-  { name: "Tutor", price: "Rs 999/month", who: "Independent teachers", points: ["Unlimited students", "Your notes up to 200 pages", "What your students asked, every week"], featured: true },
+  { name: "Tutor", price: "Rs 999/month", who: "Independent teachers", points: ["Unlimited students", "Your notes, up to about 75 pages", "What your students asked, every week"], featured: true },
   { name: "Institute", price: "Rs 99/student/month", who: "Coaching centres and schools", points: ["An AI teacher for every faculty member", "Batch reports and weak topics", "Your branding"] },
 ];
 

@@ -36,6 +36,7 @@ import { speculationEnabled, streamingEnabled, SttStream } from "./stt-stream";
 import { AckPlayer } from "./voice-ack";
 import { currentTeacher, isDefaultTeacher } from "./current-teacher";
 import { maybeSimliSpeaker } from "./simli-speaker";
+import { studentHeaders } from "./simli";
 import { setVigyaAnalyser } from "./vigya-analyser";
 import { tp } from "@/lib/ui/i18n-pilot";
 
@@ -1459,7 +1460,7 @@ class Session implements VoiceSession {
   private async streamServer(req: ChatRequest, turn: Turn, onDelta: (d: string) => void): Promise<void> {
     const res = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...studentHeaders() },
       body: JSON.stringify(req),
       signal: turn.ctl.signal,
     });

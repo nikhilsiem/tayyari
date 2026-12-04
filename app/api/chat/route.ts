@@ -8,6 +8,7 @@ import { retrieveEx } from "@/lib/server/retrieval";
 import { isFreeMode } from "@/lib/server/provider";
 import { preconnectSarvam } from "@/lib/server/sarvam";
 import { requestTeacherId, resolveTeacher, teacherNotesFor } from "@/lib/server/teachers";
+import { recordTeacherEvent, studentHash, topicFromTitle } from "@/lib/server/teacher-stats";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -77,6 +78,22 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   if (pilotStudent) after(() => recordUsage(pilotStudent, "chat")); // counts answers that actually started
+  // A created teacher's dashboard: anonymous student, the question, its topic and whether notes covered it.
+  if (!teacher.builtin) {
+    const rawStudent = pilotStudent ?? req.headers.get("x-vigya-student")?.slice(0, 64) ?? clientIp(req);
+    after(() =>
+      recordTeacherEvent({
+        teacherId: teacher.id,
+        student: studentHash(teacher.id, rawStudent),
+        mode: voice ? "voice" : "text",
+        language: parsed.language,
+        question: lastUser,
+        topic: topicFromTitle(own[0]?.title ?? (found.snippets.find((x) => x.kind === "concept") ?? found.snippets[0])?.title),
+        confidence: own.length ? "high" : found.confidence.level,
+        ownNote: own.length > 0,
+      }),
+    );
+  }
 
   const encoder = new TextEncoder();
   const iter = result.stream;

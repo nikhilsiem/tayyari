@@ -246,6 +246,16 @@ export async function deleteTeacher(id: string, key: string | null): Promise<boo
   return true;
 }
 
+/** Admin: every created teacher, newest first, with the real stored `listed` flag (not TEACHERS_AUTO_LIST). */
+export async function allTeachersForAdmin(): Promise<(Teacher & { approved: boolean })[]> {
+  if (dbEnabled()) {
+    await ensureTable();
+    const rows = await sql()`select id, name, gender, tagline, subjects, style, voice_id, mouth, eyes, listed, created_at, updated_at, length(notes) as notes_len, '' as portrait, '' as notes, '' as edit_key_hash from teachers order by created_at desc limit 200`;
+    return rows.map((r) => ({ ...publicTeacher({ ...fromRow(r), notesChars: Number(r.notes_len ?? 0) }), approved: !!r.listed }));
+  }
+  return [...memory.values()].reverse().map((t) => ({ ...publicTeacher(t), approved: t.listed }));
+}
+
 /** Admin: show or hide a teacher in the public list. */
 export async function setListed(id: string, listed: boolean): Promise<boolean> {
   if (!isTeacherId(id)) return false;

@@ -4,6 +4,7 @@ import { detectLanguage } from "../language-detect";
 import { SPEAK_MARKER, type ChatRequest } from "../types";
 import { buildMessages, splitSpeak } from "../prompts";
 import { currentTeacher } from "./current-teacher";
+import { studentHeaders } from "./simli";
 import { chatWebLLM, hasWebGPU, type WebLLMProgress } from "./webllm";
 
 export type AnswerSource = "server" | "webllm";
@@ -53,7 +54,7 @@ async function tryServer(req: ChatRequest, opts: AskOptions): Promise<string | n
   try {
     res = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...studentHeaders() },
       body: JSON.stringify(req),
       signal: opts.signal,
     });
