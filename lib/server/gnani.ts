@@ -7,6 +7,7 @@
 // Errors: 401 bad key, 402 no credit, 429 RATE_LIMITED (an account may allow one active request).
 import type { LanguageCode, STTResponse } from "../types";
 import { VIGYA } from "../persona";
+import { DEFAULT_VOICE_ID, voiceById } from "../teachers";
 
 /** GNANI_BASE_URL only exists so scripts/voice-bench/mock-gnani.mjs can stand in for the vendor in latency tests. */
 export const GNANI_BASE = process.env.GNANI_BASE_URL?.trim() || "https://api.vachana.ai";
@@ -35,15 +36,17 @@ export function gnaniSttLanguage(language: LanguageCode): string {
 export const gnaniTtsLanguage = (language: LanguageCode): string => language;
 export const gnaniSttFormat = (language: LanguageCode): "codemix" | "transcribe" => (language === "hi-IN" ? "codemix" : "transcribe");
 
-export function gnaniVoice(): { model: string; voice: string; speed: number } {
+/** The Gnani voice for a teacher's voice id (lib/teachers.ts VOICES). GNANI_TTS_* env overrides apply only to Vigya's voice. */
+export function gnaniVoice(voiceId?: string): { model: string; voice: string; speed: number } {
+  if (voiceId && voiceId !== DEFAULT_VOICE_ID) return { ...voiceById(voiceId).gnani };
   const g = VIGYA.voice.gnani;
   const speedEnv = Number(process.env.GNANI_TTS_SPEED?.trim());
   const speed = Number.isFinite(speedEnv) && speedEnv > 0 ? speedEnv : g.speed;
   return { model: g.model, voice: process.env.GNANI_TTS_VOICE?.trim() || g.voice, speed: Math.min(1.15, Math.max(0.85, speed)) };
 }
 
-export function ttsBody(text: string, language: LanguageCode) {
-  const { model, voice, speed } = gnaniVoice();
+export function ttsBody(text: string, language: LanguageCode, voiceId?: string) {
+  const { model, voice, speed } = gnaniVoice(voiceId);
   return {
     text,
     voice,
@@ -110,12 +113,12 @@ async function call(what: string, url: string, init: () => RequestInit, signal?:
   });
 }
 
-export async function gnaniSpeak(text: string, language: LanguageCode, signal?: AbortSignal): Promise<{ audio: Uint8Array; contentType: string }> {
+export async function gnaniSpeak(text: string, language: LanguageCode, signal?: AbortSignal, voiceId?: string): Promise<{ audio: Uint8Array; contentType: string }> {
   const k = key();
   const res = await call(
     "tts",
     `${GNANI_BASE}/api/v1/tts/inference`,
-    () => ({ method: "POST", headers: { "X-API-Key-ID": k, "Content-Type": "application/json", Accept: "audio/mpeg" }, body: JSON.stringify(ttsBody(text, language)) }),
+    () => ({ method: "POST", headers: { "X-API-Key-ID": k, "Content-Type": "application/json", Accept: "audio/mpeg" }, body: JSON.stringify(ttsBody(text, language, voiceId)) }),
     signal,
   );
   const audio = new Uint8Array(await res.arrayBuffer());
@@ -172,7 +175,7 @@ export function createSseAudioParser() {
  * before sending headers) with a stream of the MP3 bytes. The one-request gate is released when the stream ends,
  * errors or is cancelled.
  */
-export async function gnaniSpeakStream(text: string, language: LanguageCode, signal?: AbortSignal): Promise<{ stream: ReadableStream<Uint8Array>; contentType: string }> {
+export async function gnaniSpeakStream(text: string, language: LanguageCode, signal?: AbortSignal, voiceId?: string): Promise<{ stream: ReadableStream<Uint8Array>; contentType: string }> {
   const k = key();
   const release = await acquire();
   let released = false;
@@ -194,7 +197,7 @@ export async function gnaniSpeakStream(text: string, language: LanguageCode, sig
   try {
     let res: Response | null = null;
     for (let attempt = 0; ; attempt++) {
-      res = await fetch(`${GNANI_BASE}/api/v1/tts/sse`, { method: "POST", headers: { "X-API-Key-ID": k, "Content-Type": "application/json" }, body: JSON.stringify(ttsBody(text, language)), signal: ctl.signal });
+      res = await fetch(`${GNANI_BASE}/api/v1/tts/sse`, { method: "POST", headers: { "X-API-Key-ID": k, "Content-Type": "application/json" }, body: JSON.stringify(ttsBody(text, language, voiceId)), signal: ctl.signal });
       if (res.ok) break;
       if (res.status === 429 && attempt < RETRY_DELAYS_MS.length) {
         await res.arrayBuffer().catch(() => undefined);

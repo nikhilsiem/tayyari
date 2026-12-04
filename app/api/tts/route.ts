@@ -3,6 +3,7 @@ import { getProviderConfig } from "@/lib/server/llm";
 import { GnaniError, gnaniSpeak } from "@/lib/server/gnani";
 import { isFreeMode } from "@/lib/server/provider";
 import { concatBytes, chunkText, SarvamError, stripId3, synthesize } from "@/lib/server/sarvam";
+import { requestTeacherId, resolveTeacher } from "@/lib/server/teachers";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -18,7 +19,7 @@ export const maxDuration = 60;
 export async function POST(req: Request): Promise<Response> {
   if (!getProviderConfig().serverTTS) return jsonError("no_server_tts", 503);
   if (!rateLimit(`tts:${clientIp(req)}`, 20, 10)) return tooManyRequests();
-  let body: { text?: unknown; language?: unknown };
+  let body: { text?: unknown; language?: unknown; teacherId?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -27,8 +28,9 @@ export async function POST(req: Request): Promise<Response> {
   if (typeof body.text !== "string" || !body.text.trim()) return jsonError("empty_text", 400);
   if (body.text.length > LIMITS.maxTtsChars) return jsonError("text_too_long", 400);
   if (!isLanguage(body.language)) return jsonError("invalid_language", 400);
+  const voiceId = (await resolveTeacher(requestTeacherId(req, (body as { teacherId?: unknown }).teacherId))).voiceId;
   try {
-    const audio = isFreeMode() ? await speakGnani(body.text, body.language, req.signal) : await synthesize(body.text, body.language, req.signal);
+    const audio = isFreeMode() ? await speakGnani(body.text, body.language, req.signal, voiceId) : await synthesize(body.text, body.language, req.signal, voiceId);
     return new Response(audio as BodyInit, {
       headers: { "Content-Type": "audio/mpeg", "Content-Length": String(audio.length), "Cache-Control": "no-store" },
     });
@@ -40,8 +42,8 @@ export async function POST(req: Request): Promise<Response> {
 }
 
 /** Free mode: Gnani takes short texts, so split by sentence and join the MP3 parts. */
-async function speakGnani(text: string, language: LanguageCode, signal: AbortSignal): Promise<Uint8Array> {
+async function speakGnani(text: string, language: LanguageCode, signal: AbortSignal, voiceId?: string): Promise<Uint8Array> {
   const parts: Uint8Array[] = [];
-  for (const chunk of chunkText(text, 500)) parts.push((await gnaniSpeak(chunk, language, signal)).audio);
+  for (const chunk of chunkText(text, 500)) parts.push((await gnaniSpeak(chunk, language, signal, voiceId)).audio);
   return concatBytes(parts.map((p, i) => (i === 0 ? p : stripId3(p))));
 }

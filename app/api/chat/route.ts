@@ -7,6 +7,7 @@ import { routerMode } from "@/lib/server/router";
 import { retrieveEx } from "@/lib/server/retrieval";
 import { isFreeMode } from "@/lib/server/provider";
 import { preconnectSarvam } from "@/lib/server/sarvam";
+import { requestTeacherId, resolveTeacher, teacherNotesFor } from "@/lib/server/teachers";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -50,8 +51,18 @@ export async function POST(req: Request): Promise<Response> {
   if (voice && !isFreeMode()) preconnectSarvam(1); // the first TTS request follows within ~0.5 s
   // Voice mode: fewer reference snippets keep the prompt short and the first token fast.
   // Voice skips the LLM keyword rewrite unless the alias map found nothing (latency); both fall back quietly.
-  const found = await retrieveEx(lastUser, { k: voice ? 2 : 4, rewrite: true, rewriteTimeoutMs: voice ? 1200 : 3000 });
-  const messages = buildMessages(parsed, found.snippets, { retrievalConfidence: found.confidence.level });
+  const teacher = await resolveTeacher(requestTeacherId(req, (body as { teacherId?: unknown }).teacherId));
+  // The teacher's own notes come first, then the shared syllabus notes (one fewer of those when the teacher's notes matched).
+  const [own, found] = await Promise.all([
+    teacherNotesFor(teacher.id, lastUser, voice ? 1 : 2),
+    retrieveEx(lastUser, { k: voice ? 2 : 4, rewrite: true, rewriteTimeoutMs: voice ? 1200 : 3000 }),
+  ]);
+  const snippets = [...own, ...found.snippets.slice(0, Math.max(1, found.snippets.length - own.length))];
+  const confidence = own.length && found.confidence.level !== "high" ? "medium" : found.confidence.level;
+  const messages = buildMessages(parsed, snippets, {
+    retrievalConfidence: confidence,
+    teacher: { name: teacher.name, gender: teacher.gender, subjects: teacher.subjects, style: teacher.style },
+  });
 
   let result: Awaited<ReturnType<typeof streamChat>>;
   try {
@@ -91,6 +102,7 @@ export async function POST(req: Request): Promise<Response> {
       "X-Accel-Buffering": "no",
       "X-Vigya-Provider": result.provider.id,
       "X-Vigya-Router": voice ? "voice" : routerMode(),
+      "X-Tayyari-Teacher": teacher.id,
     },
   });
 }

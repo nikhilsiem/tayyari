@@ -1,0 +1,361 @@
+// Teacher store. Neon Postgres table `teachers` when DATABASE_URL is set; otherwise an in-memory store (docker / dev:
+// created teachers last until the server restarts). Portraits are stored as small data URLs (the browser resizes them
+// to at most 768 px before upload) and served by /api/teachers/[id]/portrait. Notes stay on the server.
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { analyze } from "./kb-index";
+import { dbEnabled, sql, type Row } from "./db";
+import type { ContextSnippet } from "../prompts";
+import {
+  BUILTIN_TEACHERS,
+  DEFAULT_TEACHER_ID,
+  isTeacherId,
+  teacherSlug,
+  VIGYA_TEACHER,
+  type Teacher,
+  type TeacherInput,
+} from "../teachers";
+
+interface StoredTeacher extends Teacher {
+  portraitData: string;
+  notes: string;
+  editKeyHash: string;
+}
+
+const memory = new Map<string, StoredTeacher>();
+const cache = new Map<string, { at: number; t: StoredTeacher | null }>();
+const CACHE_MS = 60_000;
+
+export function resetTeacherStoreForTests(): void {
+  memory.clear();
+  cache.clear();
+  ready = null;
+}
+
+const hashKey = (k: string) => createHash("sha256").update(k).digest("hex");
+const autoList = () => process.env.TEACHERS_AUTO_LIST === "1";
+
+let ready: Promise<void> | null = null;
+function ensureTable(): Promise<void> {
+  ready ??= (async () => {
+    await sql()`create table if not exists teachers (
+      id text primary key,
+      name text not null,
+      gender text not null,
+      tagline text not null default '',
+      subjects jsonb not null,
+      style text not null default '',
+      voice_id text not null,
+      portrait text not null,
+      mouth jsonb not null,
+      eyes jsonb,
+      notes text not null default '',
+      edit_key_hash text not null,
+      listed boolean not null default false,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    )`;
+  })().catch((e) => {
+    ready = null;
+    throw e;
+  });
+  return ready;
+}
+
+function fromRow(r: Row): StoredTeacher {
+  const id = String(r.id);
+  return {
+    id,
+    name: String(r.name),
+    gender: r.gender === "male" ? "male" : "female",
+    tagline: String(r.tagline ?? ""),
+    subjects: (r.subjects as Teacher["subjects"]) ?? [],
+    style: String(r.style ?? ""),
+    voiceId: String(r.voice_id),
+    portrait: portraitUrl(id, r.updated_at),
+    portraitData: String(r.portrait),
+    mouth: r.mouth as Teacher["mouth"],
+    eyes: (r.eyes as Teacher["eyes"]) ?? undefined,
+    notes: String(r.notes ?? ""),
+    notesChars: String(r.notes ?? "").length,
+    editKeyHash: String(r.edit_key_hash),
+    builtin: false,
+    listed: !!r.listed || autoList(),
+    createdAt: r.created_at ? new Date(r.created_at as string).toISOString() : undefined,
+  };
+}
+
+const portraitUrl = (id: string, version?: unknown) =>
+  `/api/teachers/${id}/portrait${version ? `?v=${encodeURIComponent(new Date(version as string).getTime() || String(version))}` : ""}`;
+
+/** Public view: never the notes, the portrait bytes or the key hash. */
+export function publicTeacher(t: Teacher | StoredTeacher): Teacher {
+  const { portraitData: _p, notes: _n, editKeyHash: _k, ...pub } = t as StoredTeacher;
+  return pub;
+}
+
+async function load(id: string): Promise<StoredTeacher | null> {
+  const hit = cache.get(id);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.t;
+  let t: StoredTeacher | null = null;
+  if (dbEnabled()) {
+    await ensureTable();
+    const rows = await sql()`select * from teachers where id = ${id}`;
+    t = rows[0] ? fromRow(rows[0]) : null;
+  } else t = memory.get(id) ?? null;
+  cache.set(id, { at: Date.now(), t });
+  return t;
+}
+
+/** A teacher by id (built-in or created). Never throws: unknown ids and database errors give null. */
+export async function getTeacher(id: string | undefined | null): Promise<Teacher | null> {
+  if (!id || !isTeacherId(id)) return null;
+  const b = BUILTIN_TEACHERS.find((t) => t.id === id);
+  if (b) return b;
+  try {
+    const t = await load(id);
+    return t ? publicTeacher(t) : null;
+  } catch (e) {
+    console.error("[teachers] load", (e as Error).message);
+    return null;
+  }
+}
+
+/** The teacher to use for a request: the id asked for, else Vigya. */
+export async function resolveTeacher(id: string | undefined | null): Promise<Teacher> {
+  return (await getTeacher(id)) ?? VIGYA_TEACHER;
+}
+
+export async function getPortrait(id: string): Promise<{ bytes: Uint8Array; type: string } | null> {
+  if (!isTeacherId(id)) return null;
+  const t = await load(id).catch(() => null);
+  if (!t) return null;
+  const m = /^data:(image\/[a-z]+);base64,(.*)$/.exec(t.portraitData);
+  if (!m) return null;
+  return { bytes: new Uint8Array(Buffer.from(m[2]!, "base64")), type: m[1]! };
+}
+
+/** Built-ins, listed teachers, and any extra ids the device asks for (teachers it has opened by link or created). */
+export async function listTeachers(extraIds: string[] = []): Promise<Teacher[]> {
+  const out: Teacher[] = [...BUILTIN_TEACHERS];
+  const ids = extraIds.filter(isTeacherId).filter((id) => !BUILTIN_TEACHERS.some((b) => b.id === id)).slice(0, 20);
+  try {
+    if (dbEnabled()) {
+      await ensureTable();
+      const rows = autoList()
+        ? await sql()`select * from teachers order by created_at desc limit 50`
+        : await sql()`select * from teachers where listed = true or id = any(${ids}) order by created_at desc limit 50`;
+      for (const r of rows) out.push(publicTeacher(fromRow(r)));
+      if (!autoList()) {
+        const seen = new Set(out.map((t) => t.id));
+        for (const id of ids) if (!seen.has(id)) { const t = await getTeacher(id); if (t) out.push(t); }
+      }
+    } else {
+      for (const t of [...memory.values()].reverse()) if (t.listed || autoList() || ids.includes(t.id)) out.push(publicTeacher({ ...t, listed: t.listed || autoList() }));
+    }
+  } catch (e) {
+    console.error("[teachers] list", (e as Error).message);
+  }
+  return out;
+}
+
+export async function createTeacher(input: TeacherInput): Promise<{ teacher: Teacher; editKey: string }> {
+  const editKey = randomBytes(18).toString("base64url");
+  const id = teacherSlug(input.name);
+  const now = new Date().toISOString();
+  const t: StoredTeacher = {
+    id,
+    name: input.name,
+    gender: input.gender,
+    tagline: input.tagline,
+    subjects: input.subjects,
+    style: input.style,
+    voiceId: input.voiceId,
+    portrait: portraitUrl(id, now),
+    portraitData: input.portrait!,
+    mouth: input.mouth,
+    eyes: input.eyes,
+    notes: input.notes ?? "",
+    notesChars: (input.notes ?? "").length,
+    editKeyHash: hashKey(editKey),
+    builtin: false,
+    listed: autoList(),
+    createdAt: now,
+  };
+  if (dbEnabled()) {
+    await ensureTable();
+    await sql()`insert into teachers (id, name, gender, tagline, subjects, style, voice_id, portrait, mouth, eyes, notes, edit_key_hash, listed, created_at, updated_at)
+      values (${t.id}, ${t.name}, ${t.gender}, ${t.tagline}, ${JSON.stringify(t.subjects)}, ${t.style}, ${t.voiceId}, ${t.portraitData},
+        ${JSON.stringify(t.mouth)}, ${t.eyes ? JSON.stringify(t.eyes) : null}, ${t.notes}, ${t.editKeyHash}, ${t.listed}, ${now}, ${now})`;
+  } else memory.set(id, t);
+  cache.delete(id);
+  return { teacher: publicTeacher(t), editKey };
+}
+
+/** Check a teacher's edit key. Built-in teachers cannot be edited through the API. */
+export async function checkEditKey(id: string, key: string | null): Promise<StoredTeacher | null> {
+  if (!key || !isTeacherId(id) || BUILTIN_TEACHERS.some((b) => b.id === id)) return null;
+  cache.delete(id);
+  const t = await load(id);
+  if (!t) return null;
+  const a = Buffer.from(hashKey(key));
+  const b = Buffer.from(t.editKeyHash);
+  return a.length === b.length && timingSafeEqual(a, b) ? t : null;
+}
+
+/** Owner view: the public profile plus the notes text, for the edit screen. */
+export async function ownerTeacher(id: string, key: string | null): Promise<(Teacher & { notes: string }) | null> {
+  const t = await checkEditKey(id, key);
+  return t ? { ...publicTeacher(t), notes: t.notes } : null;
+}
+
+export async function updateTeacher(id: string, key: string | null, patch: Partial<TeacherInput>): Promise<Teacher | null> {
+  const cur = await checkEditKey(id, key);
+  if (!cur) return null;
+  const now = new Date().toISOString();
+  const next: StoredTeacher = {
+    ...cur,
+    ...(patch.name !== undefined && { name: patch.name }),
+    ...(patch.gender !== undefined && { gender: patch.gender }),
+    ...(patch.tagline !== undefined && { tagline: patch.tagline }),
+    ...(patch.subjects !== undefined && { subjects: patch.subjects }),
+    ...(patch.style !== undefined && { style: patch.style }),
+    ...(patch.voiceId !== undefined && { voiceId: patch.voiceId }),
+    ...(patch.mouth !== undefined && { mouth: patch.mouth }),
+    ...(patch.eyes !== undefined && { eyes: patch.eyes }),
+    ...(patch.portrait !== undefined && { portraitData: patch.portrait }),
+    ...(patch.notes !== undefined && { notes: patch.notes, notesChars: patch.notes.length }),
+    portrait: portraitUrl(id, now),
+  };
+  if (dbEnabled()) {
+    await sql()`update teachers set name = ${next.name}, gender = ${next.gender}, tagline = ${next.tagline}, subjects = ${JSON.stringify(next.subjects)},
+      style = ${next.style}, voice_id = ${next.voiceId}, portrait = ${next.portraitData}, mouth = ${JSON.stringify(next.mouth)},
+      eyes = ${next.eyes ? JSON.stringify(next.eyes) : null}, notes = ${next.notes}, updated_at = ${now} where id = ${id}`;
+  } else memory.set(id, next);
+  cache.delete(id);
+  notesIndex.delete(id);
+  return publicTeacher(next);
+}
+
+export async function deleteTeacher(id: string, key: string | null): Promise<boolean> {
+  const cur = await checkEditKey(id, key);
+  if (!cur) return false;
+  if (dbEnabled()) await sql()`delete from teachers where id = ${id}`;
+  else memory.delete(id);
+  cache.delete(id);
+  notesIndex.delete(id);
+  return true;
+}
+
+/** Admin: show or hide a teacher in the public list. */
+export async function setListed(id: string, listed: boolean): Promise<boolean> {
+  if (!isTeacherId(id)) return false;
+  if (dbEnabled()) {
+    await ensureTable();
+    const rows = await sql()`update teachers set listed = ${listed} where id = ${id} returning id`;
+    cache.delete(id);
+    return rows.length > 0;
+  }
+  const t = memory.get(id);
+  if (!t) return false;
+  t.listed = listed;
+  cache.delete(id);
+  return true;
+}
+
+/* ------------------------------------------------------------------------------------------ *
+ * The teacher's own notes: split into chunks and searched with BM25 at request time.
+ * ------------------------------------------------------------------------------------------ */
+
+interface Chunk { title: string; text: string; terms: Map<string, number>; len: number }
+interface NotesIndex { chunks: Chunk[]; df: Map<string, number>; avgLen: number; at: number }
+const notesIndex = new Map<string, NotesIndex>();
+
+/** Split notes into chunks of about `size` characters, on paragraph boundaries; a heading line starts a new chunk. */
+export function chunkNotes(notes: string, size = 900): { title: string; text: string }[] {
+  const paras = notes.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const out: { title: string; text: string }[] = [];
+  let cur = "";
+  let title = "";
+  const push = () => {
+    if (cur.trim()) out.push({ title: title || cur.trim().split("\n")[0]!.slice(0, 80), text: cur.trim() });
+    cur = "";
+  };
+  for (const p of paras) {
+    // A Markdown heading, or a short single line with no sentence ending ("Projectile motion", "Unit 3: Optics").
+    const first = p.split("\n")[0]!;
+    const isHeading = /^#{1,6}\s+/.test(first) || (!p.includes("\n") && p.length <= 60 && /^[\p{Lu}\p{N}]/u.test(p) && !/[.?!।,;=]/.test(p.slice(-1)));
+    const heading = isHeading ? first.replace(/^#+\s*/, "").replace(/:$/, "") : null;
+    if (heading && cur) push();
+    if (heading) title = heading;
+    if (cur.length + p.length > size && cur) push();
+    cur += (cur ? "\n\n" : "") + p;
+  }
+  push();
+  return out;
+}
+
+function buildNotesIndex(notes: string): NotesIndex {
+  const chunks: Chunk[] = chunkNotes(notes).map((c) => {
+    const toks = analyze(`${c.title} ${c.text}`);
+    const terms = new Map<string, number>();
+    for (const t of toks) terms.set(t, (terms.get(t) ?? 0) + 1);
+    return { ...c, terms, len: toks.length };
+  });
+  const df = new Map<string, number>();
+  for (const c of chunks) for (const t of c.terms.keys()) df.set(t, (df.get(t) ?? 0) + 1);
+  const avgLen = chunks.reduce((a, c) => a + c.len, 0) / Math.max(1, chunks.length);
+  return { chunks, df, avgLen, at: Date.now() };
+}
+
+export function searchNotes(notes: string, query: string, k = 2, index?: NotesIndex): ContextSnippet[] {
+  const idx = index ?? buildNotesIndex(notes);
+  const q = [...new Set(analyze(query))];
+  if (!q.length || !idx.chunks.length) return [];
+  const N = idx.chunks.length;
+  const scored = idx.chunks
+    .map((c, i) => {
+      let s = 0;
+      for (const t of q) {
+        const tf = c.terms.get(t);
+        if (!tf) continue;
+        const idf = Math.log(1 + (N - (idx.df.get(t) ?? 0) + 0.5) / ((idx.df.get(t) ?? 0) + 0.5));
+        s += (idf * tf * 2.2) / (tf + 1.2 * (0.25 + (0.75 * c.len) / idx.avgLen));
+      }
+      return { c, i, s };
+    })
+    .filter((x) => x.s > 0.5)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, k);
+  return scored.map(({ c, i, s }) => ({ id: `teacher-note-${i}`, kind: "concept", title: `Teacher's own note: ${c.title}`, text: c.text, score: s }));
+}
+
+/** The best chunks of a teacher's own notes for a query (empty for Vigya or teachers without notes). Never throws. */
+export async function teacherNotesFor(teacherId: string, query: string, k = 2): Promise<ContextSnippet[]> {
+  if (teacherId === DEFAULT_TEACHER_ID) return [];
+  try {
+    const t = await load(teacherId);
+    if (!t?.notes.trim()) return [];
+    let idx = notesIndex.get(teacherId);
+    if (!idx || Date.now() - idx.at > 10 * 60_000) {
+      idx = buildNotesIndex(t.notes);
+      notesIndex.set(teacherId, idx);
+    }
+    return searchNotes(t.notes, query, k, idx);
+  } catch {
+    return [];
+  }
+}
+
+/** The teacher a request is for: `?teacher=` (or an explicit id from the body) first, then the tayyari_teacher cookie. */
+export function requestTeacherId(req: Request, explicit?: unknown): string | null {
+  if (isTeacherId(explicit)) return explicit;
+  try {
+    const q = new URL(req.url).searchParams.get("teacher");
+    if (isTeacherId(q)) return q;
+  } catch {
+    /* relative URL in tests */
+  }
+  const m = /(?:^|;\s*)tayyari_teacher=([^;]+)/.exec(req.headers.get("cookie") ?? "");
+  const c = m ? decodeURIComponent(m[1]!) : null;
+  return isTeacherId(c) ? c : null;
+}

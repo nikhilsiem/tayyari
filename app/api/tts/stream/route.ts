@@ -2,6 +2,7 @@ import { getProviderConfig } from "@/lib/server/llm";
 import { GnaniError, gnaniSpeak, gnaniSpeakStream, gnaniTtsMode } from "@/lib/server/gnani";
 import { isFreeMode } from "@/lib/server/provider";
 import { SarvamError, ttsStream } from "@/lib/server/sarvam";
+import { requestTeacherId, resolveTeacher } from "@/lib/server/teachers";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -25,6 +26,7 @@ export async function GET(req: Request): Promise<Response> {
   if (text.length > LIMITS.maxTtsStreamChars) return jsonError("text_too_long", 400);
   if (!isLanguage(lang)) return jsonError("invalid_language", 400);
 
+  const voiceId = (await resolveTeacher(requestTeacherId(req))).voiceId;
   let body!: BodyInit;
   let contentType = "audio/mpeg";
   try {
@@ -34,7 +36,7 @@ export async function GET(req: Request): Promise<Response> {
       let streamed = false;
       if (gnaniTtsMode() === "sse") {
         try {
-          const out = await gnaniSpeakStream(text, lang, req.signal);
+          const out = await gnaniSpeakStream(text, lang, req.signal, voiceId);
           body = out.stream;
           contentType = out.contentType;
           streamed = true;
@@ -44,11 +46,11 @@ export async function GET(req: Request): Promise<Response> {
         }
       }
       if (!streamed) {
-        const out = await gnaniSpeak(text, lang, req.signal);
+        const out = await gnaniSpeak(text, lang, req.signal, voiceId);
         body = out.audio as BodyInit;
         contentType = out.contentType;
       }
-    } else body = await ttsStream(text, lang, req.signal);
+    } else body = await ttsStream(text, lang, req.signal, voiceId);
   } catch (e) {
     if (req.signal.aborted) return new Response(null, { status: 499 });
     const status = e instanceof SarvamError || e instanceof GnaniError ? e.status : 502;

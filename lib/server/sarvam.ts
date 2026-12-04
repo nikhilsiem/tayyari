@@ -17,6 +17,7 @@
 //        /api/tts/stream for voice mode, one sentence per request.
 import type { LanguageCode, STTResponse } from "../types";
 import { VIGYA } from "../persona";
+import { DEFAULT_VOICE_ID, voiceById } from "../teachers";
 import { SARVAM_BASE } from "./llm";
 import { isFreeMode } from "./provider";
 
@@ -96,8 +97,10 @@ export const isV4Model = (model: string) => /^bulbul:v4/.test(model);
  * VIGYA.voice.v4Speakers; Tamil (no female v4 voice) falls back to bulbul:v3 + simran.
  * An explicit SARVAM_TTS_SPEAKER wins for every language.
  */
-export function ttsVoice(language: LanguageCode): TtsVoice {
+export function ttsVoice(language: LanguageCode, voiceId?: string): TtsVoice {
   const v = VIGYA.voice;
+  // A created teacher's voice: the catalogue's bulbul:v3 speaker (env overrides are Vigya's).
+  if (voiceId && voiceId !== DEFAULT_VOICE_ID) return { model: "bulbul:v3", speaker: voiceById(voiceId).sarvam, pace: 1.1 };
   const paceEnv = Number(envStr("SARVAM_TTS_PACE"));
   const pace = Number.isFinite(paceEnv) && paceEnv > 0 ? Math.min(2, Math.max(0.5, paceEnv)) : v.pace;
   const model = envStr("SARVAM_TTS_MODEL") ?? v.model;
@@ -111,8 +114,8 @@ export function ttsVoice(language: LanguageCode): TtsVoice {
   return { model, speaker: v.speaker, pace };
 }
 
-export function ttsRequestBody(text: string, language: LanguageCode) {
-  const { model, speaker, pace } = ttsVoice(language);
+export function ttsRequestBody(text: string, language: LanguageCode, voiceId?: string) {
+  const { model, speaker, pace } = ttsVoice(language, voiceId);
   return {
     text,
     language_code: language,
@@ -125,8 +128,8 @@ export function ttsRequestBody(text: string, language: LanguageCode) {
 }
 
 /** Body for POST /text-to-speech/stream (note: target_language_code). */
-export function ttsStreamRequestBody(text: string, language: LanguageCode) {
-  const { model, speaker, pace } = ttsVoice(language);
+export function ttsStreamRequestBody(text: string, language: LanguageCode, voiceId?: string) {
+  const { model, speaker, pace } = ttsVoice(language, voiceId);
   return { text, target_language_code: language, model, speaker, pace, output_audio_codec: "mp3" };
 }
 
@@ -134,11 +137,11 @@ export function ttsStreamRequestBody(text: string, language: LanguageCode) {
  * Open Sarvam's streaming TTS and return the upstream audio/mpeg body unbuffered. Throws
  * SarvamError (503 when not configured) before any bytes if the upstream request fails.
  */
-export async function ttsStream(text: string, language: LanguageCode, signal?: AbortSignal): Promise<ReadableStream<Uint8Array>> {
+export async function ttsStream(text: string, language: LanguageCode, signal?: AbortSignal, voiceId?: string): Promise<ReadableStream<Uint8Array>> {
   const res = await fetch(`${SARVAM_BASE}/text-to-speech/stream`, {
     method: "POST",
     headers: { "api-subscription-key": key(), "Content-Type": "application/json", Accept: "audio/mpeg" },
-    body: JSON.stringify(ttsStreamRequestBody(text, language)),
+    body: JSON.stringify(ttsStreamRequestBody(text, language, voiceId)),
     signal,
   });
   if (!res.ok || !res.body) {
@@ -158,11 +161,11 @@ export function stripId3(buf: Uint8Array): Uint8Array {
   return buf;
 }
 
-async function ttsOne(text: string, language: LanguageCode, signal?: AbortSignal): Promise<Uint8Array> {
+async function ttsOne(text: string, language: LanguageCode, signal?: AbortSignal, voiceId?: string): Promise<Uint8Array> {
   const res = await fetch(`${SARVAM_BASE}/text-to-speech`, {
     method: "POST",
     headers: { "api-subscription-key": key(), "Content-Type": "application/json" },
-    body: JSON.stringify(ttsRequestBody(text, language)),
+    body: JSON.stringify(ttsRequestBody(text, language, voiceId)),
     signal,
   });
   if (!res.ok) {
@@ -191,7 +194,7 @@ export function concatBytes(parts: Uint8Array[]): Uint8Array {
  * synthesized (up to 3 in parallel) and the MP3 byte streams concatenated in order. MP3 is a
  * sequence of self-contained frames, so concatenation plays back correctly in browsers.
  */
-export async function synthesize(text: string, language: LanguageCode, signal?: AbortSignal): Promise<Uint8Array> {
+export async function synthesize(text: string, language: LanguageCode, signal?: AbortSignal, voiceId?: string): Promise<Uint8Array> {
   const chunks = chunkText(text, TTS_MAX_CHARS);
   if (!chunks.length) throw new SarvamError("empty_text", 400);
   const results: Uint8Array[] = new Array(chunks.length);
@@ -199,7 +202,7 @@ export async function synthesize(text: string, language: LanguageCode, signal?: 
   const worker = async () => {
     while (next < chunks.length) {
       const i = next++;
-      results[i] = await ttsOne(chunks[i]!, language, signal);
+      results[i] = await ttsOne(chunks[i]!, language, signal, voiceId);
     }
   };
   await Promise.all(Array.from({ length: Math.min(3, chunks.length) }, worker));
