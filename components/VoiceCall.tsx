@@ -313,7 +313,10 @@ export default function VoiceCall({
               <span lang={lang.slice(0, 2)}>{LANGUAGES.find((l) => l.code === lang)?.native}</span>
             </span>
             <div className="flex flex-col items-center text-center">
-              <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">{teacher.name}</span>
+              <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">
+                {teacher.name}
+                <span className="ml-1.5 rounded bg-white/25 px-1.5 align-middle text-[0.65rem] font-bold uppercase tracking-wider">AI</span>
+              </span>
               <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums text-white">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />
                 <CallTimer since={call.startedAt} />
@@ -336,6 +339,7 @@ export default function VoiceCall({
             <span className="call-pill inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-bold">
               <span className="h-2 w-2 rounded-full bg-[#4ade80]" aria-hidden />
               {teacher.name}
+              <span className="rounded bg-white/20 px-1 text-[0.65rem] font-bold uppercase">AI</span>
               {demo && <span className="rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
             </span>
             <ModeSwitch lang={lang} mode="voice" onMode={onMode} tone="dark" />

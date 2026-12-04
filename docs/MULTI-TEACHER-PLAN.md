@@ -9,9 +9,14 @@ Vigya stays the house teacher. Teachers bring their own students, and Tayyari is
 
 | Customer | What they get | Price to test at the finale |
 |---|---|---|
-| Independent tutor (lakhs in India, 1 batch at a time) | Their own AI teacher, a share link for their WhatsApp group, a dashboard of what students asked | Free up to 20 students, then Rs 999 a month |
-| Coaching institute | An AI teacher for each faculty member, institute branding, reports per batch | Rs 99 per student per month |
+| Independent tutor (lakhs in India, 1 batch at a time) | Their own AI teacher, a share link for their WhatsApp group, a dashboard of what students asked | Free up to 10 students, then Rs 99 per active student per month |
+| Coaching institute | An AI teacher for each faculty member, institute branding, reports per batch | Rs 69 per student per month (500+ students, yearly) |
 | Student | Vigya free each day, plus any teacher their tutor shares | Free up to a daily limit |
+
+**Why per student:** our cost scales with use. At list prices (docs/ARCHITECTURE.md section 7) a student who calls every day
+costs Rs 90-230 a month; a typical student who uses it one day in three costs about Rs 30-75. A flat "unlimited students"
+plan would lose money. Gross margin at Rs 99: about 70% for a typical student with the cheaper voice tier and caching,
+about 20% at worst-case list prices. The daily answer cap stops the heaviest users from costing more than they pay.
 
 The numbers are assumptions to test with real teachers before 13 Dec (see Phase 4).
 

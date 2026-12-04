@@ -14,9 +14,9 @@ const STEPS = [
 ];
 
 const PLANS = [
-  { name: "Starter", price: "Free", who: "Try it with one batch", points: ["1 AI teacher", "Up to 20 students", "Voice and text in 7 languages"] },
-  { name: "Tutor", price: "Rs 999/month", who: "Independent teachers", points: ["Unlimited students", "Your notes, up to about 75 pages", "What your students asked, every week"], featured: true },
-  { name: "Institute", price: "Rs 99/student/month", who: "Coaching centres and schools", points: ["An AI teacher for every faculty member", "Batch reports and weak topics", "Your branding"] },
+  { name: "Starter", price: "Free", who: "Try it with one batch", points: ["1 AI teacher", "Up to 10 students", "Voice and text in 7 languages"] },
+  { name: "Tutor", price: "Rs 99 per active student / month", who: "Independent teachers", points: ["Pay only for students who used it that month", "Your notes, up to about 75 pages", "Dashboard: what your students asked, and what no notes covered"], featured: true },
+  { name: "Institute", price: "Rs 69 per student / month", who: "Coaching centres and schools, 500+ students, yearly", points: ["An AI teacher for every faculty member", "Batch reports and weak topics", "Your branding"] },
 ];
 
 export default function ForTeachersPage() {
@@ -70,7 +70,7 @@ export default function ForTeachersPage() {
               </div>
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted">Early-access prices. Teachers in the pilot keep the Starter plan free.</p>
+          <p className="mt-2 text-xs text-muted">Early-access prices. Home tuition costs Rs 2,000–10,000 a month per student, so Rs 99 is a small add-on that students can pay for.</p>
         </section>
 
         <section className="card space-y-2 p-4 text-sm">
