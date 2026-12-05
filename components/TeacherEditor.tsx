@@ -22,6 +22,17 @@ type Eyes = { left: Box; right: Box };
 type Target = "mouth" | "left" | "right";
 
 const SUBJECT_LABEL: Record<TeacherSubject, string> = { physics: "Physics", chemistry: "Chemistry", maths: "Maths", biology: "Biology" };
+/** Tap-to-add habits, so a teacher does not face an empty box (the text stays editable). */
+const STYLE_CHIPS = [
+  "Real-life examples first (cricket, kitchen, bike), then the formula.",
+  "Speaks Hinglish, the way I talk in class.",
+  "Asks the student one question back to check understanding.",
+  "Ends with one shortcut trick for the exam.",
+  "Strict about writing given data, formula and units.",
+  "Quotes NCERT lines word for word for NEET.",
+  "Patient and encouraging; calls students 'beta'.",
+];
+
 const STYLE_EXAMPLES = [
   "I always start with a real-life example (cricket, kitchen, bike) before the formula. I call students 'beta'. I give one shortcut trick for JEE at the end.",
   "Strict but kind. I make students write the given data first, then the formula, then units. I repeat NCERT lines word for word for NEET.",
@@ -56,20 +67,28 @@ function Range({ label, value, onChange, max }: { label: string; value: number; 
   return (
     <label className="grid grid-cols-[4.5rem_1fr] items-center gap-2 text-xs font-semibold text-muted">
       {label}
-      <input type="range" min={0.005} max={max} step={0.001} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[var(--accent-2)]" />
+      <input type="range" min={0.005} max={max} step={0.001} value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-8 w-full accent-[var(--accent)]" />
     </label>
   );
 }
 
-function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
+/** One step of the creator. Every step is always shown, so the numbers run 1-6 (NN/g: a wizard's steps stay visible);
+ * a step that needs an earlier one is shown locked with the reason. */
+function Section({ n, title, hint, locked, children }: { n: number; title: string; hint?: string; locked?: string; children?: React.ReactNode }) {
   return (
-    <section className="card p-4">
-      <h2 className="flex items-center gap-2 text-base font-extrabold">
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent text-sm text-white">{n}</span>
+    <section className={`card p-4 ${locked ? "opacity-70" : ""}`} aria-disabled={!!locked || undefined}>
+      <h2 className="flex items-center gap-2.5 text-[1.05rem] font-extrabold">
+        <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm ${locked ? "bg-surface-3 text-muted" : "bg-accent-strong text-on-accent"}`}>{n}</span>
         {title}
       </h2>
-      {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
-      <div className="mt-3">{children}</div>
+      {locked ? (
+        <p className="mt-1 pl-[2.6rem] text-sm text-muted">{locked}</p>
+      ) : (
+        <>
+          {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
+          <div className="mt-3">{children}</div>
+        </>
+      )}
     </section>
   );
 }
@@ -99,6 +118,35 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const levelRef = useRef(0);
   const [talk, setTalk] = useState(true);
+
+  // Draft autosave (new teachers only): the text fields survive a reload or a closed tab. The photo is re-picked.
+  const DRAFT_KEY = "tayyari.teacherDraft";
+  const [draftReady, setDraftReady] = useState(editing);
+  useEffect(() => {
+    if (editing) return;
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null") as Partial<Record<"name" | "gender" | "tagline" | "style" | "notes" | "voiceId", string>> & { subjects?: TeacherSubject[] } | null;
+      if (d) {
+        if (d.name) setName(d.name);
+        if (d.gender === "male" || d.gender === "female") setGender(d.gender);
+        if (d.tagline) setTagline(d.tagline);
+        if (d.style) setStyle(d.style);
+        if (d.notes) setNotes(d.notes);
+        if (d.voiceId) setVoiceId(d.voiceId);
+        if (Array.isArray(d.subjects) && d.subjects.length) setSubjects(d.subjects);
+      }
+    } catch {}
+    setDraftReady(true);
+  }, [editing]);
+  useEffect(() => {
+    if (editing || !draftReady) return;
+    const id = setTimeout(() => {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ name, gender, tagline, style, notes, voiceId, subjects }));
+      } catch {}
+    }, 500);
+    return () => clearTimeout(id);
+  }, [editing, draftReady, name, gender, tagline, style, notes, voiceId, subjects]);
 
   const portrait = photo ?? initial?.portrait ?? null;
   const voices = useMemo(() => VOICES.filter((v) => v.gender === gender), [gender]);
@@ -231,6 +279,7 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
       if (!res.ok || !json.teacher) throw new Error(json.error ?? `HTTP ${res.status}`);
       if (json.editKey) rememberOwned(json.teacher.id, json.editKey);
       selectTeacher(json.teacher);
+      if (!editing) try { localStorage.removeItem(DRAFT_KEY); } catch {}
       router.push(`/teach/${json.teacher.id}${editing ? "" : "?created=1"}`);
     } catch (e) {
       const code = (e as Error).message;
@@ -271,6 +320,7 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
         </label>
       </Section>
 
+      {!portrait && <Section n={2} title="Line up your lips and eyes" locked="Add a photo first. Then you tap your lips and eyes so the face can talk." />}
       {portrait && (
         <Section n={2} title="Line up your lips and eyes" hint="Tap the photo: first the middle of your lips, then the centre of each eye. Use the sliders to fit the boxes. The preview on the right moves the lips the way your teacher will when talking.">
           <div className="grid grid-cols-2 gap-3">
@@ -352,12 +402,25 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
 
       <Section n={5} title="How you teach" hint="Your tone, habits, tricks and what you insist on. The AI follows it, but safety and honesty rules always come first.">
         <textarea value={style} maxLength={TEACHER_LIMITS.style} onChange={(e) => setStyle(e.target.value)} rows={4} placeholder={STYLE_EXAMPLES[0]} className="block w-full rounded-xl border border-border bg-bg p-3 text-sm" />
-        <div className="mt-2 flex flex-wrap gap-2">
-          {STYLE_EXAMPLES.map((ex, i) => (
-            <button key={i} type="button" onClick={() => setStyle(ex)} className="press min-h-9 rounded-full border border-border px-3 text-xs font-semibold">
-              Use example {i + 1}
-            </button>
-          ))}
+        <p className="mt-3 text-xs font-bold text-muted">Tap to add</p>
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          {STYLE_CHIPS.map((c) => {
+            const on = style.includes(c);
+            return (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setStyle((v) => (on ? v.replace(c, "").replace(/\s{2,}/g, " ").trim() : `${v.trim()} ${c}`.trim().slice(0, TEACHER_LIMITS.style)))}
+                className={`press min-h-11 rounded-[var(--radius-sm)] border px-3 text-left text-[0.8125rem] font-semibold ${on ? "border-accent bg-accent-soft text-fg" : "border-border-strong/40 bg-card"}`}
+              >
+                {on ? "✓ " : "+ "}
+                {c}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-2 flex">
           <span className="ml-auto self-center text-xs text-muted">
             {style.length}/{TEACHER_LIMITS.style}
           </span>
@@ -380,18 +443,18 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
 
       {!editing && (
         <label className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 text-sm">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0" />
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-6 w-6 shrink-0 accent-[var(--accent)]" />
           <span>This is my photo, or I have the person&apos;s written consent to use it. I understand students will see an AI teacher, clearly labelled as AI, with this face and name.</span>
         </label>
       )}
 
       {error && (
-        <p role="alert" className="rounded-2xl bg-[#fee2e2] p-3 text-sm font-semibold text-[#991b1b]">
+        <p role="alert" className="rounded-[var(--radius)] bg-danger-soft p-3 text-sm font-semibold text-danger">
           {error}
         </p>
       )}
 
-      <button type="button" disabled={busy} onClick={() => void submit()} className="press flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-accent text-base font-extrabold text-white shadow-[var(--shadow)] disabled:opacity-60">
+      <button type="button" disabled={busy} onClick={() => void submit()} className="press flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--radius)] bg-accent-strong text-base font-extrabold text-on-accent shadow-[var(--shadow)] disabled:opacity-60">
         <SparkleIcon className="h-5 w-5" /> {busy ? "Saving…" : editing ? "Save changes" : "Create my AI teacher"}
       </button>
     </main>

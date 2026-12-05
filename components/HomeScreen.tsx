@@ -1,6 +1,6 @@
 "use client";
-// Home: greeting, the two primary actions (Live call / Ask by typing), continue card, quick
-// starts, practice streak and recent chats.
+// Home: greeting, one teacher card with the primary action (call) and two secondary ones (photo, type), then
+// continue card, quick starts, practice streak and recent chats. See docs/UI-UX-RESEARCH.md, item 8.
 import Link from "next/link";
 import { useTeacher } from "@/lib/ui/teacher";
 import { useConversations } from "@/lib/ui/history";
@@ -12,9 +12,10 @@ import { ChatRow } from "./ChatsScreen";
 import ExamPicker from "./ExamPicker";
 import KeysBanner from "./KeysBanner";
 import LanguageChip from "./LanguageChip";
-import { ChevronRightIcon, FlameIcon, KeyboardIcon, PhoneIcon, SparkleIcon } from "./icons";
+import { CameraIcon, ChevronRightIcon, FlameIcon, KeyboardIcon, PhoneIcon, SparkleIcon } from "./icons";
 
-const DOT = { physics: "#3b82f6", chemistry: "#a855f7", maths: "#ea6a33", biology: "#16a34a" } as const;
+// Subject colours from the notebook palette (ink blue, violet ink, marigold, leaf green).
+const DOT = { physics: "#1f4fb8", chemistry: "#7a3db8", maths: "#d39e00", biology: "#1e7a3e" } as const;
 
 export default function HomeScreen() {
   const { lang, exam, profile, setExam } = usePrefs();
@@ -29,53 +30,56 @@ export default function HomeScreen() {
     <AppShell>
       <div className="scroll-area absolute inset-0">
         <main className="page-col px-4 pb-8 pt-[max(1rem,env(safe-area-inset-top))]">
-          {/* Greeting */}
-          <section className="fade-up relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#d9581f] to-[#a93305] p-5 text-white shadow-[var(--shadow)]">
-            <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" aria-hidden />
-            <div className="relative flex items-center gap-4">
-              <div className="min-w-0 flex-1">
-                <h1 className="text-[1.3rem] font-extrabold leading-tight tracking-tight min-[400px]:text-[1.45rem]">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</h1>
-                <p className="mt-1 text-sm leading-snug text-white">{teacher.builtin ? t(lang, "tagline") : teacher.tagline || t(lang, "tagline")}</p>
-                <Link href="/teachers" className="mt-2 inline-flex min-h-9 items-center gap-1 rounded-full bg-white/15 px-3 text-xs font-bold text-white hover:bg-white/25">
-                  {teacher.name} · Change teacher <ChevronRightIcon className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-              <span className="relative shrink-0">
-                <img src={face} alt={teacher.name} width={80} height={80} className="h-20 w-20 rounded-full object-cover object-[50%_30%] ring-4 ring-white/30" />
-                <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-[#b94317] bg-[#4ade80]" aria-hidden />
-              </span>
-            </div>
-          </section>
+          {/* Greeting: plain text on paper, language within thumb reach */}
+          <header className="fade-up flex items-start gap-3">
+            <h1 className="min-w-0 flex-1 text-[1.35rem] font-extrabold leading-tight min-[400px]:text-[1.5rem]">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</h1>
+            <LanguageChip />
+          </header>
 
           <KeysBanner />
 
-          {/* Primary actions */}
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <Link href="/live" className="press relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[24px] bg-[#0f3b37] p-4 text-white shadow-[var(--shadow)]">
-              <img src={face} alt="" className="absolute -right-6 -top-2 h-28 w-28 rounded-full object-cover object-[50%_30%] opacity-35" aria-hidden />
-              <span className="relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#45bfac] text-[#04201b]">
-                <PhoneIcon className="h-5 w-5" />
+          {/* One primary action: call your teacher. Photo and typing sit right under it (PW-style three input modes). */}
+          <section className="fade-up card mt-4 overflow-hidden p-4" aria-label={teacher.name}>
+            <div className="flex items-center gap-4">
+              <span className="relative shrink-0">
+                <img src={face} alt="" width={88} height={88} className="h-[88px] w-[88px] rounded-full object-cover object-[50%_30%] ring-2 ring-border" />
+                <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-card bg-success" aria-hidden />
               </span>
-              <span className="relative">
-                <span className="block text-base font-extrabold leading-tight">{t(lang, "callTitle")}</span>
-                <span className="mt-1 block text-[0.8125rem] leading-snug text-white/90">{t(lang, "talkSub")}</span>
-              </span>
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2">
+                  <span className="truncate text-[1.2rem] font-extrabold leading-tight">{teacher.name}</span>
+                  <span className="shrink-0 rounded-full bg-highlight px-2 py-0.5 text-[0.7rem] font-extrabold text-[#1b2433]">AI</span>
+                </p>
+                <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted">{teacher.builtin ? t(lang, "tagline") : teacher.tagline || t(lang, "tagline")}</p>
+                <Link href="/teachers" className="mt-1 inline-flex min-h-10 items-center gap-0.5 text-sm font-bold text-accent underline-offset-4 hover:underline">
+                  Change teacher <ChevronRightIcon className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+            <Link
+              href="/live"
+              className="cta-glow press mt-4 flex min-h-14 w-full items-center justify-center gap-2.5 rounded-[var(--radius)] bg-accent-strong px-4 text-[1.05rem] font-extrabold text-on-accent"
+            >
+              <PhoneIcon className="h-5 w-5" />
+              {t(lang, "callTitle")}
             </Link>
-            <Link href="/chat" className="press flex min-h-36 flex-col justify-between rounded-[24px] border border-border bg-card p-4 shadow-[var(--shadow-sm)]">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
-                <KeyboardIcon className="h-5 w-5" />
-              </span>
-              <span>
-                <span className="block text-base font-extrabold leading-tight">{t(lang, "typeTitle")}</span>
-                <span className="mt-1 block text-[0.8125rem] leading-snug text-muted">{t(lang, "typeSub")}</span>
-              </span>
-            </Link>
-          </div>
+            <p className="mt-1.5 text-center text-xs text-muted">{t(lang, "talkSub")}</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Link href="/chat?photo=1" className="press flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius)] border border-border-strong/50 bg-card px-2 text-sm font-bold whitespace-nowrap hover:border-accent">
+                <CameraIcon className="h-5 w-5 text-accent" />
+                {t(lang, "photoAsk")}
+              </Link>
+              <Link href="/chat" className="press flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius)] border border-border-strong/50 bg-card px-2 text-sm font-bold whitespace-nowrap hover:border-accent">
+                <KeyboardIcon className="h-5 w-5 text-accent" />
+                {t(lang, "typeAsk")}
+              </Link>
+            </div>
+          </section>
 
           {/* Continue */}
           {latest && (
             <section className="mt-6">
-              <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">{t(lang, "continueTitle")}</h2>
+              <h2 className="mb-2 text-[0.95rem] font-bold">{t(lang, "continueTitle")}</h2>
               <div className="card p-1.5">
                 <ChatRow c={latest} lang={lang} />
               </div>
@@ -85,12 +89,9 @@ export default function HomeScreen() {
           {/* Quick start */}
           <section className="mt-6">
             <div className="mb-2 flex items-center gap-2">
-              <h2 className="flex-1 text-xs font-bold uppercase tracking-wider text-muted">{t(lang, "quickStart")}</h2>
+              <h2 className="flex-1 text-[0.95rem] font-bold">{t(lang, "quickStart")}</h2>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <ExamPicker lang={lang} exam={exam} onExam={setExam} />
-              <LanguageChip />
-            </div>
+            <ExamPicker lang={lang} exam={exam} onExam={setExam} />
             <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
               {starters(lang, exam).map((s) => (
                 <Link
@@ -98,7 +99,7 @@ export default function HomeScreen() {
                   href={`/chat?send=1&q=${encodeURIComponent(s.q)}`}
                   className="press flex w-56 shrink-0 flex-col gap-1 rounded-2xl border border-border bg-card p-3 text-sm shadow-[var(--shadow-sm)] hover:border-accent"
                 >
-                  <span className="inline-flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-wider text-muted">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-muted">
                     <span className="h-2 w-2 rounded-full" style={{ background: DOT[s.subject] }} aria-hidden />
                     {t(lang, s.subject)}
                   </span>
@@ -121,8 +122,8 @@ export default function HomeScreen() {
           </Link>
 
           {/* For teachers */}
-          <Link href="/for-teachers" className="press mt-4 flex items-center gap-3 rounded-[24px] border border-dashed border-accent/60 bg-accent-soft/40 p-4">
-            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-white">
+          <Link href="/for-teachers" className="press card mt-4 flex items-center gap-3 p-4">
+            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius)] bg-highlight-soft text-fg">
               <SparkleIcon className="h-6 w-6" />
             </span>
             <span className="min-w-0 flex-1">
@@ -136,8 +137,8 @@ export default function HomeScreen() {
           {rest.length > 0 && (
             <section className="mt-6">
               <div className="mb-1 flex items-center">
-                <h2 className="flex-1 text-xs font-bold uppercase tracking-wider text-muted">{t(lang, "recentChats")}</h2>
-                <Link href="/chats" className="inline-flex min-h-11 items-center gap-0.5 text-sm font-bold text-accent-2">
+                <h2 className="flex-1 text-[0.95rem] font-bold">{t(lang, "recentChats")}</h2>
+                <Link href="/chats" className="inline-flex min-h-11 items-center gap-0.5 text-sm font-bold text-accent">
                   {t(lang, "seeAll")} <ChevronRightIcon className="h-4 w-4" />
                 </Link>
               </div>

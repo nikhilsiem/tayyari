@@ -39,10 +39,10 @@ import ModeSwitch from "./ModeSwitch";
 import { CallTimer } from "./VoiceCall";
 
 const SUBJECT_DOT: Record<Subject, string> = {
-  physics: "#3b82f6",
-  chemistry: "#a855f7",
-  maths: "#ea6a33",
-  biology: "#16a34a",
+  physics: "#1f4fb8",
+  chemistry: "#7a3db8",
+  maths: "#d39e00",
+  biology: "#1e7a3e",
 };
 
 /** Plain words to speak when an item has no spoken summary. */
@@ -92,6 +92,11 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Home's "Ask from a photo" opens /chat?photo=1: the browser only opens the camera on a tap, so point at the button.
+  const [photoHint, setPhotoHint] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("photo") === "1") setPhotoHint(true);
+  }, []);
   const abortRef = useRef<AbortController | null>(null);
   const genRef = useRef(0);
   const listenRef = useRef<ListenSession | null>(null);
@@ -295,7 +300,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
     <span className="text-accent-2">{t(lang, "thinking")}</span>
   ) : (
     <span className="inline-flex items-center gap-1.5">
-      <span className="h-2 w-2 rounded-full bg-[#22c55e]" aria-hidden />
+      <span className="h-2 w-2 rounded-full bg-success" aria-hidden />
       {t(lang, "online")}
     </span>
   );
@@ -309,7 +314,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
         </button>
         <span className={`relative shrink-0 rounded-full ${vigyaBusy ? "speak-ring" : ""}`}>
           <img src={teacher.portrait} alt="" width={42} height={42} className="h-[42px] w-[42px] rounded-full object-cover object-[50%_28%]" />
-          {!vigyaBusy && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-bg bg-[#22c55e]" aria-hidden />}
+          {!vigyaBusy && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-bg bg-success" aria-hidden />}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
           <div className="flex items-center gap-1.5">
@@ -337,7 +342,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
           <button type="button" onClick={() => onMode("voice")} className="press inline-flex min-h-9 items-center gap-1 rounded-full bg-white/20 px-3 text-sm font-bold">
             <PhoneIcon className="h-4 w-4" /> {t(lang, "backToCall")}
           </button>
-          <button type="button" onClick={call.end} aria-label={t(lang, "endCallLabel")} className="press inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#e5372b] text-white">
+          <button type="button" onClick={call.end} aria-label={t(lang, "endCallLabel")} className="press inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#c62828] text-white">
             <PhoneEndIcon className="h-4 w-4" />
           </button>
         </div>
@@ -351,7 +356,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
               <div className="flex flex-col items-center pt-4 text-center">
                 <span className="relative">
                   <img src={teacher.portrait} alt="" width={88} height={88} className="h-[88px] w-[88px] rounded-full object-cover object-[50%_28%] shadow-[var(--shadow)] ring-4 ring-card" />
-                  <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-card bg-[#22c55e]" aria-hidden />
+                  <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-card bg-success" aria-hidden />
                 </span>
                 <h2 className="mt-3 text-[1.35rem] font-extrabold leading-snug tracking-tight">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</h2>
                 <p className="mt-1 max-w-xs text-[0.95rem] text-muted">{t(lang, "greetingBody")}</p>
@@ -539,10 +544,10 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
           {!onCall && (
             <button
               type="button"
-              onClick={() => fileRef.current?.click()}
+              onClick={() => (setPhotoHint(false), fileRef.current?.click())}
               aria-label={t(lang, "attachPhoto")}
               title={t(lang, "attachPhoto")}
-              className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
+              className={`press inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${photoHint ? "photo-hint bg-accent-strong text-on-accent" : "text-muted hover:bg-surface-2 hover:text-fg"}`}
             >
               <CameraIcon className="h-[22px] w-[22px]" />
             </button>

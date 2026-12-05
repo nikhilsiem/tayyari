@@ -13,12 +13,13 @@ const SUBJECT_LABEL: Record<string, string> = { physics: "Physics", chemistry: "
 export function TeacherCard({ t, selected, owned, onPick }: { t: Teacher; selected: boolean; owned: boolean; onPick: () => void }) {
   return (
     <div className={`card flex items-center gap-3 p-3 ${selected ? "ring-2 ring-accent" : ""}`}>
-      <img src={t.portrait} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl object-cover object-[50%_28%]" />
+      <img src={t.portrait} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-full object-cover object-[50%_28%] ring-2 ring-border" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate font-extrabold">{t.name}</span>
-          {t.builtin && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.65rem] font-bold uppercase text-accent-strong">Tayyari</span>}
-          {owned && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[0.65rem] font-bold uppercase text-muted">Yours</span>}
+          <span className="shrink-0 rounded-full bg-highlight px-1.5 py-0.5 text-[0.65rem] font-extrabold text-[#1b2433]">AI</span>
+          {t.builtin && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.65rem] font-bold text-accent-strong">Tayyari</span>}
+          {owned && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[0.65rem] font-bold text-muted">Yours</span>}
         </div>
         <p className="line-clamp-2 text-sm text-muted">{t.tagline}</p>
         <p className="mt-0.5 text-xs text-muted">
@@ -36,7 +37,7 @@ export function TeacherCard({ t, selected, owned, onPick }: { t: Teacher; select
           )}
         </button>
         {owned && (
-          <Link href={`/teach/${t.id}`} className="min-h-9 px-2 text-xs font-bold text-accent-2">
+          <Link href={`/teach/${t.id}`} className="inline-flex min-h-11 items-center px-2 text-xs font-bold text-accent">
             Manage
           </Link>
         )}
@@ -81,7 +82,7 @@ export default function TeachersScreen() {
               }}
             />
           ))}
-          <Link href="/teach/new" className="press flex min-h-16 items-center justify-center gap-2 rounded-[24px] border-2 border-dashed border-border text-sm font-extrabold">
+          <Link href="/teach/new" className="press flex min-h-16 items-center justify-center gap-2 rounded-[var(--radius)] border-2 border-dashed border-border-strong/50 text-sm font-extrabold">
             <PlusIcon className="h-5 w-5" /> I&apos;m a teacher: create my AI teacher
           </Link>
         </main>

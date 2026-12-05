@@ -23,18 +23,51 @@ export default function ForTeachersPage() {
   return (
     <div className="scroll-area absolute inset-0">
       <main className="page-col space-y-6 px-5 pb-14 pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <Link href="/" className="text-sm font-bold text-accent-2">
-          ← Tayyari
+        <Link href="/" className="inline-flex min-h-11 items-center text-sm font-bold text-accent">
+          ‹ Tayyari
         </Link>
-        <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0f3b37] to-[#0b2a27] p-6 text-white shadow-[var(--shadow)]">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[#5eead4]">For teachers and coaching institutes</p>
-          <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight">You can teach one batch at a time. Your AI teacher can teach all of them.</h1>
-          <p className="mt-3 text-sm text-white/90">
-            Your students get you at 10 pm, before the exam, in their own language, by voice. You see what they asked, so your next class starts where they are stuck.
+        <section>
+          <p className="text-sm font-bold text-accent">For tutors and coaching centres</p>
+          <h1 className="mt-1 text-[1.85rem] font-extrabold leading-[1.15]">You teach one batch at a time. Your AI teacher can help all of them.</h1>
+          <p className="mt-3 text-[1.02rem] text-muted">
+            Your students reach you at 10 pm, before the exam, in their own language, by voice. You see what they asked, so your next class starts where they are stuck.
           </p>
-          <Link href="/teach/new" className="press mt-5 inline-flex min-h-12 items-center rounded-full bg-[#45bfac] px-6 font-extrabold text-[#04201b]">
+          <Link href="/teach/new" className="press mt-5 flex min-h-14 w-full items-center justify-center rounded-[var(--radius)] bg-accent-strong px-6 text-[1.05rem] font-extrabold text-on-accent">
             Create my AI teacher, free
           </Link>
+          <p className="mt-2 text-center text-sm text-muted">Free for 10 students · then Rs 99 per active student a month</p>
+          <ul className="mt-3 flex flex-wrap justify-center gap-2 text-xs font-bold">
+            {["No setup fee", "No commission", "Cancel any time"].map((x) => (
+              <li key={x} className="rounded-full bg-accent-2-soft px-3 py-1.5 text-success">
+                ✓ {x}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* What the student sees: a phone-sized preview, so a teacher can picture it before signing up. */}
+        <section aria-label="What your students see" className="mx-auto w-full max-w-[300px] rounded-[30px] border-[6px] border-fg/85 bg-bg p-3 shadow-[var(--shadow)]">
+          <p className="text-center text-[0.7rem] font-bold text-muted">What your students see</p>
+          <div className="card mt-2 p-3">
+            <div className="flex items-center gap-3">
+              <img src="/avatar/vigya-face.jpg" alt="" width={56} height={56} className="h-14 w-14 rounded-full object-cover" />
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 font-extrabold">
+                  Your name <span className="rounded-full bg-highlight px-1.5 py-0.5 text-[0.65rem] text-[#1b2433]">AI</span>
+                </p>
+                <p className="text-xs text-muted">12 years teaching JEE physics</p>
+              </div>
+            </div>
+            <div className="mt-3 rounded-[var(--radius-sm)] bg-surface-2 p-2.5 text-[0.8125rem]">
+              <p className="text-xs font-bold text-muted">Student</p>
+              <p>Sir, projectile ki range 45° pe maximum kyun hoti hai?</p>
+            </div>
+            <div className="mt-2 rounded-[var(--radius-sm)] border border-border p-2.5 text-[0.8125rem]">
+              <p className="text-xs font-bold text-success">From your notes</p>
+              <p>Range R = u² sin 2θ / g. sin 2θ sabse bada tab hota hai jab 2θ = 90°, yaani θ = 45°…</p>
+            </div>
+            <div className="mt-3 flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] bg-accent-strong text-sm font-extrabold text-on-accent">Talk to your teacher</div>
+          </div>
         </section>
 
         <section>
@@ -42,7 +75,7 @@ export default function ForTeachersPage() {
           <ol className="grid gap-3">
             {STEPS.map(([title, body], i) => (
               <li key={title} className="card flex gap-3 p-4">
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent font-extrabold text-white">{i + 1}</span>
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-strong font-extrabold text-on-accent">{i + 1}</span>
                 <span>
                   <span className="block font-extrabold">{title}</span>
                   <span className="block text-sm text-muted">{body}</span>
@@ -56,11 +89,12 @@ export default function ForTeachersPage() {
           <h2 className="mb-3 text-lg font-extrabold">Plans</h2>
           <div className="grid gap-3">
             {PLANS.map((p) => (
-              <div key={p.name} className={`card p-4 ${p.featured ? "ring-2 ring-accent" : ""}`}>
-                <div className="flex items-baseline justify-between gap-2">
+              <div key={p.name} className={`card p-4 ${p.featured ? "ring-2 ring-accent-strong" : ""}`}>
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-lg font-extrabold">{p.name}</span>
-                  <span className="font-extrabold text-accent-strong">{p.price}</span>
+                  {p.featured && <span className="rounded-full bg-highlight px-2 py-0.5 text-xs font-extrabold text-[#1b2433]">Most tutors</span>}
                 </div>
+                <p className="mt-0.5 font-extrabold text-accent">{p.price}</p>
                 <p className="text-sm text-muted">{p.who}</p>
                 <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm">
                   {p.points.map((x) => (
@@ -73,10 +107,28 @@ export default function ForTeachersPage() {
           <p className="mt-2 text-xs text-muted">Early-access prices. Home tuition costs Rs 2,000–10,000 a month per student, so Rs 99 is a small add-on that students can pay for.</p>
         </section>
 
-        <section className="card space-y-2 p-4 text-sm">
-          <h2 className="font-extrabold">Safe by design</h2>
-          <p>Students always see that they are talking to an AI. The photo must be yours or used with consent. Your notes and style guide the AI, but its safety and honesty rules always come first, and students can report any answer.</p>
+        <section className="card p-4">
+          <h2 className="text-lg font-extrabold">You stay in control</h2>
+          <ul className="mt-2 space-y-2 text-[0.95rem]">
+            {[
+              "See every question your students ask, and the ones your notes don't cover yet.",
+              "Edit your notes and style any time. Delete your AI teacher in one tap.",
+              "Students always see an AI label. Your photo is used only for your AI teacher.",
+              "Safety and honesty rules come first; students can report any answer.",
+            ].map((x) => (
+              <li key={x} className="flex gap-2">
+                <span className="mt-0.5 text-success" aria-hidden>
+                  ✓
+                </span>
+                <span>{x}</span>
+              </li>
+            ))}
+          </ul>
         </section>
+
+        <Link href="/teach/new" className="press flex min-h-14 w-full items-center justify-center rounded-[var(--radius)] bg-accent-strong px-6 text-[1.05rem] font-extrabold text-on-accent">
+          Create my AI teacher, free
+        </Link>
       </main>
     </div>
   );

@@ -65,15 +65,26 @@ export default function TeacherManage({ id }: { id: string }) {
         </Link>
         <h1 className="text-xl font-extrabold tracking-tight">{t.name}</h1>
       </div>
-      {created && <p className="rounded-2xl bg-[#dcfce7] p-3 text-sm font-semibold text-[#166534]">Your AI teacher is ready. Share the link below with your students.</p>}
+      {created && <p className="rounded-[var(--radius)] bg-accent-2-soft p-3 text-sm font-semibold text-success">Your AI teacher is ready. Try a call first, then share the link with your batch on WhatsApp.</p>}
       <div className="card flex items-center gap-4 p-4">
-        <img src={t.portrait} alt="" className="h-20 w-20 rounded-2xl object-cover object-[50%_28%]" />
+        <img src={t.portrait} alt="" className="h-20 w-20 rounded-full object-cover object-[50%_28%] ring-2 ring-border" />
         <div className="min-w-0 flex-1">
-          <p className="font-extrabold">{t.name}</p>
+          <p className="flex items-center gap-2 font-extrabold">{t.name}<span className="rounded-full bg-highlight px-2 py-0.5 text-[0.7rem] font-extrabold text-[#1b2433]">AI</span></p>
           <p className="text-sm text-muted">{t.tagline}</p>
           <p className="text-xs text-muted">{(t.notes?.length ?? t.notesChars ?? 0).toLocaleString()} characters of notes</p>
         </div>
       </div>
+      <button
+        type="button"
+        onClick={() => {
+          const { notes: _notes, ...pub } = t;
+          selectTeacher({ ...pub, builtin: false, listed: !!t.listed } as Parameters<typeof selectTeacher>[0]);
+          router.push("/live");
+        }}
+        className="press flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--radius)] bg-accent-strong font-extrabold text-on-accent"
+      >
+        <PhoneIcon className="h-5 w-5" /> Try a call with {t.name}
+      </button>
       <section className="card space-y-3 p-4">
         <h2 className="font-extrabold">Share with your students</h2>
         <div className="flex items-center gap-2 rounded-xl bg-surface-2 p-2 pl-3 text-sm">
@@ -82,28 +93,17 @@ export default function TeacherManage({ id }: { id: string }) {
             {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />} {copied ? "Copied" : "Copy"}
           </button>
         </div>
-        <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer" className="press flex min-h-12 items-center justify-center rounded-full bg-[#25d366] font-extrabold text-[#06301a]">
+        <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer" className="press flex min-h-12 items-center justify-center rounded-[var(--radius)] bg-[#25d366] text-base font-extrabold text-[#06301a]">
           Share on WhatsApp
         </a>
       </section>
       {key && <TeacherDashboard id={id} editKey={key} onAddNote={addNote} />}
-      <button
-        type="button"
-        onClick={() => {
-          const { notes: _notes, ...pub } = t;
-          selectTeacher({ ...pub, builtin: false, listed: !!t.listed } as Parameters<typeof selectTeacher>[0]);
-          router.push("/live");
-        }}
-        className="press flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#0f3b37] font-extrabold text-white"
-      >
-        <PhoneIcon className="h-5 w-5" /> Try a call with {t.name}
-      </button>
       {key && (
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={() => setEditing(true)} className="press min-h-12 rounded-full border border-border bg-card font-bold">
+          <button type="button" onClick={() => setEditing(true)} className="press min-h-12 rounded-[var(--radius)] border border-border-strong/50 bg-card font-bold">
             Edit
           </button>
-          <button type="button" onClick={() => void remove()} className="press inline-flex min-h-12 items-center justify-center gap-1 rounded-full border border-[#fecaca] bg-card font-bold text-[#b91c1c]">
+          <button type="button" onClick={() => void remove()} className="press inline-flex min-h-12 items-center justify-center gap-1 rounded-[var(--radius)] border border-danger/40 bg-card font-bold text-danger">
             <TrashIcon className="h-4 w-4" /> Delete
           </button>
         </div>

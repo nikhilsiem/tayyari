@@ -204,6 +204,7 @@ export default function VoiceCall({
   const st = call.state;
   const { caption, heard } = call;
   const fatal = live && st === "error" && FATAL_VOICE_ERRORS.has(call.detail ?? "");
+  const micProblem = call.detail === "mic_denied" || call.detail === "no_microphone";
 
   const { preload } = call;
   useEffect(() => preload(), [preload]);
@@ -329,7 +330,7 @@ export default function VoiceCall({
               onClick={toggleCaptions}
               aria-pressed={!captionsOff}
               aria-label={t(lang, "captions")}
-              className={`press inline-flex h-11 w-11 items-center justify-center justify-self-end rounded-full border ${captionsOff ? "call-pill text-white/70" : "border-transparent bg-white text-[#1d1712]"}`}
+              className={`press inline-flex h-11 w-11 items-center justify-center justify-self-end rounded-full border ${captionsOff ? "call-pill text-white/70" : "border-transparent bg-white text-[#1b2433]"}`}
             >
               <CaptionsIcon className="h-5 w-5" />
             </button>
@@ -367,6 +368,7 @@ export default function VoiceCall({
             </span>
             <h2 className="mt-3 text-lg font-extrabold">{t(lang, "vsErrorTitle")}</h2>
             <p className="mt-1 text-sm text-muted">{errMsg}</p>
+            {micProblem && <p className="mt-2 rounded-[var(--radius-sm)] bg-surface-2 p-3 text-sm">{t(lang, "micFixSteps")}</p>}
             <div className="mt-4 flex gap-2">
               <button type="button" onClick={call.end} className="press min-h-12 flex-1 rounded-2xl border border-border font-semibold">
                 {t(lang, "endCallLabel")}
@@ -375,6 +377,10 @@ export default function VoiceCall({
                 {t(lang, "tryAgain")}
               </button>
             </div>
+            {/* Never strand a student: the same doubt works by typing. */}
+            <a href="/chat" className="press mt-2 flex min-h-12 items-center justify-center gap-2 rounded-2xl font-bold text-accent">
+              {t(lang, "typeInstead")}
+            </a>
           </div>
         </div>
       )}
@@ -417,7 +423,7 @@ export default function VoiceCall({
             <ul className="mt-4 flex flex-wrap justify-center gap-2 text-xs font-semibold">
               {(["callPerk1", "callPerk2", "callPerk3"] as DictKey[]).map((k) => (
                 <li key={k} className="call-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1.5">
-                  <SparkleIcon className="h-3.5 w-3.5 text-[#ffb38a]" />
+                  <SparkleIcon className="h-3.5 w-3.5 text-[#f5c542]" />
                   {t(lang, k)}
                 </li>
               ))}
@@ -428,7 +434,7 @@ export default function VoiceCall({
             <button
               type="button"
               onClick={begin}
-              className="cta-glow press mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#f07a45] to-[#c2410c] px-6 text-[1.05rem] font-extrabold text-white"
+              className="cta-glow press mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-[#1f4fb8] px-6 text-[1.05rem] font-extrabold text-white"
             >
               <PhoneIcon className="h-5 w-5" />
               {t(lang, "startCall")}

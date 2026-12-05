@@ -31,7 +31,7 @@ export default function TeacherLanding({ teacher: t }: { teacher: Teacher }) {
           {t.subjects.map((s) => SUBJECT_LABEL[s] ?? s).join(" · ")} · speaks English, Hindi, Tamil, Telugu, Marathi, Bengali and Kannada · voice {voiceById(t.voiceId).label}
         </p>
         <div className="mx-auto mt-6 grid w-full max-w-sm gap-3">
-          <button type="button" onClick={() => go("/live")} className="press flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#0f3b37] text-base font-extrabold text-white shadow-[var(--shadow)]">
+          <button type="button" onClick={() => go("/live")} className="press flex min-h-14 items-center justify-center gap-2 rounded-[var(--radius)] bg-accent-strong text-base font-extrabold text-on-accent shadow-[var(--shadow)]">
             <PhoneIcon className="h-5 w-5" /> Talk to {t.name}
           </button>
           <button type="button" onClick={() => go("/chat")} className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card font-bold">

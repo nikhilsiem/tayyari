@@ -3,38 +3,43 @@
 
 /* ==========================================================================================
  * Tayyari design tokens.
- * Brand: warm saffron (energy, "tayyari") + deep teal (trust; Vigya wears it) on warm ivory.
+ * "Copy & Chalk": an Indian school notebook by day (paper, blue ink, red pen, marigold highlighter) and a
+ * blackboard at night. See docs/UI-UX-RESEARCH.md.
  * Theme: system by default; <html data-theme="light|dark"> forces one (set in Settings).
  * ======================================================================================== */
 :root {
-  --bg: #fff8f1;
-  --bg-deep: #f6eadc;
-  --fg: #1d1712;
-  --muted: #6b6057;
+  --bg: #f7f8f3;
+  --bg-deep: #eceee5;
+  --fg: #1b2433;
+  --muted: #525c6b;
   --card: #ffffff;
-  --surface-2: #fbefe3;
-  --surface-3: #f5e4d3;
-  --border: #ecdccb;
-  --accent: #ea6a33;
-  --accent-strong: #c2410c; /* filled buttons: 5.2:1 with white */
+  --surface-2: #eef1ea;
+  --surface-3: #e3e7de;
+  --border: #d5dad0;
+  --border-strong: #6f7888; /* inputs and controls: 3:1 on paper */
+  --accent: #1f4fb8; /* blue ink: white on it 7.3:1 */
+  --accent-strong: #1f4fb8;
   --on-accent: #ffffff;
-  --accent-soft: #fde6d6;
-  --accent-2: #0f766e; /* teal: 5.4:1 with white */
+  --accent-soft: #e3eafa;
+  --accent-2: #1e7a3e; /* leaf green: correct, "from your notes" */
   --on-accent-2: #ffffff;
-  --accent-2-soft: #dcf1ec;
-  --ring: #0f766e;
-  --danger: #b42318;
-  --danger-soft: #fde5e1;
-  --success: #116a3c;
-  --bubble-user: #fde3cf;
-  --bubble-user-fg: #3b1d0b;
-  --shadow-sm: 0 1px 2px rgb(70 35 10 / 0.06);
-  --shadow: 0 1px 2px rgb(70 35 10 / 0.05), 0 8px 24px -8px rgb(70 35 10 / 0.14);
-  --shadow-lg: 0 2px 6px rgb(70 35 10 / 0.06), 0 24px 48px -12px rgb(70 35 10 / 0.24);
+  --accent-2-soft: #dff1e4;
+  --highlight: #f5b700; /* marigold, fills only (ink on it 8.7:1) */
+  --highlight-soft: #fff1c2;
+  --redpen: #b3261e;
+  --ring: #1f4fb8;
+  --danger: #b3261e;
+  --danger-soft: #fbe4e1;
+  --success: #1e7a3e;
+  --bubble-user: #e3eafa;
+  --bubble-user-fg: #10204a;
+  --shadow-sm: 0 1px 0 rgb(27 36 51 / 0.06);
+  --shadow: 0 1px 0 rgb(27 36 51 / 0.06), 0 6px 18px -10px rgb(27 36 51 / 0.18);
+  --shadow-lg: 0 1px 0 rgb(27 36 51 / 0.06), 0 -12px 32px -12px rgb(27 36 51 / 0.22);
   --radius-sm: 10px;
-  --radius: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
@@ -42,58 +47,66 @@
 /* Dark tokens: for the system preference (unless forced light) and when forced dark. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #131110;
-    --bg-deep: #0c0a09;
-    --fg: #f6efe8;
-    --muted: #ab9f94;
-    --card: #1d1a17;
-    --surface-2: #27221e;
-    --surface-3: #312a25;
-    --border: #36302a;
-    --accent: #ff8352;
-    --accent-strong: #ff8a5c;
-    --on-accent: #1d0d05;
-    --accent-soft: #3a2418;
-    --accent-2: #45bfac;
-    --on-accent-2: #04201b;
-    --accent-2-soft: #163330;
-    --ring: #45bfac;
+    --bg: #14201c;
+    --bg-deep: #0e1714;
+    --fg: #e9ede6;
+    --muted: #a9b5ae;
+    --card: #1d2c27;
+    --surface-2: #243630;
+    --surface-3: #2c4039;
+    --border: #2f443c;
+    --border-strong: #6b8077;
+    --accent: #8ab4ff;
+    --accent-strong: #8ab4ff;
+    --on-accent: #0b1220;
+    --accent-soft: #1d2f4d;
+    --accent-2: #7bd88f;
+    --on-accent-2: #0b1a10;
+    --accent-2-soft: #1a3a26;
+    --highlight: #f5c542;
+    --highlight-soft: #3d3418;
+    --redpen: #ff8a80;
+    --ring: #8ab4ff;
     --danger: #ff8a80;
     --danger-soft: #3d1c19;
-    --success: #6fd49b;
-    --bubble-user: #3a281d;
-    --bubble-user-fg: #fbe9dc;
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
-    --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 48px -12px rgb(0 0 0 / 0.6);
+    --success: #7bd88f;
+    --bubble-user: #1d2f4d;
+    --bubble-user-fg: #dce7ff;
+    --shadow-sm: 0 1px 0 rgb(0 0 0 / 0.25);
+    --shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 8px 24px -10px rgb(0 0 0 / 0.5);
+    --shadow-lg: 0 -12px 32px -12px rgb(0 0 0 / 0.6);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #131110;
-  --bg-deep: #0c0a09;
-  --fg: #f6efe8;
-  --muted: #ab9f94;
-  --card: #1d1a17;
-  --surface-2: #27221e;
-  --surface-3: #312a25;
-  --border: #36302a;
-  --accent: #ff8352;
-  --accent-strong: #ff8a5c;
-  --on-accent: #1d0d05;
-  --accent-soft: #3a2418;
-  --accent-2: #45bfac;
-  --on-accent-2: #04201b;
-  --accent-2-soft: #163330;
-  --ring: #45bfac;
+  --bg: #14201c;
+  --bg-deep: #0e1714;
+  --fg: #e9ede6;
+  --muted: #a9b5ae;
+  --card: #1d2c27;
+  --surface-2: #243630;
+  --surface-3: #2c4039;
+  --border: #2f443c;
+  --border-strong: #6b8077;
+  --accent: #8ab4ff;
+  --accent-strong: #8ab4ff;
+  --on-accent: #0b1220;
+  --accent-soft: #1d2f4d;
+  --accent-2: #7bd88f;
+  --on-accent-2: #0b1a10;
+  --accent-2-soft: #1a3a26;
+  --highlight: #f5c542;
+  --highlight-soft: #3d3418;
+  --redpen: #ff8a80;
+  --ring: #8ab4ff;
   --danger: #ff8a80;
   --danger-soft: #3d1c19;
-  --success: #6fd49b;
-  --bubble-user: #3a281d;
-  --bubble-user-fg: #fbe9dc;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
-  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 48px -12px rgb(0 0 0 / 0.6);
+  --success: #7bd88f;
+  --bubble-user: #1d2f4d;
+  --bubble-user-fg: #dce7ff;
+  --shadow-sm: 0 1px 0 rgb(0 0 0 / 0.25);
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 8px 24px -10px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 -12px 32px -12px rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 
@@ -109,6 +122,10 @@
   --color-on-accent-2: var(--on-accent-2);
   --color-accent-2-soft: var(--accent-2-soft);
   --color-accent-strong: var(--accent-strong);
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-redpen: var(--redpen);
+  --color-border-strong: var(--border-strong);
   --color-on-accent: var(--on-accent);
   --color-border: var(--border);
   --color-surface-2: var(--surface-2);
@@ -118,7 +135,8 @@
   --color-success: var(--success);
   --color-bubble-user: var(--bubble-user);
   --color-bubble-user-fg: var(--bubble-user-fg);
-  --font-sans: var(--font-noto), var(--font-deva), var(--font-beng), var(--font-taml), var(--font-telu),
+  --font-sans: var(--font-anek), var(--font-anek-deva), var(--font-anek-beng), var(--font-anek-taml), var(--font-anek-telu),
+    var(--font-anek-knda), var(--font-noto), var(--font-deva), var(--font-beng), var(--font-taml), var(--font-telu),
     var(--font-knda), system-ui, sans-serif;
 }
 
@@ -228,7 +246,7 @@ button {
 
 /* ---------- Avatar (its markup is fixed; these are frame styles) ---------- */
 .avatar-frame {
-  background: radial-gradient(circle at 50% 35%, #f3e6d6, #d9c6b2);
+  background: radial-gradient(circle at 50% 35%, #e9ede6, #c9d1c6);
   border-radius: var(--radius-xl);
 }
 .thinking-bubble {
@@ -460,7 +478,7 @@ button {
 .call-btn:hover { background: rgb(255 255 255 / 0.24); }
 .call-btn:active { transform: scale(0.92); }
 .call-btn[aria-pressed="true"] { background: #fff; color: #1d1712; }
-.call-btn.end { width: 72px; height: 72px; background: #e5372b; border-color: transparent; }
+.call-btn.end { width: 72px; height: 72px; background: #c62828; border-color: transparent; }
 .call-btn.end:hover { background: #f04a3e; }
 .call-label {
   font-size: 0.75rem;
@@ -477,14 +495,14 @@ button {
 }
 .cta-glow {
   position: relative;
-  box-shadow: 0 12px 32px -8px rgb(234 106 51 / 0.7);
+  box-shadow: 0 12px 32px -8px rgb(31 79 184 / 0.6);
 }
 .cta-glow::before {
   content: "";
   position: absolute;
   inset: -6px;
   border-radius: inherit;
-  border: 2px solid rgb(255 160 110 / 0.55);
+  border: 2px solid rgb(138 180 255 / 0.55);
   animation: cta-pulse 2.4s var(--ease-out) infinite;
   pointer-events: none;
 }
@@ -642,3 +660,11 @@ textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: el
     --muted: #d8cdc2;
   }
 }
+
+/* Home "Ask from a photo" lands here: pulse the camera button until it is tapped. */
+.photo-hint { animation: photo-hint 1.6s var(--ease-out) infinite; }
+@keyframes photo-hint { 0% { box-shadow: 0 0 0 0 rgb(31 79 184 / 0.5); } 70%, 100% { box-shadow: 0 0 0 14px rgb(31 79 184 / 0); } }
+@media (prefers-reduced-motion: reduce) { .photo-hint { animation: none; } }
+
+
+

@@ -3,6 +3,15 @@
 import type { Exam, LanguageCode, Subject } from "@/lib/types";
 
 const en = {
+  micFixSteps: "To allow it: tap the lock icon next to the web address, then Permissions, then Microphone, then Allow.",
+  typeInstead: "Type instead",
+  needAgree: "Tick \"I have read the privacy note\" to start.",
+  needGuardian: "Tick the parent or guardian box to start.",
+  photoShort: "Photo",
+  photoAsk: "Ask from a photo",
+  typeShort: "Type",
+  typeAsk: "Ask by typing",
+  callHint: "Tap to talk to your teacher",
   tagline: "Your personal tutor for JEE, NEET and school",
   ask: "Ask",
   practice: "Practice",
@@ -208,6 +217,15 @@ export type Dict = typeof en;
 export type DictKey = keyof Dict;
 
 const hi: Dict = {
+  micFixSteps: "अनुमति देने के लिए: वेब पते के पास ताले वाले आइकन पर टैप करें, फिर Permissions, फिर Microphone, फिर Allow।",
+  typeInstead: "लिखकर पूछो",
+  needAgree: "शुरू करने के लिए \"मैंने गोपनीयता नोट पढ़ लिया है\" पर टिक करें।",
+  needGuardian: "शुरू करने के लिए माता-पिता/अभिभावक वाले बॉक्स पर टिक करें।",
+  photoShort: "फ़ोटो",
+  photoAsk: "फ़ोटो से पूछो",
+  typeShort: "लिखो",
+  typeAsk: "लिखकर पूछो",
+  callHint: "टीचर से बात करने के लिए टैप करें",
   tagline: "JEE, NEET और स्कूल के लिए आपकी अपनी ट्यूटर",
   ask: "पूछें",
   practice: "अभ्यास",
@@ -408,6 +426,15 @@ const hi: Dict = {
 };
 
 const mr: Dict = {
+  micFixSteps: "परवानगी देण्यासाठी: वेब पत्त्याजवळील कुलूप आयकॉनवर टॅप करा, मग Permissions, मग Microphone, मग Allow.",
+  typeInstead: "लिहून विचारा",
+  needAgree: "सुरू करण्यासाठी \"मी गोपनीयता सूचना वाचली आहे\" वर टिक करा.",
+  needGuardian: "सुरू करण्यासाठी पालकांच्या बॉक्सवर टिक करा.",
+  photoShort: "फोटो",
+  photoAsk: "फोटोवरून विचारा",
+  typeShort: "लिहा",
+  typeAsk: "लिहून विचारा",
+  callHint: "शिक्षकांशी बोलण्यासाठी टॅप करा",
   tagline: "JEE, NEET आणि शाळेसाठी तुमची स्वतःची शिक्षिका",
   ask: "विचारा",
   practice: "सराव",
@@ -608,6 +635,15 @@ const mr: Dict = {
 };
 
 const ta: Dict = {
+  micFixSteps: "அனுமதிக்க: இணைய முகவரிக்கு அருகிலுள்ள பூட்டு ஐகானைத் தட்டி, Permissions, Microphone, Allow என்பதைத் தேர்ந்தெடுக்கவும்.",
+  typeInstead: "தட்டச்சு செய்து கேள்",
+  needAgree: "தொடங்க \"தனியுரிமைக் குறிப்பைப் படித்தேன்\" என்பதை டிக் செய்யவும்.",
+  needGuardian: "தொடங்க பெற்றோர் பெட்டியை டிக் செய்யவும்.",
+  photoShort: "புகைப்படம்",
+  photoAsk: "புகைப்படத்தில் கேள்",
+  typeShort: "தட்டச்சு",
+  typeAsk: "தட்டச்சு செய்து கேள்",
+  callHint: "ஆசிரியரிடம் பேச தட்டவும்",
   tagline: "JEE, NEET மற்றும் பள்ளிப் படிப்புக்கான உங்கள் சொந்த ஆசிரியை",
   ask: "கேளுங்கள்",
   practice: "பயிற்சி",
@@ -808,6 +844,15 @@ const ta: Dict = {
 };
 
 const te: Dict = {
+  micFixSteps: "అనుమతించడానికి: వెబ్ చిరునామా పక్కన ఉన్న తాళం ఐకాన్‌ను నొక్కి, Permissions, Microphone, Allow ఎంచుకోండి.",
+  typeInstead: "టైప్ చేసి అడగండి",
+  needAgree: "ప్రారంభించడానికి \"నేను గోప్యతా సూచన చదివాను\" టిక్ చేయండి.",
+  needGuardian: "ప్రారంభించడానికి తల్లిదండ్రుల పెట్టెను టిక్ చేయండి.",
+  photoShort: "ఫోటో",
+  photoAsk: "ఫోటోతో అడగండి",
+  typeShort: "టైప్",
+  typeAsk: "టైప్ చేసి అడగండి",
+  callHint: "టీచర్‌తో మాట్లాడటానికి నొక్కండి",
   tagline: "JEE, NEET మరియు స్కూల్ కోసం మీ సొంత ట్యూటర్",
   ask: "అడగండి",
   practice: "అభ్యాసం",
@@ -1008,6 +1053,15 @@ const te: Dict = {
 };
 
 const bn: Dict = {
+  micFixSteps: "অনুমতি দিতে: ওয়েব ঠিকানার পাশে তালা আইকনে ট্যাপ করো, তারপর Permissions, Microphone, Allow।",
+  typeInstead: "লিখে জিজ্ঞাসা করো",
+  needAgree: "শুরু করতে \"আমি গোপনীয়তা নোট পড়েছি\" টিক দিন।",
+  needGuardian: "শুরু করতে অভিভাবকের বাক্সে টিক দিন।",
+  photoShort: "ছবি",
+  photoAsk: "ছবি দিয়ে জিজ্ঞাসা করো",
+  typeShort: "লেখো",
+  typeAsk: "লিখে জিজ্ঞাসা করো",
+  callHint: "শিক্ষকের সঙ্গে কথা বলতে ট্যাপ করো",
   tagline: "JEE, NEET আর স্কুলের জন্য তোমার নিজের শিক্ষিকা",
   ask: "জিজ্ঞাসা",
   practice: "অনুশীলন",
@@ -1208,6 +1262,15 @@ const bn: Dict = {
 };
 
 const kn: Dict = {
+  micFixSteps: "ಅನುಮತಿಸಲು: ವೆಬ್ ವಿಳಾಸದ ಪಕ್ಕದ ಬೀಗದ ಐಕಾನ್ ಟ್ಯಾಪ್ ಮಾಡಿ, ನಂತರ Permissions, Microphone, Allow.",
+  typeInstead: "ಟೈಪ್ ಮಾಡಿ ಕೇಳಿ",
+  needAgree: "ಪ್ರಾರಂಭಿಸಲು \"ನಾನು ಗೌಪ್ಯತಾ ಸೂಚನೆಯನ್ನು ಓದಿದ್ದೇನೆ\" ಟಿಕ್ ಮಾಡಿ.",
+  needGuardian: "ಪ್ರಾರಂಭಿಸಲು ಪೋಷಕರ ಪೆಟ್ಟಿಗೆಯನ್ನು ಟಿಕ್ ಮಾಡಿ.",
+  photoShort: "ಫೋಟೋ",
+  photoAsk: "ಫೋಟೋದಿಂದ ಕೇಳಿ",
+  typeShort: "ಟೈಪ್",
+  typeAsk: "ಟೈಪ್ ಮಾಡಿ ಕೇಳಿ",
+  callHint: "ಶಿಕ್ಷಕರೊಂದಿಗೆ ಮಾತನಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
   tagline: "JEE, NEET ಮತ್ತು ಶಾಲೆಗಾಗಿ ನಿಮ್ಮ ಸ್ವಂತ ಶಿಕ್ಷಕಿ",
   ask: "ಕೇಳಿ",
   practice: "ಅಭ್ಯಾಸ",

@@ -18,8 +18,8 @@ export default function ExamPicker({ lang, exam, onExam }: { lang: LanguageCode;
           role="radio"
           aria-checked={exam === e.id}
           onClick={() => onExam(e.id)}
-          className={`press min-h-10 rounded-full px-4 text-sm font-bold ${
-            exam === e.id ? "bg-accent-2 text-on-accent-2 shadow-sm" : "text-muted hover:text-fg"
+          className={`press min-h-11 rounded-full px-4 text-sm font-bold ${
+            exam === e.id ? "bg-accent-strong text-on-accent shadow-sm" : "text-muted hover:text-fg"
           }`}
         >
           {t(lang, e.key)}

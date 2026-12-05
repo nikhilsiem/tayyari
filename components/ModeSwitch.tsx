@@ -18,7 +18,7 @@ export default function ModeSwitch({ lang, mode, onMode, tone = "light" }: { lan
         className={`press inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold ${
           on
             ? dark
-              ? "bg-white text-[#1d1712] shadow"
+              ? "bg-white text-[#1b2433] shadow"
               : "bg-card text-fg shadow-[var(--shadow)]"
             : dark
               ? "text-white/80 hover:text-white"
