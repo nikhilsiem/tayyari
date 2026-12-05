@@ -2,6 +2,7 @@
 // Voice mode: an immersive "call with Vigya". No transcript on screen; state is shown through
 // motion (ring, aura, shimmer, lips) plus one tiny label. Levels reach the DOM as CSS variables
 // from a single rAF loop, so React renders only on state changes.
+import SourceLine from "./SourceLine";
 import LanguageChip from "./LanguageChip";
 import { useEffect, useRef, useState } from "react";
 import { VIGYA } from "@/lib/persona";
@@ -451,6 +452,7 @@ export default function VoiceCall({
               {!captionsOff && speaking && caption && (
                 <p className="line-clamp-4 max-w-sm text-[1.15rem] font-semibold leading-snug text-white [text-shadow:0_1px_10px_rgb(0_0_0/0.75)]">{caption}</p>
               )}
+              {speaking && call.grounding && <SourceLine g={call.grounding} teacherName={teacher.name} builtin={teacher.builtin} dark />}
               <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
                 <div className="inline-flex min-h-8 items-center gap-2.5 text-[0.95rem] font-semibold" aria-live="polite" aria-atomic="true">
                   <span className="status-dot" aria-hidden />

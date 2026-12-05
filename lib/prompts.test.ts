@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SPEAK_MARKER, type ChatRequest } from "./types";
-import { buildMessages, buildSystemPrompt, buildVoiceSystemPrompt, createThinkStripper, GENDER_EXAMPLES, splitSpeak } from "./prompts";
+import { buildMessages, buildSystemPrompt, buildVoiceSystemPrompt, createThinkStripper, GENDER_EXAMPLES, groundingFor, sourceTitles, splitSpeak } from "./prompts";
 import { LANGUAGES } from "./types";
 
 const req: ChatRequest = {
@@ -99,5 +99,37 @@ describe("spoken script rules", () => {
     expect(sanitizeSpoken("force = mass × a", "en-IN")).toBe("force equals mass times a");
     expect(sanitizeSpoken("a + b – c", "hi-IN")).toBe("a जमा b – c"); // the en dash stays punctuation
     expect(sanitizeSpoken("F = m")).toContain("=");
+  });
+});
+
+describe("grounding and citations", () => {
+  const req = { messages: [{ role: "user" as const, content: "range kab maximum hoti hai?" }], language: "hi-IN" as const, mode: "voice" as const };
+  const sharma = { name: "Sharma Sir", gender: "male" as const, subjects: ["physics"], style: "" };
+
+  it("cites the teacher's own note when one matched", () => {
+    expect(groundingFor(1, "none", true)).toBe("own");
+    const sys = buildMessages(req, [{ id: "a", kind: "concept", title: "Teacher's own note: Projectile motion (notes.pdf, p. 3)", text: "R = u^2 sin 2θ / g" }], { teacher: sharma, grounding: "own" })[0]!.content;
+    expect(sys).toContain("CITE YOUR SOURCE");
+    expect(sys).toContain("Never invent a page");
+  });
+
+  it("hands weak questions to the real teacher, only for created teachers", () => {
+    expect(groundingFor(0, "low", true)).toBe("check");
+    expect(groundingFor(0, "none", true)).toBe("check");
+    expect(groundingFor(0, "none", false)).toBe("syllabus");
+    expect(groundingFor(0, "high", true)).toBe("syllabus");
+    const sys = buildMessages(req, [], { teacher: sharma, grounding: "check", retrievalConfidence: "none" })[0]!.content;
+    expect(sys).toContain("check this with Sharma Sir");
+    expect(sys).not.toContain("No reference note matched");
+  });
+
+  it("lists source titles without internal labels", () => {
+    const s = sourceTitles([
+      { id: "1", kind: "concept", title: "Teacher's own note: Projectile motion (notes.pdf, p. 3)", text: "" },
+      { id: "2", kind: "concept", title: "physics: Projectile motion", text: "" },
+      { id: "3", kind: "question", title: "NEET 2019", text: "" },
+    ]);
+    expect(s.own).toEqual(["Projectile motion (notes.pdf, p. 3)"]);
+    expect(s.syllabus).toEqual(["Projectile motion"]);
   });
 });

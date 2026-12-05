@@ -32,7 +32,8 @@ export interface TeacherStats {
   ownNoteShare: number;
 }
 
-const memory: TeacherEvent[] = [];
+// Shared across route bundles in one process (see lib/server/teachers.ts).
+const memory: TeacherEvent[] = ((globalThis as { __tayyariTeacherEvents?: TeacherEvent[] }).__tayyariTeacherEvents ??= []);
 export function resetTeacherStatsForTests(): void {
   memory.length = 0;
   ready = null;

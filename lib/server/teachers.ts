@@ -21,7 +21,8 @@ interface StoredTeacher extends Teacher {
   editKeyHash: string;
 }
 
-const memory = new Map<string, StoredTeacher>();
+// One store per process: Next.js can load this module once per route bundle, so keep the Map on globalThis.
+const memory: Map<string, StoredTeacher> = ((globalThis as { __tayyariTeachers?: Map<string, StoredTeacher> }).__tayyariTeachers ??= new Map());
 const cache = new Map<string, { at: number; t: StoredTeacher | null }>();
 const CACHE_MS = 60_000;
 
@@ -325,15 +326,19 @@ export function searchNotes(notes: string, query: string, k = 2, index?: NotesIn
   const scored = idx.chunks
     .map((c, i) => {
       let s = 0;
+      let hits = 0;
       for (const t of q) {
         const tf = c.terms.get(t);
         if (!tf) continue;
+        hits++;
         const idf = Math.log(1 + (N - (idx.df.get(t) ?? 0) + 0.5) / ((idx.df.get(t) ?? 0) + 0.5));
         s += (idf * tf * 2.2) / (tf + 1.2 * (0.25 + (0.75 * c.len) / idx.avgLen));
       }
-      return { c, i, s };
+      return { c, i, s, hits };
     })
-    .filter((x) => x.s > 0.5)
+    // A note counts (and gets cited) only on real overlap: two or more query terms, or one very specific term.
+    // One shared common word ("test", "chapter") must not make an answer look grounded in the teacher's notes.
+    .filter((x) => x.s > 0.5 && (x.hits >= 2 || x.s > 2.5))
     .sort((a, b) => b.s - a.s)
     .slice(0, k);
   return scored.map(({ c, i, s }) => ({ id: `teacher-note-${i}`, kind: "concept", title: `Teacher's own note: ${c.title}`, text: c.text, score: s }));

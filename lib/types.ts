@@ -116,6 +116,8 @@ export interface HistoryItem {
   via: "text" | "voice";
   image?: string;
   at: number;
+  /** Where the answer came from: the teacher's notes (cited), the syllabus notes, or sent to the teacher to check. */
+  grounding?: { kind: "own" | "syllabus" | "check"; sources: string[] };
 }
 
 /* ------------------------------------------------------------------------------------------
@@ -148,6 +150,8 @@ export interface VoiceSessionOptions {
   onTurn: (item: HistoryItem) => void;
   /** Optional live caption of what Vigya is currently saying (UI may ignore it). */
   onCaption?: (text: string) => void;
+  /** Where the current reply comes from (shown in the call as a source line). */
+  onGrounding?: (g: NonNullable<HistoryItem["grounding"]>) => void;
   /** Student's first name: Vigya greets them by name when the call starts. */
   name?: string;
 }

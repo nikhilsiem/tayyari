@@ -17,15 +17,36 @@ export interface AskOptions {
   onToken?: (delta: string, display: string) => void;
   /** Fired once, when it is known which backend is answering. */
   onSource?: (source: AnswerSource) => void;
+  /** Fired once with where the answer came from (server only). */
+  onGrounding?: (g: Grounding) => void;
   /** On-device model download/compile progress (only when falling back to WebLLM). */
   onModelProgress?: (p: WebLLMProgress) => void;
   signal?: AbortSignal;
+}
+
+/** Where an answer came from (server headers X-Tayyari-Grounding / X-Tayyari-Sources). */
+export interface Grounding {
+  kind: "own" | "syllabus" | "check";
+  sources: string[];
+}
+
+/** Parse the grounding headers of a /api/chat response (absent on older servers and the on-device fallback). */
+export function groundingFromHeaders(h: Headers): Grounding | undefined {
+  const kind = h.get("X-Tayyari-Grounding");
+  if (kind !== "own" && kind !== "syllabus" && kind !== "check") return undefined;
+  let sources: string[] = [];
+  try {
+    const v = JSON.parse(decodeURIComponent(h.get("X-Tayyari-Sources") ?? "%5B%5D")) as unknown;
+    if (Array.isArray(v)) sources = v.filter((x): x is string => typeof x === "string").slice(0, 3);
+  } catch {}
+  return { kind, sources };
 }
 
 export interface VigyaAnswer {
   display: string;
   speak: string;
   source: AnswerSource;
+  grounding?: Grounding;
 }
 
 export class VigyaError extends Error {
@@ -80,6 +101,8 @@ async function tryServer(req: ChatRequest, opts: AskOptions): Promise<string | n
     throw new VigyaError(res.status === 400 ? "bad_request" : "server_error", body.error ?? `HTTP ${res.status}`);
   }
   opts.onSource?.("server");
+  const g = groundingFromHeaders(res.headers);
+  if (g) opts.onGrounding?.(g);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let full = "";
@@ -109,8 +132,9 @@ export async function askVigya(req: ChatRequest, opts: AskOptions = {}): Promise
   // Reply in the language the student just used (the server does the same; this covers the on-device fallback).
   const last = req.messages[req.messages.length - 1];
   if (last?.role === "user") req = { ...req, language: detectLanguage(last.content, req.language) };
-  const server = await tryServer(req, opts);
-  if (server !== null) return { ...splitSpeak(server), source: "server" };
+  let grounding: Grounding | undefined;
+  const server = await tryServer(req, { ...opts, onGrounding: (g) => ((grounding = g), opts.onGrounding?.(g)) });
+  if (server !== null) return { ...splitSpeak(server), source: "server", grounding };
 
   if (!(await hasWebGPU())) {
     throw new VigyaError(

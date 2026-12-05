@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import TeacherDashboard from "./TeacherDashboard";
 import TeacherEditor, { type EditorInitial } from "./TeacherEditor";
 import { CheckIcon, ChevronLeftIcon, CopyIcon, PhoneIcon, TrashIcon } from "./icons";
-import { fetchTeacher, forgetTeacher, ownedTeachers, selectTeacher } from "@/lib/ui/teacher";
+import { fetchTeacher, forgetTeacher, ownedTeachers, rememberOwned, selectTeacher } from "@/lib/ui/teacher";
 
 export default function TeacherManage({ id }: { id: string }) {
   const router = useRouter();
@@ -19,6 +19,13 @@ export default function TeacherManage({ id }: { id: string }) {
 
   useEffect(() => {
     setOrigin(window.location.origin);
+    // A teacher made elsewhere (scripts/demo-teacher) is opened with /teach/<id>#key=<edit key>: keep it on this
+    // device and drop it from the address bar. The fragment never reaches the server.
+    const fromHash = /^#key=([A-Za-z0-9_-]{16,128})$/.exec(window.location.hash)?.[1];
+    if (fromHash) {
+      rememberOwned(id, fromHash);
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
     const k = ownedTeachers()[id] ?? null;
     setKey(k);
     void fetchTeacher(id, k ?? undefined).then((x) => setT(x));

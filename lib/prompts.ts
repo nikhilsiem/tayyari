@@ -126,6 +126,45 @@ export interface PromptOptions {
   retrievalConfidence?: "high" | "medium" | "low" | "none";
   /** Who is teaching (default Vigya). */
   teacher?: PromptTeacher;
+  /**
+   * Where the answer can come from (see groundingFor):
+   * "own": one of the teacher's own notes matched, so cite it by name;
+   * "syllabus": only the shared Tayyari notes matched;
+   * "check": a created teacher's notes and the syllabus notes both matched weakly: give only what is certain and say
+   * the question goes to the real teacher (it is flagged on their dashboard).
+   */
+  grounding?: "own" | "syllabus" | "check";
+}
+
+/** Grounding level from what retrieval found. Only a created teacher (a real person behind it) gets "check". */
+export function groundingFor(ownCount: number, syllabusConfidence: "high" | "medium" | "low" | "none", createdTeacher: boolean): "own" | "syllabus" | "check" {
+  if (ownCount > 0) return "own";
+  if (createdTeacher && (syllabusConfidence === "low" || syllabusConfidence === "none")) return "check";
+  return "syllabus";
+}
+
+/** The source line the client shows under an answer: the cited note titles, without the internal label. */
+export function sourceTitles(snippets: ContextSnippet[]): { own: string[]; syllabus: string[] } {
+  const own: string[] = [];
+  const syllabus: string[] = [];
+  for (const s of snippets) {
+    if (s.kind !== "concept") continue;
+    if (s.title.startsWith("Teacher's own note: ")) own.push(s.title.slice("Teacher's own note: ".length));
+    else syllabus.push(s.title.replace(/^(physics|chemistry|maths|biology):\s*/i, ""));
+  }
+  return { own: [...new Set(own)].slice(0, 2), syllabus: [...new Set(syllabus)].slice(0, 2) };
+}
+
+function groundingBlock(g: PromptOptions["grounding"], teacher: PromptTeacher, voice: boolean): string {
+  if (!g) return "";
+  const own = teacher.name !== VIGYA.name;
+  if (g === "own")
+    return `\n\nCITE YOUR SOURCE: this answer is in your own notes. Early in the ${voice ? "spoken reply" : "reply"}, say in a few natural words which note it is from, using the title of the "Teacher's own note" you used, and its page if the title has one (for example "my notes on Projectile motion, page 3, say..." or "meri notes mein, Projectile motion wale page pe..."). Cite only a note you actually used. Never invent a page.`;
+  if (g === "syllabus")
+    return own
+      ? `\n\nSOURCE: this is not in your own notes. If you use a syllabus note, say once, briefly, that it is from the Tayyari syllabus notes, not your own notes.`
+      : "";
+  return `\n\nCHECK WITH THE TEACHER: neither your own notes nor the syllabus notes cover this question well. Do not guess. Give only the parts you are completely sure of (it is fine to give nothing), then say plainly, in the student's language, that you will check this with ${teacher.name} and get back to them, because the question has been sent to ${teacher.name}${own ? "" : "'s team"}. For example: "I'll check this with ${teacher.name} and get back to you" or "Yeh main ${teacher.name} se confirm karke bataunga/bataungi". Then offer to continue with something related that you are sure of.`;
 }
 
 export function buildSystemPrompt(req: Pick<ChatRequest, "language" | "exam" | "level">, opts: PromptOptions = {}): string {
@@ -257,8 +296,9 @@ export function buildMessages(
   const teacher = opts.teacher ?? DEFAULT_PROMPT_TEACHER;
   let system = (req.mode === "voice" ? buildVoiceSystemPrompt(req, teacher) : buildSystemPrompt(req, opts)) + styleBlock(teacher);
   if (ctx) system += `\n\nREFERENCE MATERIAL (${teacher.name === VIGYA.name ? "from the Tayyari syllabus notes" : `"Teacher's own note" entries are from ${teacher.name}'s own notes and come first: prefer their method and wording; the rest are Tayyari syllabus notes`}; may be partial)\n"""\n${ctx}\n"""`;
+  system += groundingBlock(opts.grounding, teacher, req.mode === "voice");
   const conf = opts.retrievalConfidence;
-  if (conf === "none" || (conf === "low" && ctx))
+  if (opts.grounding !== "check" && (conf === "none" || (conf === "low" && ctx)))
     system += `\n\nNOTE: ${conf === "none" ? "No reference note matched this question." : "The reference notes above matched this question only weakly."} Answer from your own knowledge only where you are sure; for anything you are not sure of, say so and suggest how to verify it.`;
   const convo = req.messages
     .filter((m) => m.role === "user" || m.role === "assistant")

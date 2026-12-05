@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { buildMessages } from "@/lib/prompts";
+import { buildMessages, groundingFor, sourceTitles } from "@/lib/prompts";
 import { detectLanguage } from "@/lib/language-detect";
 import { checkChatQuota, recordUsage, studentCode } from "@/lib/server/pilot";
 import { getProviderConfig, LLMError, streamChat } from "@/lib/server/llm";
@@ -60,7 +60,12 @@ export async function POST(req: Request): Promise<Response> {
   ]);
   const snippets = [...own, ...found.snippets.slice(0, Math.max(1, found.snippets.length - own.length))];
   const confidence = own.length && found.confidence.level !== "high" ? "medium" : found.confidence.level;
+  // Grounding: cite the teacher's note when one matched; for a created teacher with nothing solid, say the real teacher
+  // will check it (the question lands on their dashboard as flagged).
+  const grounding = groundingFor(own.length, found.confidence.level, !teacher.builtin);
+  const sources = sourceTitles(snippets);
   const messages = buildMessages(parsed, snippets, {
+    grounding,
     retrievalConfidence: confidence,
     teacher: { name: teacher.name, gender: teacher.gender, subjects: teacher.subjects, style: teacher.style },
   });
@@ -89,7 +94,7 @@ export async function POST(req: Request): Promise<Response> {
         language: parsed.language,
         question: lastUser,
         topic: topicFromTitle(own[0]?.title ?? (found.snippets.find((x) => x.kind === "concept") ?? found.snippets[0])?.title),
-        confidence: own.length ? "high" : found.confidence.level,
+        confidence: own.length ? "high" : grounding === "check" ? "none" : found.confidence.level,
         ownNote: own.length > 0,
       }),
     );
@@ -120,6 +125,9 @@ export async function POST(req: Request): Promise<Response> {
       "X-Vigya-Provider": result.provider.id,
       "X-Vigya-Router": voice ? "voice" : routerMode(),
       "X-Tayyari-Teacher": teacher.id,
+      // Shown under the answer: "From Sharma Sir's notes: Projectile motion (p. 3)" or "Sent to Sharma Sir to check".
+      "X-Tayyari-Grounding": grounding,
+      "X-Tayyari-Sources": encodeURIComponent(JSON.stringify(grounding === "own" ? sources.own : grounding === "syllabus" ? sources.syllabus : [])),
     },
   });
 }

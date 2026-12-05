@@ -33,6 +33,7 @@ import {
 } from "./icons";
 import Markdown from "./Markdown";
 import ReportAnswer from "./ReportAnswer";
+import SourceLine from "./SourceLine";
 import LanguageChip from "./LanguageChip";
 import { tp } from "@/lib/ui/i18n-pilot";
 import ModeSwitch from "./ModeSwitch";
@@ -200,7 +201,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
         if (gen !== genRef.current) return;
         setModel(null);
         setPending(null);
-        onAppend({ id, role: "assistant", content: res.display, ...(res.speak ? { speak: res.speak } : {}), via: "text", at: Date.now() });
+        onAppend({ id, role: "assistant", content: res.display, ...(res.speak ? { speak: res.speak } : {}), ...("grounding" in res && res.grounding ? { grounding: res.grounding } : {}), via: "text", at: Date.now() });
         if (readAloud && res.speak) void play(id, res.speak);
       } catch (e) {
         if (gen !== genRef.current) return;
@@ -435,6 +436,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                       <div className="rounded-[22px] rounded-tl-md border border-border bg-card px-4 py-3 shadow-[var(--shadow-sm)]">
                         <Markdown text={m.content} />
                       </div>
+                      {m.grounding && <SourceLine g={m.grounding} teacherName={teacher.name} builtin={teacher.builtin} />}
                       <div className="mt-1 flex items-center gap-0.5 text-muted">
                         <MsgAction
                           label={playingId === m.id ? t(lang, "pause") : t(lang, "listen")}
@@ -621,3 +623,4 @@ function MsgAction({ label, onClick, children, disabled, active }: { label: stri
     </button>
   );
 }
+

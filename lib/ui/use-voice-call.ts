@@ -35,6 +35,8 @@ export function useVoiceCall(o: Opts) {
   /** The same sentence as state (changes once per sentence, not per frame) for on-screen captions, and the student's last line. */
   const [caption, setCaption] = useState("");
   const [heard, setHeard] = useState("");
+  /** Source of the reply being spoken (cited note / sent to the teacher), cleared when the student speaks again. */
+  const [grounding, setGrounding] = useState<NonNullable<HistoryItem["grounding"]> | null>(null);
   const sessionRef = useRef<VoiceSession | null>(null);
   const engineRef = useRef<VoiceEngine | null>(null);
   const genRef = useRef(0);
@@ -84,11 +86,13 @@ export function useVoiceCall(o: Opts) {
             captionRef.current = c;
             setCaption(c);
           },
+          onGrounding: (g) => gen === genRef.current && setGrounding(g),
           onTurn: (item) => {
             if (gen !== genRef.current) return;
             if (item.role === "user") {
               exchangesRef.current++;
               setHeard(item.content);
+              setGrounding(null);
             }
             optsRef.current.onTurn(item);
           },
@@ -176,7 +180,7 @@ export function useVoiceCall(o: Opts) {
     [],
   );
 
-  return { phase, state, detail, muted, startedAt, caption, heard, vigyaLevelRef, userLevelRef, captionRef, preload, start, end, retry, interrupt, sendText, toggleMute };
+  return { phase, state, detail, muted, startedAt, caption, heard, grounding, vigyaLevelRef, userLevelRef, captionRef, preload, start, end, retry, interrupt, sendText, toggleMute };
 }
 
 export type VoiceCall = ReturnType<typeof useVoiceCall>;

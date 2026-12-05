@@ -25,7 +25,7 @@ import { detectLanguage } from "../language-detect";
 import type { ChatRequest, HistoryItem, LanguageCode, ProviderConfig, VoiceSession, VoiceSessionOptions, VoiceState } from "../types";
 import { voiceTurnContent } from "../prompts";
 import { getConfig } from "./config";
-import { askVigya } from "./ai";
+import { askVigya, groundingFromHeaders } from "./ai";
 import { chooseVoice } from "./speech";
 import { FeatureExtractor, Vad, type FrameFeatures } from "./vad";
 import { encodeWav, framesToWav } from "./wav";
@@ -657,6 +657,8 @@ interface Turn {
   latency: VoiceLatency;
   /** Fallback/error line: never recorded as a reply. */
   system?: boolean;
+  /** Where the server said the reply came from (cited note, syllabus, or sent to the teacher). */
+  grounding?: HistoryItem["grounding"];
   /** Streaming STT: the reply runs (audio held) before the end-of-turn decision. Not yet in the history. */
   speculative?: boolean;
   userText?: string;
@@ -1474,6 +1476,8 @@ class Session implements VoiceSession {
       throw new Error(b.error === "daily_limit" ? "daily_limit" : "chat_busy");
     }
     if (!res.ok || !res.body) throw new Error(`chat ${res.status}`);
+    turn.grounding = groundingFromHeaders(res.headers);
+    if (turn.grounding) this.opts.onGrounding?.(turn.grounding);
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     try {
@@ -1548,6 +1552,7 @@ class Session implements VoiceSession {
       speak: spoken,
       via: "voice",
       at: Date.now(),
+      ...(turn.grounding ? { grounding: turn.grounding } : {}),
     };
     this.history.push(item);
     this.opts.onTurn(item);
