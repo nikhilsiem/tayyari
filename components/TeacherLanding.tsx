@@ -22,7 +22,7 @@ export default function TeacherLanding({ teacher: t }: { teacher: Teacher }) {
         <div className="relative mx-auto mt-4 w-full max-w-sm overflow-hidden rounded-[32px] shadow-[var(--shadow)]">
           <img src={t.portrait} alt={t.name} className="aspect-[4/5] w-full object-cover object-[50%_28%]" />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-5 pt-16 text-white">
-            <span className="rounded-full bg-white/20 px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-wider">AI teacher</span>
+            <span className="rounded-full bg-white/20 px-2.5 py-1 text-[0.7rem] font-bold ">AI replica of {t.name}</span>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{t.name}</h1>
             {t.tagline && <p className="mt-1 text-sm text-white/90">{t.tagline}</p>}
           </div>

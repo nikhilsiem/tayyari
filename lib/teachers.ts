@@ -131,6 +131,14 @@ export interface TeacherInput {
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, max) : "");
 
 /** Validate a create/update body. `partial` allows missing fields (PATCH). Returns an error code string on failure. */
+/** What a teacher agrees to when creating their AI replica (stored with the teacher as CONSENT_VERSION + time). */
+export const CONSENT_VERSION = "2026-12-likeness-voice-ai";
+export const CONSENT_POINTS = [
+  "Likeness: this is my own photo and name, or I have the person's written consent to use them.",
+  "Voice: I chose the voice my AI speaks with, and I agree it speaks to my students as my AI replica.",
+  "Disclosure: students always see \"AI replica of\" my name, can report any answer to me, and I can edit or delete my AI at any time.",
+] as const;
+
 export function parseTeacherInput(body: unknown, partial = false): Partial<TeacherInput> | string {
   if (!body || typeof body !== "object") return "invalid_body";
   const b = body as Record<string, unknown>;

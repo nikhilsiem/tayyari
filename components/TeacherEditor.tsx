@@ -8,6 +8,7 @@ import Avatar from "./Avatar";
 import { CameraIcon, CheckIcon, ChevronLeftIcon, PauseIcon, PlayIcon, SparkleIcon } from "./icons";
 import type { Box } from "@/lib/persona";
 import {
+  CONSENT_POINTS,
   DEFAULT_FACE_BOXES,
   SUBJECTS,
   TEACHER_LIMITS,
@@ -111,7 +112,8 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
   const [mouth, setMouth] = useState<Box>(initial?.mouth ?? DEFAULT_FACE_BOXES.mouth);
   const [eyes, setEyes] = useState<Eyes>(initial?.eyes ?? DEFAULT_FACE_BOXES.eyes);
   const [target, setTarget] = useState<Target>("mouth");
-  const [consent, setConsent] = useState(editing);
+  const [agreed, setAgreed] = useState<boolean[]>(() => CONSENT_POINTS.map(() => editing));
+  const consent = agreed.every(Boolean);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -254,7 +256,7 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
     setError(null);
     if (!portrait) return setError("Add a photo first.");
     if (name.trim().length < 2) return setError("Add the name students know you by.");
-    if (!consent) return setError("Please confirm the photo is yours or used with consent.");
+    if (!consent) return setError("Please read and tick all three points under \"Your consent\".");
     setBusy(true);
     const body = {
       name,
@@ -442,10 +444,26 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
       </Section>
 
       {!editing && (
-        <label className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 text-sm">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-6 w-6 shrink-0 accent-[var(--accent)]" />
-          <span>This is my photo, or I have the person&apos;s written consent to use it. I understand students will see an AI teacher, clearly labelled as AI, with this face and name.</span>
-        </label>
+        <fieldset className="space-y-2 rounded-2xl border border-border bg-card p-4 text-sm">
+          <legend className="px-1 font-extrabold">Your consent</legend>
+          <p className="text-xs text-muted">We keep a record of when you agreed. Students always see your AI labelled as an AI.</p>
+          {CONSENT_POINTS.map((point, i) => {
+            const [head, ...rest] = point.split(": ");
+            return (
+              <label key={head} className="flex items-start gap-3 rounded-xl p-1">
+                <input
+                  type="checkbox"
+                  checked={agreed[i]}
+                  onChange={(e) => setAgreed((a) => a.map((x, j) => (j === i ? e.target.checked : x)))}
+                  className="mt-0.5 h-6 w-6 shrink-0 accent-[var(--accent)]"
+                />
+                <span>
+                  <b>{head}.</b> {rest.join(": ")}
+                </span>
+              </label>
+            );
+          })}
+        </fieldset>
       )}
 
       {error && (

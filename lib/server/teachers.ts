@@ -7,6 +7,7 @@ import { dbEnabled, sql, type Row } from "./db";
 import type { ContextSnippet } from "../prompts";
 import {
   BUILTIN_TEACHERS,
+  CONSENT_VERSION,
   DEFAULT_TEACHER_ID,
   isTeacherId,
   teacherSlug,
@@ -55,6 +56,8 @@ function ensureTable(): Promise<void> {
       created_at timestamptz not null default now(),
       updated_at timestamptz not null default now()
     )`;
+    // When and to which wording the teacher consented (likeness, voice, AI disclosure): lib/teachers.ts CONSENT_POINTS.
+    await sql()`alter table teachers add column if not exists consent_at timestamptz, add column if not exists consent_version text`;
   })().catch((e) => {
     ready = null;
     throw e;
@@ -184,9 +187,9 @@ export async function createTeacher(input: TeacherInput): Promise<{ teacher: Tea
   };
   if (dbEnabled()) {
     await ensureTable();
-    await sql()`insert into teachers (id, name, gender, tagline, subjects, style, voice_id, portrait, mouth, eyes, notes, edit_key_hash, listed, created_at, updated_at)
+    await sql()`insert into teachers (id, name, gender, tagline, subjects, style, voice_id, portrait, mouth, eyes, notes, edit_key_hash, listed, created_at, updated_at, consent_at, consent_version)
       values (${t.id}, ${t.name}, ${t.gender}, ${t.tagline}, ${JSON.stringify(t.subjects)}, ${t.style}, ${t.voiceId}, ${t.portraitData},
-        ${JSON.stringify(t.mouth)}, ${t.eyes ? JSON.stringify(t.eyes) : null}, ${t.notes}, ${t.editKeyHash}, ${t.listed}, ${now}, ${now})`;
+        ${JSON.stringify(t.mouth)}, ${t.eyes ? JSON.stringify(t.eyes) : null}, ${t.notes}, ${t.editKeyHash}, ${t.listed}, ${now}, ${now}, ${now}, ${CONSENT_VERSION})`;
   } else memory.set(id, t);
   cache.delete(id);
   return { teacher: publicTeacher(t), editKey };

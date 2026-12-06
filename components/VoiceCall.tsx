@@ -17,6 +17,7 @@ import SimliAvatar, { SimliMeter } from "./SimliAvatar";
 import { frameBoxes, useAvatarFrame } from "@/lib/client/avatar-frame";
 import { getSimliLink } from "@/lib/client/simli";
 import { useSimliSnapshot } from "@/lib/ui/use-simli";
+import { useLowData } from "@/lib/ui/low-data";
 import {
   CaptionsIcon,
   ChatIcon,
@@ -198,6 +199,8 @@ export default function VoiceCall({
   const simliShown = useSimliSnapshot().status === "ready" && call.phase === "live";
   const { teacher } = useTeacher();
   const vigya = teacher.builtin;
+  const [lowData, toggleLowData] = useLowData();
+  const disclosure = vigya ? t(lang, "aiTutor") : t(lang, "aiReplica", { name: teacher.name });
   const vigyaFrame = useAvatarFrame();
   // Only Vigya has the hosted-video frame; a created teacher shows their own photo.
   const frame = vigya ? vigyaFrame : { src: null as string | null };
@@ -271,23 +274,30 @@ export default function VoiceCall({
     >
       <div className="call-backdrop" aria-hidden />
       <div className="call-portrait" aria-hidden={live ? undefined : true}>
-        <Avatar
-          key={teacher.id}
-          portrait={frame.src ?? teacher.portrait}
-          mouth={frame.src ? videoBoxes.mouth : teacher.mouth}
-          eyes={frame.src ? videoBoxes.eyes : teacher.eyes}
-          levelRef={call.vigyaLevelRef}
-          userLevelRef={call.userLevelRef}
-          captionRef={call.captionRef}
-          state={live ? AVATAR[st] : "idle"}
-          alt={teacher.name}
-          fit="center"
-          blinks={!vigya}
-          videoFrame={frame.src || !vigya ? undefined : VIGYA.videoFrame}
-          className="h-full w-full"
-          paused={simliShown}
-        />
-        {vigya && <SimliAvatar live={live} userLevelRef={call.userLevelRef} levelRef={call.vigyaLevelRef} poster={VIGYA.portrait} />}
+        {lowData ? (
+          // Voice only: a still photo, no canvas animation and no hosted video stream.
+          <img src={teacher.portrait} alt={teacher.name} className="h-full w-full object-cover object-[50%_28%]" />
+        ) : (
+          <>
+            <Avatar
+              key={teacher.id}
+              portrait={frame.src ?? teacher.portrait}
+              mouth={frame.src ? videoBoxes.mouth : teacher.mouth}
+              eyes={frame.src ? videoBoxes.eyes : teacher.eyes}
+              levelRef={call.vigyaLevelRef}
+              userLevelRef={call.userLevelRef}
+              captionRef={call.captionRef}
+              state={live ? AVATAR[st] : "idle"}
+              alt={teacher.name}
+              fit="center"
+              blinks={!vigya}
+              videoFrame={frame.src || !vigya ? undefined : VIGYA.videoFrame}
+              className="h-full w-full"
+              paused={simliShown}
+            />
+            {vigya && <SimliAvatar live={live} userLevelRef={call.userLevelRef} levelRef={call.vigyaLevelRef} poster={VIGYA.portrait} />}
+          </>
+        )}
       </div>
       <div className="call-vignette" aria-hidden />
       <div className="call-dim" aria-hidden />
@@ -315,10 +325,9 @@ export default function VoiceCall({
               <span lang={lang.slice(0, 2)}>{LANGUAGES.find((l) => l.code === lang)?.native}</span>
             </span>
             <div className="flex flex-col items-center text-center">
-              <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">
-                {teacher.name}
-                <span className="ml-1.5 rounded bg-white/25 px-1.5 align-middle text-[0.65rem] font-bold uppercase tracking-wider">AI</span>
-              </span>
+              <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">{teacher.name}</span>
+              {/* AI disclosure, always visible during a call. */}
+              <span className="rounded bg-highlight px-1.5 text-[0.7rem] font-extrabold text-[#1b2433]">{disclosure}</span>
               <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums text-white">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />
                 <CallTimer since={call.startedAt} />
@@ -326,22 +335,33 @@ export default function VoiceCall({
               </span>
               <SimliMeter lang={lang} live={live} />
             </div>
-            <button
-              type="button"
-              onClick={toggleCaptions}
-              aria-pressed={!captionsOff}
-              aria-label={t(lang, "captions")}
-              className={`press inline-flex h-11 w-11 items-center justify-center justify-self-end rounded-full border ${captionsOff ? "call-pill text-white/70" : "border-transparent bg-white text-[#1b2433]"}`}
-            >
-              <CaptionsIcon className="h-5 w-5" />
-            </button>
+            <div className="flex items-start gap-1.5 justify-self-end">
+              <button
+                type="button"
+                onClick={toggleLowData}
+                aria-pressed={lowData}
+                title={t(lang, "voiceOnlyHint")}
+                className={`press inline-flex h-11 items-center whitespace-nowrap rounded-full border px-3 text-xs font-bold ${lowData ? "border-transparent bg-white text-[#1b2433]" : "call-pill text-white/80"}`}
+              >
+                {t(lang, "voiceOnly")}
+              </button>
+              <button
+                type="button"
+                onClick={toggleCaptions}
+                aria-pressed={!captionsOff}
+                aria-label={t(lang, "captions")}
+                className={`press inline-flex h-11 w-11 items-center justify-center rounded-full border ${captionsOff ? "call-pill text-white/70" : "border-transparent bg-white text-[#1b2433]"}`}
+              >
+                <CaptionsIcon className="h-5 w-5" />
+              </button>
+            </div>
           </div>
         ) : (
           <div className="pointer-events-auto flex w-full items-center justify-between gap-2">
             <span className="call-pill inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-bold">
               <span className="h-2 w-2 rounded-full bg-[#4ade80]" aria-hidden />
               {teacher.name}
-              <span className="rounded bg-white/20 px-1 text-[0.65rem] font-bold uppercase">AI</span>
+              <span className="rounded bg-highlight px-1.5 text-[0.65rem] font-extrabold text-[#1b2433]">{disclosure}</span>
               {demo && <span className="rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
             </span>
             <ModeSwitch lang={lang} mode="voice" onMode={onMode} tone="dark" />
