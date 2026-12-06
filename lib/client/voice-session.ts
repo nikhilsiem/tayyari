@@ -1510,6 +1510,7 @@ class Session implements VoiceSession {
           turn.latency.marks.firstAudio = performance.now();
           lastLatency = finalizeLatency(turn.latency);
           console.debug("[voice] latency", JSON.stringify(lastLatency));
+          if (lastLatency.input === "speech" && lastLatency.totalFromSpeechEndMs !== undefined) this.opts.onLatency?.(lastLatency.totalFromSpeechEndMs);
         }
       },
     };

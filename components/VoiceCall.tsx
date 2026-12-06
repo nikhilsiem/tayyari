@@ -453,6 +453,11 @@ export default function VoiceCall({
                 <p className="line-clamp-4 max-w-sm text-[1.15rem] font-semibold leading-snug text-white [text-shadow:0_1px_10px_rgb(0_0_0/0.75)]">{caption}</p>
               )}
               {speaking && call.grounding && <SourceLine g={call.grounding} teacherName={teacher.name} builtin={teacher.builtin} dark />}
+              {speaking && call.latencyMs !== null && (
+                <p className="text-xs font-semibold text-white/70 tabular-nums" title="From the moment you stopped speaking to the first sound of the reply">
+                  Replied in {(call.latencyMs / 1000).toFixed(1)} s
+                </p>
+              )}
               <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
                 <div className="inline-flex min-h-8 items-center gap-2.5 text-[0.95rem] font-semibold" aria-live="polite" aria-atomic="true">
                   <span className="status-dot" aria-hidden />

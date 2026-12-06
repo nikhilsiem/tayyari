@@ -152,6 +152,8 @@ export interface VoiceSessionOptions {
   onCaption?: (text: string) => void;
   /** Where the current reply comes from (shown in the call as a source line). */
   onGrounding?: (g: NonNullable<HistoryItem["grounding"]>) => void;
+  /** Student stopped speaking -> first reply audio, in ms, once per spoken turn. */
+  onLatency?: (ms: number) => void;
   /** Student's first name: Vigya greets them by name when the call starts. */
   name?: string;
 }

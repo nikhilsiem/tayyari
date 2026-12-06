@@ -16,6 +16,8 @@ export const maxDuration = 60;
  * 2500-char per-request limit is split by sentence and the MP3 chunks are concatenated into
  * one response (MP3 frames are self-contained, so the result plays as one file).
  */
+const SHORT_CACHE = new Map<string, Uint8Array>();
+
 export async function POST(req: Request): Promise<Response> {
   if (!getProviderConfig().serverTTS) return jsonError("no_server_tts", 503);
   if (!rateLimit(`tts:${clientIp(req)}`, 20, 10)) return tooManyRequests();
@@ -29,8 +31,17 @@ export async function POST(req: Request): Promise<Response> {
   if (body.text.length > LIMITS.maxTtsChars) return jsonError("text_too_long", 400);
   if (!isLanguage(body.language)) return jsonError("invalid_language", 400);
   const voiceId = (await resolveTeacher(requestTeacherId(req, (body as { teacherId?: unknown }).teacherId))).voiceId;
+  // Short fixed phrases (the call's "hmm, achha" acknowledgements) are cached per voice: Gnani serves one request at
+  // a time, so they must not compete with real replies after the first synthesis.
+  const cacheKey = body.text.length <= 40 ? `${voiceId}|${body.language}|${body.text}` : null;
+  const hit = cacheKey ? SHORT_CACHE.get(cacheKey) : undefined;
+  if (hit) return new Response(hit as BodyInit, { headers: { "Content-Type": "audio/mpeg", "Content-Length": String(hit.length), "Cache-Control": "no-store" } });
   try {
     const audio = isFreeMode() ? await speakGnani(body.text, body.language, req.signal, voiceId) : await synthesize(body.text, body.language, req.signal, voiceId);
+    if (cacheKey) {
+      if (SHORT_CACHE.size > 200) SHORT_CACHE.delete(SHORT_CACHE.keys().next().value!);
+      SHORT_CACHE.set(cacheKey, audio);
+    }
     return new Response(audio as BodyInit, {
       headers: { "Content-Type": "audio/mpeg", "Content-Length": String(audio.length), "Cache-Control": "no-store" },
     });

@@ -37,6 +37,8 @@ export function useVoiceCall(o: Opts) {
   const [heard, setHeard] = useState("");
   /** Source of the reply being spoken (cited note / sent to the teacher), cleared when the student speaks again. */
   const [grounding, setGrounding] = useState<NonNullable<HistoryItem["grounding"]> | null>(null);
+  /** Last reply time (student stopped speaking -> first audio), shown in the call. */
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const sessionRef = useRef<VoiceSession | null>(null);
   const engineRef = useRef<VoiceEngine | null>(null);
   const genRef = useRef(0);
@@ -87,6 +89,7 @@ export function useVoiceCall(o: Opts) {
             setCaption(c);
           },
           onGrounding: (g) => gen === genRef.current && setGrounding(g),
+          onLatency: (ms) => gen === genRef.current && setLatencyMs(ms),
           onTurn: (item) => {
             if (gen !== genRef.current) return;
             if (item.role === "user") {
@@ -180,7 +183,7 @@ export function useVoiceCall(o: Opts) {
     [],
   );
 
-  return { phase, state, detail, muted, startedAt, caption, heard, grounding, vigyaLevelRef, userLevelRef, captionRef, preload, start, end, retry, interrupt, sendText, toggleMute };
+  return { phase, state, detail, muted, startedAt, caption, heard, grounding, latencyMs, vigyaLevelRef, userLevelRef, captionRef, preload, start, end, retry, interrupt, sendText, toggleMute };
 }
 
 export type VoiceCall = ReturnType<typeof useVoiceCall>;

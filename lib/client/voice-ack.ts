@@ -18,10 +18,25 @@ const YIELD_FADE_MS = 90;
 
 /** NEXT_PUBLIC_VOICE_ACK: on unless "0" / "false" / "off" / "no". Inlined at build time. */
 export function ackEnabled(raw: string | undefined = process.env.NEXT_PUBLIC_VOICE_ACK): boolean {
-  // The clips are recorded in Vigya's voice: another teacher's voice would change mid-turn.
-  if (typeof window !== "undefined" && !isDefaultTeacher()) return false;
+  // Vigya's clips are pre-recorded files; other teachers get the same short phrases synthesised in their own voice
+  // (teacherAckText + /api/tts, cached on the server), so the voice never changes mid-turn.
   return !/^(0|false|off|no)$/i.test((raw ?? "").trim());
 }
+
+/** Short acknowledgements for created teachers, spoken in their own voice. Two per language. */
+const TEACHER_ACKS: Record<string, [string, string]> = {
+  en: ["Hmm, okay.", "Right, let's see."],
+  hi: ["Hmm, achha.", "Achha, dekhte hain."],
+  mr: ["हम्म, बरं.", "बरं, बघूया."],
+  ta: ["ம்ம், சரி.", "சரி, பார்க்கலாம்."],
+  te: ["హ్మ్, సరే.", "సరే, చూద్దాం."],
+  bn: ["হুম, আচ্ছা।", "আচ্ছা, দেখা যাক।"],
+  kn: ["ಹ್ಮ್, ಸರಿ.", "ಸರಿ, ನೋಡೋಣ."],
+};
+export const teacherAckText = (language: LanguageCode, n: number): string => {
+  const pair = TEACHER_ACKS[ackLang(language)] ?? TEACHER_ACKS.en!;
+  return pair[(n - 1) % 2]!;
+};
 
 /** "hi-IN" -> "hi". */
 export const ackLang = (language: LanguageCode): string => language.slice(0, 2).toLowerCase();
@@ -112,8 +127,14 @@ export class AckPlayer {
     let p = this.buffers.get(n);
     if (!p) {
       const ctx = this.o.ctx;
+      const own = !isDefaultTeacher();
       p = ctx
-        ? fetch(ackUrl(this.o.language, n))
+        ? (own
+            ? // Only two phrases: clip 3 reuses clip 1's request (the server caches them per voice too).
+              n > 2
+              ? this.buffer(n - 2).then(() => fetchOwnAck(this.o.language, n))
+              : fetchOwnAck(this.o.language, n)
+            : fetch(ackUrl(this.o.language, n)))
             .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
             .then((b) => ctx.decodeAudioData(b))
             .catch(() => null)
@@ -246,4 +267,13 @@ export class AckPlayer {
     this.smoothed += (target - this.smoothed) * (target > this.smoothed ? 0.6 : 0.25);
     return this.smoothed;
   }
+}
+
+/** A created teacher's acknowledgement clip, synthesised in their voice (the teacher cookie selects it). */
+function fetchOwnAck(language: LanguageCode, n: number): Promise<Response> {
+  return fetch("/api/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: teacherAckText(language, n), language }),
+  });
 }
