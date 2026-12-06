@@ -33,7 +33,7 @@ export function useGroqStt(language: LanguageCode): boolean {
 const HALLUCINATIONS = /^\s*(thank you\.?|thanks for watching\.?|thanks for watching!?|you\.?|bye\.?|\.+|subtitles? by .*|धन्यवाद\.?|शुक्रिया\.?)\s*$/i;
 export const cleanWhisperText = (t: string): string => (HALLUCINATIONS.test(t) ? "" : t.trim());
 
-export async function groqTranscribe(audio: Blob, language: LanguageCode, filename = "speech.wav", signal?: AbortSignal): Promise<STTResponse> {
+export async function groqTranscribe(audio: Blob, language: LanguageCode, filename = "speech.wav", signal?: AbortSignal, timeoutMs = 12_000): Promise<STTResponse> {
   const b = base();
   const k = key();
   if (!b || !k) throw new GnaniError("groq_stt_not_configured", 503);
@@ -44,7 +44,7 @@ export async function groqTranscribe(audio: Blob, language: LanguageCode, filena
   if (language !== "en-IN") form.append("language", language.slice(0, 2));
   form.append("response_format", "json");
   form.append("temperature", "0");
-  const timeout = AbortSignal.timeout(12_000);
+  const timeout = AbortSignal.timeout(timeoutMs);
   const res = await fetch(`${b}/audio/transcriptions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${k}` },

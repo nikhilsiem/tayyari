@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Avatar from "./Avatar";
+import NotesFromAudio from "./NotesFromAudio";
 import { CameraIcon, CheckIcon, ChevronLeftIcon, PauseIcon, PlayIcon, SparkleIcon } from "./icons";
 import type { Box } from "@/lib/persona";
 import {
@@ -441,6 +442,7 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
           </span>
         </div>
         {notesInfo && <p className="mt-2 text-xs font-semibold text-accent-strong">{notesInfo}</p>}
+        <NotesFromAudio onText={(heading, text) => setNotes((n) => ((n ? `${n}\n\n` : "") + `# ${heading}\n${text}`).slice(0, TEACHER_LIMITS.notes))} />
       </Section>
 
       {!editing && (
