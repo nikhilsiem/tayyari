@@ -169,3 +169,17 @@ export async function questionsByTeacher(): Promise<Record<string, number>> {
   const rows = await sql()`select teacher_id, count(*)::int as n from teacher_events where at > now() - interval '7 days' group by teacher_id`;
   return Object.fromEntries(rows.map((r) => [String(r.teacher_id), Number(r.n)]));
 }
+
+/** One student's recent events with a teacher, newest first (student memory). */
+export async function recentEventsFor(teacherId: string, student: string, days = 30, limit = 60): Promise<TeacherEvent[]> {
+  const since = Date.now() - days * 86_400_000;
+  if (!dbEnabled())
+    return memory
+      .filter((e) => e.teacherId === teacherId && e.student === student && new Date(e.at!).getTime() >= since)
+      .reverse()
+      .slice(0, limit);
+  await ensureTable();
+  const rows = await sql()`select * from teacher_events where teacher_id = ${teacherId} and student = ${student}
+    and at > now() - make_interval(days => ${days}) order by at desc limit ${limit}`;
+  return rows.map(rowToEvent);
+}

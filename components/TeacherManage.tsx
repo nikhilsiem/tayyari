@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import HomeworkEditor from "./HomeworkEditor";
 import TeacherDashboard from "./TeacherDashboard";
 import TeacherEditor, { type EditorInitial } from "./TeacherEditor";
 import { CheckIcon, ChevronLeftIcon, CopyIcon, PhoneIcon, TrashIcon } from "./icons";
@@ -105,6 +106,7 @@ export default function TeacherManage({ id }: { id: string }) {
         </a>
       </section>
       {key && <TeacherDashboard id={id} editKey={key} onAddNote={addNote} />}
+      {key && <HomeworkEditor id={id} editKey={key} />}
       {key && (
         <div className="grid grid-cols-2 gap-3">
           <button type="button" onClick={() => setEditing(true)} className="press min-h-12 rounded-[var(--radius)] border border-border-strong/50 bg-card font-bold">

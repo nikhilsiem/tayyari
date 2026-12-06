@@ -10,6 +10,7 @@ import { useProgress } from "@/lib/ui/progress";
 import AppShell from "./AppShell";
 import { ChatRow } from "./ChatsScreen";
 import ExamPicker from "./ExamPicker";
+import HomeworkCard from "./HomeworkCard";
 import KeysBanner from "./KeysBanner";
 import LanguageChip from "./LanguageChip";
 import { CameraIcon, ChevronRightIcon, FlameIcon, KeyboardIcon, PhoneIcon, SparkleIcon } from "./icons";
@@ -75,6 +76,8 @@ export default function HomeScreen() {
               </Link>
             </div>
           </section>
+
+          <HomeworkCard teacherId={teacher.id} teacherName={teacher.name} />
 
           {/* Continue */}
           {latest && (

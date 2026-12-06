@@ -9,6 +9,7 @@ import { isFreeMode } from "@/lib/server/provider";
 import { preconnectSarvam } from "@/lib/server/sarvam";
 import { requestTeacherId, resolveTeacher, teacherNotesFor } from "@/lib/server/teachers";
 import { recordTeacherEvent, studentHash, topicFromTitle } from "@/lib/server/teacher-stats";
+import { EMPTY_MEMORY, memoryBlock, studentMemory } from "@/lib/server/student-memory";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -54,9 +55,15 @@ export async function POST(req: Request): Promise<Response> {
   // Voice skips the LLM keyword rewrite unless the alias map found nothing (latency); both fall back quietly.
   const teacher = await resolveTeacher(requestTeacherId(req, (body as { teacherId?: unknown }).teacherId));
   // The teacher's own notes come first, then the shared syllabus notes (one fewer of those when the teacher's notes matched).
-  const [own, found] = await Promise.all([
+  // The student, anonymous and per teacher (same hash as the dashboard), for memory and the dashboard event.
+  const rawStudent = pilotStudent ?? req.headers.get("x-vigya-student")?.slice(0, 64) ?? clientIp(req);
+  const student = studentHash(teacher.id, rawStudent);
+  // Memory must never slow a reply: whatever is not back in 300 ms is skipped for this turn.
+  const memory = Promise.race([studentMemory(teacher.id, student), new Promise<typeof EMPTY_MEMORY>((r) => setTimeout(() => r(EMPTY_MEMORY), 300))]);
+  const [own, found, mem] = await Promise.all([
     teacherNotesFor(teacher.id, lastUser, voice ? 1 : 2),
     retrieveEx(lastUser, { k: voice ? 2 : 4, rewrite: true, rewriteTimeoutMs: voice ? 1200 : 3000 }),
+    memory,
   ]);
   const snippets = [...own, ...found.snippets.slice(0, Math.max(1, found.snippets.length - own.length))];
   const confidence = own.length && found.confidence.level !== "high" ? "medium" : found.confidence.level;
@@ -66,6 +73,7 @@ export async function POST(req: Request): Promise<Response> {
   const sources = sourceTitles(snippets);
   const messages = buildMessages(parsed, snippets, {
     grounding,
+    memory: memoryBlock(mem, teacher.name),
     retrievalConfidence: confidence,
     teacher: { name: teacher.name, gender: teacher.gender, subjects: teacher.subjects, style: teacher.style },
   });
@@ -83,13 +91,13 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   if (pilotStudent) after(() => recordUsage(pilotStudent, "chat")); // counts answers that actually started
-  // A created teacher's dashboard: anonymous student, the question, its topic and whether notes covered it.
-  if (!teacher.builtin) {
-    const rawStudent = pilotStudent ?? req.headers.get("x-vigya-student")?.slice(0, 64) ?? clientIp(req);
+  // The teacher's dashboard and the student's memory: anonymous student, the question, its topic and whether notes
+  // covered it. Recorded for every teacher (Vigya too, so her students also get memory).
+  {
     after(() =>
       recordTeacherEvent({
         teacherId: teacher.id,
-        student: studentHash(teacher.id, rawStudent),
+        student,
         mode: voice ? "voice" : "text",
         language: parsed.language,
         question: lastUser,

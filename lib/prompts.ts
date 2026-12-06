@@ -134,6 +134,8 @@ export interface PromptOptions {
    * the question goes to the real teacher (it is flagged on their dashboard).
    */
   grounding?: "own" | "syllabus" | "check";
+  /** What the teacher's AI remembers about this student (lib/server/student-memory.ts memoryBlock). */
+  memory?: string;
 }
 
 /** Grounding level from what retrieval found. Only a created teacher (a real person behind it) gets "check". */
@@ -297,6 +299,7 @@ export function buildMessages(
   let system = (req.mode === "voice" ? buildVoiceSystemPrompt(req, teacher) : buildSystemPrompt(req, opts)) + styleBlock(teacher);
   if (ctx) system += `\n\nREFERENCE MATERIAL (${teacher.name === VIGYA.name ? "from the Tayyari syllabus notes" : `"Teacher's own note" entries are from ${teacher.name}'s own notes and come first: prefer their method and wording; the rest are Tayyari syllabus notes`}; may be partial)\n"""\n${ctx}\n"""`;
   system += groundingBlock(opts.grounding, teacher, req.mode === "voice");
+  if (opts.memory) system += opts.memory;
   const conf = opts.retrievalConfidence;
   if (opts.grounding !== "check" && (conf === "none" || (conf === "low" && ctx)))
     system += `\n\nNOTE: ${conf === "none" ? "No reference note matched this question." : "The reference notes above matched this question only weakly."} Answer from your own knowledge only where you are sure; for anything you are not sure of, say so and suggest how to verify it.`;
