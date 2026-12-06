@@ -54,12 +54,36 @@ Numbers below come from the repo: `docs/ARCHITECTURE.md`, `docs/ROUTER.md`, `doc
 > with a daily cap.
 
 **"Can the teacher use their own voice?"**
-> Not yet: they choose from 8 Indian voices that speak all 7 languages. Cloning the teacher's own voice is next on the
-> roadmap. We didn't want to ship voice cloning before consent and abuse controls exist for it.
+> Not yet: they choose from 8 Indian voices that speak all 7 languages. The teacher's own recordings already become
+> notes (we transcribe them), so the AI explains things in the teacher's words. Cloning the voice itself is next; the
+> consent step for it (likeness, voice, AI disclosure, recorded with a timestamp) is already in place.
 
 **"How long does a teacher take to set it up?"**
-> About 2 minutes: photo, three taps to place the lips and eyes, a voice, subjects, style, and notes (paste or PDF).
-> (Demo it.)
+> Under 5 minutes: photo, a voice, subjects, style, three consent ticks, and notes from a PDF, pasted text, or a
+> 1-2 minute voice recording we transcribe with Whisper. (Demo it.)
+
+**"How do you know where an answer came from?"**
+> The teacher's notes are searched first. If they match, the answer says so on screen ("From Sharma Sir's notes:
+> River-boat, p. 3"). If neither the notes nor the syllabus match well, it doesn't guess: it says "I'll check this with
+> Sharma Sir", and the question goes to his dashboard.
+
+**"Does it remember the student?"**
+> Yes, per teacher: what they asked recently, the topics they keep coming back to, and homework not yet done. That goes
+> into the AI's context, so it slows down on weak topics and asks about homework once. It's stored in Postgres against
+> an anonymous id, not a name.
+
+**"Why not pgvector / LiveKit / Pipecat?"**
+> Retrieval: a teacher's notes are a few pages, and students say exact terms ("river-boat", "angle of repose"). Keyword
+> search (BM25 with Hindi aliases) finds them in milliseconds with no embedding call in the voice path, which saves
+> about 200-400 ms per turn. Embeddings are the plan for large note sets. Transport: a phone browser with plain HTTPS
+> streaming works on any 4G network and through college firewalls, with no WebRTC server to run. We do the same jobs
+> those frameworks do: streaming speech in, interruption, and sentence-by-sentence speech out.
+
+**"What's your latency?"**
+> The call shows its own reply time after each answer: say the number on the screen. Honest breakdown from Mumbai: about
+> 0.65 s to be sure the student finished, 0.3-0.9 s speech-to-text, 0.8-1.4 s to the first sentence, 0.5 s to the first
+> audio. A short "hmm" in the teacher's voice plays at once, so the silence is never more than about a second. We have not
+> hit 1.5 s on every turn yet; ⟳ measure on the venue Wi-Fi.
 
 **"What does the teacher get out of the dashboard?"**
 > How many students, what they asked, which topics, which languages, how often the teacher's own notes answered, and the
@@ -155,15 +179,21 @@ Numbers below come from the repo: `docs/ARCHITECTURE.md`, `docs/ROUTER.md`, `doc
 > turn it off afterwards.) Next: report-a-teacher and photo checks.
 
 **"Is it clear to students that it's an AI?"**
-> Yes: an "AI" label next to the teacher's name in the call and the chat, "AI teacher" on the share page, and a note that
-> it can make mistakes.
+> Yes: "AI replica of Sharma Sir" is on screen for the whole call, in the chat and on the share page, plus a note that
+> it can make mistakes. The teacher agrees to three things before creating it (their likeness, the voice, and that
+> students always see it is an AI), and we store when and to which wording.
+
+**"Does it work on a 4G phone?"**
+> Yes. There's a voice-only mode: no video, a still photo, and speech as small MP3s streamed sentence by sentence. It
+> turns on by itself when the phone reports Data Saver or a slow connection.
 
 ---
 
 ## 6. Things not to say
 
 - Don't say "users" or "pilot students" for test usage. Don't say "students love it" without a quote.
-- Don't say "voice cloning": we pick a voice. Don't say "34 voices": we offer 8.
+- Don't say "voice cloning" or "his own voice": the teacher picks one of 8 voices. Don't say "34 voices".
+- Don't say "pgvector" or "LiveKit": we don't use them (see the answer above for why).
 - Don't promise accuracy numbers beyond the 48-problem router sample, and say it's small.
 - Don't say "works offline" without "with a smaller in-browser model, on phones that support WebGPU".
 - Don't name a tutor-market figure you can't source.
