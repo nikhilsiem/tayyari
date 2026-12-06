@@ -49,6 +49,9 @@ export interface Teacher {
   eyes?: { left: Box; right: Box };
   /** Only the built-in Vigya has the hosted (Simli) video avatar and the pre-recorded "hmm" clips in her voice. */
   builtin: boolean;
+  /** An original, fictional Tayyari tutor (lib/server/house-teachers.ts): labelled "AI tutor", never "replica of",
+   * and never promises to check with a real person. */
+  house?: boolean;
   /** Shown in the public list (built-ins always; created teachers after approval or with TEACHERS_AUTO_LIST=1). */
   listed: boolean;
   /** Characters of uploaded notes (the notes themselves never leave the server). */

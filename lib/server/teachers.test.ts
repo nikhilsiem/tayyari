@@ -45,7 +45,7 @@ describe("teacher store (memory)", () => {
     expect(JSON.stringify(teacher)).not.toContain("Sharma Sir trick"); // notes are private
     expect((await getTeacher(teacher.id))?.name).toBe("Sharma Sir");
     expect((await getPortrait(teacher.id))?.type).toBe("image/png");
-    expect((await listTeachers()).map((t) => t.id)).toEqual(["vigya"]); // not listed until approved
+    expect((await listTeachers()).filter((t) => !t.house).map((t) => t.id)).toEqual(["vigya"]); // not listed until approved (house tutors are always listed)
     expect((await listTeachers([teacher.id])).map((t) => t.id)).toContain(teacher.id);
     expect(await updateTeacher(teacher.id, "wrong", { name: "X" })).toBeNull();
     expect((await updateTeacher(teacher.id, editKey, { tagline: "New" }))?.tagline).toBe("New");

@@ -20,11 +20,12 @@ export async function POST(req: Request): Promise<Response> {
   try {
     await saveFeedback(code, f);
     const tid = requestTeacherId(req, (body as { teacherId?: unknown } | null)?.teacherId);
-    if (f.rating === -1 && tid && tid !== DEFAULT_TEACHER_ID && (await getTeacher(tid))) {
+    const target = f.rating === -1 && tid && tid !== DEFAULT_TEACHER_ID ? await getTeacher(tid) : null;
+    if (target && !target.house) {
       // Same anonymous student id as the chat route uses for the dashboard, so the teacher can match it to the student.
       const raw = code ?? req.headers.get("x-vigya-student")?.slice(0, 64) ?? clientIp(req);
-      await addTeacherFlag(tid, {
-        student: studentHash(tid, raw),
+      await addTeacherFlag(target.id, {
+        student: studentHash(target.id, raw),
         reason: f.reason ?? "",
         question: f.question ?? "",
         answer: f.answer ?? "",

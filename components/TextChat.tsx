@@ -320,7 +320,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
         <div className="min-w-0 flex-1 leading-tight">
           <div className="flex items-center gap-1.5">
             <h1 className="truncate text-base font-extrabold tracking-tight">
-              {teacher.name} <span className="rounded bg-highlight-soft px-1.5 align-middle text-[0.65rem] font-bold text-fg">{teacher.builtin ? t(lang, "aiTutor") : t(lang, "aiReplica", { name: teacher.name })}</span>
+              {teacher.name} <span className="rounded bg-highlight-soft px-1.5 align-middle text-[0.65rem] font-bold text-fg">{teacher.builtin || teacher.house ? t(lang, "aiTutor") : t(lang, "aiReplica", { name: teacher.name })}</span>
             </h1>
             {demo && <span className="rounded bg-accent-soft px-1 text-[0.65rem] font-bold uppercase text-accent-strong">{t(lang, "demoMode")}</span>}
           </div>

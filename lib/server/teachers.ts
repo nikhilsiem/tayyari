@@ -3,6 +3,7 @@
 // to at most 768 px before upload) and served by /api/teachers/[id]/portrait. Notes stay on the server.
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { analyze } from "./kb-index";
+import { HOUSE_TEACHERS, houseTeacher } from "./house-teachers";
 import { dbEnabled, sql, type Row } from "./db";
 import type { ContextSnippet } from "../prompts";
 import {
@@ -98,6 +99,8 @@ export function publicTeacher(t: Teacher | StoredTeacher): Teacher {
 }
 
 async function load(id: string): Promise<StoredTeacher | null> {
+  const h = houseTeacher(id);
+  if (h) return { ...h, portraitData: "", editKeyHash: "", notesChars: h.notes.length };
   const hit = cache.get(id);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.t;
   let t: StoredTeacher | null = null;
@@ -140,8 +143,8 @@ export async function getPortrait(id: string): Promise<{ bytes: Uint8Array; type
 
 /** Built-ins, listed teachers, and any extra ids the device asks for (teachers it has opened by link or created). */
 export async function listTeachers(extraIds: string[] = []): Promise<Teacher[]> {
-  const out: Teacher[] = [...BUILTIN_TEACHERS];
-  const ids = extraIds.filter(isTeacherId).filter((id) => !BUILTIN_TEACHERS.some((b) => b.id === id)).slice(0, 20);
+  const out: Teacher[] = [...BUILTIN_TEACHERS, ...HOUSE_TEACHERS.map((h) => publicTeacher({ ...h, portraitData: "", editKeyHash: "", notesChars: h.notes.length }))];
+  const ids = extraIds.filter(isTeacherId).filter((id) => !out.some((b) => b.id === id)).slice(0, 20);
   try {
     if (dbEnabled()) {
       await ensureTable();
@@ -197,7 +200,7 @@ export async function createTeacher(input: TeacherInput): Promise<{ teacher: Tea
 
 /** Check a teacher's edit key. Built-in teachers cannot be edited through the API. */
 export async function checkEditKey(id: string, key: string | null): Promise<StoredTeacher | null> {
-  if (!key || !isTeacherId(id) || BUILTIN_TEACHERS.some((b) => b.id === id)) return null;
+  if (!key || !isTeacherId(id) || BUILTIN_TEACHERS.some((b) => b.id === id) || houseTeacher(id)) return null;
   cache.delete(id);
   const t = await load(id);
   if (!t) return null;

@@ -69,13 +69,13 @@ export async function POST(req: Request): Promise<Response> {
   const confidence = own.length && found.confidence.level !== "high" ? "medium" : found.confidence.level;
   // Grounding: cite the teacher's note when one matched; for a created teacher with nothing solid, say the real teacher
   // will check it (the question lands on their dashboard as flagged).
-  const grounding = groundingFor(own.length, found.confidence.level, !teacher.builtin);
+  const grounding = groundingFor(own.length, found.confidence.level, !teacher.builtin && !teacher.house);
   const sources = sourceTitles(snippets);
   const messages = buildMessages(parsed, snippets, {
     grounding,
     memory: memoryBlock(mem, teacher.name),
     retrievalConfidence: confidence,
-    teacher: { name: teacher.name, gender: teacher.gender, subjects: teacher.subjects, style: teacher.style },
+    teacher: { name: teacher.name, gender: teacher.gender, subjects: teacher.subjects, style: teacher.style, house: teacher.house },
   });
 
   let result: Awaited<ReturnType<typeof streamChat>>;

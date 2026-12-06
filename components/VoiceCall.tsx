@@ -200,7 +200,7 @@ export default function VoiceCall({
   const { teacher } = useTeacher();
   const vigya = teacher.builtin;
   const [lowData, toggleLowData] = useLowData();
-  const disclosure = vigya ? t(lang, "aiTutor") : t(lang, "aiReplica", { name: teacher.name });
+  const disclosure = vigya || teacher.house ? t(lang, "aiTutor") : t(lang, "aiReplica", { name: teacher.name });
   const vigyaFrame = useAvatarFrame();
   // Only Vigya has the hosted-video frame; a created teacher shows their own photo.
   const frame = vigya ? vigyaFrame : { src: null as string | null };

@@ -18,7 +18,7 @@ export function TeacherCard({ t, selected, owned, onPick }: { t: Teacher; select
         <div className="flex items-center gap-1.5">
           <span className="truncate font-extrabold">{t.name}</span>
           <span className="shrink-0 rounded-full bg-highlight px-1.5 py-0.5 text-[0.65rem] font-extrabold text-[#1b2433]">AI</span>
-          {t.builtin && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.65rem] font-bold text-accent-strong">Tayyari</span>}
+          {(t.builtin || t.house) && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.65rem] font-bold text-accent-strong">Tayyari</span>}
           {owned && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[0.65rem] font-bold text-muted">Yours</span>}
         </div>
         <p className="line-clamp-2 text-sm text-muted">{t.tagline}</p>
