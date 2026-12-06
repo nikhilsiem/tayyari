@@ -30,6 +30,87 @@ export interface TeacherStats {
   gaps: { question: string; language: string; at: string }[];
   /** Share of questions where the teacher's own notes were used. */
   ownNoteShare: number;
+  /** One row per (anonymous) student, most recently active first. */
+  perStudent: StudentRow[];
+}
+
+/** A study session: questions with less than SESSION_GAP_MS between them. */
+export interface SessionSummary {
+  start: string;
+  minutes: number;
+  questions: number;
+  voice: number;
+  topics: string[];
+  /** Questions in this session the notes could not answer well. */
+  unanswered: number;
+}
+
+export interface StudentRow {
+  /** Short anonymous label, stable per student and teacher ("A3F9"). */
+  label: string;
+  questions: number;
+  lastAt: string;
+  topics: string[];
+  /** Topics asked 3+ times, or 2+ times without a good note: where to help this student. */
+  weak: string[];
+  sessions: SessionSummary[];
+}
+
+function groupBy<T>(xs: T[], key: (x: T) => string): Map<string, T[]> {
+  const m = new Map<string, T[]>();
+  for (const x of xs) {
+    const k = key(x);
+    const a = m.get(k);
+    if (a) a.push(x);
+    else m.set(k, [x]);
+  }
+  return m;
+}
+
+export const SESSION_GAP_MS = 30 * 60_000;
+
+/** Pure: one student's events (any order) -> their dashboard row. */
+export function studentRow(student: string, events: TeacherEvent[]): StudentRow {
+  const evs = [...events].sort((a, b) => (a.at! < b.at! ? -1 : 1)); // oldest first
+  const count = new Map<string, number>();
+  const poor = new Set<string>();
+  for (const e of evs) {
+    if (!e.topic) continue;
+    count.set(e.topic, (count.get(e.topic) ?? 0) + 1);
+    if ((e.confidence === "low" || e.confidence === "none") && !e.ownNote) poor.add(e.topic);
+  }
+  const byCount = [...count.entries()].sort((a, b) => b[1] - a[1]);
+  const sessions: SessionSummary[] = [];
+  let cur: TeacherEvent[] = [];
+  const flush = () => {
+    if (!cur.length) return;
+    const first = new Date(cur[0]!.at!).getTime();
+    const last = new Date(cur[cur.length - 1]!.at!).getTime();
+    const topics: string[] = [];
+    for (const e of cur) if (e.topic && !topics.includes(e.topic)) topics.push(e.topic);
+    sessions.push({
+      start: cur[0]!.at!,
+      minutes: Math.max(1, Math.round((last - first) / 60_000)),
+      questions: cur.length,
+      voice: cur.filter((e) => e.mode === "voice").length,
+      topics: topics.slice(0, 3),
+      unanswered: cur.filter((e) => (e.confidence === "low" || e.confidence === "none") && !e.ownNote).length,
+    });
+    cur = [];
+  };
+  for (const e of evs) {
+    if (cur.length && new Date(e.at!).getTime() - new Date(cur[cur.length - 1]!.at!).getTime() > SESSION_GAP_MS) flush();
+    cur.push(e);
+  }
+  flush();
+  return {
+    label: student.replace(/[^a-z0-9]/gi, "").slice(0, 4).toUpperCase(),
+    questions: evs.length,
+    lastAt: evs[evs.length - 1]?.at ?? "",
+    topics: byCount.slice(0, 3).map(([t]) => t),
+    weak: byCount.filter(([t, n]) => n >= 3 || (n >= 2 && poor.has(t))).slice(0, 3).map(([t]) => t),
+    sessions: sessions.reverse().slice(0, 3), // newest first
+  };
 }
 
 // Shared across route bundles in one process (see lib/server/teachers.ts).
@@ -48,7 +129,7 @@ export function studentHash(teacherId: string, raw: string): string {
 export function topicFromTitle(title: string | undefined): string {
   if (!title) return "";
   const t = title.replace(/^Teacher's own note:\s*/, "").replace(/\s*(\([^)]*\)|\[[^\]]*\])\s*$/, "");
-  const m = /^(physics|chemistry|maths|biology|engineering|cs|[a-z]+):\s*(.+)$/i.exec(t);
+  const m = /^(physics|chemistry|maths|biology|engineering|cs|[a-z][a-z-]*):\s*(.+)$/i.exec(t);
   const topic = (m ? m[2]! : t).trim();
   // Some imported past-paper questions carry the paper name ("NEET-UG 2017") as their topic: not a topic.
   return /^(neet|jee|aieee|cbse|bitsat)\b/i.test(topic) ? "" : topic.slice(0, 80);
@@ -133,6 +214,10 @@ export function aggregate(events: TeacherEvent[], days: number, now = Date.now()
       .slice(0, 10)
       .map((e) => ({ question: e.question, language: e.language, at: e.at! })),
     ownNoteShare: evs.length ? evs.filter((e) => e.ownNote).length / evs.length : 0,
+    perStudent: [...groupBy(evs, (e) => e.student)]
+      .map(([st, es]) => studentRow(st, es))
+      .sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1))
+      .slice(0, 30),
   };
 }
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { aggregate, questionsByTeacher, recordTeacherEvent, resetTeacherStatsForTests, studentHash, teacherStats, topicFromTitle, type TeacherEvent } from "./teacher-stats";
+import { aggregate, questionsByTeacher, studentRow, recordTeacherEvent, resetTeacherStatsForTests, studentHash, teacherStats, topicFromTitle, type TeacherEvent } from "./teacher-stats";
 
 afterEach(() => resetTeacherStatsForTests());
 
@@ -64,5 +64,34 @@ describe("memory store", () => {
   it("hashes students per teacher", () => {
     expect(studentHash("a-1234", "dev")).not.toBe(studentHash("b-1234", "dev"));
     expect(studentHash("a-1234", "dev")).toHaveLength(16);
+  });
+});
+
+describe("studentRow", () => {
+  const t0 = Date.parse("2026-12-10T13:00:00Z");
+  const at = (min: number) => new Date(t0 + min * 60_000).toISOString();
+  it("splits sessions at a 30-minute gap, newest first, and finds weak topics", () => {
+    const r = studentRow("ab-c1xyz", [
+      ev({ at: at(0), topic: "Friction", confidence: "none" }),
+      ev({ at: at(5), topic: "Friction", confidence: "low", mode: "text" }),
+      ev({ at: at(12), topic: "Projectile motion" }),
+      ev({ at: at(120), topic: "Projectile motion" }),
+      ev({ at: at(125), topic: "Projectile motion" }),
+    ]);
+    expect(r.label).toBe("ABC1");
+    expect(r.questions).toBe(5);
+    expect(r.lastAt).toBe(at(125));
+    expect(r.sessions.map((s) => s.questions)).toEqual([2, 3]);
+    expect(r.sessions[1]).toMatchObject({ minutes: 12, voice: 2, unanswered: 2, topics: ["Friction", "Projectile motion"] });
+    expect(r.weak).toEqual(["Projectile motion", "Friction"]);
+  });
+  it("aggregate lists students most recent first", () => {
+    const now = Date.now();
+    const s = aggregate(
+      [ev({ student: "old", at: new Date(now - 3_600_000).toISOString() }), ev({ student: "new", at: new Date(now - 60_000).toISOString() })],
+      7,
+      now,
+    );
+    expect(s.perStudent.map((x) => x.label)).toEqual(["NEW", "OLD"]);
   });
 });

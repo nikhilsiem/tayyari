@@ -1,17 +1,36 @@
-// POST { rating: -1|1, reason?, question?, answer?, messageId?, language?, mode? } -> stored for the teacher team.
+// POST { rating: -1|1, reason?, question?, answer?, messageId?, language?, mode?, teacherId? } -> stored for the owner (/admin)
+// and, for a report on a created teacher's answer, for that teacher's dashboard (lib/server/teacher-flags.ts).
 import { NextResponse } from "next/server";
+import { DEFAULT_TEACHER_ID } from "@/lib/teachers";
 import { clientIp, jsonError, rateLimit, tooManyRequests } from "@/lib/server/http";
 import { parseFeedback, saveFeedback, studentCode } from "@/lib/server/pilot";
+import { addTeacherFlag } from "@/lib/server/teacher-flags";
+import { studentHash } from "@/lib/server/teacher-stats";
+import { getTeacher, requestTeacherId } from "@/lib/server/teachers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<Response> {
   if (!rateLimit(`fb:${clientIp(req)}`, 30, 10)) return tooManyRequests();
-  const f = parseFeedback(await req.json().catch(() => null));
+  const body = await req.json().catch(() => null);
+  const f = parseFeedback(body);
   if (!f) return jsonError("invalid_feedback", 400);
+  const code = studentCode(req);
   try {
-    await saveFeedback(studentCode(req), f);
+    await saveFeedback(code, f);
+    const tid = requestTeacherId(req, (body as { teacherId?: unknown } | null)?.teacherId);
+    if (f.rating === -1 && tid && tid !== DEFAULT_TEACHER_ID && (await getTeacher(tid))) {
+      // Same anonymous student id as the chat route uses for the dashboard, so the teacher can match it to the student.
+      const raw = code ?? req.headers.get("x-vigya-student")?.slice(0, 64) ?? clientIp(req);
+      await addTeacherFlag(tid, {
+        student: studentHash(tid, raw),
+        reason: f.reason ?? "",
+        question: f.question ?? "",
+        answer: f.answer ?? "",
+        language: f.language ?? "",
+      });
+    }
   } catch (e) {
     console.error("[feedback]", (e as Error).message);
     return jsonError("unavailable", 503);

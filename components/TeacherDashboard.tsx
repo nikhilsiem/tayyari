@@ -3,15 +3,29 @@
 // ground in any notes ("add a note for this"). Loaded with the teacher's edit key.
 import { useEffect, useState } from "react";
 import { LANGUAGES } from "@/lib/types";
-import type { TeacherStats } from "@/lib/server/teacher-stats";
+import type { StudentRow, TeacherStats } from "@/lib/server/teacher-stats";
+import type { TeacherFlag } from "@/lib/server/teacher-flags";
 
 const langName = (code: string) => LANGUAGES.find((l) => l.code === code)?.name ?? code;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
+const labelOf = (student: string) => student.replace(/[^a-z0-9]/gi, "").slice(0, 4).toUpperCase();
+const REASON: Record<string, string> = { wrong: "Wrong answer", language: "Wrong language", unclear: "Unclear", other: "Other" };
+/** "Today 7:40 pm", "Yesterday 6:05 pm", "Tue 10 Dec, 8:15 pm" (India time). */
+function when(iso: string): string {
+  const d = new Date(iso);
+  const day = (x: Date) => x.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" });
+  const time = d.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" });
+  if (day(d) === day(new Date())) return `Today ${time}`;
+  if (day(d) === day(new Date(Date.now() - 86_400_000))) return `Yesterday ${time}`;
+  return `${d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" })}, ${time}`;
+}
+const H3 = ({ children }: { children: React.ReactNode }) => <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-muted">{children}</h3>;
 
 export default function TeacherDashboard({ id, editKey, onAddNote }: { id: string; editKey: string; onAddNote?: (q: string) => void }) {
   const [days, setDays] = useState(7);
   const [s, setS] = useState<TeacherStats | null>(null);
   const [err, setErr] = useState(false);
+  const [flags, setFlags] = useState<TeacherFlag[]>([]);
 
   useEffect(() => {
     let live = true;
@@ -20,8 +34,14 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
         .then((r) => (r.ok ? (r.json() as Promise<TeacherStats>) : Promise.reject(new Error(String(r.status)))))
         .then((x) => live && (setS(x), setErr(false)))
         .catch(() => live && setErr(true));
+    const loadFlags = () =>
+      fetch(`/api/teachers/${id}/flags`, { headers: { "x-edit-key": editKey }, cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<{ flags: TeacherFlag[] }>) : null))
+        .then((x) => live && x && setFlags(x.flags))
+        .catch(() => {});
     void load();
-    const t = setInterval(load, 20_000); // live during a demo
+    void loadFlags();
+    const t = setInterval(() => (load(), loadFlags()), 20_000); // live during a demo
     return () => {
       live = false;
       clearInterval(t);
@@ -31,6 +51,11 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
   if (err && !s) return <p className="card p-4 text-sm text-muted">The dashboard could not load right now.</p>;
   if (!s) return <p className="card p-4 text-sm text-muted">Loading your dashboard…</p>;
   const max = Math.max(1, ...s.perDay.map((d) => d.questions));
+  const review = (fid: string) => {
+    setFlags((f) => f.map((x) => (x.id === fid ? { ...x, reviewed: true } : x)));
+    void fetch(`/api/teachers/${id}/flags`, { method: "POST", headers: { "x-edit-key": editKey, "Content-Type": "application/json" }, body: JSON.stringify({ id: fid }) });
+  };
+  const open = flags.filter((f) => !f.reviewed);
 
   return (
     <section className="card space-y-4 p-4">
@@ -54,6 +79,37 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
           </div>
         ))}
       </div>
+
+      {open.length > 0 && (
+        <div className="rounded-[var(--radius-base)] border-2 border-redpen/40 p-3">
+          <h3 className="font-extrabold text-redpen">Answers to review ({open.length})</h3>
+          <p className="mb-2 text-xs text-muted">A student pressed "Report" on these. Check the answer; if it is wrong, add a note so your AI gets it right next time.</p>
+          <ul className="space-y-3">
+            {open.map((f) => (
+              <li key={f.id} className="rounded-[var(--radius-sm)] bg-surface-2 p-3 text-sm">
+                <p className="text-xs font-bold text-muted">
+                  {REASON[f.reason] ?? "Reported"} · Student {labelOf(f.student)} · {when(f.at)}
+                </p>
+                <p className="mt-1 font-semibold">{f.question || "(question not saved)"}</p>
+                <details className="mt-1">
+                  <summary className="cursor-pointer text-xs font-bold text-accent">Show the answer it gave</summary>
+                  <p className="mt-1 whitespace-pre-wrap text-[0.85rem] text-muted">{f.answer}</p>
+                </details>
+                <div className="mt-2 flex gap-2">
+                  {onAddNote && f.question && (
+                    <button type="button" onClick={() => onAddNote(f.question)} className="min-h-9 rounded-full border border-border bg-card px-3 text-xs font-bold">
+                      Add a note
+                    </button>
+                  )}
+                  <button type="button" onClick={() => review(f.id)} className="min-h-9 rounded-full border border-border bg-card px-3 text-xs font-bold">
+                    Reviewed
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {s.questions === 0 ? (
         <p className="text-sm text-muted">No questions yet. Share your link, then come back: every question your students ask shows up here (anonymously).</p>
@@ -96,7 +152,16 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
           </div>
           <p className="text-xs text-muted">Your own notes answered {pct(s.ownNoteShare)} of questions.</p>
           <div>
-            <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-muted">Not covered by any notes</h3>
+            <H3>Each student</H3>
+            <ul className="divide-y divide-border">
+              {s.perStudent.map((r) => (
+                <StudentLine key={r.label + r.lastAt} r={r} />
+              ))}
+            </ul>
+          </div>
+          <div>
+            <H3>Your AI said &quot;I&apos;ll check with you&quot;</H3>
+            <p className="mb-2 text-xs text-muted">Nothing in your notes covered these. Answer them in class, or add a note.</p>
             {s.gaps.length ? (
               <ul className="space-y-2">
                 {s.gaps.map((g) => (
@@ -118,5 +183,42 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
       )}
       <p className="text-[0.7rem] text-muted">Students are anonymous: you see their questions, never their names or phone numbers.</p>
     </section>
+  );
+}
+
+function StudentLine({ r }: { r: StudentRow }) {
+  return (
+    <li className="py-2">
+      <details>
+        <summary className="flex cursor-pointer list-none items-center gap-3 text-sm">
+          <span className="inline-flex h-9 w-12 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-surface-2 font-mono text-xs font-bold">{r.label}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">
+              {r.questions} question{r.questions === 1 ? "" : "s"} · {when(r.lastAt)}
+            </span>
+            {r.weak.length > 0 ? (
+              <span className="block truncate text-xs font-bold text-redpen">Stuck on: {r.weak.join(", ")}</span>
+            ) : (
+              <span className="block truncate text-xs text-muted">{r.topics.join(", ") || "General questions"}</span>
+            )}
+          </span>
+          <span className="text-xs font-bold text-accent">Sessions</span>
+        </summary>
+        <ul className="mt-2 space-y-1.5 pl-[3.75rem] text-[0.8rem]">
+          {r.sessions.map((x) => (
+            <li key={x.start}>
+              <span className="font-semibold">{when(x.start)}</span>
+              <span className="text-muted">
+                {" "}
+                · {x.minutes} min · {x.questions} question{x.questions === 1 ? "" : "s"}
+                {x.voice ? ` (${x.voice} by voice)` : ""}
+                {x.topics.length ? ` · ${x.topics.join(", ")}` : ""}
+              </span>
+              {x.unanswered > 0 && <span className="font-bold text-redpen"> · {x.unanswered} not in your notes</span>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </li>
   );
 }

@@ -1,9 +1,10 @@
 "use client";
 // "Report this answer": a flag button under each Vigya answer. The student picks what was wrong and
-// the question and answer go to the teacher team (POST /api/feedback) so wrong answers get fixed.
+// the question and answer go to the teacher team and, for a created teacher, to that teacher's dashboard (POST /api/feedback).
 import { useState } from "react";
 import type { LanguageCode } from "@/lib/types";
 import { tp } from "@/lib/ui/i18n-pilot";
+import { studentHeaders } from "@/lib/client/simli";
 import Sheet from "./Sheet";
 
 const REASONS = [
@@ -35,7 +36,7 @@ export default function ReportAnswer({
     try {
       const res = await fetch("/api/feedback", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...studentHeaders() },
         body: JSON.stringify({ rating: -1, reason, messageId, question, answer, language: lang, mode }),
       });
       if (res.status === 401) return void window.location.assign("/join");

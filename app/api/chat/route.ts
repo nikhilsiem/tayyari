@@ -101,7 +101,8 @@ export async function POST(req: Request): Promise<Response> {
         mode: voice ? "voice" : "text",
         language: parsed.language,
         question: lastUser,
-        topic: topicFromTitle(own[0]?.title ?? (found.snippets.find((x) => x.kind === "concept") ?? found.snippets[0])?.title),
+        // No topic when nothing matched well: a weak syllabus hit would file the question under an unrelated chapter.
+        topic: grounding === "check" ? "" : topicFromTitle(own[0]?.title ?? (found.snippets.find((x) => x.kind === "concept") ?? found.snippets[0])?.title),
         confidence: own.length ? "high" : grounding === "check" ? "none" : found.confidence.level,
         ownNote: own.length > 0,
       }),
