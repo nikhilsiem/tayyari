@@ -3,9 +3,12 @@
 //   POST { from?: number } -> { added, next, total }   (next = null when done)
 import { jsonError } from "@/lib/server/http";
 import { ownerOnly } from "@/lib/server/teacher-auth";
+import { later } from "@/lib/server/later";
 import { addCards, deleteCardsByRef } from "@/lib/server/teacher-knowledge";
+import { reviewNewCards } from "@/lib/server/twin-review";
 import { chunkNotes, getTeacher, teacherNotesText } from "@/lib/server/teachers";
 import { extractCards } from "@/lib/server/twin-extract";
+import type { KnowledgeCard } from "@/lib/twin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,8 +29,14 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const part = chunks.slice(from, from + PER_CALL);
     const hint = { teacherName: t?.name ?? "the teacher", subjects: t?.subjects ?? [] };
     const results = await Promise.all(part.map((c) => extractCards(`${c.title}\n\n${c.text}`, hint, "notes", { timeoutMs: 45_000 })));
-    let added = 0;
-    for (let i = 0; i < part.length; i++) added += (await addCards(id, results[i]!.cards, `notes:${from + i}`)).length;
+    const fresh: KnowledgeCard[] = [];
+    for (let i = 0; i < part.length; i++) {
+      // Without a model the card is the teacher's notes word for word: theirs, so checked.
+      const r = results[i]!;
+      fresh.push(...(await addCards(id, r.usedModel ? r.cards : r.cards.map((c) => ({ ...c, checked: true })), `notes:${from + i}`)));
+    }
+    const added = fresh.length;
+    later("twin-review", () => reviewNewCards(id, fresh));
     const next = from + part.length;
     return Response.json({ added, next: next < chunks.length ? next : null, total: chunks.length });
   } catch (e) {

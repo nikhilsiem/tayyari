@@ -1,17 +1,23 @@
 "use client";
 // One knowledge card, readable at a glance, editable in place (the teacher corrects how their AI understood them).
 import { useState } from "react";
-import { CARD_KIND_LABEL, CARD_KINDS, CARD_LIMITS, CARD_SOURCE_LABEL, type CardKind, type KnowledgeCard } from "@/lib/twin";
+import { CARD_KIND_LABEL, CARD_KINDS, CARD_LIMITS, CARD_SOURCE_LABEL, examSession, isStale, type CardKind, type KnowledgeCard } from "@/lib/twin";
 import { TrashIcon } from "./icons";
 
 export default function KnowledgeCardView({
   card,
   onSave,
   onDelete,
+  onConfirm,
+  compact = false,
 }: {
   card: KnowledgeCard;
   onSave: (patch: { id: string; kind: CardKind; topic: string; body: string }) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  /** "✓ This is right": shown while the card is unchecked, flagged, out of date or behind a wrong answer. */
+  onConfirm?: (id: string) => Promise<void>;
+  /** Inside the check list, where the reason is already said above the card. */
+  compact?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [kind, setKind] = useState<CardKind>(card.kind);
@@ -19,6 +25,8 @@ export default function KnowledgeCardView({
   const [body, setBody] = useState(card.body);
   const [busy, setBusy] = useState(false);
   const always = card.kind === "style" || card.kind === "boundary";
+  const stale = isStale(card);
+  const needsCheck = !card.checked || !!card.flag || stale || card.misses > 0;
 
   if (!editing)
     return (
@@ -27,10 +35,34 @@ export default function KnowledgeCardView({
           <span className="rounded-full bg-card px-2 py-0.5 text-fg">{CARD_KIND_LABEL[card.kind]}</span>
           {card.topic && <span className="text-fg">{card.topic}</span>}
           <span>· {CARD_SOURCE_LABEL[card.source]}</span>
+          {card.validFor > 0 && <span className={stale ? "text-redpen" : ""}>· For {card.validFor} exams</span>}
+          {!compact && !card.checked && !card.flag && <span className="rounded-full border border-border px-2 py-0.5">Not checked yet</span>}
+          {!compact && card.misses > 0 && <span className="text-redpen">· Led to {card.misses === 1 ? "a wrong answer" : `${card.misses} wrong answers`}</span>}
         </p>
+        {!compact && card.flag && (
+          <p className="mt-1.5 rounded-lg bg-redpen/10 p-2 text-xs font-semibold text-redpen">
+            {card.flag.kind === "wrong" ? "May be wrong: " : "Disagrees with another of your cards: "}
+            {card.flag.note}
+            {card.flag.kind === "wrong" && " Your AI is not using this card until you decide."}
+          </p>
+        )}
         {card.question && <p className="mt-1.5 text-xs font-semibold text-muted">Student asked: {card.question}</p>}
         <p className="mt-1.5 whitespace-pre-wrap">{card.body}</p>
-        <div className="mt-2 flex gap-2">
+        <div className="mt-2 flex flex-wrap gap-2">
+          {onConfirm && needsCheck && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                await onConfirm(card.id).catch(() => alert("Could not save. Try again."));
+                setBusy(false);
+              }}
+              className="press min-h-9 rounded-full bg-success px-3 text-xs font-bold text-white disabled:opacity-50"
+            >
+              {stale && card.checked && !card.flag ? `✓ Still true for ${examSession()}` : card.flag?.kind === "conflict" ? "✓ Both are right" : "✓ This is right"}
+            </button>
+          )}
           <button type="button" onClick={() => setEditing(true)} className="press min-h-9 rounded-full border border-border bg-card px-3 text-xs font-bold">
             Edit
           </button>

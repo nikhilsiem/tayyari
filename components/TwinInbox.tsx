@@ -5,8 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 import type { Thread } from "@/lib/server/teacher-inbox";
 import Markdown from "./Markdown";
 import VoiceInput from "./VoiceInput";
+import { cardsChanged } from "@/lib/ui/twin-api";
 
 type Box = { asks: Thread[]; answers: Thread[]; done: Thread[] };
+type Action = "reply" | "correct" | "approve" | "dismiss";
+/** all: the reply also teaches the AI for every student. student: only this student's AI remembers it. */
+type Scope = "all" | "student";
 const labelOf = (student: string) => student.replace(/[^a-z0-9]/gi, "").slice(0, 4).toUpperCase();
 const ago = (iso: string) => {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60_000);
@@ -31,10 +35,11 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
     return () => clearInterval(t);
   }, [load]);
 
-  const act = async (thread: Thread, action: "reply" | "correct" | "approve" | "dismiss", text = "") => {
-    const r = await fetch(`/api/teachers/${id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey, "Content-Type": "application/json" }, body: JSON.stringify({ id: thread.id, action, text }) });
+  const act = async (thread: Thread, action: Action, text = "", scope: Scope = "all") => {
+    const r = await fetch(`/api/teachers/${id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey, "Content-Type": "application/json" }, body: JSON.stringify({ id: thread.id, action, text, scope }) });
     if (!r.ok) throw new Error(String(r.status));
     await load();
+    cardsChanged();
   };
 
   if (!box) return null;
@@ -98,16 +103,17 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
   );
 }
 
-function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer"; name: string; onAct: (t: Thread, a: "reply" | "correct" | "approve" | "dismiss", text?: string) => Promise<void> }) {
+function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer"; name: string; onAct: (t: Thread, a: Action, text?: string, scope?: Scope) => Promise<void> }) {
   const [writing, setWriting] = useState(mode === "ask");
   const [text, setText] = useState("");
+  const [scope, setScope] = useState<Scope>("all");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
-  const run = async (a: "reply" | "correct" | "approve" | "dismiss") => {
+  const run = async (a: Action) => {
     setBusy(true);
     setErr(false);
     try {
-      await onAct(t, a, text);
+      await onAct(t, a, text, scope);
     } catch {
       setErr(true);
       setBusy(false);
@@ -135,6 +141,20 @@ function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer
             <span className="sr-only">{mode === "ask" ? "Your reply" : "The right answer"}</span>
             <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={3000} placeholder={mode === "ask" ? "Your reply to the student…" : "The right answer, in your words…"} className="block w-full rounded-lg border border-border bg-card p-2 text-sm" />
           </label>
+          <fieldset className="text-xs">
+            <legend className="sr-only">Who should your AI remember this for?</legend>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              <label className="inline-flex min-h-9 items-center gap-1.5 font-semibold">
+                <input type="radio" name={`scope-${t.id}`} checked={scope === "all"} onChange={() => setScope("all")} />
+                Teach my AI for every student
+              </label>
+              <label className="inline-flex min-h-9 items-center gap-1.5 font-semibold">
+                <input type="radio" name={`scope-${t.id}`} checked={scope === "student"} onChange={() => setScope("student")} />
+                Only for this student
+              </label>
+            </div>
+            <p className="text-muted">{scope === "all" ? "Use this for facts and explanations." : "Use this for personal advice (\"revise chapter 6 again\"). The student still gets your reply."}</p>
+          </fieldset>
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={busy || text.trim().length < 2} onClick={() => void run(mode === "ask" ? "reply" : "correct")} className="press min-h-10 rounded-full bg-accent-strong px-4 text-xs font-bold text-on-accent disabled:opacity-50">
               {mode === "ask" ? "Send reply" : "Send correction"}

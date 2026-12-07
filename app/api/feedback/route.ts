@@ -6,6 +6,8 @@ import { DEFAULT_TEACHER_ID } from "@/lib/teachers";
 import { clientIp, jsonError, rateLimit, tooManyRequests } from "@/lib/server/http";
 import { parseFeedback, saveFeedback, studentCode } from "@/lib/server/pilot";
 import { addTeacherFlag } from "@/lib/server/teacher-flags";
+import { cardsForAnswer } from "@/lib/server/teacher-inbox";
+import { bumpMisses } from "@/lib/server/teacher-knowledge";
 import { studentHash } from "@/lib/server/teacher-stats";
 import { getTeacher, requestTeacherId } from "@/lib/server/teachers";
 
@@ -25,8 +27,11 @@ export async function POST(req: Request): Promise<Response> {
     if (target && !target.house) {
       // Same anonymous student id as the chat route uses for the dashboard, so the teacher can match it to the student.
       const raw = await rawStudentId(req);
+      const student = studentHash(target.id, raw);
+      // The cards behind the reported answer count against them (the teacher's "Led to a wrong answer" list).
+      await bumpMisses(target.id, await cardsForAnswer(target.id, student, f.question ?? "").catch(() => [])).catch(() => undefined);
       await addTeacherFlag(target.id, {
-        student: studentHash(target.id, raw),
+        student,
         reason: f.reason ?? "",
         question: f.question ?? "",
         answer: f.answer ?? "",

@@ -40,6 +40,21 @@ Free services only for now (Groq for the LLM and transcription, Neon for storage
 | 11 | Talking video from the teacher's photo | paid (avatar API) | later |
 | 12 | Live takeover: the teacher joins a student's chat in real time | free but large | later |
 
+## Knowledge that can be wrong (built)
+
+A teacher's AI knows more than a chat bot that only repeats one person, so more of it can be wrong. What we do about it:
+
+| # | What | How |
+|---|---|---|
+| 1 | **Unchecked cards** | Cards the AI wrote from notes or an interview start "not checked": they count 0.7x in search and are shown to the model as "summary of the teacher's notes, not yet checked", so they are never quoted as the teacher's words and, alone, do not count as "in your notes" (the question goes to the teacher instead). ✓ This is right, or any edit, confirms a card. Cards the teacher wrote (manual, reply, correction, approved) and notes kept word for word (no model) start checked. |
+| 2 | **Contradiction alerts** | After cards are added, a background check (`lib/server/twin-review.ts`) shows the model each new card with up to 3 of the teacher's existing cards on the same topic. A clear contradiction flags the new card; the teacher sees both side by side: keep one, or both are right. A disputed card counts 0.5x and the model is told not to rely on it alone. |
+| 3 | **Fact check** | The same call checks facts, formulas, units and laws against the standard textbook (NCERT, JEE/NEET level). Opinions, how the teacher talks and their rules are never fact-checked. A card flagged as wrong is not used until the teacher decides; its words are never changed for them. |
+| 4 | **Expiry** | Cards about exam pattern, syllabus, cut-offs, marking, dates and the like are dated to the exam session (April to March, named by the exam year). In a later session they count 0.5x, the model is told they may be out of date, and the teacher is asked "Still true for 2028?". |
+| 5 | **Everyone or only this student** | Replying or correcting in the inbox, the teacher chooses "Teach my AI for every student" (a Q&A card) or "Only for this student" (goes into that student's memory: `teacher_student_notes`). The student gets the reply either way. |
+| 6 | **Weak cards** | Each answer records the cards it used. A teacher's correction, or a student's report, of that answer adds a miss to those cards: they count less (1 / (1 + 0.5 x misses)) and go up the review list. Confirming or editing a card resets it. |
+
+The teacher's page shows one list, "Check what your AI knows", most urgent first: may be wrong, disagrees with another card, led to a wrong answer, still true this year?, not checked yet.
+
 ## Privacy and safety rules (apply to every phase)
 
 - Students stay anonymous to teachers (per-teacher hash), as now.

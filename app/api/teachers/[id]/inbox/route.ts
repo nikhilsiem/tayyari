@@ -1,10 +1,15 @@
 // The teacher's inbox (lib/server/teacher-inbox.ts). Owner only.
 //   GET -> { asks, answers, done }
-//   POST { id, action: "reply" | "correct" | "approve" | "dismiss", text? } -> { thread }
-//   A reply or correction reaches the student; reply, correct and approve also teach the AI (a Q&A card).
+//   POST { id, action: "reply" | "correct" | "approve" | "dismiss", text?, scope?: "all" | "student" } -> { thread }
+//   A reply or correction reaches the student. With scope "all" (the default) reply, correct and approve also teach
+//   the AI for everyone (a Q&A card, checked in the background); with "student" the words go into that student's
+//   memory only. A correction counts against the cards the wrong answer used.
 import { jsonError } from "@/lib/server/http";
 import { ownerOnly } from "@/lib/server/teacher-auth";
-import { addCards, deleteCardsByRef } from "@/lib/server/teacher-knowledge";
+import { later } from "@/lib/server/later";
+import { addStudentNote } from "@/lib/server/student-memory";
+import { addCards, bumpMisses, deleteCardsByRef } from "@/lib/server/teacher-knowledge";
+import { reviewNewCards } from "@/lib/server/twin-review";
 import { getThread, inbox, settleThread } from "@/lib/server/teacher-inbox";
 
 export const runtime = "nodejs";
@@ -27,10 +32,11 @@ export async function GET(req: Request, ctx: Ctx): Promise<Response> {
 export async function POST(req: Request, ctx: Ctx): Promise<Response> {
   const id = await ownerOnly(req, ctx, "inbox");
   if (id instanceof Response) return id;
-  const b = (await req.json().catch(() => null)) as { id?: unknown; action?: unknown; text?: unknown } | null;
+  const b = (await req.json().catch(() => null)) as { id?: unknown; action?: unknown; text?: unknown; scope?: unknown } | null;
   const action = typeof b?.action === "string" && b.action in ACTION ? (b.action as keyof typeof ACTION) : null;
   if (typeof b?.id !== "string" || !action) return jsonError("bad_request", 400);
   const text = typeof b.text === "string" ? b.text.trim().slice(0, 3000) : "";
+  const onlyStudent = b.scope === "student" && (action === "reply" || action === "correct");
   if ((action === "reply" || action === "correct") && text.length < 2) return jsonError("empty_reply", 400);
   try {
     const cur = await getThread(id, b.id);
@@ -39,10 +45,13 @@ export async function POST(req: Request, ctx: Ctx): Promise<Response> {
     if (!thread) return jsonError("not_found", 404);
     const ref = `thread:${cur.id}`;
     await deleteCardsByRef(id, ref);
-    if (action !== "dismiss") {
+    if (action === "correct") await bumpMisses(id, cur.cards);
+    if (onlyStudent) await addStudentNote(id, cur.student, `About "${cur.question.slice(0, 120)}": ${text}`);
+    else if (action !== "dismiss") {
       const body = action === "approve" ? cur.answer : text;
       const source = action === "reply" ? "reply" : action === "correct" ? "correction" : "approved";
-      await addCards(id, [{ kind: "qa", topic: cur.topic, question: cur.question, body: body.slice(0, 1500), source }], ref);
+      const added = await addCards(id, [{ kind: "qa", topic: cur.topic, question: cur.question, body: body.slice(0, 1500), source }], ref);
+      later("twin-review", () => reviewNewCards(id, added));
     }
     return Response.json({ thread });
   } catch (e) {

@@ -10,7 +10,16 @@ async function json<T>(r: Response): Promise<T> {
   return j;
 }
 
+/** The teacher's cards changed in one part of the page (check list, card list, inbox): the others reload. */
+export const cardsChanged = () => window.dispatchEvent(new Event("brightor:cards"));
+export const onCardsChanged = (f: () => void) => {
+  window.addEventListener("brightor:cards", f);
+  return () => window.removeEventListener("brightor:cards", f);
+};
+
 export const twinApi = {
+  confirm: (id: string, key: string, ids: string[]) =>
+    fetch(`/api/teachers/${id}/knowledge`, { method: "PATCH", headers: h(key), body: JSON.stringify({ confirm: ids }) }).then((r) => json<{ confirmed: number }>(r)).then((j) => j.confirmed),
   cards: (id: string, key: string) => fetch(`/api/teachers/${id}/knowledge`, { headers: h(key), cache: "no-store" }).then((r) => json<{ cards: KnowledgeCard[] }>(r)).then((j) => j.cards),
   addCards: (id: string, key: string, cards: CardInput[]) =>
     fetch(`/api/teachers/${id}/knowledge`, { method: "POST", headers: h(key), body: JSON.stringify({ cards }) }).then((r) => json<{ cards: KnowledgeCard[] }>(r)).then((j) => j.cards),

@@ -98,7 +98,11 @@ export async function POST(req: Request): Promise<Response> {
   const confidence = own.length && found.confidence.level !== "high" ? "medium" : found.confidence.level;
   // Grounding: cite the teacher's note when one matched; for a created teacher with nothing solid, say the real teacher
   // will check it (the question lands on their dashboard as flagged).
-  const grounding = groundingFor(own.length, found.confidence.level, !teacher.builtin && !teacher.house);
+  // Only what the teacher stands behind counts as "in your notes": an unchecked AI summary of their notes is used, but
+  // with nothing better the question still goes to the teacher.
+  const citable = own.filter((s) => s.title.startsWith("Teacher's own note: ")).length;
+  const grounding = groundingFor(citable, found.confidence.level, !teacher.builtin && !teacher.house);
+  const usedCards = own.map((s) => s.id.match(/^teacher-card-(\d+)$/)?.[1]).filter((x): x is string => !!x);
   const sources = sourceTitles(snippets);
   const messages = buildMessages(parsed, snippets, {
     grounding,
@@ -149,7 +153,7 @@ export async function POST(req: Request): Promise<Response> {
     after(async () => {
       if (!(await finished) || !full.trim()) return;
       const answer = full.replace(SPEAK_MARKER, "\n").replace(NOTES_MARKER, "\n").trim();
-      await addThread(teacher.id, { kind: grounding === "check" ? "ask" : "answer", student, question: lastUser, answer, topic, language: parsed.language }).catch((e) =>
+      await addThread(teacher.id, { kind: grounding === "check" ? "ask" : "answer", student, question: lastUser, answer, topic, language: parsed.language, cards: usedCards }).catch((e) =>
         console.error("[chat] inbox", (e as Error).message),
       );
     });

@@ -21,6 +21,8 @@ export interface StudentMemory {
   homework: Homework[];
   /** Questions asked in the window (0 = a new student). */
   questions: number;
+  /** The teacher's advice for this student only (a correction or reply they chose not to teach the AI for everyone). */
+  teacherNotes?: string[];
 }
 
 export const EMPTY_MEMORY: StudentMemory = { covered: [], struggles: [], homework: [], questions: 0 };
@@ -51,8 +53,10 @@ export function deriveMemory(events: TeacherEvent[], homework: Homework[], doneI
 
 /** The block added to the system prompt. Empty for a new student. */
 export function memoryBlock(m: StudentMemory, teacherName: string): string {
-  if (!m.questions && !m.homework.length) return "";
+  if (!m.questions && !m.homework.length && !m.teacherNotes?.length) return "";
   const lines: string[] = [];
+  if (m.teacherNotes?.length)
+    lines.push(`${teacherName} told you, for this student only: ${m.teacherNotes.map((n) => `"${n.replace(/"/g, "'")}"`).join("; ")}. Follow it with this student.`);
   if (m.covered.length) lines.push(`Covered recently: ${m.covered.join("; ")}.`);
   if (m.struggles.length) lines.push(`Finds hard (asked several times): ${m.struggles.join("; ")}. Go slower here and check understanding with one question.`);
   if (m.homework.length) lines.push(`Homework from ${teacherName} not marked done: ${m.homework.map((h) => `"${h.text}"`).join("; ")}. Early in a new conversation, ask once whether they did it; do not repeat it every turn.`);
@@ -79,6 +83,14 @@ function ensureTables(): Promise<void> {
       active boolean not null default true,
       created_at timestamptz not null default now()
     )`;
+    await sql()`create table if not exists teacher_student_notes (
+      id bigserial primary key,
+      teacher_id text not null,
+      student text not null,
+      text text not null,
+      at timestamptz not null default now()
+    )`;
+    await sql()`create index if not exists teacher_student_notes_student on teacher_student_notes (teacher_id, student)`;
     await sql()`create table if not exists homework_done (
       homework_id bigint not null,
       student text not null,
@@ -90,6 +102,45 @@ function ensureTables(): Promise<void> {
     throw e;
   });
   return ready;
+}
+
+/* ---------------------------------------------------------------- the teacher's notes for one student */
+
+export const STUDENT_NOTE_MAX = 600;
+const memNotes: { teacherId: string; student: string; text: string; at: number }[] = ((g as { __brightorStudentNotes?: { teacherId: string; student: string; text: string; at: number }[] }).__brightorStudentNotes ??= []);
+
+/** Advice from the teacher for one student only (a correction or reply they did not want taught to everyone). */
+export async function addStudentNote(teacherId: string, student: string, text: string): Promise<void> {
+  const t = text.replace(/\s+/g, " ").trim().slice(0, STUDENT_NOTE_MAX);
+  if (!t) return;
+  if (!dbEnabled()) {
+    memNotes.push({ teacherId, student, text: t, at: Date.now() });
+    return;
+  }
+  await ensureTables();
+  await sql()`insert into teacher_student_notes (teacher_id, student, text) values (${teacherId}, ${student}, ${t})`;
+}
+
+/** The newest few, newest first. */
+export async function studentNotes(teacherId: string, student: string, limit = 3): Promise<string[]> {
+  if (!dbEnabled())
+    return memNotes
+      .filter((n) => n.teacherId === teacherId && n.student === student)
+      .sort((a, b) => b.at - a.at)
+      .slice(0, limit)
+      .map((n) => n.text);
+  await ensureTables();
+  const rows = await sql()`select text from teacher_student_notes where teacher_id = ${teacherId} and student = ${student} order by at desc limit ${limit}`;
+  return rows.map((r) => String(r.text));
+}
+
+export async function deleteTeacherStudentNotes(teacherId: string): Promise<void> {
+  if (!dbEnabled()) {
+    for (let i = memNotes.length - 1; i >= 0; i--) if (memNotes[i]!.teacherId === teacherId) memNotes.splice(i, 1);
+    return;
+  }
+  await ensureTables();
+  await sql()`delete from teacher_student_notes where teacher_id = ${teacherId}`;
 }
 
 const rowToHomework = (r: Row): Homework => ({ id: String(r.id), text: String(r.text), createdAt: new Date(r.created_at as string).toISOString() });
@@ -156,9 +207,13 @@ export async function homeworkDoneCounts(teacherId: string): Promise<Record<stri
 /** A student's memory with this teacher. Never throws (memory is a nicety; a reply must not fail on it). */
 export async function studentMemory(teacherId: string, student: string): Promise<StudentMemory> {
   try {
-    const [events, homework] = await Promise.all([recentEventsFor(teacherId, student), listHomework(teacherId).catch(() => [])]);
+    const [events, homework, teacherNotes] = await Promise.all([
+      recentEventsFor(teacherId, student),
+      listHomework(teacherId).catch(() => []),
+      studentNotes(teacherId, student).catch(() => []),
+    ]);
     const done = await doneFor(teacherId, student, homework).catch(() => new Set<string>());
-    return deriveMemory(events, homework, done);
+    return { ...deriveMemory(events, homework, done), ...(teacherNotes.length ? { teacherNotes } : {}) };
   } catch (e) {
     console.error("[memory]", (e as Error).message);
     return EMPTY_MEMORY;

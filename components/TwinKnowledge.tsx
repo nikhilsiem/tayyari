@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import KnowledgeCardView from "./KnowledgeCardView";
 import { CARD_KIND_LABEL, CARD_KINDS, INTERVIEW, type CardKind, type KnowledgeCard } from "@/lib/twin";
-import { twinApi } from "@/lib/ui/twin-api";
+import { cardsChanged, onCardsChanged, twinApi } from "@/lib/ui/twin-api";
 
 const SHOW_STEP = 12;
 
@@ -29,6 +29,7 @@ export default function TwinKnowledge({ id, editKey, hasNotes }: { id: string; e
     }
   }, [id, editKey]);
   useEffect(() => void load(), [load]);
+  useEffect(() => onCardsChanged(() => void load()), [load]);
 
   const counts = useMemo(() => {
     const m = new Map<CardKind, number>();
@@ -57,15 +58,22 @@ export default function TwinKnowledge({ id, editKey, hasNotes }: { id: string; e
       setOrganising("Could not finish right now: the cards made so far are kept. Try again later.");
     }
     await load();
+    cardsChanged();
   };
 
   const save = async (p: { id: string; kind: CardKind; topic: string; body: string }) => {
     const up = await twinApi.updateCard(id, editKey, p);
     setCards((cs) => cs?.map((c) => (c.id === up.id ? up : c)) ?? null);
+    cardsChanged();
   };
   const remove = async (cid: string) => {
     await twinApi.deleteCard(id, editKey, cid);
     setCards((cs) => cs?.filter((c) => c.id !== cid) ?? null);
+    cardsChanged();
+  };
+  const confirmOne = async (cid: string) => {
+    await twinApi.confirm(id, editKey, [cid]);
+    cardsChanged();
   };
 
   return (
@@ -120,7 +128,7 @@ export default function TwinKnowledge({ id, editKey, hasNotes }: { id: string; e
           ) : (
             <ul className="space-y-2">
               {visible.slice(0, shown).map((c) => (
-                <KnowledgeCardView key={c.id} card={c} onSave={save} onDelete={remove} />
+                <KnowledgeCardView key={c.id} card={c} onSave={save} onDelete={remove} onConfirm={confirmOne} />
               ))}
             </ul>
           )}
@@ -135,6 +143,7 @@ export default function TwinKnowledge({ id, editKey, hasNotes }: { id: string; e
               onAdd={async (c) => {
                 const [made] = await twinApi.addCards(id, editKey, [c]);
                 if (made) setCards((cs) => [made, ...(cs ?? [])]);
+                if (made) cardsChanged();
                 setAdding(false);
               }}
             />

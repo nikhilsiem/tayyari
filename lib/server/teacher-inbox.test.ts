@@ -93,3 +93,38 @@ describe("handoff and review flow", () => {
     expect(await studentReplies("t2", "a", true)).toHaveLength(1);
   });
 });
+
+describe("correcting with a scope, and cards that led to wrong answers", () => {
+  it("'only this student' goes into that student's memory, not the AI's knowledge; the used cards count a miss", async () => {
+    const { teacher: t, editKey } = await teacher();
+    const { addCards } = await import("./teacher-knowledge");
+    const [card] = await addCards(t.id, [{ kind: "fact", topic: "Power", body: "Power is energy per unit time.", source: "manual" }]);
+    const student = studentHash(t.id, "dev-5");
+    const th = await addThread(t.id, { kind: "answer", student, question: "Unit of power?", answer: "Joule", cards: [card!.id] });
+    const r = await inboxPOST(
+      req(`/api/teachers/${t.id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey }, body: JSON.stringify({ id: th!.id, action: "correct", text: "Watt, beta. Revise chapter 6 once more.", scope: "student" }) }),
+      ctx(t.id),
+    );
+    expect(r.status).toBe(200);
+    const cards = await listCards(t.id);
+    expect(cards).toHaveLength(1); // no new card for everyone
+    expect(cards[0]).toMatchObject({ id: card!.id, misses: 1 });
+    expect(await studentReplies(t.id, student)).toEqual([expect.objectContaining({ kind: "correction" })]); // the student still gets it
+    const { studentMemory, memoryBlock } = await import("./student-memory");
+    const m = await studentMemory(t.id, student);
+    expect(m.teacherNotes?.[0]).toMatch(/Revise chapter 6/);
+    expect(memoryBlock(m, "Sharma Sir")).toMatch(/for this student only/);
+    expect((await studentMemory(t.id, studentHash(t.id, "someone-else"))).teacherNotes).toBeUndefined();
+  });
+
+  it("a student's report counts against the cards behind that answer", async () => {
+    const { teacher: t } = await teacher();
+    const { addCards } = await import("./teacher-knowledge");
+    const { POST: feedback } = await import("../../app/api/feedback/route");
+    const [card] = await addCards(t.id, [{ kind: "fact", topic: "Power", body: "Power is energy per unit time.", source: "manual" }]);
+    await addThread(t.id, { kind: "answer", student: studentHash(t.id, "dev-7"), question: "Unit of power?", answer: "Joule", cards: [card!.id] });
+    const r = await feedback(req("/api/feedback", { method: "POST", headers: { "x-vigya-student": "dev-7" }, body: JSON.stringify({ rating: -1, reason: "wrong", question: "Unit of power?", answer: "Joule", teacherId: t.id }) }));
+    expect(r.status).toBe(200);
+    expect((await listCards(t.id))[0]).toMatchObject({ misses: 1 });
+  });
+});

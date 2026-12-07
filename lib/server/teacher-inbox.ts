@@ -22,6 +22,8 @@ export interface Thread {
   at: string;
   replyAt: string | null;
   seen: boolean;
+  /** Knowledge cards the AI used for this answer (ids), so a correction or a report can count against them. */
+  cards: string[];
 }
 
 /** What a student sees of a thread: their question and the teacher's words. */
@@ -57,8 +59,10 @@ function ensureTable(): Promise<void> {
       reply text not null default '',
       at timestamptz not null default now(),
       reply_at timestamptz,
-      seen boolean not null default false
+      seen boolean not null default false,
+      cards text not null default ''
     )`;
+    await sql()`alter table teacher_threads add column if not exists cards text not null default ''`;
     await sql()`create index if not exists teacher_threads_teacher on teacher_threads (teacher_id, kind, status, at desc)`;
     await sql()`create index if not exists teacher_threads_student on teacher_threads (teacher_id, student)`;
   })().catch((e) => {
@@ -86,10 +90,11 @@ const fromRow = (r: Row): Thread => ({
   at: new Date(r.at as string).toISOString(),
   replyAt: r.reply_at ? new Date(r.reply_at as string).toISOString() : null,
   seen: !!r.seen,
+  cards: String(r.cards ?? "").split(",").filter(Boolean),
 });
 const strip = ({ teacherId: _t, ...t }: MemThread): Thread => t;
 
-export async function addThread(teacherId: string, t: { kind: ThreadKind; student: string; question: string; answer?: string; topic?: string; language?: string }): Promise<Thread | null> {
+export async function addThread(teacherId: string, t: { kind: ThreadKind; student: string; question: string; answer?: string; topic?: string; language?: string; cards?: string[] }): Promise<Thread | null> {
   const v = {
     kind: t.kind,
     student: t.student.slice(0, 64),
@@ -97,6 +102,7 @@ export async function addThread(teacherId: string, t: { kind: ThreadKind; studen
     answer: (t.answer ?? "").trim().slice(0, LIMIT.answer),
     topic: (t.topic ?? "").slice(0, 80),
     language: (t.language ?? "").slice(0, 10),
+    cards: (t.cards ?? []).filter((x) => /^\d+$/.test(x)).slice(0, 6),
   };
   if (!v.question) return null;
   if (!dbEnabled()) {
@@ -105,6 +111,7 @@ export async function addThread(teacherId: string, t: { kind: ThreadKind; studen
     if (dup) {
       if (v.kind === "ask" && dup.kind !== "ask") dup.kind = "ask";
       if (v.answer) dup.answer = v.answer;
+      if (v.cards.length) dup.cards = v.cards;
       return strip(dup);
     }
     const row: MemThread = { teacherId, id: String((g.__brightorThreadSeq = (g.__brightorThreadSeq ?? 0) + 1)), ...v, status: "new", reply: "", at: new Date().toISOString(), replyAt: null, seen: false };
@@ -115,11 +122,12 @@ export async function addThread(teacherId: string, t: { kind: ThreadKind; studen
   const dup = await sql()`select id from teacher_threads where teacher_id = ${teacherId} and student = ${v.student} and question = ${v.question} and at > now() - interval '1 minute' limit 1`;
   if (dup[0]) {
     const rows = await sql()`update teacher_threads set answer = case when ${v.answer} = '' then answer else ${v.answer} end,
+      cards = case when ${v.cards.join(",")} = '' then cards else ${v.cards.join(",")} end,
       kind = case when ${v.kind} = 'ask' then 'ask' else kind end where id = ${dup[0].id} returning *`;
     return rows[0] ? fromRow(rows[0]) : null;
   }
-  const rows = await sql()`insert into teacher_threads (teacher_id, kind, student, question, answer, topic, language)
-    values (${teacherId}, ${v.kind}, ${v.student}, ${v.question}, ${v.answer}, ${v.topic}, ${v.language}) returning *`;
+  const rows = await sql()`insert into teacher_threads (teacher_id, kind, student, question, answer, topic, language, cards)
+    values (${teacherId}, ${v.kind}, ${v.student}, ${v.question}, ${v.answer}, ${v.topic}, ${v.language}, ${v.cards.join(",")}) returning *`;
   // Now and then: drop old rows the teacher never acted on, and old answers the teacher already handled.
   if (Math.random() < 0.02) await sql()`delete from teacher_threads where at < now() - make_interval(days => ${LIMIT.keepDays})`.catch(() => undefined);
   return rows[0] ? fromRow(rows[0]) : null;
@@ -167,6 +175,20 @@ export async function settleThread(teacherId: string, id: string, status: Exclud
   const rows = await sql()`update teacher_threads set status = ${status}, reply = ${r}, reply_at = now(), seen = false
     where teacher_id = ${teacherId} and id = ${Number(id) || 0} returning *`;
   return rows[0] ? fromRow(rows[0]) : null;
+}
+
+/** The cards behind a student's recent answer to this question (for a student's report), or []. */
+export async function cardsForAnswer(teacherId: string, student: string, question: string): Promise<string[]> {
+  const q = question.trim().slice(0, LIMIT.question);
+  if (!q) return [];
+  if (!dbEnabled()) {
+    const t = mem.filter((x) => x.teacherId === teacherId && x.student === student && x.question === q).pop();
+    return t?.cards ?? [];
+  }
+  await ensureTable();
+  const rows = await sql()`select cards from teacher_threads where teacher_id = ${teacherId} and student = ${student} and question = ${q}
+    and at > now() - interval '7 days' order by at desc limit 1`;
+  return String(rows[0]?.cards ?? "").split(",").filter(Boolean);
 }
 
 /** The student's view: the teacher's replies and corrections to their questions, unseen first. */

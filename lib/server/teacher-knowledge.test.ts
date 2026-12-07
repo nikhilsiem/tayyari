@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { addCards, deleteAllCards, deleteCard, listCards, resetKnowledgeForTests, twinContext, updateCard } from "./teacher-knowledge";
+import { addCards, bumpMisses, confirmCards, deleteAllCards, deleteCard, listCards, resetKnowledgeForTests, setFlag, twinContext, updateCard } from "./teacher-knowledge";
 import { buildMessages, sourceTitles, twinBlock } from "../prompts";
-import { cleanCard } from "../twin";
+import { cleanCard, examSession, reviewList } from "../twin";
 
 const T = "sharma-sir-ab12";
 
@@ -35,6 +35,7 @@ describe("knowledge cards", () => {
       { kind: "mistake", topic: "Projectile motion", body: "Students put g in the horizontal equation. I tell them: horizontal mein koi force nahi.", source: "interview" },
       { kind: "fact", topic: "Ohm's law", body: "V equals I R.", source: "interview" },
     ]);
+    await confirmCards(T, (await listCards(T)).map((c) => c.id));
     const ctx = await twinContext(T, "how to find range of projectile with velocity components", 1);
     expect(ctx.snippets[0]!.title).toMatch(/Projectile motion \(how i explain it\)/);
     expect(ctx.snippets[1]!.title).toMatch(/Projectile motion \(common mistake\)/);
@@ -72,6 +73,65 @@ describe("knowledge cards", () => {
       twin: { style: ctx.style, rules: ctx.rules },
     });
     expect(msgs[0]!.content).toMatch(/Ask Sharma Sir/);
+  });
+
+  it("an unchecked AI summary is used but not quoted as the teacher's; confirming makes it theirs", async () => {
+    const [c] = await addCards(T, [{ kind: "method", topic: "Projectile motion", body: "Split the velocity into horizontal and vertical components; horizontal stays constant.", source: "notes" }]);
+    expect(c!.checked).toBe(false);
+    let ctx = await twinContext(T, "projectile horizontal vertical components", 1);
+    expect(ctx.snippets[0]!.title).toMatch(/^Summary of the teacher's notes, not yet checked/);
+    expect(sourceTitles(ctx.snippets).own).toEqual([]);
+    expect(reviewList(await listCards(T)).map((r) => r.reason)).toEqual(["unchecked"]);
+    await confirmCards(T, [c!.id]);
+    ctx = await twinContext(T, "projectile horizontal vertical components", 1);
+    expect(ctx.snippets[0]!.title).toMatch(/^Teacher's own note: Projectile motion/);
+    expect(reviewList(await listCards(T))).toEqual([]);
+  });
+
+  it("an edit by the teacher confirms the card and clears its flag", async () => {
+    const [c] = await addCards(T, [{ kind: "fact", topic: "Power", body: "The SI unit of power is joule.", source: "notes" }]);
+    await setFlag(T, c!.id, { kind: "wrong", note: "The SI unit of power is the watt." });
+    expect(reviewList(await listCards(T))[0]).toMatchObject({ reason: "wrong" });
+    // A card flagged as wrong is not used until the teacher decides.
+    expect((await twinContext(T, "SI unit of power joule", 2)).snippets).toEqual([]);
+    const up = await updateCard(T, c!.id, { body: "The SI unit of power is the watt (joule per second)." });
+    expect(up).toMatchObject({ checked: true, flag: null });
+    expect((await twinContext(T, "SI unit of power watt", 2)).snippets).toHaveLength(1);
+  });
+
+  it("shows a conflict with the other card, and drops it once the other card is deleted", async () => {
+    const [a] = await addCards(T, [{ kind: "fact", topic: "Escape velocity", body: "Escape velocity on earth is 11.2 km/s.", source: "manual" }]);
+    const [b] = await addCards(T, [{ kind: "fact", topic: "Escape velocity", body: "Escape velocity on earth is 7.9 km/s.", source: "notes" }]);
+    await setFlag(T, b!.id, { kind: "conflict", note: "Different values.", withId: a!.id });
+    const r = reviewList(await listCards(T));
+    expect(r[0]).toMatchObject({ reason: "conflict", card: { id: b!.id }, other: { id: a!.id } });
+    await deleteCard(T, a!.id);
+    expect(reviewList(await listCards(T)).map((x) => x.reason)).toEqual(["unchecked"]);
+  });
+
+  it("dates year-bound cards and asks again next session", async () => {
+    const [c] = await addCards(T, [{ kind: "fact", topic: "JEE Main", body: "The exam pattern has 75 questions with negative marking of one mark.", source: "manual" }]);
+    const [d] = await addCards(T, [{ kind: "fact", topic: "Newton's laws", body: "F equals m a.", source: "manual" }]);
+    expect(c!.validFor).toBe(examSession());
+    expect(d!.validFor).toBe(0);
+    const next = examSession() + 1;
+    expect(reviewList(await listCards(T), next).map((r) => [r.card.id, r.reason])).toEqual([[c!.id, "stale"]]);
+    expect(examSession(new Date(2026, 11, 7))).toBe(2027);
+    expect(examSession(new Date(2027, 2, 31))).toBe(2027);
+    expect(examSession(new Date(2027, 3, 1))).toBe(2028);
+  });
+
+  it("cards behind corrected answers rank lower and go up the review list", async () => {
+    const [a, b] = await addCards(T, [
+      { kind: "method", topic: "Torque", body: "Torque is force times perpendicular distance from the axis of rotation.", source: "manual" },
+      { kind: "method", topic: "Torque", body: "Torque equals force times the perpendicular distance to the rotation axis, r cross F.", source: "manual" },
+    ]);
+    await bumpMisses(T, [b!.id]);
+    await bumpMisses(T, [b!.id]);
+    const r = reviewList(await listCards(T));
+    expect(r).toEqual([expect.objectContaining({ reason: "weak", card: expect.objectContaining({ id: b!.id, misses: 2 }) })]);
+    const ctx = await twinContext(T, "torque force perpendicular distance axis rotation", 1);
+    expect(ctx.snippets[0]!.id).toBe(`teacher-card-${a!.id}`);
   });
 
   it("is empty for a teacher with no cards", async () => {

@@ -156,7 +156,7 @@ export default function TwinInterview({ id }: { id: string }) {
       {learned && (
         <section className="card space-y-3 p-4" aria-live="polite">
           <h2 className="font-extrabold">What your AI learned from this answer</h2>
-          <p className="text-sm text-muted">Check each card. Fix anything it got wrong: it will answer students from these.</p>
+          <p className="text-sm text-muted">Check each card and fix anything it got wrong. Until you confirm them, your AI uses them less and never quotes them as your words.</p>
           {learned.length ? (
             <ul className="space-y-2">
               {learned.map((c) => (
@@ -171,11 +171,28 @@ export default function TwinInterview({ id }: { id: string }) {
                     await twinApi.deleteCard(id, key, cid);
                     setLearned((l) => l?.filter((x) => x.id !== cid) ?? null);
                   }}
+                  onConfirm={async (cid) => {
+                    await twinApi.confirm(id, key, [cid]);
+                    setLearned((l) => l?.map((x) => (x.id === cid ? { ...x, checked: true, flag: null } : x)) ?? null);
+                  }}
                 />
               ))}
             </ul>
           ) : (
             <p className="text-sm text-muted">Nothing to keep from this answer. Try adding a little more detail.</p>
+          )}
+          {learned.some((c) => !c.checked) && (
+            <button
+              type="button"
+              onClick={async () => {
+                const ids = learned.filter((c) => !c.checked).map((c) => c.id);
+                await twinApi.confirm(id, key, ids).catch(() => alert("Could not save. Try again."));
+                setLearned((l) => l?.map((x) => (ids.includes(x.id) ? { ...x, checked: true } : x)) ?? null);
+              }}
+              className="press min-h-12 w-full rounded-[var(--radius)] bg-success font-extrabold text-white"
+            >
+              ✓ These are right
+            </button>
           )}
           {i < INTERVIEW.length - 1 ? (
             <button type="button" onClick={next} className="press min-h-12 w-full rounded-[var(--radius)] bg-accent-strong font-extrabold text-on-accent">
