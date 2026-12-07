@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatMessage } from "../types";
-import { chooseRoute, getProviderConfig, isHardQuery, parseSSE, streamChat } from "./llm";
+import { backupProvider, chooseRoute, getProviderConfig, isHardQuery, parseSSE, streamChat } from "./llm";
 
-const KEYS = ["SARVAM_API_KEY", "REASONING_API_BASE", "REASONING_API_KEY", "REASONING_MODEL", "REASONING_VISION", "SARVAM_CHAT_MODEL"];
+const KEYS = ["SARVAM_API_KEY", "REASONING_API_BASE", "REASONING_API_KEY", "REASONING_MODEL", "REASONING_VISION", "SARVAM_CHAT_MODEL", "BACKUP_API_BASE", "BACKUP_API_KEY", "BACKUP_MODEL", "BACKUP_VISION_MODEL", "LLM_BACKUP"];
 beforeEach(() => KEYS.forEach((k) => delete process.env[k]));
 afterEach(() => vi.unstubAllGlobals());
 
@@ -116,6 +116,44 @@ describe("streamChat with mocked fetch", () => {
     for await (const t of stream) text += t;
     expect(provider.id).toBe("reasoning");
     expect(text).toBe("from fallback");
+  });
+  it("tries the backup provider when the only routed provider is busy (429)", async () => {
+    Object.assign(process.env, {
+      REASONING_API_BASE: "https://api.groq.com/openai/v1", REASONING_API_KEY: "g", REASONING_MODEL: "openai/gpt-oss-120b",
+      BACKUP_API_BASE: "https://backup.example/v1/", BACKUP_API_KEY: "b", BACKUP_MODEL: "openai/gpt-oss-120b",
+    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("rate limited", { status: 429 }))
+      .mockResolvedValueOnce(new Response(sse([chunk("from backup"), "[DONE]"])));
+    vi.stubGlobal("fetch", fetchMock);
+    const { provider, stream } = await streamChat(user("What is a mole?"));
+    let text = "";
+    for await (const t of stream) text += t;
+    expect(provider.id).toBe("backup");
+    expect(text).toBe("from backup");
+    const [url, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+    expect(url).toBe("https://backup.example/v1/chat/completions");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer b");
+  });
+  it("backup: photos use BACKUP_VISION_MODEL, or no backup when it cannot see", () => {
+    Object.assign(process.env, { BACKUP_API_BASE: "https://b/v1", BACKUP_API_KEY: "b", BACKUP_MODEL: "openai/gpt-oss-120b" });
+    expect(backupProvider(false)?.model).toBe("openai/gpt-oss-120b");
+    expect(backupProvider(true)).toBeNull();
+    process.env.BACKUP_VISION_MODEL = "vision-model";
+    expect(backupProvider(true)).toMatchObject({ model: "vision-model", vision: true });
+  });
+  it("backup: LLM_BACKUP=sarvam uses Sarvam chat even in free mode; nothing set means no backup", () => {
+    expect(backupProvider()).toBeNull();
+    const mode = process.env.AI_PROVIDER;
+    Object.assign(process.env, { LLM_BACKUP: "sarvam", SARVAM_API_KEY: "k", AI_PROVIDER: "free" });
+    try {
+      expect(backupProvider()).toMatchObject({ id: "backup", model: "sarvam-105b-conversations" });
+      expect(backupProvider(true)).toMatchObject({ vision: true });
+    } finally {
+      if (mode === undefined) delete process.env.AI_PROVIDER;
+      else process.env.AI_PROVIDER = mode;
+    }
   });
   it("throws a 503 LLMError when nothing is configured", async () => {
     await expect(streamChat(user("hi"))).rejects.toMatchObject({ status: 503 });

@@ -11,6 +11,7 @@ import { requestTeacherId, resolveTeacher, teacherNotesFor } from "@/lib/server/
 import { recordTeacherEvent, studentHash, topicFromTitle } from "@/lib/server/teacher-stats";
 import { EMPTY_MEMORY, memoryBlock, studentMemory } from "@/lib/server/student-memory";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
+import { sharedRateLimit } from "@/lib/server/shared-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,9 +19,10 @@ export const maxDuration = 120;
 
 export async function POST(req: Request): Promise<Response> {
   console.info("[chat] request");
+  const t0 = performance.now(); // per-stage timing, logged once the answer has streamed (see "[chat] timing")
   if (!getProviderConfig().serverLLM) return jsonError("no_server_llm", 503);
   // A voice call sends a turn every few seconds (and barge-ins abort and resend), so allow bursts.
-  if (!rateLimit(`chat:${clientIp(req)}`, 20, 10)) return tooManyRequests();
+  if (!(await sharedRateLimit(`chat:${clientIp(req)}`, 20, 10))) return tooManyRequests();
 
   // Pilot: a student's daily answer limit (the middleware has already checked the signed cookie).
   const pilotStudent = studentCode(req);
@@ -65,6 +67,7 @@ export async function POST(req: Request): Promise<Response> {
     retrieveEx(lastUser, { k: voice ? 2 : 4, rewrite: true, rewriteTimeoutMs: voice ? 1200 : 3000 }),
     memory,
   ]);
+  const contextMs = Math.round(performance.now() - t0);
   const snippets = [...own, ...found.snippets.slice(0, Math.max(1, found.snippets.length - own.length))];
   const confidence = own.length && found.confidence.level !== "high" ? "medium" : found.confidence.level;
   // Grounding: cite the teacher's note when one matched; for a created teacher with nothing solid, say the real teacher
@@ -111,18 +114,34 @@ export async function POST(req: Request): Promise<Response> {
 
   const encoder = new TextEncoder();
   const iter = result.stream;
+  const openMs = Math.round(performance.now() - t0);
+  let firstMs = 0;
+  let chars = 0;
+  // One line per answer, for latency dashboards: where the time went before the student saw the first word.
+  const logTiming = (outcome: string) =>
+    console.info(
+      "[chat] timing",
+      JSON.stringify({ outcome, mode: parsed.mode, language: parsed.language, provider: result.provider.id, model: result.provider.model, grounding, image: !!lastMsg.image, contextMs, openMs, firstMs, totalMs: Math.round(performance.now() - t0), chars }),
+    );
   const stream = new ReadableStream<Uint8Array>({
     async pull(controller) {
       try {
         const { value, done } = await iter.next();
-        if (done) controller.close();
-        else controller.enqueue(encoder.encode(value));
+        if (done) {
+          logTiming("done");
+          controller.close();
+        } else {
+          if (!firstMs && value) firstMs = Math.round(performance.now() - t0);
+          chars += value.length;
+          controller.enqueue(encoder.encode(value));
+        }
       } catch (e) {
         console.error("[chat] stream error", (e as Error).message);
         controller.close();
       }
     },
     async cancel() {
+      logTiming("cancelled");
       await iter.return(undefined);
     },
   });
@@ -132,6 +151,7 @@ export async function POST(req: Request): Promise<Response> {
       "Cache-Control": "no-store, no-transform",
       "X-Accel-Buffering": "no",
       "X-Vigya-Provider": result.provider.id,
+      "X-Vigya-Model": result.provider.model,
       "X-Vigya-Router": voice ? "voice" : routerMode(),
       "X-Brightor-Teacher": teacher.id,
       // Shown under the answer: "From Sharma Sir's notes: Projectile motion (p. 3)" or "Sent to Sharma Sir to check".

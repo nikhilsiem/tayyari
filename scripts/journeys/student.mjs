@@ -86,7 +86,7 @@ for (const p of plan) {
     printTurn(++n, q, res);
     results.push(res);
     // Keep the conversation going: the next question is a follow-up that only makes sense with this answer.
-    history.push({ role: "assistant", content: res.ok ? res.spoken || res.answer : "(no answer)" });
+    history.push({ role: "assistant", content: res.ok ? res.answer || res.spoken : "(no answer)" });
   }
 }
 

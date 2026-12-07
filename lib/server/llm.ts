@@ -20,7 +20,7 @@ export { createThinkStripper };
 export const SARVAM_BASE = "https://api.sarvam.ai";
 
 export interface Provider {
-  id: "sarvam" | "sarvam-deep" | "sarvam-vision" | "sarvam-flash" | "sarvam-strong" | "reasoning";
+  id: "sarvam" | "sarvam-deep" | "sarvam-vision" | "sarvam-flash" | "sarvam-strong" | "reasoning" | "backup";
   url: string;
   model: string;
   headers: Record<string, string>;
@@ -128,6 +128,39 @@ export function reasoningVisionProvider(): Provider | null {
   if (r?.vision) return r;
   if (!r || !model) return null;
   return { id: "reasoning", url: r.url, headers: r.headers, model, vision: true };
+}
+
+/**
+ * Backup provider, tried last when every routed provider refused or failed (a 429 from a free or busy tier is the
+ * common case). Any OpenAI-compatible endpoint: BACKUP_API_BASE + BACKUP_API_KEY + BACKUP_MODEL, plus
+ * BACKUP_VISION_MODEL for photos when BACKUP_MODEL cannot read images. Or LLM_BACKUP=sarvam to fall back to Sarvam
+ * chat (SARVAM_API_KEY) even in free mode. Neither set: no backup, as before.
+ */
+export function backupProvider(withImage = false): Provider | null {
+  const base = env("BACKUP_API_BASE");
+  const key = env("BACKUP_API_KEY");
+  const model = env("BACKUP_MODEL");
+  if (base && key && model) {
+    const visionModel = env("BACKUP_VISION_MODEL");
+    const sees = reasoningVision(model);
+    if (withImage && !sees && !visionModel) return null;
+    return {
+      id: "backup",
+      url: `${base.replace(/\/+$/, "")}/chat/completions`,
+      model: withImage && !sees ? visionModel! : model,
+      headers: { Authorization: `Bearer ${key}` },
+      vision: withImage || sees,
+      ...(/gpt-oss/i.test(model) && !(withImage && !sees) ? { extra: { reasoning_effort: env("REASONING_EFFORT") ?? "low" } } : {}),
+    };
+  }
+  const sarvamKey = env("SARVAM_API_KEY");
+  if (env("LLM_BACKUP") === "sarvam" && sarvamKey) {
+    if (withImage) {
+      return { id: "backup", url: `${SARVAM_BASE}/v2/chat/completions`, model: env("SARVAM_VISION_MODEL") ?? "glm5.3-flash", headers: { Authorization: `Bearer ${sarvamKey}` }, vision: true, extra: {} };
+    }
+    return { id: "backup", url: `${SARVAM_BASE}/v1/chat/completions`, model: env("SARVAM_CHAT_MODEL") ?? "sarvam-105b-conversations", headers: { "api-subscription-key": sarvamKey }, vision: false, extra: {} };
+  }
+  return null;
 }
 
 export function getProviderConfig(): ProviderConfig {
@@ -421,6 +454,10 @@ export async function streamChat(
       }
     }
   }
+  // The backup goes last, once, unless a routed provider already is the same model at the same endpoint.
+  const hasImage = messages.some((m) => m.role === "user" && !!m.image);
+  const backup = backupProvider(hasImage);
+  if (backup && !candidates.some((c) => c && c.url === backup.url && c.model === backup.model)) candidates = [...candidates, backup];
   for (const p of candidates) {
     if (!p) continue;
     try {
@@ -428,6 +465,7 @@ export async function streamChat(
     } catch (e) {
       lastErr = e;
       if (opts.signal?.aborted) break;
+      console.warn("[llm] failover", JSON.stringify({ from: p.id, model: p.model, status: e instanceof LLMError ? e.status : 0 }));
     }
   }
   throw lastErr instanceof LLMError ? lastErr : new LLMError(String((lastErr as Error)?.message ?? lastErr));

@@ -5,6 +5,7 @@ import { groqTranscribe, useGroqStt } from "@/lib/server/groq-stt";
 import { isFreeMode } from "@/lib/server/provider";
 import { preconnectSarvam, SarvamError, transcribe } from "@/lib/server/sarvam";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
+import { sharedRateLimit } from "@/lib/server/shared-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export const maxDuration = 60;
 export async function POST(req: Request): Promise<Response> {
   console.info("[stt] request");
   if (!getProviderConfig().serverSTT) return jsonError("no_server_stt", 503);
-  if (!rateLimit(`stt:${clientIp(req)}`, 40, 15)) return tooManyRequests();
+  if (!(await sharedRateLimit(`stt:${clientIp(req)}`, 40, 15))) return tooManyRequests();
   if (Number(req.headers.get("content-length") ?? 0) > LIMITS.maxAudioBytes + 100_000) return jsonError("audio_too_large", 413);
   let form: FormData;
   try {

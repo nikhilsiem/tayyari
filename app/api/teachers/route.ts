@@ -1,6 +1,7 @@
 // GET /api/teachers?ids=a,b -> { teachers }: built-ins, listed teachers and the ids this device knows.
 // POST /api/teachers {name, gender, tagline, subjects, style, voiceId, mouth, eyes?, portrait, notes?, consent} -> { teacher, editKey }.
 import { clientIp, jsonError, rateLimit, tooManyRequests } from "@/lib/server/http";
+import { sharedRateLimit } from "@/lib/server/shared-limit";
 import { createTeacher, listTeachers } from "@/lib/server/teachers";
 import { parseTeacherInput, type TeacherInput } from "@/lib/teachers";
 
@@ -15,7 +16,7 @@ export async function GET(req: Request): Promise<Response> {
 
 export async function POST(req: Request): Promise<Response> {
   // Creating is cheap but stores a photo: a few per IP per hour is plenty for a real teacher.
-  if (!rateLimit(`teachers-new:${clientIp(req)}`, 0.2, 6)) return tooManyRequests();
+  if (!(await sharedRateLimit(`teachers-new:${clientIp(req)}`, 0.2, 6))) return tooManyRequests();
   if (Number(req.headers.get("content-length") ?? 0) > 1_200_000) return jsonError("body_too_large", 413);
   let body: unknown;
   try {

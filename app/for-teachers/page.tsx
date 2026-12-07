@@ -14,7 +14,7 @@ const STEPS = [
 ];
 
 const PLANS = [
-  { name: "Starter", price: "Free", who: "Try it with one batch", points: ["1 AI teacher", "Up to 10 students", "Voice and text in 7 languages"] },
+  { name: "Starter", price: "Free", who: "Try it with one batch", points: ["1 AI teacher", "Up to 3 students", "Voice and text in 7 languages"] },
   { name: "Tutor", price: "Rs 99 per active student / month", who: "Independent teachers", points: ["Pay only for students who used it that month", "Your notes, up to about 75 pages", "Dashboard: what your students asked, and what no notes covered"], featured: true },
   { name: "Institute", price: "Rs 69 per student / month", who: "Coaching centres and schools, 500+ students, yearly", points: ["An AI teacher for every faculty member", "Batch reports and weak topics", "Your branding"] },
 ];
@@ -35,7 +35,7 @@ export default function ForTeachersPage() {
           <Link href="/teach/new" className="press mt-5 flex min-h-14 w-full items-center justify-center rounded-[var(--radius)] bg-accent-strong px-6 text-[1.05rem] font-extrabold text-on-accent">
             Create my AI teacher, free
           </Link>
-          <p className="mt-2 text-center text-sm text-muted">Free for 10 students · then Rs 99 per active student a month</p>
+          <p className="mt-2 text-center text-sm text-muted">Free for 3 students · then Rs 99 per active student a month</p>
           <ul className="mt-3 flex flex-wrap justify-center gap-2 text-xs font-bold">
             {["No setup fee", "No commission", "Cancel any time"].map((x) => (
               <li key={x} className="rounded-full bg-accent-2-soft px-3 py-1.5 text-success">

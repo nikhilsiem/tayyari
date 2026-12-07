@@ -5,6 +5,7 @@ import { SarvamError, ttsStream } from "@/lib/server/sarvam";
 import { requestTeacherId, resolveTeacher } from "@/lib/server/teachers";
 import { VOICES } from "@/lib/teachers";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
+import { sharedRateLimit } from "@/lib/server/shared-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export async function GET(req: Request): Promise<Response> {
   console.info("[tts/stream] request");
   if (!getProviderConfig().serverTTS) return jsonError("no_server_tts", 503);
   // Sentence-level calls: a single voice reply makes 2-5 requests.
-  if (!rateLimit(`ttss:${clientIp(req)}`, 120, 40)) return tooManyRequests();
+  if (!(await sharedRateLimit(`ttss:${clientIp(req)}`, 120, 40))) return tooManyRequests();
   const url = new URL(req.url);
   const text = (url.searchParams.get("text") ?? "").replace(/\s+/g, " ").trim();
   const lang = url.searchParams.get("lang");

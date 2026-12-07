@@ -5,6 +5,7 @@ import { isFreeMode } from "@/lib/server/provider";
 import { concatBytes, chunkText, SarvamError, stripId3, synthesize } from "@/lib/server/sarvam";
 import { requestTeacherId, resolveTeacher } from "@/lib/server/teachers";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
+import { sharedRateLimit } from "@/lib/server/shared-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ const SHORT_CACHE = new Map<string, Uint8Array>();
 
 export async function POST(req: Request): Promise<Response> {
   if (!getProviderConfig().serverTTS) return jsonError("no_server_tts", 503);
-  if (!rateLimit(`tts:${clientIp(req)}`, 20, 10)) return tooManyRequests();
+  if (!(await sharedRateLimit(`tts:${clientIp(req)}`, 20, 10))) return tooManyRequests();
   let body: { text?: unknown; language?: unknown; teacherId?: unknown };
   try {
     body = await req.json();

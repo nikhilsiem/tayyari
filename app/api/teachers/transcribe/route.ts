@@ -3,6 +3,7 @@
 // detected, so Hinglish and regional languages come out as spoken). Used while creating or editing a teacher.
 // 4 MB keeps under Vercel's request body limit: about 2 hours of the in-browser recorder's 24 kbps Opus, or ~4 min of MP3.
 import { clientIp, jsonError, rateLimit, tooManyRequests } from "@/lib/server/http";
+import { sharedRateLimit } from "@/lib/server/shared-limit";
 import { groqTranscribe } from "@/lib/server/groq-stt";
 
 export const runtime = "nodejs";
@@ -12,7 +13,7 @@ export const maxDuration = 60;
 const TRANSCRIBE_MAX_BYTES = 4_000_000;
 
 export async function POST(req: Request): Promise<Response> {
-  if (!rateLimit(`transcribe:${clientIp(req)}`, 0.1, 8)) return tooManyRequests();
+  if (!(await sharedRateLimit(`transcribe:${clientIp(req)}`, 0.1, 8))) return tooManyRequests();
   if (Number(req.headers.get("content-length") ?? 0) > TRANSCRIBE_MAX_BYTES + 10_000) return jsonError("too_large", 413);
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
