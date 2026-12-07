@@ -1,7 +1,8 @@
 // Teacher store. Neon Postgres table `teachers` when DATABASE_URL is set; otherwise an in-memory store (docker / dev:
 // created teachers last until the server restarts). Portraits are stored as small data URLs (the browser resizes them
 // to at most 768 px before upload) and served by /api/teachers/[id]/portrait. Notes stay on the server.
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { authSecret } from "../session-token";
 import { analyze } from "./kb-index";
 import { HOUSE_TEACHERS, houseTeacher } from "./house-teachers";
 import { dbEnabled, sql, type Row } from "./db";
@@ -23,6 +24,8 @@ interface StoredTeacher extends Teacher {
   editKeyHash: string;
   /** The phone account that manages this teacher (lib/server/accounts.ts), besides whoever holds the edit key. */
   ownerAccountId?: string | null;
+  /** Batch-only teachers: students need this code once (docs/TWIN_PLAN.md phase 6). Null: anyone with the link. */
+  joinCode?: string | null;
 }
 
 // One store per process: Next.js can load this module once per route bundle, so keep the Map on globalThis.
@@ -63,6 +66,9 @@ function ensureTable(): Promise<void> {
     await sql()`alter table teachers add column if not exists consent_at timestamptz, add column if not exists consent_version text`;
     await sql()`alter table teachers add column if not exists owner_account_id text`;
     await sql()`create index if not exists teachers_owner on teachers (owner_account_id)`;
+    await sql()`alter table teachers add column if not exists join_code text`;
+    // "self", or "permission:<name of the person who gave written permission>" (CONSENT_POINTS, version 2).
+    await sql()`alter table teachers add column if not exists declaration text`;
   })().catch((e) => {
     ready = null;
     throw e;
@@ -88,6 +94,8 @@ function fromRow(r: Row): StoredTeacher {
     notesChars: String(r.notes ?? "").length,
     editKeyHash: String(r.edit_key_hash),
     ownerAccountId: r.owner_account_id ? String(r.owner_account_id) : null,
+    joinCode: r.join_code ? String(r.join_code) : null,
+    batchOnly: !!r.join_code,
     builtin: false,
     listed: !!r.listed || autoList(),
     createdAt: r.created_at ? new Date(r.created_at as string).toISOString() : undefined,
@@ -99,8 +107,8 @@ const portraitUrl = (id: string, version?: unknown) =>
 
 /** Public view: never the notes, the portrait bytes or the key hash. */
 export function publicTeacher(t: Teacher | StoredTeacher): Teacher {
-  const { portraitData: _p, notes: _n, editKeyHash: _k, ownerAccountId: _o, ...pub } = t as StoredTeacher;
-  return pub;
+  const { portraitData: _p, notes: _n, editKeyHash: _k, ownerAccountId: _o, joinCode: _j, ...pub } = t as StoredTeacher;
+  return { ...pub, ...(t as StoredTeacher).joinCode ? { batchOnly: true } : {} };
 }
 
 async function load(id: string): Promise<StoredTeacher | null> {
@@ -156,13 +164,17 @@ export async function listTeachers(extraIds: string[] = []): Promise<Teacher[]> 
       const rows = autoList()
         ? await sql()`select * from teachers order by created_at desc limit 50`
         : await sql()`select * from teachers where listed = true or id = any(${ids}) order by created_at desc limit 50`;
-      for (const r of rows) out.push(publicTeacher(fromRow(r)));
+      for (const r of rows) {
+        const t = fromRow(r);
+        if (!t.joinCode || ids.includes(t.id)) out.push(publicTeacher(t));
+      }
       if (!autoList()) {
         const seen = new Set(out.map((t) => t.id));
         for (const id of ids) if (!seen.has(id)) { const t = await getTeacher(id); if (t) out.push(t); }
       }
     } else {
-      for (const t of [...memory.values()].reverse()) if (t.listed || autoList() || ids.includes(t.id)) out.push(publicTeacher({ ...t, listed: t.listed || autoList() }));
+      for (const t of [...memory.values()].reverse())
+        if (ids.includes(t.id) || ((t.listed || autoList()) && !t.joinCode)) out.push(publicTeacher({ ...t, listed: t.listed || autoList() }));
     }
   } catch (e) {
     console.error("[teachers] list", (e as Error).message);
@@ -196,9 +208,10 @@ export async function createTeacher(input: TeacherInput, ownerAccountId: string 
   };
   if (dbEnabled()) {
     await ensureTable();
-    await sql()`insert into teachers (id, name, gender, tagline, subjects, style, voice_id, portrait, mouth, eyes, notes, edit_key_hash, listed, created_at, updated_at, consent_at, consent_version, owner_account_id)
+    const declaration = input.declaration?.kind === "permission" ? `permission:${input.declaration.from}` : "self";
+    await sql()`insert into teachers (id, name, gender, tagline, subjects, style, voice_id, portrait, mouth, eyes, notes, edit_key_hash, listed, created_at, updated_at, consent_at, consent_version, owner_account_id, declaration)
       values (${t.id}, ${t.name}, ${t.gender}, ${t.tagline}, ${JSON.stringify(t.subjects)}, ${t.style}, ${t.voiceId}, ${t.portraitData},
-        ${JSON.stringify(t.mouth)}, ${t.eyes ? JSON.stringify(t.eyes) : null}, ${t.notes}, ${t.editKeyHash}, ${t.listed}, ${now}, ${now}, ${now}, ${CONSENT_VERSION}, ${ownerAccountId})`;
+        ${JSON.stringify(t.mouth)}, ${t.eyes ? JSON.stringify(t.eyes) : null}, ${t.notes}, ${t.editKeyHash}, ${t.listed}, ${now}, ${now}, ${now}, ${CONSENT_VERSION}, ${ownerAccountId}, ${declaration})`;
   } else memory.set(id, t);
   cache.delete(id);
   return { teacher: publicTeacher(t), editKey };
@@ -261,9 +274,9 @@ export async function releaseTeachers(accountId: string): Promise<void> {
 }
 
 /** Owner view: the public profile plus the notes text, for the edit screen. */
-export async function ownerTeacher(id: string, key: string | null, accountId: string | null = null): Promise<(Teacher & { notes: string }) | null> {
+export async function ownerTeacher(id: string, key: string | null, accountId: string | null = null): Promise<(Teacher & { notes: string; joinCode: string | null }) | null> {
   const t = await checkEditKey(id, key, accountId);
-  return t ? { ...publicTeacher(t), notes: t.notes } : null;
+  return t ? { ...publicTeacher(t), notes: t.notes, joinCode: t.joinCode ?? null } : null;
 }
 
 export async function updateTeacher(id: string, key: string | null, patch: Partial<TeacherInput>, accountId: string | null = null): Promise<Teacher | null> {
@@ -443,4 +456,53 @@ export function requestTeacherId(req: Request, explicit?: unknown): string | nul
 export async function teacherNotesText(id: string): Promise<string> {
   if (!isTeacherId(id)) return "";
   return (await load(id).catch(() => null))?.notes ?? "";
+}
+
+/* ------------------------------------------------------------------------------------------ *
+ * Batch-only teachers (docs/TWIN_PLAN.md phase 6): a 6-character join code, entered once per device.
+ * ------------------------------------------------------------------------------------------ */
+
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const newJoinCode = () => Array.from(randomBytes(6), (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
+export const batchCookie = (id: string) => `br_b_${id}`;
+
+/** Turn batch-only on (a new code; old joins stop working) or off. Returns the code, or null when open. */
+export async function setBatchOnly(id: string, key: string | null, on: boolean, accountId: string | null = null): Promise<{ joinCode: string | null } | null> {
+  const cur = await checkEditKey(id, key, accountId);
+  if (!cur) return null;
+  const code = on ? newJoinCode() : null;
+  if (dbEnabled()) await sql()`update teachers set join_code = ${code} where id = ${id}`;
+  else memory.set(id, { ...cur, joinCode: code, batchOnly: !!code });
+  cache.delete(id);
+  return { joinCode: code };
+}
+
+/** The proof a device joined: an HMAC of the teacher, the current code and the teacher's key hash (server secrets). */
+function joinProof(t: StoredTeacher, code: string): string {
+  return createHmac("sha256", `${authSecret() ?? ""}|${t.editKeyHash}`).update(`${t.id}:${code}`).digest("base64url").slice(0, 32);
+}
+
+/** Check a join code; on success, the cookie value to store. */
+export async function joinBatch(id: string, code: string): Promise<string | null> {
+  if (!isTeacherId(id)) return null;
+  const t = await load(id).catch(() => null);
+  if (!t?.joinCode) return null;
+  const given = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const a = Buffer.from(given);
+  const b = Buffer.from(t.joinCode);
+  return a.length === b.length && timingSafeEqual(a, b) ? joinProof(t, t.joinCode) : null;
+}
+
+/** Has this browser joined the teacher's batch (or is the teacher open to all)? From the Cookie header. */
+export async function hasJoined(id: string, cookieHeader: string | null): Promise<boolean> {
+  const t = await load(id).catch(() => null);
+  if (!t?.joinCode) return true;
+  const m = new RegExp(`(?:^|;\\s*)${batchCookie(id)}=([^;]+)`).exec(cookieHeader ?? "");
+  return !!m && m[1] === joinProof(t, t.joinCode);
+}
+
+/** May this request use the teacher? Open teachers: yes. Batch-only: the join cookie, or the owner (key or account). */
+export async function batchAllowed(req: Request, id: string, accountId: string | null = null): Promise<boolean> {
+  if (await hasJoined(id, req.headers.get("cookie"))) return true;
+  return !!(await checkEditKey(id, req.headers.get("x-edit-key"), accountId));
 }

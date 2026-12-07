@@ -8,6 +8,7 @@ import HomeworkEditor from "./HomeworkEditor";
 import TeacherDashboard from "./TeacherDashboard";
 import TwinKnowledge from "./TwinKnowledge";
 import TwinInbox from "./TwinInbox";
+import TwinAccess from "./TwinAccess";
 import TeacherEditor, { type EditorInitial } from "./TeacherEditor";
 import { CheckIcon, ChevronLeftIcon, CopyIcon, PhoneIcon, TrashIcon } from "./icons";
 import { ACCOUNT_KEY, fetchTeacher, forgetTeacher, ownedTeachers, rememberOwned, selectTeacher } from "@/lib/ui/teacher";
@@ -140,6 +141,7 @@ export default function TeacherManage({ id }: { id: string }) {
         </p>
       )}
       {key && account === "other" && <p className="text-center text-sm text-muted">This teacher is saved to a different phone account.</p>}
+      {key && <TwinAccess id={id} editKey={key} name={t.name ?? ""} initialCode={(t as { joinCode?: string | null }).joinCode ?? null} link={link} />}
       {key && <TwinInbox id={id} editKey={key} name={t.name ?? ""} />}
       {key && <TwinKnowledge id={id} editKey={key} hasNotes={(t.notes?.length ?? t.notesChars ?? 0) > 0} />}
       {key && <TeacherDashboard id={id} editKey={key} onAddNote={addNote} />}

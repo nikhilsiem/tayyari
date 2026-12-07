@@ -63,6 +63,8 @@ export interface Teacher {
   languages?: string[];
   /** Shown in the public list (built-ins always; created teachers after approval or with TEACHERS_AUTO_LIST=1). */
   listed: boolean;
+  /** Only the teacher's batch can use it (they enter a join code once). */
+  batchOnly?: boolean;
   /** Characters of uploaded notes (the notes themselves never leave the server). */
   notesChars?: number;
   createdAt?: string;
@@ -138,18 +140,24 @@ export interface TeacherInput {
   portrait?: string;
   notes?: string;
   consent?: boolean;
+  declaration?: TwinDeclaration;
 }
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, max) : "");
 
 /** Validate a create/update body. `partial` allows missing fields (PATCH). Returns an error code string on failure. */
 /** What a teacher agrees to when creating their AI replica (stored with the teacher as CONSENT_VERSION + time). */
-export const CONSENT_VERSION = "2026-12-likeness-voice-ai";
+export const CONSENT_VERSION = "2026-12-twin-v2";
 export const CONSENT_POINTS = [
-  "Likeness: this is my own photo and name, or I have the person's written consent to use them.",
+  "Likeness: this is my own photo and name, or I have the person's written permission to use them (declared above).",
   "Voice: I chose the voice my AI speaks with, and I agree it speaks to my students as my AI replica.",
-  "Disclosure: students always see \"AI replica of\" my name, can report any answer to me, and I can edit or delete my AI at any time.",
+  "Age: I am 18 or older, and no photo, voice or recording of anyone under 18 is used to make this AI.",
+  "Your knowledge: my interview answers, notes, replies and corrections are used only to make my AI answer like me. I can see, edit and delete them, and deleting my AI deletes them at once.",
+  "Disclosure: students always see \"AI replica of\" my name, can report any answer or ask me directly, and I can edit or delete my AI at any time.",
 ] as const;
+
+/** Whose AI this is: the creator's own, or someone else's with their written permission. */
+export type TwinDeclaration = { kind: "self" } | { kind: "permission"; from: string };
 
 export function parseTeacherInput(body: unknown, partial = false): Partial<TeacherInput> | string {
   if (!body || typeof body !== "object") return "invalid_body";
@@ -195,6 +203,11 @@ export function parseTeacherInput(body: unknown, partial = false): Partial<Teach
   if (!partial) {
     if (b.consent !== true) return "consent_required";
     out.consent = true;
+    // Whose AI this is (TwinCafe-style declaration): required on create.
+    const d = b.declaration as { kind?: unknown; from?: unknown } | undefined;
+    if (d?.kind === "self") out.declaration = { kind: "self" };
+    else if (d?.kind === "permission" && typeof d.from === "string" && d.from.trim().length >= 2) out.declaration = { kind: "permission", from: d.from.trim().slice(0, 80) };
+    else return "declaration_required";
   }
   return out;
 }

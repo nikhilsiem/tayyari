@@ -5,7 +5,7 @@ import { clientIp, jsonError, rateLimit, tooManyRequests } from "@/lib/server/ht
 import { rawStudentId } from "@/lib/server/student-id";
 import { addThread } from "@/lib/server/teacher-inbox";
 import { studentHash } from "@/lib/server/teacher-stats";
-import { getTeacher } from "@/lib/server/teachers";
+import { batchAllowed, getTeacher } from "@/lib/server/teachers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +15,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!rateLimit(`ask:${clientIp(req)}`, 4, 6)) return tooManyRequests();
   const t = await getTeacher(id).catch(() => null);
   if (!t || t.builtin || t.house) return jsonError("not_found", 404);
+  if (t.batchOnly && !(await batchAllowed(req, id))) return jsonError("batch_only", 403, { teacher: id });
   const b = (await req.json().catch(() => null)) as { question?: unknown; answer?: unknown; language?: unknown } | null;
   const question = typeof b?.question === "string" ? b.question.trim() : "";
   if (question.length < 3) return jsonError("empty_question", 400);

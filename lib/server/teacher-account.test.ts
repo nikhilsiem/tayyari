@@ -15,7 +15,7 @@ import { authSecret, SESSION_COOKIE, signSession } from "../session-token";
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const body = (name: string) => ({
   name, gender: "male", tagline: "Physics", subjects: ["physics"], style: "Examples first.", voiceId: "rahulmehta",
-  mouth: DEFAULT_FACE_BOXES.mouth, eyes: DEFAULT_FACE_BOXES.eyes, portrait: PNG, notes: "# Friction\n\nmu N.", consent: true,
+  mouth: DEFAULT_FACE_BOXES.mouth, eyes: DEFAULT_FACE_BOXES.eyes, portrait: PNG, notes: "# Friction\n\nmu N.", consent: true, declaration: { kind: "self" },
 });
 const year = new Date().getFullYear();
 let ip = 0;

@@ -59,6 +59,7 @@ const body = {
   portrait: `data:${mime};base64,${photo.toString("base64")}`,
   notes,
   consent: true,
+  declaration: { kind: "self" },
 };
 
 const res = await fetch(`${base}/api/teachers`, {

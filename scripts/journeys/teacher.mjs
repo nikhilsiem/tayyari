@@ -82,7 +82,8 @@ const profile = {
   mouth: { cx: 0.5, cy: 0.62, w: 0.14, h: 0.035 },
   eyes: { left: { cx: 0.43, cy: 0.47, w: 0.08, h: 0.03 }, right: { cx: 0.57, cy: 0.47, w: 0.08, h: 0.03 } },
   portrait: `data:${mime};base64,${photo.toString("base64")}`,
-  consent: true, // likeness, voice and AI disclosure: the same three ticks as /teach/new
+  consent: true, // the same ticks as /teach/new
+  declaration: { kind: "self" },
 };
 
 let t0 = performance.now();

@@ -18,6 +18,7 @@ const input = (over: Partial<Record<string, unknown>> = {}) => ({
   portrait: PNG,
   notes: "# Projectile motion\n\nRange R = u^2 sin 2θ / g. Sharma Sir trick: range is maximum at 45 degrees because sin 90 is 1.\n\n# Friction\n\nStatic friction adjusts itself up to mu N.",
   consent: true,
+  declaration: { kind: "self" },
   ...over,
 });
 

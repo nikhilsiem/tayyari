@@ -7,7 +7,8 @@ import { routerMode } from "@/lib/server/router";
 import { retrieveEx } from "@/lib/server/retrieval";
 import { isFreeMode } from "@/lib/server/provider";
 import { preconnectSarvam } from "@/lib/server/sarvam";
-import { requestTeacherId, resolveTeacher, teacherNotesFor } from "@/lib/server/teachers";
+import { batchAllowed, requestTeacherId, resolveTeacher, teacherNotesFor } from "@/lib/server/teachers";
+import { teacherAccountId } from "@/lib/server/teacher-auth";
 import { twinContext } from "@/lib/server/teacher-knowledge";
 import { addThread } from "@/lib/server/teacher-inbox";
 import { NOTES_MARKER, SPEAK_MARKER } from "@/lib/types";
@@ -75,6 +76,8 @@ export async function POST(req: Request): Promise<Response> {
   // Voice mode: fewer reference snippets keep the prompt short and the first token fast.
   // Voice skips the LLM keyword rewrite unless the alias map found nothing (latency); both fall back quietly.
   const teacher = await resolveTeacher(requestTeacherId(req, (body as { teacherId?: unknown }).teacherId));
+  // A batch-only teacher (docs/TWIN_PLAN.md phase 6): only students who entered the teacher's join code.
+  if (teacher.batchOnly && !(await batchAllowed(req, teacher.id, await teacherAccountId(req)))) return jsonError("batch_only", 403, { teacher: teacher.id });
   // The teacher's own notes come first, then the shared syllabus notes (one fewer of those when the teacher's notes matched).
   // The student, anonymous and per teacher (same hash as the dashboard), for memory and the dashboard event.
   const rawStudent = await rawStudentId(req);

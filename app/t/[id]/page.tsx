@@ -2,7 +2,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import TeacherLanding from "@/components/TeacherLanding";
-import { getTeacher } from "@/lib/server/teachers";
+import { headers } from "next/headers";
+import { getTeacher, hasJoined } from "@/lib/server/teachers";
 
 export const dynamic = "force-dynamic";
 
@@ -17,5 +18,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function TeacherLinkPage({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTeacher((await params).id);
   if (!t) notFound();
-  return <TeacherLanding teacher={t} />;
+  const joined = t.batchOnly ? await hasJoined(t.id, (await headers()).get("cookie")) : true;
+  return <TeacherLanding teacher={t} joined={joined} />;
 }

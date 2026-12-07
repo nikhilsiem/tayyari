@@ -115,6 +115,9 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
   const [target, setTarget] = useState<Target>("mouth");
   const [agreed, setAgreed] = useState<boolean[]>(() => CONSENT_POINTS.map(() => editing));
   const consent = agreed.every(Boolean);
+  // Whose AI this is: the creator's own, or someone else's with their written permission.
+  const [whose, setWhose] = useState<"self" | "permission" | null>(editing ? "self" : null);
+  const [permFrom, setPermFrom] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -257,7 +260,9 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
     setError(null);
     if (!portrait) return setError("Add a photo first.");
     if (name.trim().length < 2) return setError("Add the name students know you by.");
-    if (!consent) return setError("Please read and tick all three points under \"Your consent\".");
+    if (!editing && !whose) return setError("Say whose AI this is, under \"Your consent\".");
+    if (!editing && whose === "permission" && permFrom.trim().length < 2) return setError("Write the name of the person who gave you written permission.");
+    if (!consent) return setError("Please read and tick every point under \"Your consent\".");
     setBusy(true);
     const body = {
       name,
@@ -270,7 +275,7 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
       mouth,
       eyes,
       ...(photo ? { portrait: photo } : {}),
-      ...(editing ? {} : { consent: true }),
+      ...(editing ? {} : { consent: true, declaration: whose === "permission" ? { kind: "permission", from: permFrom } : { kind: "self" } }),
     };
     try {
       const res = await fetch(editing ? `/api/teachers/${initial!.id}` : "/api/teachers", {
@@ -449,6 +454,26 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
         <fieldset className="space-y-2 rounded-2xl border border-border bg-card p-4 text-sm">
           <legend className="px-1 font-extrabold">Your consent</legend>
           <p className="text-xs text-muted">We keep a record of when you agreed. Students always see your AI labelled as an AI.</p>
+          <div role="radiogroup" aria-label="Whose AI is this?" className="space-y-1.5">
+            <p className="font-bold">Whose AI is this?</p>
+            {(
+              [
+                ["self", "Mine: the photo, name and teaching are my own"],
+                ["permission", "Someone else's, and I have their written permission"],
+              ] as const
+            ).map(([k, label]) => (
+              <label key={k} className="flex items-start gap-3 rounded-xl p-1">
+                <input type="radio" name="whose" checked={whose === k} onChange={() => setWhose(k)} className="mt-0.5 h-6 w-6 shrink-0 accent-[var(--accent)]" />
+                <span>{label}</span>
+              </label>
+            ))}
+            {whose === "permission" && (
+              <label className="block pl-10 text-xs font-bold text-muted">
+                Name of the person who gave permission
+                <input value={permFrom} onChange={(e) => setPermFrom(e.target.value)} maxLength={80} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-fg" />
+              </label>
+            )}
+          </div>
           {CONSENT_POINTS.map((point, i) => {
             const [head, ...rest] = point.split(": ");
             return (

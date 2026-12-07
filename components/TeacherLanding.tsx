@@ -2,7 +2,7 @@
 // /t/<id>: the page a teacher shares with their students. One tap selects the teacher and starts a call.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { KeyboardIcon, PhoneIcon } from "./icons";
 import { voiceById, type Teacher } from "@/lib/teachers";
 import { rememberTeacher, selectTeacher } from "@/lib/ui/teacher";
@@ -15,8 +15,21 @@ const speaks = (codes?: string[]) => {
   return names.length ? names.join(" and ").replace(/ and (?=.* and )/g, ", ") : ALL_LANGS;
 };
 
-export default function TeacherLanding({ teacher: t }: { teacher: Teacher }) {
+export default function TeacherLanding({ teacher: t, joined: joinedAtLoad = true }: { teacher: Teacher; joined?: boolean }) {
   const router = useRouter();
+  const [joined, setJoined] = useState(joinedAtLoad);
+  const [code, setCode] = useState("");
+  const [codeErr, setCodeErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const join = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setCodeErr(null);
+    const r = await fetch(`/api/teachers/${t.id}/join`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) }).catch(() => null);
+    setBusy(false);
+    if (r?.ok) setJoined(true);
+    else setCodeErr(r?.status === 429 ? "Too many tries. Wait a minute and try again." : "That code is not right. Ask your teacher for the batch code.");
+  };
   useEffect(() => rememberTeacher(t.id), [t.id]);
   const go = (path: string) => {
     selectTeacher(t);
@@ -36,6 +49,32 @@ export default function TeacherLanding({ teacher: t }: { teacher: Teacher }) {
         <p className="mx-auto mt-4 max-w-sm text-center text-sm text-muted md:mx-0 md:mt-0 md:self-end md:text-left md:text-base">
           {t.subjects.map((s) => SUBJECT_LABEL[s] ?? s).join(" · ")} · speaks {speaks(t.languages)} · voice {voiceById(t.voiceId).label}
         </p>
+        {!joined ? (
+          <form onSubmit={join} className="mx-auto mt-6 grid w-full max-w-sm gap-3 md:mx-0 md:mt-5">
+            <p className="text-sm font-semibold">{t.name}&apos;s AI is only for their batch. Enter the code your teacher gave you (once on this phone).</p>
+            <label className="block">
+              <span className="sr-only">Batch code</span>
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                inputMode="text"
+                autoCapitalize="characters"
+                autoComplete="off"
+                maxLength={8}
+                placeholder="Batch code, e.g. K7P2QX"
+                className="block min-h-14 w-full rounded-[var(--radius)] border border-border bg-card px-4 text-center font-mono text-xl font-bold tracking-[0.3em]"
+              />
+            </label>
+            {codeErr && (
+              <p role="alert" className="text-sm font-semibold text-redpen">
+                {codeErr}
+              </p>
+            )}
+            <button type="submit" disabled={busy || code.trim().length < 6} className="press min-h-14 rounded-[var(--radius)] bg-accent-strong text-base font-extrabold text-on-accent disabled:opacity-50">
+              {busy ? "Checking…" : "Join the batch"}
+            </button>
+          </form>
+        ) : (
         <div className="mx-auto mt-6 grid w-full max-w-sm gap-3 md:mx-0 md:mt-5">
           <button type="button" onClick={() => go("/live")} className="press flex min-h-14 items-center justify-center gap-2 rounded-[var(--radius)] bg-accent-strong text-base font-extrabold text-on-accent shadow-[var(--shadow)]">
             <PhoneIcon className="h-5 w-5" /> Talk to {t.name}
@@ -47,6 +86,7 @@ export default function TeacherLanding({ teacher: t }: { teacher: Teacher }) {
             Open Brightor
           </button>
         </div>
+        )}
         <p className="mx-auto mt-auto max-w-sm pt-8 text-center text-xs text-muted md:mx-0 md:mt-0 md:self-start md:pt-6 md:text-left">
           {t.house ? <>{t.name} is an original AI tutor made by Brightor. The photo is AI-generated: this person does not exist.</> : <>{t.name} on Brightor is an AI made with {t.name}&apos;s photo, notes and teaching style.</>} It can make mistakes: check important answers with your teacher.{" "}
           <Link href="/for-teachers" className="font-bold text-accent-2">
