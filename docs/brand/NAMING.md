@@ -19,6 +19,24 @@ Rejected: Lernova (several existing ed projects), Tutoko (close to Toko, an AI E
 
 **Recommendation: Klazo.** Buy klazo.ai plus getklazo.com now, and try to buy klazo.com from its holder later. Tagline: *"Klazo: your tutor, one call away."* Fallback: **Teachyo**, the only one with the .com free.
 
+## Truetor and other tutor/prep names (round 5)
+
+**Truetor:** truetor.ai, truetor.app and gettruetor.com are free (truetor.com is taken). **Not recommended.** Said aloud it is identical to **Trutor** (trutor.app), which appears to be an exam-preparation platform for teachers and students: the same market. Customers would mix the two up, and Trutor could oppose a trademark.
+
+Tutor / prep names with a free .ai:
+
+| Name | Idea | Free | Search | Verdict |
+|---|---|---|---|---|
+| **Voxtor** ★ | vox (voice) + tutor | voxtor.ai | Clean (nearest: Voxt, a voice-chat app; Voxer) | Says "voice tutor" in one made-up word |
+| **Tutoreo** | tutor + -eo | tutoreo.ai | Not searched | Soft, premium |
+| **Brightor** | bright + tutor | brightor.ai | Not searched | Positive, a bit long |
+| **Prepvox** | prep + voice | prepvox.ai | Clean | Clear but less catchy |
+| **TrueTutor** | a real tutor | truetutor.ai | Not searched; truetutor.com is taken | Keeps the "true" idea without the Trutor sound |
+| Neutor | new tutor | neutor.ai | NeoTutor AI exists | Too close |
+| Examzo | exam + zo | examzo.ai | Prepzo (a test/DPP app for coaching) exists | Too close |
+
+Taken: tootor, tutory, tutr, prepzo, preppo, prepto, prepiq, prepwise, preppal, prepora, prepify, prepmate, tutorprep, smartor (.ai).
+
 ## More names like Klazo (round 4)
 
 Same pattern: two syllables, a hard K/T/Z sound, ending in -o or -u, loosely hinting at class, tutor, learn or voice.
