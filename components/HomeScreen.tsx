@@ -13,6 +13,7 @@ import ExamPicker from "./ExamPicker";
 import HomeworkCard from "./HomeworkCard";
 import KeysBanner from "./KeysBanner";
 import LanguageChip from "./LanguageChip";
+import TeacherReplies from "./TeacherReplies";
 import { CameraIcon, ChevronRightIcon, FlameIcon, KeyboardIcon, PhoneIcon, SparkleIcon } from "./icons";
 
 // Subject colours from the notebook palette (ink blue, violet ink, marigold, leaf green).
@@ -44,6 +45,9 @@ export default function HomeScreen() {
           </header>
 
           <KeysBanner />
+          <div className="mt-3">
+            <TeacherReplies lang={lang} teacherId={teacher.id} teacherName={teacher.name} portrait={teacher.portrait} enabled={!teacher.builtin && !teacher.house} />
+          </div>
 
           {/* One primary action: call your teacher. Photo and typing sit right under it (PW-style three input modes). */}
           <section className="fade-up card mt-4 overflow-hidden p-4" aria-label={teacher.name}>

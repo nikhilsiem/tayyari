@@ -306,6 +306,8 @@ export async function deleteTeacher(id: string, key: string | null, accountId: s
   const { deleteInterview } = await import("./twin-interview");
   await deleteAllCards(id).catch((e) => console.error("[teachers] cards not deleted:", (e as Error).message));
   await deleteInterview(id).catch((e) => console.error("[teachers] interview not deleted:", (e as Error).message));
+  const { deleteTeacherThreads } = await import("./teacher-inbox");
+  await deleteTeacherThreads(id).catch((e) => console.error("[teachers] inbox not deleted:", (e as Error).message));
   return true;
 }
 

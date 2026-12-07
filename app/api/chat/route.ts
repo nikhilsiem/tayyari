@@ -9,6 +9,8 @@ import { isFreeMode } from "@/lib/server/provider";
 import { preconnectSarvam } from "@/lib/server/sarvam";
 import { requestTeacherId, resolveTeacher, teacherNotesFor } from "@/lib/server/teachers";
 import { twinContext } from "@/lib/server/teacher-knowledge";
+import { addThread } from "@/lib/server/teacher-inbox";
+import { NOTES_MARKER, SPEAK_MARKER } from "@/lib/types";
 import { recordTeacherEvent, studentHash, topicFromTitle } from "@/lib/server/teacher-stats";
 import { EMPTY_MEMORY, memoryBlock, studentMemory } from "@/lib/server/student-memory";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
@@ -118,6 +120,8 @@ export async function POST(req: Request): Promise<Response> {
   if (pilotStudent) after(() => recordUsage(pilotStudent, "chat")); // counts answers that actually started
   // The teacher's dashboard and the student's memory: anonymous student, the question, its topic and whether notes
   // covered it. Recorded for every teacher (Vigya too, so her students also get memory).
+  // No topic when nothing matched well: a weak syllabus hit would file the question under an unrelated chapter.
+  const topic = grounding === "check" ? "" : topicFromTitle(own[0]?.title ?? (found.snippets.find((x) => x.kind === "concept") ?? found.snippets[0])?.title);
   {
     after(() =>
       recordTeacherEvent({
@@ -126,12 +130,26 @@ export async function POST(req: Request): Promise<Response> {
         mode: voice ? "voice" : "text",
         language: parsed.language,
         question: lastUser,
-        // No topic when nothing matched well: a weak syllabus hit would file the question under an unrelated chapter.
-        topic: grounding === "check" ? "" : topicFromTitle(own[0]?.title ?? (found.snippets.find((x) => x.kind === "concept") ?? found.snippets[0])?.title),
+        topic,
         confidence: own.length ? "high" : grounding === "check" ? "none" : found.confidence.level,
         ownNote: own.length > 0,
       }),
     );
+  }
+
+  // A created teacher's twin: every answer goes to the teacher's review list once it has streamed; an answer that said
+  // "I'll check with your teacher" goes to their inbox as a question to answer (lib/server/teacher-inbox.ts).
+  let full = "";
+  let finish: (ok: boolean) => void = () => undefined;
+  const finished = new Promise<boolean>((r) => (finish = r));
+  if (twinOn && lastUser.trim()) {
+    after(async () => {
+      if (!(await finished) || !full.trim()) return;
+      const answer = full.replace(SPEAK_MARKER, "\n").replace(NOTES_MARKER, "\n").trim();
+      await addThread(teacher.id, { kind: grounding === "check" ? "ask" : "answer", student, question: lastUser, answer, topic, language: parsed.language }).catch((e) =>
+        console.error("[chat] inbox", (e as Error).message),
+      );
+    });
   }
 
   const encoder = new TextEncoder();
@@ -151,19 +169,23 @@ export async function POST(req: Request): Promise<Response> {
         const { value, done } = await iter.next();
         if (done) {
           logTiming("done");
+          finish(true);
           controller.close();
         } else {
           if (!firstMs && value) firstMs = Math.round(performance.now() - t0);
           chars += value.length;
+          if (full.length < 6000) full += value;
           controller.enqueue(encoder.encode(value));
         }
       } catch (e) {
         console.error("[chat] stream error", (e as Error).message);
+        finish(false);
         controller.close();
       }
     },
     async cancel() {
       logTiming("cancelled");
+      finish(false);
       await iter.return(undefined);
     },
   });

@@ -1,0 +1,214 @@
+// The teacher's inbox (docs/TWIN_PLAN.md phases 4 and 5).
+//   "ask":    a question the AI handed to the real teacher ("I'll check with Sharma Sir"), or one the student sent
+//             with "Ask Sharma Sir". The teacher replies; the reply reaches the student in the app and becomes a card.
+//   "answer": a recent AI answer, for the teacher to approve or correct. A correction also reaches the student.
+// Students are the anonymous per-teacher hash. Questions and answers are clipped; old rows are pruned.
+// Neon table teacher_threads, or memory.
+import { dbEnabled, sql, type Row } from "./db";
+
+export type ThreadKind = "ask" | "answer";
+export type ThreadStatus = "new" | "approved" | "corrected" | "replied" | "dismissed";
+
+export interface Thread {
+  id: string;
+  kind: ThreadKind;
+  student: string;
+  question: string;
+  answer: string;
+  topic: string;
+  language: string;
+  status: ThreadStatus;
+  reply: string;
+  at: string;
+  replyAt: string | null;
+  seen: boolean;
+}
+
+/** What a student sees of a thread: their question and the teacher's words. */
+export interface StudentReply {
+  id: string;
+  question: string;
+  reply: string;
+  kind: "reply" | "correction";
+  at: string;
+}
+
+const LIMIT = { question: 800, answer: 3000, reply: 3000, keepDays: 60 };
+
+interface MemThread extends Thread {
+  teacherId: string;
+}
+const g = globalThis as { __brightorThreads?: MemThread[]; __brightorThreadSeq?: number };
+const mem: MemThread[] = (g.__brightorThreads ??= []);
+
+let ready: Promise<void> | null = null;
+function ensureTable(): Promise<void> {
+  ready ??= (async () => {
+    await sql()`create table if not exists teacher_threads (
+      id bigserial primary key,
+      teacher_id text not null,
+      kind text not null,
+      student text not null,
+      question text not null default '',
+      answer text not null default '',
+      topic text not null default '',
+      language text not null default '',
+      status text not null default 'new',
+      reply text not null default '',
+      at timestamptz not null default now(),
+      reply_at timestamptz,
+      seen boolean not null default false
+    )`;
+    await sql()`create index if not exists teacher_threads_teacher on teacher_threads (teacher_id, kind, status, at desc)`;
+    await sql()`create index if not exists teacher_threads_student on teacher_threads (teacher_id, student)`;
+  })().catch((e) => {
+    ready = null;
+    throw e;
+  });
+  return ready;
+}
+
+export function resetInboxForTests(): void {
+  mem.length = 0;
+  ready = null;
+}
+
+const fromRow = (r: Row): Thread => ({
+  id: String(r.id),
+  kind: r.kind === "ask" ? "ask" : "answer",
+  student: String(r.student),
+  question: String(r.question ?? ""),
+  answer: String(r.answer ?? ""),
+  topic: String(r.topic ?? ""),
+  language: String(r.language ?? ""),
+  status: String(r.status ?? "new") as ThreadStatus,
+  reply: String(r.reply ?? ""),
+  at: new Date(r.at as string).toISOString(),
+  replyAt: r.reply_at ? new Date(r.reply_at as string).toISOString() : null,
+  seen: !!r.seen,
+});
+const strip = ({ teacherId: _t, ...t }: MemThread): Thread => t;
+
+export async function addThread(teacherId: string, t: { kind: ThreadKind; student: string; question: string; answer?: string; topic?: string; language?: string }): Promise<Thread | null> {
+  const v = {
+    kind: t.kind,
+    student: t.student.slice(0, 64),
+    question: t.question.trim().slice(0, LIMIT.question),
+    answer: (t.answer ?? "").trim().slice(0, LIMIT.answer),
+    topic: (t.topic ?? "").slice(0, 80),
+    language: (t.language ?? "").slice(0, 10),
+  };
+  if (!v.question) return null;
+  if (!dbEnabled()) {
+    // The same question asked again (a retry, a barge-in resend) within a minute is one thread.
+    const dup = mem.find((x) => x.teacherId === teacherId && x.student === v.student && x.question === v.question && Date.now() - Date.parse(x.at) < 60_000);
+    if (dup) {
+      if (v.kind === "ask" && dup.kind !== "ask") dup.kind = "ask";
+      if (v.answer) dup.answer = v.answer;
+      return strip(dup);
+    }
+    const row: MemThread = { teacherId, id: String((g.__brightorThreadSeq = (g.__brightorThreadSeq ?? 0) + 1)), ...v, status: "new", reply: "", at: new Date().toISOString(), replyAt: null, seen: false };
+    mem.push(row);
+    return strip(row);
+  }
+  await ensureTable();
+  const dup = await sql()`select id from teacher_threads where teacher_id = ${teacherId} and student = ${v.student} and question = ${v.question} and at > now() - interval '1 minute' limit 1`;
+  if (dup[0]) {
+    const rows = await sql()`update teacher_threads set answer = case when ${v.answer} = '' then answer else ${v.answer} end,
+      kind = case when ${v.kind} = 'ask' then 'ask' else kind end where id = ${dup[0].id} returning *`;
+    return rows[0] ? fromRow(rows[0]) : null;
+  }
+  const rows = await sql()`insert into teacher_threads (teacher_id, kind, student, question, answer, topic, language)
+    values (${teacherId}, ${v.kind}, ${v.student}, ${v.question}, ${v.answer}, ${v.topic}, ${v.language}) returning *`;
+  // Now and then: drop old rows the teacher never acted on, and old answers the teacher already handled.
+  if (Math.random() < 0.02) await sql()`delete from teacher_threads where at < now() - make_interval(days => ${LIMIT.keepDays})`.catch(() => undefined);
+  return rows[0] ? fromRow(rows[0]) : null;
+}
+
+/** The teacher's view: open asks (oldest first, so nobody waits forever), then recent answers to review. */
+export async function inbox(teacherId: string, limit = 30): Promise<{ asks: Thread[]; answers: Thread[]; done: Thread[] }> {
+  let all: Thread[];
+  if (!dbEnabled()) all = mem.filter((t) => t.teacherId === teacherId).map(strip);
+  else {
+    await ensureTable();
+    const rows = await sql()`(select * from teacher_threads where teacher_id = ${teacherId} and status = 'new' order by at desc limit ${limit * 2})
+      union all (select * from teacher_threads where teacher_id = ${teacherId} and status in ('replied', 'corrected', 'approved') order by coalesce(reply_at, at) desc limit 10)`;
+    all = rows.map(fromRow);
+  }
+  const open = all.filter((t) => t.status === "new");
+  return {
+    asks: open.filter((t) => t.kind === "ask").sort((a, b) => (a.at < b.at ? -1 : 1)).slice(0, limit),
+    answers: open.filter((t) => t.kind === "answer").sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, limit),
+    done: all.filter((t) => t.status !== "new" && t.status !== "dismissed").sort((a, b) => ((a.replyAt ?? a.at) < (b.replyAt ?? b.at) ? 1 : -1)).slice(0, 10),
+  };
+}
+
+export async function getThread(teacherId: string, id: string): Promise<Thread | null> {
+  if (!dbEnabled()) {
+    const t = mem.find((x) => x.teacherId === teacherId && x.id === id);
+    return t ? strip(t) : null;
+  }
+  await ensureTable();
+  const rows = await sql()`select * from teacher_threads where teacher_id = ${teacherId} and id = ${Number(id) || 0}`;
+  return rows[0] ? fromRow(rows[0]) : null;
+}
+
+/** The teacher acts on a thread. A reply or correction is shown to the student (seen = false). */
+export async function settleThread(teacherId: string, id: string, status: Exclude<ThreadStatus, "new">, reply = ""): Promise<Thread | null> {
+  const r = reply.trim().slice(0, LIMIT.reply);
+  if ((status === "replied" || status === "corrected") && !r) return null;
+  if (!dbEnabled()) {
+    const t = mem.find((x) => x.teacherId === teacherId && x.id === id);
+    if (!t) return null;
+    Object.assign(t, { status, reply: r, replyAt: new Date().toISOString(), seen: false });
+    return strip(t);
+  }
+  await ensureTable();
+  const rows = await sql()`update teacher_threads set status = ${status}, reply = ${r}, reply_at = now(), seen = false
+    where teacher_id = ${teacherId} and id = ${Number(id) || 0} returning *`;
+  return rows[0] ? fromRow(rows[0]) : null;
+}
+
+/** The student's view: the teacher's replies and corrections to their questions, unseen first. */
+export async function studentReplies(teacherId: string, student: string, onlyUnseen = false): Promise<StudentReply[]> {
+  let list: Thread[];
+  if (!dbEnabled()) list = mem.filter((t) => t.teacherId === teacherId && t.student === student).map(strip);
+  else {
+    await ensureTable();
+    list = (await sql()`select * from teacher_threads where teacher_id = ${teacherId} and student = ${student} and status in ('replied', 'corrected') order by reply_at desc limit 20`).map(fromRow);
+  }
+  return list
+    .filter((t) => (t.status === "replied" || t.status === "corrected") && (!onlyUnseen || !t.seen))
+    .sort((a, b) => ((a.replyAt ?? "") < (b.replyAt ?? "") ? 1 : -1))
+    .map((t) => ({ id: t.id, question: t.question, reply: t.reply, kind: t.status === "corrected" ? "correction" : "reply", at: t.replyAt ?? t.at }));
+}
+
+export async function markSeen(teacherId: string, student: string, id: string): Promise<void> {
+  if (!dbEnabled()) {
+    const t = mem.find((x) => x.teacherId === teacherId && x.student === student && x.id === id);
+    if (t) t.seen = true;
+    return;
+  }
+  await ensureTable();
+  await sql()`update teacher_threads set seen = true where teacher_id = ${teacherId} and student = ${student} and id = ${Number(id) || 0}`;
+}
+
+/** Account deletion (lib/server/accounts.ts): the student's threads with every teacher. */
+export async function deleteStudentThreads(students: string[]): Promise<void> {
+  if (!students.length) return;
+  if (!dbEnabled()) {
+    for (let i = mem.length - 1; i >= 0; i--) if (students.includes(mem[i]!.student)) mem.splice(i, 1);
+    return;
+  }
+  await ensureTable();
+  await sql()`delete from teacher_threads where student = any(${students})`;
+}
+
+export async function deleteTeacherThreads(teacherId: string): Promise<void> {
+  if (!dbEnabled()) {
+    for (let i = mem.length - 1; i >= 0; i--) if (mem[i]!.teacherId === teacherId) mem.splice(i, 1);
+    return;
+  }
+  await ensureTable();
+  await sql()`delete from teacher_threads where teacher_id = ${teacherId}`;
+}

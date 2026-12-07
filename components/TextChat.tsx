@@ -33,6 +33,8 @@ import {
 } from "./icons";
 import Markdown from "./Markdown";
 import ReportAnswer from "./ReportAnswer";
+import AskTeacher from "./AskTeacher";
+import TeacherReplies from "./TeacherReplies";
 import SourceLine from "./SourceLine";
 import LanguageChip from "./LanguageChip";
 import { tp } from "@/lib/ui/i18n-pilot";
@@ -406,6 +408,8 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
             </div>
           )}
 
+          <TeacherReplies lang={lang} teacherId={teacher.id} teacherName={teacher.name} portrait={teacher.portrait} enabled={!teacher.builtin && !teacher.house} />
+
           {items.map((m, i) => {
             const prev = items[i - 1];
             const callStart = m.via === "voice" && prev?.via !== "voice";
@@ -456,6 +460,9 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                           answer={m.content}
                           mode={m.via}
                         />
+                        {!teacher.builtin && !teacher.house && (
+                          <AskTeacher lang={lang} teacherId={teacher.id} teacherName={teacher.name} question={items.slice(0, i).reverse().find((x) => x.role === "user")?.content ?? ""} answer={m.content} />
+                        )}
                         {m.id === lastAssistant?.id && m.via === "text" && !pending && !onCall && (
                           <MsgAction label={t(lang, "retry")} onClick={() => retry(m.id)}>
                             <ReplayIcon className="h-4 w-4" />

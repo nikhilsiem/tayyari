@@ -265,6 +265,7 @@ export async function deleteAccount(id: string): Promise<boolean> {
       await sql()`delete from teacher_events where student = any(${hashes})`;
       await sql()`delete from teacher_flags where student = any(${hashes})`.catch(() => undefined);
       await sql()`delete from homework_done where student = any(${hashes})`.catch(() => undefined);
+      await sql()`delete from teacher_threads where student = any(${hashes})`.catch(() => undefined);
     }
   } catch (e) {
     console.error("[accounts] delete student rows failed:", (e as Error).message);
