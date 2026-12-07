@@ -12,6 +12,9 @@ import { recordTeacherEvent, studentHash, topicFromTitle } from "@/lib/server/te
 import { EMPTY_MEMORY, memoryBlock, studentMemory } from "@/lib/server/student-memory";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
 import { sharedRateLimit } from "@/lib/server/shared-limit";
+import { accountsRequired, rawStudentId } from "@/lib/server/student-id";
+import { accountState } from "@/lib/server/accounts";
+import { sessionFrom } from "@/lib/session-token";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +36,19 @@ export async function POST(req: Request): Promise<Response> {
         used: q.student?.usedToday ?? 0,
         cap: q.student?.dailyCap ?? 0,
       });
+    }
+  }
+
+  // Accounts: the cookie said "ok", but a parent can withdraw consent since; check the database (cached 30 s).
+  if (accountsRequired()) {
+    const s = await sessionFrom(req);
+    if (!s) return jsonError("login_required", 401);
+    try {
+      const st = await accountState(s.accountId);
+      if (!st) return jsonError("login_required", 401);
+      if (st.status !== "ok") return jsonError(st.status === "consent" ? "consent_required" : "profile_required", 403);
+    } catch (e) {
+      console.error("[chat] account check failed, allowing:", (e as Error).message); // the signed cookie said ok
     }
   }
 
@@ -58,7 +74,7 @@ export async function POST(req: Request): Promise<Response> {
   const teacher = await resolveTeacher(requestTeacherId(req, (body as { teacherId?: unknown }).teacherId));
   // The teacher's own notes come first, then the shared syllabus notes (one fewer of those when the teacher's notes matched).
   // The student, anonymous and per teacher (same hash as the dashboard), for memory and the dashboard event.
-  const rawStudent = pilotStudent ?? req.headers.get("x-vigya-student")?.slice(0, 64) ?? clientIp(req);
+  const rawStudent = await rawStudentId(req);
   const student = studentHash(teacher.id, rawStudent);
   // Memory must never slow a reply: whatever is not back in 300 ms is skipped for this turn.
   const memory = Promise.race([studentMemory(teacher.id, student), new Promise<typeof EMPTY_MEMORY>((r) => setTimeout(() => r(EMPTY_MEMORY), 300))]);

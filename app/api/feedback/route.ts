@@ -1,5 +1,6 @@
 // POST { rating: -1|1, reason?, question?, answer?, messageId?, language?, mode?, teacherId? } -> stored for the owner (/admin)
 // and, for a report on a created teacher's answer, for that teacher's dashboard (lib/server/teacher-flags.ts).
+import { rawStudentId } from "@/lib/server/student-id";
 import { NextResponse } from "next/server";
 import { DEFAULT_TEACHER_ID } from "@/lib/teachers";
 import { clientIp, jsonError, rateLimit, tooManyRequests } from "@/lib/server/http";
@@ -23,7 +24,7 @@ export async function POST(req: Request): Promise<Response> {
     const target = f.rating === -1 && tid && tid !== DEFAULT_TEACHER_ID ? await getTeacher(tid) : null;
     if (target && !target.house) {
       // Same anonymous student id as the chat route uses for the dashboard, so the teacher can match it to the student.
-      const raw = code ?? req.headers.get("x-vigya-student")?.slice(0, 64) ?? clientIp(req);
+      const raw = await rawStudentId(req);
       await addTeacherFlag(target.id, {
         student: studentHash(target.id, raw),
         reason: f.reason ?? "",

@@ -459,6 +459,11 @@ tool, not a realtime service.
 | `BACKUP_API_BASE`, `BACKUP_API_KEY`, `BACKUP_MODEL`, `BACKUP_VISION_MODEL` | Vercel | Backup AI provider tried when the routed one refuses or fails (any OpenAI-compatible endpoint) |
 | `LLM_BACKUP=sarvam` | Vercel | Or: Sarvam chat and glm5.3-flash photos as the backup, on `SARVAM_API_KEY`, even in free mode |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Vercel | Rate limits shared across instances (chat, speech, TTS, transcription, teacher sign-up); fails open |
+| `AUTH_SECRET` | Vercel (secret, 16+ characters) | Signs the phone-login session cookie and hashes login codes. Production refuses to sign in without it |
+| `MSG91_AUTH_KEY`, `MSG91_OTP_TEMPLATE_ID` | Vercel | Sends login codes by SMS (DLT-approved template with an OTP variable). Without them, production refuses to send codes; development logs them |
+| `ACCOUNTS_REQUIRED=1` | Vercel | Paid routes need a phone account whose status is ok (a parent's consent for under-18 students). Turn on only once SMS works |
+| `OTP_DEV_ECHO=1` | Local or preview only | Returns the login code in the API response when no SMS provider is set (never in production) |
+| `NEXT_PUBLIC_GRIEVANCE_CONTACT` | Vercel | Shown in the parent's consent notice; required before public launch |
 | `PILOT_MODE`, `PILOT_SECRET`, `ADMIN_TOKEN`, `DATABASE_URL` | Vercel | Pilot access, admin, Neon |
 | `VOICE_RELAY_URL`, `VOICE_RELAY_SECRET` | Vercel; secret also on relay | Streaming STT token and endpoint |
 | `NEXT_PUBLIC_STREAMING_STT=1` | Vercel, **build time** | Turns streaming STT on |

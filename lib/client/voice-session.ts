@@ -1,3 +1,4 @@
+import { redirectForAuth } from "./auth-redirect";
 import { dlog } from "./debug-log";
 // Browser-only: the hands-free voice conversation engine (a "phone call" with Vigya).
 //
@@ -1466,11 +1467,7 @@ class Session implements VoiceSession {
       body: JSON.stringify(req),
       signal: turn.ctl.signal,
     });
-    if (res.status === 401) {
-      // Pilot access code missing or expired: go and enter it.
-      if (typeof window !== "undefined") window.location.assign("/join");
-      throw new Error("pilot_required");
-    }
+    if (await redirectForAuth(res)) throw new Error("login_required");
     if (res.status === 429) {
       const b = (await res.json().catch(() => ({}))) as { error?: string };
       throw new Error(b.error === "daily_limit" ? "daily_limit" : "chat_busy");

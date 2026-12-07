@@ -28,6 +28,18 @@ export default function AppShell({ children, hideNav = false }: { children: Reac
     if (isDemo()) seedDemo();
   }, []);
 
+  // Accounts: when the deployment requires them, sign in (and, under 18, get a parent's consent) first.
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d: { required?: boolean; signedIn?: boolean; status?: string }) => alive && d.required && (!d.signedIn || d.status !== "ok") && router.replace("/login"))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [router]);
+
   // Pilot: without a valid access code, go and enter one.
   useEffect(() => {
     let alive = true;

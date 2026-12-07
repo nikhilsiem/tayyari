@@ -1,7 +1,7 @@
-// The student's side of homework, for the selected teacher (cookie) and this device (x-vigya-student).
+// The student's side of homework, for the selected teacher (cookie) and this student (account, pilot code or device id).
 //   GET -> { teacherId, homework: [{id, text, createdAt}] } (not yet marked done);  POST { id } -> mark done
 import { clientIp, jsonError, rateLimit, tooManyRequests } from "@/lib/server/http";
-import { studentCode } from "@/lib/server/pilot";
+import { rawStudentId } from "@/lib/server/student-id";
 import { requestTeacherId, resolveTeacher } from "@/lib/server/teachers";
 import { studentHash } from "@/lib/server/teacher-stats";
 import { markHomeworkDone, studentMemory } from "@/lib/server/student-memory";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 async function who(req: Request) {
   const teacher = await resolveTeacher(requestTeacherId(req));
-  const raw = studentCode(req) ?? req.headers.get("x-vigya-student")?.slice(0, 64) ?? clientIp(req);
+  const raw = await rawStudentId(req);
   return { teacher, student: studentHash(teacher.id, raw) };
 }
 

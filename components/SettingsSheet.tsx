@@ -4,10 +4,11 @@ import { useState } from "react";
 import { LANGUAGES } from "@/lib/types";
 import { clearHistory } from "@/lib/ui/history";
 import { t } from "@/lib/ui/i18n";
+import { ta } from "@/lib/ui/i18n-auth";
 import type { Theme, usePrefs } from "@/lib/ui/prefs";
 import { showToast } from "@/lib/ui/toast";
 import ExamPicker from "./ExamPicker";
-import { ChevronRightIcon, ShieldIcon, TrashIcon } from "./icons";
+import { ChevronRightIcon, ShieldIcon, TrashIcon, UserIcon } from "./icons";
 import Sheet from "./Sheet";
 
 export const CLASSES = ["9", "10", "11", "12", "dropper"] as const;
@@ -129,6 +130,11 @@ export default function SettingsSheet({ open, onClose, prefs }: { open: boolean;
               <span className="flex-1">{t(lang, "clearHistory")}</span>
             </button>
           )}
+          <Link href="/login" className="flex min-h-14 items-center gap-3 px-4 font-semibold">
+            <UserIcon className="h-5 w-5 text-accent-2" />
+            <span className="flex-1">{ta(lang, "account")}</span>
+            <ChevronRightIcon className="h-5 w-5 text-muted" />
+          </Link>
           <Link href="/privacy" className="flex min-h-14 items-center gap-3 px-4 font-semibold">
             <ShieldIcon className="h-5 w-5 text-accent-2" />
             <span className="flex-1">{t(lang, "readPrivacy")}</span>

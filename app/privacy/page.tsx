@@ -13,7 +13,8 @@ export default function Privacy() {
 
       <h2 className="mt-6 text-lg font-bold">What we keep, and where</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5">
-        <li>Your name, class, exam, language and your chats are stored <strong>only on this device</strong>, in your browser&apos;s local storage. We do not have accounts and do not save them on our servers.</li>
+        <li>Your class, exam, language and your chat history are stored <strong>on this device</strong>, in your browser&apos;s local storage.</li>
+        <li>If you sign in with your phone, we store your phone number, name, birth year and role, and for a student under 18 the parent&apos;s phone number and when they agreed or withdrew. You can delete your account at any time from Settings → Your account; that erases your name, number and your questions on teachers&apos; dashboards.</li>
         <li>You can delete everything at any time by clearing this site&apos;s data in your browser settings.</li>
       </ul>
 
@@ -26,7 +27,7 @@ export default function Privacy() {
       </ul>
 
       <h2 className="mt-6 text-lg font-bold">Students under 18</h2>
-      <p className="mt-2">If you are under 18, a parent or guardian must read this note and agree before you use Brightor. Please don&apos;t share personal details such as your phone number or address in chats or photos.</p>
+      <p className="mt-2">If you are under 18, a parent or guardian must agree before you use Brightor. When you sign in, we send them a link: they read what we collect, confirm with a code sent to their phone, and agree. They can withdraw at the same link at any time. Please don&apos;t share personal details such as your phone number or address in chats or photos.</p>
 
       <h2 className="mt-6 text-lg font-bold">About Vigya</h2>
       <p className="mt-2">Vigya is an AI tutor, not a real person. She can make mistakes, so check important answers with your textbook or teacher.</p>

@@ -1,5 +1,6 @@
 // Browser-only: ask Vigya. Streams from /api/chat; on 503/502, a provider 429 (llm_busy) or a network error falls back to
 // the on-device model (webllm.ts).
+import { redirectForAuth } from "./auth-redirect";
 import { detectLanguage } from "../language-detect";
 import { SPEAK_MARKER, type ChatRequest } from "../types";
 import { buildMessages, splitSpeak } from "../prompts";
@@ -91,11 +92,7 @@ async function tryServer(req: ChatRequest, opts: AskOptions): Promise<string | n
     if (body.error === "daily_limit") throw new VigyaError("daily_limit", "Today's question limit is reached.");
     throw new VigyaError("rate_limited", "Too many questions at once. Please wait a few seconds.");
   }
-  if (res.status === 401) {
-    // Pilot access code missing or expired: go and enter it.
-    if (typeof window !== "undefined") window.location.assign("/join");
-    throw new VigyaError("pilot_required", "Pilot access code needed.");
-  }
+  if (await redirectForAuth(res)) throw new VigyaError("login_required", "Sign-in needed.");
   if (!res.ok || !res.body) {
     const body = (await res.json().catch(() => ({}))) as { error?: string };
     throw new VigyaError(res.status === 400 ? "bad_request" : "server_error", body.error ?? `HTTP ${res.status}`);
