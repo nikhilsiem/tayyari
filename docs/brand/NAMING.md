@@ -2,6 +2,48 @@
 
 Researched 7 Dec 2026. Domain results are live registry lookups. Name conflicts were checked with web and app-store searches only. **Before choosing, run a trademark search on IP India (classes 9, 41 and 42) and check the Play Store and App Store.**
 
+## Brief (updated)
+
+The founder wants **no Hindi words**: a name people understand **globally**. The earlier India-only shortlist (Tutorji, Samjhao, DoubtCall...) is below for reference only.
+
+## Global shortlist
+
+The idea to get across: **you call a tutor and talk, in your language**. Plain English words that are understood worldwide do that best: *tutor*, *call*, *ring*, *hello*, *talk*.
+
+| Name | Domains available | Why it works | Risks |
+|---|---|---|---|
+| **RingTutor** ★ | **ringtutor.com + ringtutor.ai**, ringmytutor.com | Says exactly what it is: ring a tutor. Two short English words, easy to spell after hearing it once. Both main domains are free. Works as a verb: "Just RingTutor it." | "Ring" is also Amazon's doorbell brand (different category). Ringle, a Korean English-tutoring service, sounds a little similar. |
+| **Callademy** | **callademy.com + callademy.ai** | Call + academy. Unusual, so easier to trademark. Both domains are free; no product found under the name. | Sounds like a course platform more than a tutor. Can be misspelled as "Calademy". |
+| **TutorPhone** | **tutorphone.com + tutorphone.ai** | Instantly clear. Both domains are free. | Slightly dated and generic, so harder to trademark. |
+| **HelloTutor** | hellotutor.ai, tutorhello.com | Friendly; "hello" is understood in every country. | No .com. Close to the US company HeyTutor. |
+| **Tutorcast** | tutorcast.ai | Short and modern; nothing found under the name. | No .com. "Cast" suggests broadcasting more than conversation. |
+| **TwinTutor** | twintutor.ai, mytwintutor.com | Tells the teacher side: your AI twin. | No .com. Students may not understand "twin". |
+
+### Ruled out
+- **Tutorly:** an existing real-time voice tutor app (Tutorly AI).
+- **Talkademy:** close to Talkback Academy, an AI language-learning app; .com taken.
+- **TutorCall, CallTutor, TalkTutor, VoiceTutor, AnyTutor, EchoTutor, TeacherTwin, TeachTwin:** domains taken.
+
+## Recommendation (global)
+
+**RingTutor** (ringtutor.com).
+- It is the only strong option with both the .com and .ai free.
+- It describes the core action in two words any student anywhere understands.
+- It reads as a product students use, not a course catalogue.
+- Tagline: *"Ring your tutor. Any subject, any language, any time."*
+- Teacher side: *"Put your own AI tutor on RingTutor."*
+
+Fallback: **Callademy** (also .com + .ai free) if a trademark search finds "Ring" too crowded in education.
+
+## Next steps
+1. Trademark search: WIPO Global Brand Database, USPTO, IP India and EUIPO (classes 9, 41, 42).
+2. Buy the .com and .ai together. Check the app-store names and social handles.
+3. Rename the product, manifest, metadata, the house-tutor wording ("original Tayyari AI tutor"), the deck and the outreach kit.
+
+---
+
+# Earlier India-focused research (for reference)
+
 ## What the name must do
 
 1. **Be understood across India, not only in the Hindi belt.** Indian-English words that every student already uses carry best in Tamil Nadu, Kerala, Bengal and the Northeast: *tutor*, *tuition*, *doubt*, *sir/ma'am*, *guru*. A pure Hindi word ("Tayyari", "Samjhao") is clear in the North and opaque elsewhere.
