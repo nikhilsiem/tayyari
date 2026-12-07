@@ -33,6 +33,11 @@ export const voiceById = (id: string | undefined): TeacherVoice => VOICES.find((
 export const SUBJECTS = ["physics", "chemistry", "maths", "biology"] as const;
 export type TeacherSubject = (typeof SUBJECTS)[number];
 
+/** Exam goal a tutor prepares students for. */
+export const TRACKS = ["class10", "class12", "jee", "neet"] as const;
+export type TeacherTrack = (typeof TRACKS)[number];
+export const TRACK_LABELS: Record<TeacherTrack, string> = { class10: "Class 10", class12: "Class 12", jee: "JEE", neet: "NEET" };
+
 /** What the browser needs to show a teacher and what the server needs to prompt and voice them. */
 export interface Teacher {
   id: string;
@@ -52,6 +57,10 @@ export interface Teacher {
   /** An original, fictional Tayyari tutor (lib/server/house-teachers.ts): labelled "AI tutor", never "replica of",
    * and never promises to check with a real person. */
   house?: boolean;
+  /** Exam goals (house tutors). */
+  tracks?: TeacherTrack[];
+  /** Teaching languages as BCP-47 codes, main one first (house tutors). */
+  languages?: string[];
   /** Shown in the public list (built-ins always; created teachers after approval or with TEACHERS_AUTO_LIST=1). */
   listed: boolean;
   /** Characters of uploaded notes (the notes themselves never leave the server). */

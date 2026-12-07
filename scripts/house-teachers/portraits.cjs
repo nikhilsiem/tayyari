@@ -3,13 +3,19 @@
 // mouth/eye boxes in lib/server/house-teachers.ts line up: eyes at y=0.47, mouth at y=0.632.
 const { chromium } = require("playwright");
 const path = require("path");
-const P = {
-  tara: { bg: ["#dbe7ff", "#b9ccf5"], skin: "#c98e66", shade: "#b27752", hair: "#2a1a14", style: "bun", cloth: "#1f4fb8", trim: "#f5b700", lips: "#9c4a46", bindi: true, earrings: "#f5b700" },
-  kabir: { bg: ["#e5f3ea", "#bfe0cb"], skin: "#a8724e", shade: "#8f5f3f", hair: "#1c1410", style: "short", cloth: "#2f5f4a", trim: "#e9e4d8", lips: "#7d3f36", glasses: true, beard: true },
-  nila: { bg: ["#fff1d6", "#f6d79a"], skin: "#8d5a3b", shade: "#764a30", hair: "#120c0a", style: "braid", cloth: "#b3261e", trim: "#f5b700", lips: "#6e2f2a", bindi: true, earrings: "#f5b700", flowers: true },
-  aniket: { bg: ["#ece7fb", "#cfc3f2"], skin: "#b98058", shade: "#a06a46", hair: "#2b211b", style: "side", cloth: "#f2efe6", trim: "#6b4fb8", lips: "#844338", moustache: true },
-  rupa: { bg: ["#ffe4e1", "#f6bdb6"], skin: "#d29a74", shade: "#ba845f", hair: "#3a2418", style: "open", cloth: "#1e7a3e", trim: "#e9e4d8", lips: "#a24b47", glasses: true, bindi: true, earrings: "#e9e4d8" },
-};
+const fs = require("fs");
+// Looks come from each tutor's front matter ("look": bg, skin, shade, hair, style, cloth, trim, lips, and optional
+// bindi, earrings, flowers, glasses, beard, moustache, scarf). Styles: bun braid open short side ponytail curly hijab.
+const P = Object.fromEntries(
+  fs
+    .readdirSync(__dirname)
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => {
+      const m = /^---\n([\s\S]*?)\n---\n/.exec(fs.readFileSync(path.join(__dirname, f), "utf8"));
+      const t = JSON.parse(m[1]);
+      return [t.id.split("-")[0], t.look];
+    }),
+);
 function svg(p) {
   const hairBack = {
     bun: `<circle cx="384" cy="150" r="70" fill="${p.hair}"/><path d="M230 330 Q236 150 384 140 Q532 150 538 330 L540 420 Q520 300 384 280 Q248 300 228 420 Z" fill="${p.hair}"/>`,
@@ -17,6 +23,9 @@ function svg(p) {
     open: `<path d="M214 360 Q216 140 384 134 Q552 140 554 360 L566 640 Q510 690 470 660 Q520 520 500 380 Q470 300 384 296 Q298 300 268 380 Q248 520 298 660 Q258 690 202 640 Z" fill="${p.hair}"/>`,
     short: `<path d="M244 330 Q238 160 384 150 Q530 160 524 330 Q514 250 384 240 Q254 250 244 330 Z" fill="${p.hair}"/>`,
     side: `<path d="M244 340 Q236 156 390 148 Q536 158 526 330 Q500 230 420 236 Q330 226 260 300 Z" fill="${p.hair}"/>`,
+    ponytail: `<path d="M500 230 Q600 260 590 420 Q584 520 540 590 Q560 470 520 360 Z" fill="${p.hair}"/><path d="M234 330 Q238 150 384 142 Q530 150 534 330 Q510 250 384 240 Q258 250 234 330 Z" fill="${p.hair}"/>`,
+    curly: `<g fill="${p.hair}">${[[270, 250], [320, 200], [384, 184], [448, 200], [498, 250], [250, 310], [518, 310]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="52"/>`).join("")}</g>`,
+    hijab: `<path d="M206 420 Q204 150 384 136 Q564 150 562 420 L572 600 Q480 640 384 640 Q288 640 196 600 Z" fill="${p.scarf}"/>`,
   }[p.style];
   const fringe = {
     bun: `<path d="M262 330 Q300 230 384 224 Q470 230 506 330 Q470 268 384 262 Q300 268 262 330 Z" fill="${p.hair}"/>`,
@@ -24,6 +33,9 @@ function svg(p) {
     open: `<path d="M262 340 Q290 222 384 218 Q478 222 506 340 Q470 260 420 258 Q384 300 300 280 Z" fill="${p.hair}"/>`,
     short: `<path d="M262 318 Q300 226 384 222 Q468 226 506 318 Q470 262 384 258 Q298 262 262 318 Z" fill="${p.hair}"/>`,
     side: `<path d="M262 330 Q290 222 400 220 Q480 226 506 300 Q440 250 360 270 Q300 290 262 330 Z" fill="${p.hair}"/>`,
+    ponytail: `<path d="M262 322 Q300 226 384 222 Q468 226 506 322 Q466 264 384 258 Q302 264 262 322 Z" fill="${p.hair}"/>`,
+    curly: `<g fill="${p.hair}">${[[290, 270], [340, 240], [384, 232], [428, 240], [478, 270]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="34"/>`).join("")}</g>`,
+    hijab: `<path d="M248 380 Q244 200 384 192 Q524 200 520 380 L520 300 Q500 236 384 232 Q268 236 248 300 Z" fill="${p.scarf}"/><path d="M256 330 Q300 250 384 246 Q468 250 512 330" stroke="${p.trim}" stroke-width="6" fill="none"/>`,
   }[p.style];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="0 0 768 768">
   <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.bg[0]}"/><stop offset="1" stop-color="${p.bg[1]}"/></linearGradient>
@@ -34,7 +46,7 @@ function svg(p) {
   <path d="M330 590 L384 680 L438 590 Z" fill="${p.trim}"/>
   <path d="M342 520 L342 600 Q384 640 426 600 L426 520 Z" fill="${p.shade}"/>
   <ellipse cx="384" cy="380" rx="128" ry="160" fill="${p.skin}"/>
-  <ellipse cx="258" cy="392" rx="18" ry="34" fill="${p.shade}"/><ellipse cx="510" cy="392" rx="18" ry="34" fill="${p.shade}"/>
+  ${p.style === "hijab" ? "" : `<ellipse cx="258" cy="392" rx="18" ry="34" fill="${p.shade}"/><ellipse cx="510" cy="392" rx="18" ry="34" fill="${p.shade}"/>`}
   ${p.earrings ? `<circle cx="258" cy="438" r="9" fill="${p.earrings}"/><circle cx="510" cy="438" r="9" fill="${p.earrings}"/>` : ""}
   ${fringe}
   ${p.flowers ? `<g fill="#fff8e6">${[0, 1, 2, 3, 4].map((i) => `<circle cx="${520 + i * 6}" cy="${250 + i * 14}" r="8"/>`).join("")}</g>` : ""}

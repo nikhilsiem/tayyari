@@ -75,7 +75,7 @@ export async function POST(req: Request): Promise<Response> {
     grounding,
     memory: memoryBlock(mem, teacher.name),
     retrievalConfidence: confidence,
-    teacher: { name: teacher.name, gender: teacher.gender, subjects: teacher.subjects, style: teacher.style, house: teacher.house },
+    teacher: { name: teacher.name, gender: teacher.gender, subjects: teacher.subjects, style: teacher.style, house: teacher.house, tracks: teacher.tracks },
   });
 
   let result: Awaited<ReturnType<typeof streamChat>>;

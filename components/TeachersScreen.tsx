@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AppShell from "./AppShell";
 import { CheckIcon, ChevronLeftIcon, PlusIcon } from "./icons";
-import { voiceById, type Teacher } from "@/lib/teachers";
+import { TRACK_LABELS, TRACKS, voiceById, type Teacher, type TeacherTrack } from "@/lib/teachers";
 import { fetchTeachers, ownedTeachers, useTeacher } from "@/lib/ui/teacher";
 
 const SUBJECT_LABEL: Record<string, string> = { physics: "Physics", chemistry: "Chemistry", maths: "Maths", biology: "Biology" };
@@ -23,7 +23,7 @@ export function TeacherCard({ t, selected, owned, onPick }: { t: Teacher; select
         </div>
         <p className="line-clamp-2 text-sm text-muted">{t.tagline}</p>
         <p className="mt-0.5 text-xs text-muted">
-          {t.subjects.map((s) => SUBJECT_LABEL[s] ?? s).join(" · ")} · voice {voiceById(t.voiceId).label}
+          {[...(t.tracks ?? []).map((k) => TRACK_LABELS[k]), ...t.subjects.map((s) => SUBJECT_LABEL[s] ?? s)].join(" · ")} · voice {voiceById(t.voiceId).label}
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
@@ -51,6 +51,8 @@ export default function TeachersScreen() {
   const { teacher, select } = useTeacher();
   const [list, setList] = useState<Teacher[] | null>(null);
   const [owned, setOwned] = useState<Record<string, string>>({});
+  const [track, setTrack] = useState<TeacherTrack | null>(null);
+  const shown = track ? list?.filter((t) => t.tracks?.includes(track)) : list;
   useEffect(() => {
     setOwned(ownedTeachers());
     void fetchTeachers()
@@ -70,7 +72,22 @@ export default function TeachersScreen() {
           </div>
           <p className="text-sm text-muted">Every teacher here is an AI that answers by voice in your language. Your tutor can share a link that adds their AI teacher here.</p>
           {list === null && <p className="py-8 text-center text-sm text-muted">Loading teachers…</p>}
-          {list?.map((t) => (
+          {list && list.some((t) => t.tracks?.length) && (
+            <div role="group" aria-label="Preparing for" className="flex flex-wrap gap-2">
+              {[null, ...TRACKS].map((k) => (
+                <button
+                  key={k ?? "all"}
+                  type="button"
+                  aria-pressed={track === k}
+                  onClick={() => setTrack(k)}
+                  className={`press min-h-11 rounded-full px-4 text-sm font-extrabold ${track === k ? "bg-accent text-white" : "border border-border bg-card"}`}
+                >
+                  {k ? TRACK_LABELS[k] : "All"}
+                </button>
+              ))}
+            </div>
+          )}
+          {shown?.map((t) => (
             <TeacherCard
               key={t.id}
               t={t}
