@@ -21,6 +21,8 @@ interface StoredTeacher extends Teacher {
   portraitData: string;
   notes: string;
   editKeyHash: string;
+  /** The phone account that manages this teacher (lib/server/accounts.ts), besides whoever holds the edit key. */
+  ownerAccountId?: string | null;
 }
 
 // One store per process: Next.js can load this module once per route bundle, so keep the Map on globalThis.
@@ -59,6 +61,8 @@ function ensureTable(): Promise<void> {
     )`;
     // When and to which wording the teacher consented (likeness, voice, AI disclosure): lib/teachers.ts CONSENT_POINTS.
     await sql()`alter table teachers add column if not exists consent_at timestamptz, add column if not exists consent_version text`;
+    await sql()`alter table teachers add column if not exists owner_account_id text`;
+    await sql()`create index if not exists teachers_owner on teachers (owner_account_id)`;
   })().catch((e) => {
     ready = null;
     throw e;
@@ -83,6 +87,7 @@ function fromRow(r: Row): StoredTeacher {
     notes: String(r.notes ?? ""),
     notesChars: String(r.notes ?? "").length,
     editKeyHash: String(r.edit_key_hash),
+    ownerAccountId: r.owner_account_id ? String(r.owner_account_id) : null,
     builtin: false,
     listed: !!r.listed || autoList(),
     createdAt: r.created_at ? new Date(r.created_at as string).toISOString() : undefined,
@@ -94,7 +99,7 @@ const portraitUrl = (id: string, version?: unknown) =>
 
 /** Public view: never the notes, the portrait bytes or the key hash. */
 export function publicTeacher(t: Teacher | StoredTeacher): Teacher {
-  const { portraitData: _p, notes: _n, editKeyHash: _k, ...pub } = t as StoredTeacher;
+  const { portraitData: _p, notes: _n, editKeyHash: _k, ownerAccountId: _o, ...pub } = t as StoredTeacher;
   return pub;
 }
 
@@ -165,7 +170,7 @@ export async function listTeachers(extraIds: string[] = []): Promise<Teacher[]> 
   return out;
 }
 
-export async function createTeacher(input: TeacherInput): Promise<{ teacher: Teacher; editKey: string }> {
+export async function createTeacher(input: TeacherInput, ownerAccountId: string | null = null): Promise<{ teacher: Teacher; editKey: string }> {
   const editKey = randomBytes(18).toString("base64url");
   const id = teacherSlug(input.name);
   const now = new Date().toISOString();
@@ -184,39 +189,85 @@ export async function createTeacher(input: TeacherInput): Promise<{ teacher: Tea
     notes: input.notes ?? "",
     notesChars: (input.notes ?? "").length,
     editKeyHash: hashKey(editKey),
+    ownerAccountId,
     builtin: false,
     listed: autoList(),
     createdAt: now,
   };
   if (dbEnabled()) {
     await ensureTable();
-    await sql()`insert into teachers (id, name, gender, tagline, subjects, style, voice_id, portrait, mouth, eyes, notes, edit_key_hash, listed, created_at, updated_at, consent_at, consent_version)
+    await sql()`insert into teachers (id, name, gender, tagline, subjects, style, voice_id, portrait, mouth, eyes, notes, edit_key_hash, listed, created_at, updated_at, consent_at, consent_version, owner_account_id)
       values (${t.id}, ${t.name}, ${t.gender}, ${t.tagline}, ${JSON.stringify(t.subjects)}, ${t.style}, ${t.voiceId}, ${t.portraitData},
-        ${JSON.stringify(t.mouth)}, ${t.eyes ? JSON.stringify(t.eyes) : null}, ${t.notes}, ${t.editKeyHash}, ${t.listed}, ${now}, ${now}, ${now}, ${CONSENT_VERSION})`;
+        ${JSON.stringify(t.mouth)}, ${t.eyes ? JSON.stringify(t.eyes) : null}, ${t.notes}, ${t.editKeyHash}, ${t.listed}, ${now}, ${now}, ${now}, ${CONSENT_VERSION}, ${ownerAccountId})`;
   } else memory.set(id, t);
   cache.delete(id);
   return { teacher: publicTeacher(t), editKey };
 }
 
-/** Check a teacher's edit key. Built-in teachers cannot be edited through the API. */
-export async function checkEditKey(id: string, key: string | null): Promise<StoredTeacher | null> {
-  if (!key || !isTeacherId(id) || BUILTIN_TEACHERS.some((b) => b.id === id) || houseTeacher(id)) return null;
+/**
+ * May the caller manage this teacher? Yes with the right edit key (the private link), or when signed in to the
+ * phone account that owns it (accountId: a verified teacher account, lib/server/teacher-auth.ts). Built-in and
+ * house teachers cannot be edited through the API.
+ */
+export async function checkEditKey(id: string, key: string | null, accountId: string | null = null): Promise<StoredTeacher | null> {
+  if ((!key && !accountId) || !isTeacherId(id) || BUILTIN_TEACHERS.some((b) => b.id === id) || houseTeacher(id)) return null;
   cache.delete(id);
   const t = await load(id);
   if (!t) return null;
+  if (accountId && t.ownerAccountId === accountId) return t;
+  if (!key) return null;
   const a = Buffer.from(hashKey(key));
   const b = Buffer.from(t.editKeyHash);
   return a.length === b.length && timingSafeEqual(a, b) ? t : null;
 }
 
-/** Owner view: the public profile plus the notes text, for the edit screen. */
-export async function ownerTeacher(id: string, key: string | null): Promise<(Teacher & { notes: string }) | null> {
+/**
+ * Put a teacher on the caller's account (the caller proves ownership with the edit key). A teacher already on
+ * another account stays there: "taken".
+ */
+export async function claimTeacher(id: string, key: string | null, accountId: string): Promise<"ok" | "bad_key" | "taken"> {
   const t = await checkEditKey(id, key);
+  if (!t) return "bad_key";
+  if (t.ownerAccountId && t.ownerAccountId !== accountId) return "taken";
+  if (t.ownerAccountId === accountId) return "ok";
+  if (dbEnabled()) await sql()`update teachers set owner_account_id = ${accountId} where id = ${id} and owner_account_id is null`;
+  else memory.set(id, { ...t, ownerAccountId: accountId });
+  cache.delete(id);
+  return "ok";
+}
+
+/** The teachers a phone account manages, newest first. */
+export async function teachersOwnedBy(accountId: string): Promise<Teacher[]> {
+  if (dbEnabled()) {
+    await ensureTable();
+    const rows = await sql()`select id from teachers where owner_account_id = ${accountId} order by created_at desc limit 50`;
+    const out: Teacher[] = [];
+    for (const r of rows) {
+      const t = await load(String(r.id));
+      if (t) out.push(publicTeacher(t));
+    }
+    return out;
+  }
+  return [...memory.values()].filter((t) => t.ownerAccountId === accountId).reverse().map(publicTeacher);
+}
+
+/** A deleted account leaves its teachers, which stay manageable by their edit key. */
+export async function releaseTeachers(accountId: string): Promise<void> {
+  if (dbEnabled()) {
+    await ensureTable();
+    await sql()`update teachers set owner_account_id = null where owner_account_id = ${accountId}`;
+  } else for (const [k, t] of memory) if (t.ownerAccountId === accountId) memory.set(k, { ...t, ownerAccountId: null });
+  cache.clear();
+}
+
+/** Owner view: the public profile plus the notes text, for the edit screen. */
+export async function ownerTeacher(id: string, key: string | null, accountId: string | null = null): Promise<(Teacher & { notes: string }) | null> {
+  const t = await checkEditKey(id, key, accountId);
   return t ? { ...publicTeacher(t), notes: t.notes } : null;
 }
 
-export async function updateTeacher(id: string, key: string | null, patch: Partial<TeacherInput>): Promise<Teacher | null> {
-  const cur = await checkEditKey(id, key);
+export async function updateTeacher(id: string, key: string | null, patch: Partial<TeacherInput>, accountId: string | null = null): Promise<Teacher | null> {
+  const cur = await checkEditKey(id, key, accountId);
   if (!cur) return null;
   const now = new Date().toISOString();
   const next: StoredTeacher = {
@@ -243,8 +294,8 @@ export async function updateTeacher(id: string, key: string | null, patch: Parti
   return publicTeacher(next);
 }
 
-export async function deleteTeacher(id: string, key: string | null): Promise<boolean> {
-  const cur = await checkEditKey(id, key);
+export async function deleteTeacher(id: string, key: string | null, accountId: string | null = null): Promise<boolean> {
+  const cur = await checkEditKey(id, key, accountId);
   if (!cur) return false;
   if (dbEnabled()) await sql()`delete from teachers where id = ${id}`;
   else memory.delete(id);

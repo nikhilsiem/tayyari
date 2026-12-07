@@ -4,6 +4,7 @@ import { clientIp, jsonError, rateLimit, tooManyRequests } from "@/lib/server/ht
 import { sharedRateLimit } from "@/lib/server/shared-limit";
 import { createTeacher, listTeachers } from "@/lib/server/teachers";
 import { parseTeacherInput, type TeacherInput } from "@/lib/teachers";
+import { teacherAccountId } from "@/lib/server/teacher-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +28,8 @@ export async function POST(req: Request): Promise<Response> {
   const parsed = parseTeacherInput(body);
   if (typeof parsed === "string") return jsonError(parsed, 400);
   try {
-    const out = await createTeacher(parsed as TeacherInput);
+    // Signed in as a teacher: the new teacher is also kept on their phone account.
+    const out = await createTeacher(parsed as TeacherInput, await teacherAccountId(req));
     return Response.json(out, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("[teachers] create", (e as Error).message);

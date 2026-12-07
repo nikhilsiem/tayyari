@@ -1,5 +1,6 @@
 "use client";
-// /teach/<id>: the teacher's own page: share link, edit, delete. Needs the edit key saved on the device that created it.
+// /teach/<id>: the teacher's own page: share link, edit, delete. Needs the edit key saved on the device that created it,
+// or the teacher's phone account that owns it (then the key is the word "account" and the session cookie decides).
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -7,7 +8,7 @@ import HomeworkEditor from "./HomeworkEditor";
 import TeacherDashboard from "./TeacherDashboard";
 import TeacherEditor, { type EditorInitial } from "./TeacherEditor";
 import { CheckIcon, ChevronLeftIcon, CopyIcon, PhoneIcon, TrashIcon } from "./icons";
-import { fetchTeacher, forgetTeacher, ownedTeachers, rememberOwned, selectTeacher } from "@/lib/ui/teacher";
+import { ACCOUNT_KEY, fetchTeacher, forgetTeacher, ownedTeachers, rememberOwned, selectTeacher } from "@/lib/ui/teacher";
 
 export default function TeacherManage({ id }: { id: string }) {
   const router = useRouter();
@@ -17,6 +18,8 @@ export default function TeacherManage({ id }: { id: string }) {
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("");
+  // "on": kept on the signed-in teacher account; "signin": not signed in as a teacher; "other": on another account.
+  const [account, setAccount] = useState<"on" | "signin" | "other" | null>(null);
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -28,15 +31,34 @@ export default function TeacherManage({ id }: { id: string }) {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     const k = ownedTeachers()[id] ?? null;
-    setKey(k);
-    void fetchTeacher(id, k ?? undefined).then((x) => setT(x));
+    void (async () => {
+      const me = (await fetch("/api/auth/me").then((r) => r.json()).catch(() => ({}))) as { signedIn?: boolean; status?: string; account?: { role?: string } };
+      const teacherAccount = !!me.signedIn && me.status === "ok" && me.account?.role === "teacher";
+      if (k) {
+        setKey(k);
+        setT(await fetchTeacher(id, k));
+        if (!teacherAccount) return setAccount("signin");
+        // Keep it on the account too, so the dashboard opens on any device after signing in.
+        const r = await fetch(`/api/teachers/${id}/claim`, { method: "POST", headers: { "x-edit-key": k } }).catch(() => null);
+        return setAccount(r?.ok ? "on" : r?.status === 409 ? "other" : null);
+      }
+      const viaAccount = teacherAccount ? await fetchTeacher(id, ACCOUNT_KEY) : null;
+      if (viaAccount) {
+        setKey(ACCOUNT_KEY);
+        setT(viaAccount);
+        return setAccount("on");
+      }
+      setKey(null);
+      setT(await fetchTeacher(id));
+      setAccount(teacherAccount ? null : "signin");
+    })();
   }, [id]);
 
   if (key === undefined) return null;
   if (!t)
     return (
       <main className="page-col px-4 py-10 text-center text-sm text-muted">
-        {key ? "Loading…" : "This teacher can only be managed from the device that created it."}{" "}
+        {key ? "Loading…" : "This teacher can only be managed from the device that created it, or after signing in with the phone account it is saved to."}{" "}
         <Link href="/teachers" className="font-bold text-accent-2">
           All teachers
         </Link>
@@ -105,6 +127,17 @@ export default function TeacherManage({ id }: { id: string }) {
           Share on WhatsApp
         </a>
       </section>
+      {key && account === "on" && <p className="text-center text-sm text-muted">Saved to your phone account: sign in on any device to manage {t.name}.</p>}
+      {key && account === "signin" && (
+        <p className="text-center text-sm text-muted">
+          This dashboard is kept only on this device.{" "}
+          <Link href="/login" className="font-bold text-accent-2">
+            Sign in with your phone
+          </Link>{" "}
+          to open it anywhere.
+        </p>
+      )}
+      {key && account === "other" && <p className="text-center text-sm text-muted">This teacher is saved to a different phone account.</p>}
       {key && <TeacherDashboard id={id} editKey={key} onAddNote={addNote} />}
       {key && <HomeworkEditor id={id} editKey={key} />}
       {key && (

@@ -1,5 +1,6 @@
 "use client";
 // Phone login, then the profile, then (for a student under 18) a parent's consent; once signed in, the account.
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { usePrefs } from "@/lib/ui/prefs";
@@ -39,6 +40,7 @@ export default function LoginPage() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [mine, setMine] = useState<{ id: string; name: string; portrait: string }[]>([]);
 
   const refresh = useCallback(async () => {
     const { j } = await call("/api/auth/me", "GET").catch(() => ({ j: { signedIn: false } as Me & Err }));
@@ -51,6 +53,14 @@ export default function LoginPage() {
   useEffect(() => {
     if (!name && profile?.name) setName(profile.name);
   }, [profile, name]);
+  // A teacher account: the teachers it manages.
+  useEffect(() => {
+    if (me?.status !== "ok" || me.account?.role !== "teacher") return setMine([]);
+    void fetch("/api/auth/teachers")
+      .then((r) => r.json())
+      .then((j: { teachers?: { id: string; name: string; portrait: string }[] }) => setMine(j.teachers ?? []))
+      .catch(() => undefined);
+  }, [me]);
   // Waiting for the parent: check every 5 s while the page is open.
   useEffect(() => {
     if (me?.status !== "consent" || me.consent?.status !== "pending" || askAgain) return;
@@ -233,8 +243,19 @@ export default function LoginPage() {
           </p>
           {me.consent?.status === "granted" && <p className="mt-1 text-sm text-muted">{s("consentGiven", { phone: me.consent.parentPhone })}</p>}
         </div>
+        {mine.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <p className="font-semibold">{s("yourTeachers")}</p>
+            {mine.map((t) => (
+              <Link key={t.id} href={`/teach/${t.id}`} className="press flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-card px-3 font-bold">
+                <img src={t.portrait} alt="" className="h-10 w-10 rounded-full object-cover object-[50%_28%]" />
+                <span className="flex-1">{t.name}</span>
+              </Link>
+            ))}
+          </div>
+        )}
         <button type="button" onClick={() => router.push(me.account?.role === "teacher" ? "/teach/new" : "/")} className={primary}>
-          {s("start")}
+          {me.account?.role === "teacher" ? s("newTeacher") : s("start")}
         </button>
         <button type="button" onClick={() => void signOut()} disabled={busy} className={secondary}>
           {s("signOut")}

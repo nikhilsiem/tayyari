@@ -1,6 +1,7 @@
 // The teacher's homework for their batch (header x-edit-key).
 //   GET  -> { homework: [{id, text, createdAt, done}] }   done = students who marked it done
 //   POST { text } -> add;  DELETE ?hid=<id> -> close
+import { teacherAccountId } from "@/lib/server/teacher-auth";
 import { clientIp, jsonError, rateLimit, tooManyRequests } from "@/lib/server/http";
 import { checkEditKey } from "@/lib/server/teachers";
 import { addHomework, closeHomework, HOMEWORK_MAX, homeworkDoneCounts, listHomework } from "@/lib/server/student-memory";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 async function owner(req: Request, ctx: { params: Promise<{ id: string }> }): Promise<string | Response> {
   const { id } = await ctx.params;
   if (!rateLimit(`teacher-homework:${clientIp(req)}`, 30, 15)) return tooManyRequests();
-  if (!(await checkEditKey(id, req.headers.get("x-edit-key")))) return jsonError("not_found_or_bad_key", 404);
+  if (!(await checkEditKey(id, req.headers.get("x-edit-key"), await teacherAccountId(req)))) return jsonError("not_found_or_bad_key", 404);
   return id;
 }
 

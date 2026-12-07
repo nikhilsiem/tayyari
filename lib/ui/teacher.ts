@@ -36,6 +36,9 @@ export function forgetTeacher(id: string): void {
   if (currentTeacher().id === id) saveCurrentTeacher(VIGYA_TEACHER);
 }
 
+/** Sent as x-edit-key when the signed-in teacher account, not a key on this device, gives access. */
+export const ACCOUNT_KEY = "account";
+
 /** id -> edit key, for teachers created on this device. */
 export const ownedTeachers = (): Record<string, string> => readJson<Record<string, string>>(OWNED_KEY, {});
 export function rememberOwned(id: string, editKey: string): void {
