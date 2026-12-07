@@ -35,6 +35,7 @@ import {
 import Markdown from "./Markdown";
 import ModeSwitch from "./ModeSwitch";
 import Sheet from "./Sheet";
+import { CALL_KEYS, callKeyAction, tk } from "@/lib/ui/call-keys";
 
 const LABEL: Record<VoiceState, DictKey> = {
   connecting: "vsConnecting",
@@ -194,6 +195,13 @@ export default function VoiceCall({
   const [primer, setPrimer] = useState(false);
   const [typing, setTyping] = useState(false);
   const [captionsOff, setCaptionsOff] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const [announce, setAnnounce] = useState("");
+  const keysBtnRef = useRef<HTMLButtonElement>(null);
+  const typeBtnRef = useRef<HTMLButtonElement>(null);
+  // Closing a dialog puts keyboard focus back on the control that opens it.
+  const closeKeys = () => (setKeysOpen(false), requestAnimationFrame(() => keysBtnRef.current?.focus()));
+  const closeTyping = () => (setTyping(false), requestAnimationFrame(() => typeBtnRef.current?.focus()));
   const listRef = useRef<HTMLDivElement>(null);
   const live = call.phase === "live";
   const simliShown = useSimliSnapshot().status === "ready" && call.phase === "live";
@@ -255,6 +263,38 @@ export default function VoiceCall({
   };
 
   const speaking = live && st === "speaking";
+
+  // Keyboard control (see lib/ui/call-keys.ts). The latest values live in a ref so one listener serves the whole call.
+  const keyState = useRef({ live, speaking, overlay: false, helpOpen: false, summary: !!summary, muted: call.muted, captionsOff, lowData });
+  keyState.current = { live, speaking, overlay: primer || typing, helpOpen: keysOpen, summary: !!summary, muted: call.muted, captionsOff, lowData };
+  const actions = useRef<Record<string, () => void>>({});
+  actions.current = {
+    start: () => !keyState.current.summary && begin(),
+    interrupt: () => (call.interrupt(), setAnnounce(tk(lang, "interrupted"))),
+    mute: () => (call.toggleMute(), setAnnounce(tk(lang, keyState.current.muted ? "unmuted" : "muted"))),
+    type: () => setTyping(true),
+    captions: () => (toggleCaptions(), setAnnounce(tk(lang, keyState.current.captionsOff ? "captionsOn" : "captionsOff"))),
+    voiceOnly: () => (toggleLowData(), setAnnounce(tk(lang, keyState.current.lowData ? "voiceOnlyOff" : "voiceOnlyOn"))),
+    help: () => setKeysOpen((o) => !o),
+    closeHelp: closeKeys,
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      const a = callKeyAction(
+        { key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, repeat: e.repeat, targetTag: el?.tagName, targetEditable: !!el?.isContentEditable },
+        keyState.current,
+      );
+      if (!a) return;
+      e.preventDefault();
+      actions.current[a]?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => {
+    if (!live) setKeysOpen(false);
+  }, [live]);
   const label = live ? t(lang, st === "listening" && call.detail === "unclear" ? "vsUnclear" : LABEL[st]) : "";
   const errMsg =
     call.detail === "mic_denied" || call.detail === "no_microphone" ? t(lang, "errMic") : call.detail === "network" ? t(lang, "errNetwork") : t(lang, "errUnsupported");
@@ -340,6 +380,7 @@ export default function VoiceCall({
                 type="button"
                 onClick={toggleLowData}
                 aria-pressed={lowData}
+                aria-keyshortcuts={CALL_KEYS.voiceOnly}
                 title={t(lang, "voiceOnlyHint")}
                 className={`press inline-flex h-11 items-center whitespace-nowrap rounded-full border px-3 text-xs font-bold ${lowData ? "border-transparent bg-white text-[#1b2433]" : "call-pill text-white/80"}`}
               >
@@ -350,6 +391,7 @@ export default function VoiceCall({
                 onClick={toggleCaptions}
                 aria-pressed={!captionsOff}
                 aria-label={t(lang, "captions")}
+                aria-keyshortcuts={CALL_KEYS.captions}
                 className={`press inline-flex h-11 w-11 items-center justify-center rounded-full border ${captionsOff ? "call-pill text-white/70" : "border-transparent bg-white text-[#1b2433]"}`}
               >
                 <CaptionsIcon className="h-5 w-5" />
@@ -455,6 +497,8 @@ export default function VoiceCall({
             <button
               type="button"
               onClick={begin}
+              autoFocus
+              aria-keyshortcuts="Enter"
               className="cta-glow press mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-[#1f4fb8] px-6 text-[1.05rem] font-extrabold text-white"
             >
               <PhoneIcon className="h-5 w-5" />
@@ -484,7 +528,7 @@ export default function VoiceCall({
                   <span className={st === "thinking" || st === "transcribing" || st === "connecting" ? "shimmer-text" : "text-white/95"}>{label}</span>
                 </div>
                 {speaking && (
-                  <button type="button" onClick={call.interrupt} className="fade-up call-pill press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold">
+                  <button type="button" onClick={call.interrupt} aria-keyshortcuts={CALL_KEYS.interrupt} className="fade-up call-pill press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold">
                     <HandIcon className="h-4 w-4" />
                     {t(lang, "interrupt")}
                   </button>
@@ -493,13 +537,13 @@ export default function VoiceCall({
             </div>
             <div className="mt-4 flex items-end justify-between px-1">
               {[
-                { key: "mute", label: call.muted ? t(lang, "unmute") : t(lang, "mute"), Icon: call.muted ? MicOffIcon : MicIcon, onClick: call.toggleMute, pressed: call.muted },
-                { key: "type", label: t(lang, "keyboard"), aria: t(lang, "keyboardLabel"), Icon: KeyboardIcon, onClick: () => setTyping(true) },
+                { key: "mute", label: call.muted ? t(lang, "unmute") : t(lang, "mute"), Icon: call.muted ? MicOffIcon : MicIcon, onClick: call.toggleMute, pressed: call.muted, keys: CALL_KEYS.mute },
+                { key: "type", label: t(lang, "keyboard"), aria: t(lang, "keyboardLabel"), Icon: KeyboardIcon, onClick: () => setTyping(true), keys: CALL_KEYS.type, ref: typeBtnRef },
                 { key: "chat", label: t(lang, "openChat"), aria: t(lang, "openChatLabel"), Icon: ChatIcon, onClick: () => onMode("text") },
                 { key: "end", label: t(lang, "endCall"), aria: t(lang, "endCallLabel"), Icon: PhoneEndIcon, onClick: call.end, end: true },
               ].map((b) => (
                 <div key={b.key} className="flex flex-col items-center gap-1.5">
-                  <button type="button" onClick={b.onClick} aria-label={b.aria ?? b.label} aria-pressed={b.pressed} className={`call-btn ${b.end ? "end" : ""}`}>
+                  <button type="button" ref={"ref" in b ? b.ref : undefined} onClick={b.onClick} aria-label={b.aria ?? b.label} aria-pressed={b.pressed} aria-keyshortcuts={b.keys} className={`call-btn ${b.end ? "end" : ""}`}>
                     <b.Icon className={b.end ? "h-7 w-7" : "h-6 w-6"} />
                   </button>
                   <span className="call-label" aria-hidden>
@@ -508,9 +552,51 @@ export default function VoiceCall({
                 </div>
               ))}
             </div>
+            <button type="button" ref={keysBtnRef} onClick={() => setKeysOpen((o) => !o)} aria-expanded={keysOpen} aria-keyshortcuts={CALL_KEYS.help} className="call-keys-hint press mx-auto mt-3 rounded-full px-3 py-1 text-xs font-semibold text-white/70">
+              {tk(lang, "shortcutsHint")}
+            </button>
           </>
         )}
       </div>
+
+      {live && keysOpen && (
+        <div role="dialog" aria-label={tk(lang, "shortcuts")} className="fade-up absolute inset-x-0 top-[22%] z-30 flex justify-center px-5">
+          <div className="w-full max-w-sm rounded-3xl bg-card p-5 text-fg shadow-[var(--shadow-lg)]">
+            <h2 className="text-lg font-extrabold">{tk(lang, "shortcuts")}</h2>
+            <dl className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
+              {(
+                [
+                  [[tk(lang, "space"), tk(lang, "esc")], "interrupt"],
+                  [[tk(lang, "space"), "M"], "mute"],
+                  [["T"], "type"],
+                  [["C"], "captions"],
+                  [["V"], "voiceOnly"],
+                  [["?"], "help"],
+                ] as const
+              ).map(([keys, what]) => (
+                <div key={what} className="contents">
+                  <dt className="flex items-center gap-1">
+                    {keys.map((k, i) => (
+                      <span key={k} className="contents">
+                        {i > 0 && <span className="text-xs text-muted">{tk(lang, "or")}</span>}
+                        <kbd className="rounded-md border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-xs font-bold">{k}</kbd>
+                      </span>
+                    ))}
+                  </dt>
+                  <dd>{tk(lang, what)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs text-muted">{tk(lang, "endCall")}</p>
+            <button type="button" autoFocus onClick={closeKeys} className="press mt-4 min-h-11 w-full rounded-2xl border border-border font-semibold">
+              {tk(lang, "close")}
+            </button>
+          </div>
+        </div>
+      )}
+      <p className="sr-only" aria-live="polite">
+        {announce}
+      </p>
 
       {/* Desktop: the conversation so far, with formulas and notes, beside the portrait. */}
       {live && (
@@ -544,7 +630,7 @@ export default function VoiceCall({
           call.start();
         }}
       />
-      <TypeSheet lang={lang} open={typing} onClose={() => setTyping(false)} onSend={call.sendText} />
+      <TypeSheet lang={lang} open={typing} onClose={closeTyping} onSend={call.sendText} />
     </div>
   );
 }
