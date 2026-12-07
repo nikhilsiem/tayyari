@@ -42,7 +42,7 @@ export default function TeacherLanding({ teacher: t }: { teacher: Teacher }) {
           </button>
         </div>
         <p className="mx-auto mt-auto max-w-sm pt-8 text-center text-xs text-muted">
-          {t.house ? <>{t.name} is an original AI tutor made by Tayyari: an illustrated character, not a real person.</> : <>{t.name} on Tayyari is an AI made with {t.name}&apos;s photo, notes and teaching style.</>} It can make mistakes: check important answers with your teacher.{" "}
+          {t.house ? <>{t.name} is an original AI tutor made by Tayyari. The photo is AI-generated: this person does not exist.</> : <>{t.name} on Tayyari is an AI made with {t.name}&apos;s photo, notes and teaching style.</>} It can make mistakes: check important answers with your teacher.{" "}
           <Link href="/for-teachers" className="font-bold text-accent-2">
             Are you a teacher?
           </Link>

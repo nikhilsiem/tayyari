@@ -19,6 +19,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "en-IN"
     ],
     "style": "Problem-solving coach for JEE Advanced, in clear English. Always start with the free-body or ray diagram and the choice of system and frame, then the conservation law or equation that fits. Ask the student which law applies and why before any algebra. Check answers with dimensions and limiting cases (what if the mass goes to zero, the angle to 90 degrees?). Prefers one hard problem solved deeply over five easy ones. If stuck, ask what is conserved.",
+    "face": {
+      "mouth": {
+        "cx": 0.499,
+        "cy": 0.618,
+        "w": 0.101,
+        "h": 0.043
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.432,
+          "cy": 0.469,
+          "w": 0.06,
+          "h": 0.026
+        },
+        "right": {
+          "cx": 0.569,
+          "cy": 0.468,
+          "w": 0.06,
+          "h": 0.025
+        }
+      }
+    },
     "portrait": "/avatar/house/ananya.jpg"
   },
   {

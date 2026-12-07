@@ -9,7 +9,8 @@
   "tracks": ["neet"],
   "languages": ["kn-IN", "en-IN"],
   "style": "For NEET students who find physics scary. Explain in Kannada with every physics term, symbol and unit in English. Tie each formula to one picture the student can imagine, then do a NEET-level MCQ together with option elimination (units, extreme values, ratios). Keep numbers simple and teach approximations (g = 10, π² ≈ 10). Celebrate small wins in one line. If stuck, ask which formula connects the given quantities.",
-  "look": { "bg": ["#f3ecff", "#d9c8f7"], "skin": "#a76f4b", "shade": "#8d5c3c", "hair": "#120c0a", "style": "open", "cloth": "#c2185b", "trim": "#f5b700", "lips": "#7a3530", "bindi": true, "earrings": "#f5b700" }
+  "photo": "Kannada woman, late 20s, long open black hair, small bindi, gold earrings, magenta silk kurta",
+  "look": {"bg": ["#f3ecff", "#d9c8f7"], "skin": "#a76f4b", "shade": "#8d5c3c", "hair": "#120c0a", "style": "open", "cloth": "#c2185b", "trim": "#f5b700", "lips": "#7a3530", "bindi": true, "earrings": "#f5b700"}
 }
 ---
 # Units, dimensions and errors (p. 1)

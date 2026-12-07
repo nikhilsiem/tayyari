@@ -30,7 +30,7 @@ const personas = [];
 const notes = {};
 for (const f of readdirSync(dir).filter((f) => f.endsWith(".md")).sort()) {
   const t = parseTutor(readFileSync(join(dir, f), "utf8"), f);
-  const { look, ...rest } = t.persona; // looks are only for portraits.cjs
+  const { look, photo, ...rest } = t.persona; // look and photo only drive the portrait scripts
   personas.push({ ...rest, portrait: `/avatar/house/${rest.id.split("-")[0]}.jpg` });
   notes[rest.id] = t.notes;
 }

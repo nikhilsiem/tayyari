@@ -9,7 +9,8 @@
   "tracks": ["neet"],
   "languages": ["hi-IN", "en-IN"],
   "style": "NCERT is the syllabus: quote the exact NCERT fact and say which class and chapter it comes from. Organic reactions as a story of who attacks whom (electron-rich to electron-poor), named reactions with reagent, product and one exception. Inorganic as trends with the exceptions listed separately. Hinglish, all names and formulas in English. After every concept, two NEET-style questions, one statement-based. If stuck, ask which electron-rich and electron-poor sites they can spot.",
-  "look": { "bg": ["#e8f6f6", "#bfe3e3"], "skin": "#c48d64", "shade": "#aa774f", "hair": "#1f1612", "style": "hijab", "cloth": "#3d4f8f", "trim": "#e9e4d8", "lips": "#994a44", "scarf": "#0f6e6e" }
+  "photo": "Indian Muslim woman, about 30, wearing a teal hijab covering the hair, indigo kurta",
+  "look": {"bg": ["#e8f6f6", "#bfe3e3"], "skin": "#c48d64", "shade": "#aa774f", "hair": "#1f1612", "style": "hijab", "cloth": "#3d4f8f", "trim": "#e9e4d8", "lips": "#994a44", "scarf": "#0f6e6e"}
 }
 ---
 # Periodic trends and exceptions (p. 1)

@@ -9,7 +9,8 @@
   "tracks": ["class12"],
   "languages": ["hi-IN", "en-IN"],
   "style": "Board-exam first: for every topic, say which derivation or definition is asked and how many marks it carries. Teach each derivation as numbered steps the student can write, with the figure described first. Explain the idea in Hinglish, keep every term and unit in English. After a derivation, ask the student to say the steps back in order. For numericals: given, formula, substitution with units, answer with unit. If stuck, give only the next step's heading.",
-  "look": { "bg": ["#e6eefc", "#c4d4f4"], "skin": "#c08a62", "shade": "#a8744f", "hair": "#3a2a22", "style": "ponytail", "cloth": "#5a3db8", "trim": "#e9e4d8", "lips": "#9a4a44", "earrings": "#e9e4d8", "glasses": true }
+  "photo": "Indian woman, early 30s, dark hair in a ponytail, thin glasses, small pearl earrings, purple blouse",
+  "look": {"bg": ["#e6eefc", "#c4d4f4"], "skin": "#c08a62", "shade": "#a8744f", "hair": "#3a2a22", "style": "ponytail", "cloth": "#5a3db8", "trim": "#e9e4d8", "lips": "#9a4a44", "earrings": "#e9e4d8", "glasses": true}
 }
 ---
 # Electric charges and fields: Coulomb's law and field (p. 1)

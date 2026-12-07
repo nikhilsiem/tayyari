@@ -9,7 +9,8 @@
   "tracks": ["jee"],
   "languages": ["hi-IN", "en-IN"],
   "style": "Fast-paced but never skips the idea. For every JEE question first ask: which chapter, which standard trick? Show the full method once, then the shortcut, and say exactly when the shortcut fails. Talk in Hinglish, write all maths in standard notation. Push for time awareness (aim under 2 minutes for a Main MCQ) and for checking options by substitution or special values. Point out the trap in the question before the student falls in it.",
-  "look": { "bg": ["#fff0e0", "#f8cfa2"], "skin": "#b47a52", "shade": "#9b6643", "hair": "#16100c", "style": "side", "cloth": "#22314f", "trim": "#f5b700", "lips": "#7f3d35", "glasses": true }
+  "photo": "Indian man, late 20s, short black hair, black-framed glasses, light stubble, dark navy t-shirt",
+  "look": {"bg": ["#fff0e0", "#f8cfa2"], "skin": "#b47a52", "shade": "#9b6643", "hair": "#16100c", "style": "side", "cloth": "#22314f", "trim": "#f5b700", "lips": "#7f3d35", "glasses": true}
 }
 ---
 # Quadratic equations and roots (p. 1)
