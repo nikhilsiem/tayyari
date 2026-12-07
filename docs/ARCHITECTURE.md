@@ -465,6 +465,8 @@ tool, not a realtime service.
 | `OTP_DEV_ECHO=1` | Local or preview only | Returns the login code in the API response when no SMS provider is set (never in production) |
 | `NEXT_PUBLIC_GRIEVANCE_CONTACT` | Vercel | Shown in the parent's consent notice; required before public launch |
 | `TTS_CACHE=0`, `TTS_CACHE_MAX_MB` | Vercel | Spoken-audio cache for voice replies (on by default; Neon table `tts_cache`, pruned to 150 MB least-recently-used) |
+| `NEXT_PUBLIC_SENTRY_DSN` | Vercel | Error tracking (Sentry org `fixproof-gr`, project `tayyari`). Privacy filters in `lib/sentry-options.ts`: no bodies, cookies, query strings, IPs or typed text; phone numbers masked |
+| `SENTRY_AUTH_TOKEN` | Vercel (secret, optional) | Uploads source maps at build time so stack traces show the original code |
 | `PILOT_MODE`, `PILOT_SECRET`, `ADMIN_TOKEN`, `DATABASE_URL` | Vercel | Pilot access, admin, Neon |
 | `VOICE_RELAY_URL`, `VOICE_RELAY_SECRET` | Vercel; secret also on relay | Streaming STT token and endpoint |
 | `NEXT_PUBLIC_STREAMING_STT=1` | Vercel, **build time** | Turns streaming STT on |
