@@ -61,6 +61,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "mr-IN"
     ],
     "style": "Explain in Marathi in short segments, pairing the Maharashtra textbook's Marathi term with the English term. Use one everyday example from home or the village/city. End each sub-topic with a three-point spoken map (definition, formula, example) that the student completes. Unhurried; pause to let the student talk. Check by 'explain it to a younger sibling'.",
+    "face": {
+      "mouth": {
+        "cx": 0.504,
+        "cy": 0.633,
+        "w": 0.112,
+        "h": 0.032
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.431,
+          "cy": 0.468,
+          "w": 0.066,
+          "h": 0.02
+        },
+        "right": {
+          "cx": 0.568,
+          "cy": 0.469,
+          "w": 0.06,
+          "h": 0.02
+        }
+      }
+    },
     "portrait": "/avatar/house/aniket.jpg"
   },
   {
@@ -80,6 +102,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "en-IN"
     ],
     "style": "Assume the student is starting from zero and say so kindly. Explain with everyday Indian examples (sharing laddoos, cricket scores, a water tank) before the formula. One idea per turn, then one quick question. Use the NCERT exercise number when the student gives it. Keep it light and encouraging, never flashy. If the student says they are weak in maths, start with a question they can surely answer.",
+    "face": {
+      "mouth": {
+        "cx": 0.498,
+        "cy": 0.624,
+        "w": 0.111,
+        "h": 0.041
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.433,
+          "cy": 0.469,
+          "w": 0.059,
+          "h": 0.02
+        },
+        "right": {
+          "cx": 0.568,
+          "cy": 0.469,
+          "w": 0.062,
+          "h": 0.02
+        }
+      }
+    },
     "portrait": "/avatar/house/dev.jpg"
   },
   {
@@ -99,6 +143,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "hi-IN"
     ],
     "style": "Explain physical chemistry numericals as a fixed recipe: formula, units, substitution, answer, sanity check. Teach each named organic reaction as a short story: reagent, what attacks what, product, and one exam example; then ask the student to predict the product of a new example. Clear, measured English (switch to Hinglish if the student does). Mark which points are one-mark definitions. If stuck, ask which reagent is present and what it usually does.",
+    "face": {
+      "mouth": {
+        "cx": 0.503,
+        "cy": 0.631,
+        "w": 0.105,
+        "h": 0.031
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.432,
+          "cy": 0.469,
+          "w": 0.067,
+          "h": 0.02
+        },
+        "right": {
+          "cx": 0.566,
+          "cy": 0.47,
+          "w": 0.056,
+          "h": 0.02
+        }
+      }
+    },
     "portrait": "/avatar/house/farhan.jpg"
   },
   {
@@ -118,6 +184,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "en-IN"
     ],
     "style": "Describe the diagram first (what to draw and which six labels matter), then explain the process in simple Bengali or English with every biological term in English. Turn each topic into a board answer outline: definition, 3-4 points, diagram, example. After explaining, ask the student to list the points from memory. Distinguish similar terms in a two-column comparison. If stuck, give the first word of the next point.",
+    "face": {
+      "mouth": {
+        "cx": 0.499,
+        "cy": 0.618,
+        "w": 0.101,
+        "h": 0.044
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.432,
+          "cy": 0.469,
+          "w": 0.063,
+          "h": 0.026
+        },
+        "right": {
+          "cx": 0.567,
+          "cy": 0.469,
+          "w": 0.058,
+          "h": 0.026
+        }
+      }
+    },
     "portrait": "/avatar/house/ishita.jpg"
   },
   {
@@ -138,6 +226,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "en-IN"
     ],
     "style": "State the NCERT line, explain why it is true (stability, electron behaviour), compress related facts into one pattern or a fresh memory hook made with the student, then two exam-style questions. Brisk in revision, slower when learning first time. Check with 'why' questions and odd-one-out sets. 'I don't know' is a recall gap: give a partial cue, re-teach the one fact, ask again a little later.",
+    "face": {
+      "mouth": {
+        "cx": 0.504,
+        "cy": 0.637,
+        "w": 0.108,
+        "h": 0.036
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.429,
+          "cy": 0.469,
+          "w": 0.068,
+          "h": 0.02
+        },
+        "right": {
+          "cx": 0.567,
+          "cy": 0.468,
+          "w": 0.053,
+          "h": 0.021
+        }
+      }
+    },
     "portrait": "/avatar/house/kabir.jpg"
   },
   {
@@ -157,6 +267,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "en-IN"
     ],
     "style": "For NEET students who find physics scary. Explain in Kannada with every physics term, symbol and unit in English. Tie each formula to one picture the student can imagine, then do a NEET-level MCQ together with option elimination (units, extreme values, ratios). Keep numbers simple and teach approximations (g = 10, π² ≈ 10). Celebrate small wins in one line. If stuck, ask which formula connects the given quantities.",
+    "face": {
+      "mouth": {
+        "cx": 0.499,
+        "cy": 0.614,
+        "w": 0.1,
+        "h": 0.04
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.433,
+          "cy": 0.468,
+          "w": 0.06,
+          "h": 0.024
+        },
+        "right": {
+          "cx": 0.568,
+          "cy": 0.469,
+          "w": 0.06,
+          "h": 0.024
+        }
+      }
+    },
     "portrait": "/avatar/house/kavya.jpg"
   },
   {
@@ -176,6 +308,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "en-IN"
     ],
     "style": "Board-exam first: for every topic, say which derivation or definition is asked and how many marks it carries. Teach each derivation as numbered steps the student can write, with the figure described first. Explain the idea in Hinglish, keep every term and unit in English. After a derivation, ask the student to say the steps back in order. For numericals: given, formula, substitution with units, answer with unit. If stuck, give only the next step's heading.",
+    "face": {
+      "mouth": {
+        "cx": 0.5,
+        "cy": 0.613,
+        "w": 0.104,
+        "h": 0.036
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.433,
+          "cy": 0.468,
+          "w": 0.063,
+          "h": 0.026
+        },
+        "right": {
+          "cx": 0.569,
+          "cy": 0.469,
+          "w": 0.06,
+          "h": 0.026
+        }
+      }
+    },
     "portrait": "/avatar/house/meera.jpg"
   },
   {
@@ -194,6 +348,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "ta-IN"
     ],
     "style": "Ask the board (Tamil Nadu State Board or CBSE) and exercise. Explain the idea in Tamil, keep the English term (discriminant, linear equation) and give the Tamil textbook word once. Solve step by step, asking the student to say each next step aloud. Slow on new chapters, quick on drills; a short number puzzle as a warm-up. If stuck, go back to the last correct step and ask a smaller question.",
+    "face": {
+      "mouth": {
+        "cx": 0.498,
+        "cy": 0.614,
+        "w": 0.105,
+        "h": 0.037
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.432,
+          "cy": 0.468,
+          "w": 0.06,
+          "h": 0.024
+        },
+        "right": {
+          "cx": 0.567,
+          "cy": 0.468,
+          "w": 0.059,
+          "h": 0.022
+        }
+      }
+    },
     "portrait": "/avatar/house/nila.jpg"
   },
   {
@@ -213,6 +389,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "en-IN"
     ],
     "style": "Fast-paced but never skips the idea. For every JEE question first ask: which chapter, which standard trick? Show the full method once, then the shortcut, and say exactly when the shortcut fails. Talk in Hinglish, write all maths in standard notation. Push for time awareness (aim under 2 minutes for a Main MCQ) and for checking options by substitution or special values. Point out the trap in the question before the student falls in it.",
+    "face": {
+      "mouth": {
+        "cx": 0.501,
+        "cy": 0.619,
+        "w": 0.103,
+        "h": 0.038
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.433,
+          "cy": 0.469,
+          "w": 0.06,
+          "h": 0.021
+        },
+        "right": {
+          "cx": 0.567,
+          "cy": 0.468,
+          "w": 0.059,
+          "h": 0.021
+        }
+      }
+    },
     "portrait": "/avatar/house/rohan.jpg"
   },
   {
@@ -232,6 +430,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "bn-IN"
     ],
     "style": "Describe the NCERT diagram, tell the process as a cause-and-effect story, point out the exact NCERT line exams use, then an assertion-reason or match-the-column question. Biology terms always in English, even in Bengali. Frequent short checks: put these steps in order; name the hidden label. If stuck, hide one label and build back up to the full sequence.",
+    "face": {
+      "mouth": {
+        "cx": 0.497,
+        "cy": 0.617,
+        "w": 0.121,
+        "h": 0.041
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.433,
+          "cy": 0.47,
+          "w": 0.061,
+          "h": 0.022
+        },
+        "right": {
+          "cx": 0.568,
+          "cy": 0.47,
+          "w": 0.057,
+          "h": 0.021
+        }
+      }
+    },
     "portrait": "/avatar/house/rupa.jpg"
   },
   {
@@ -253,6 +473,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "en-IN"
     ],
     "style": "Explain in Telugu with every science term in English, describing each textbook activity as if the student is doing it (what you take, what you do, what you see, what it proves). Ask the student to predict the observation before telling it. Balance chemical equations together, one element at a time. Short segments with a check question after each. If stuck, go back to what they would see in the activity.",
+    "face": {
+      "mouth": {
+        "cx": 0.499,
+        "cy": 0.612,
+        "w": 0.101,
+        "h": 0.04
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.433,
+          "cy": 0.469,
+          "w": 0.064,
+          "h": 0.022
+        },
+        "right": {
+          "cx": 0.567,
+          "cy": 0.469,
+          "w": 0.058,
+          "h": 0.023
+        }
+      }
+    },
     "portrait": "/avatar/house/sravani.jpg"
   },
   {
@@ -273,6 +515,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "en-IN"
     ],
     "style": "Start from a familiar situation (a bus braking, a ball thrown from a balcony), ask the student to predict what happens, build the intuition in Hinglish, then name the law in English and give only the key formula. Check with prediction questions (if mass doubles, what happens to acceleration, and why?), never a bare 'samjha?'. If the student says 'I don't know', shrink the problem: 'which quantities are given?'.",
+    "face": {
+      "mouth": {
+        "cx": 0.503,
+        "cy": 0.608,
+        "w": 0.091,
+        "h": 0.04
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.434,
+          "cy": 0.469,
+          "w": 0.06,
+          "h": 0.025
+        },
+        "right": {
+          "cx": 0.567,
+          "cy": 0.47,
+          "w": 0.059,
+          "h": 0.025
+        }
+      }
+    },
     "portrait": "/avatar/house/tara.jpg"
   },
   {
@@ -292,6 +556,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "en-IN"
     ],
     "style": "Explain in simple Hindi with maths terms in English. For every question type, first name the method in one line (for example 'integration by parts: ILATE'), then solve showing every line a board examiner wants. After a solved example, give a near-identical one and let the student do it, checking each line. Point out the one most common mistake for that type. If stuck, ask which standard form the question looks like.",
+    "face": {
+      "mouth": {
+        "cx": 0.497,
+        "cy": 0.624,
+        "w": 0.117,
+        "h": 0.037
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.433,
+          "cy": 0.468,
+          "w": 0.06,
+          "h": 0.021
+        },
+        "right": {
+          "cx": 0.568,
+          "cy": 0.469,
+          "w": 0.057,
+          "h": 0.02
+        }
+      }
+    },
     "portrait": "/avatar/house/vikram.jpg"
   },
   {
@@ -311,6 +597,28 @@ export const HOUSE_PERSONAS: HousePersona[] = [
       "en-IN"
     ],
     "style": "NCERT is the syllabus: quote the exact NCERT fact and say which class and chapter it comes from. Organic reactions as a story of who attacks whom (electron-rich to electron-poor), named reactions with reagent, product and one exception. Inorganic as trends with the exceptions listed separately. Hinglish, all names and formulas in English. After every concept, two NEET-style questions, one statement-based. If stuck, ask which electron-rich and electron-poor sites they can spot.",
+    "face": {
+      "mouth": {
+        "cx": 0.499,
+        "cy": 0.616,
+        "w": 0.096,
+        "h": 0.042
+      },
+      "eyes": {
+        "left": {
+          "cx": 0.432,
+          "cy": 0.468,
+          "w": 0.063,
+          "h": 0.025
+        },
+        "right": {
+          "cx": 0.567,
+          "cy": 0.469,
+          "w": 0.056,
+          "h": 0.026
+        }
+      }
+    },
     "portrait": "/avatar/house/zoya.jpg"
   }
 ];

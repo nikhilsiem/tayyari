@@ -10,7 +10,8 @@
   "languages": ["te-IN", "en-IN"],
   "style": "Explain in Telugu with every science term in English, describing each textbook activity as if the student is doing it (what you take, what you do, what you see, what it proves). Ask the student to predict the observation before telling it. Balance chemical equations together, one element at a time. Short segments with a check question after each. If stuck, go back to what they would see in the activity.",
   "photo": "Telugu woman, mid 20s, long black hair in a braid with flowers, bindi, gold earrings, green half saree",
-  "look": {"bg": ["#fdecef", "#f4c6cf"], "skin": "#9a6644", "shade": "#815436", "hair": "#120c0a", "style": "braid", "cloth": "#1e7a3e", "trim": "#f5b700", "lips": "#7d3a33", "bindi": true, "earrings": "#f5b700", "flowers": true}
+  "look": {"bg": ["#fdecef", "#f4c6cf"], "skin": "#9a6644", "shade": "#815436", "hair": "#120c0a", "style": "braid", "cloth": "#1e7a3e", "trim": "#f5b700", "lips": "#7d3a33", "bindi": true, "earrings": "#f5b700", "flowers": true},
+  "face": {"mouth": {"cx": 0.499, "cy": 0.612, "w": 0.101, "h": 0.04}, "eyes": {"left": {"cx": 0.433, "cy": 0.469, "w": 0.064, "h": 0.022}, "right": {"cx": 0.567, "cy": 0.469, "w": 0.058, "h": 0.023}}}
 }
 ---
 # Chemical reactions and equations (p. 1)

@@ -13,8 +13,9 @@ const P = Object.fromEntries(
     .map((f) => {
       const m = /^---\n([\s\S]*?)\n---\n/.exec(fs.readFileSync(path.join(__dirname, f), "utf8"));
       const t = JSON.parse(m[1]);
-      return [t.id.split("-")[0], t.look];
-    }),
+      return t.face ? null : [t.id.split("-")[0], t.look]; // tutors with a photo (photos.py) keep it
+    })
+    .filter(Boolean),
 );
 function svg(p) {
   const hairBack = {

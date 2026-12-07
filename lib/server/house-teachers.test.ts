@@ -17,6 +17,9 @@ describe("house tutors (original personas)", () => {
       expect(h.notes.length).toBeGreaterThan(2000);
       expect(h.notes).not.toMatch(/^---|"look"/); // front matter stripped
       expect(h.languages?.length).toBeGreaterThan(0);
+      expect(h.mouth.cy).toBeGreaterThan(0.55); // measured on the photo, below the eyes
+      expect(h.mouth.cy).toBeLessThan(0.7);
+      expect(h.eyes!.left.cx).toBeLessThan(h.eyes!.right.cx);
       expect(h.portrait).toMatch(/^\/avatar\/house\/.+\.jpg$/);
     }
     expect((await getTeacher("nila-maths"))?.name).toBe("Nila");

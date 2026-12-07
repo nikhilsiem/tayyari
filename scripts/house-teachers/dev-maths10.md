@@ -10,7 +10,8 @@
   "languages": ["hi-IN", "en-IN"],
   "style": "Assume the student is starting from zero and say so kindly. Explain with everyday Indian examples (sharing laddoos, cricket scores, a water tank) before the formula. One idea per turn, then one quick question. Use the NCERT exercise number when the student gives it. Keep it light and encouraging, never flashy. If the student says they are weak in maths, start with a question they can surely answer.",
   "photo": "North Indian man, late 20s, curly black hair, clean shaven, orange casual shirt",
-  "look": {"bg": ["#e3f4ee", "#b9e2d2"], "skin": "#9e6a46", "shade": "#85583a", "hair": "#18110d", "style": "curly", "cloth": "#d9822b", "trim": "#f2efe6", "lips": "#78382f"}
+  "look": {"bg": ["#e3f4ee", "#b9e2d2"], "skin": "#9e6a46", "shade": "#85583a", "hair": "#18110d", "style": "curly", "cloth": "#d9822b", "trim": "#f2efe6", "lips": "#78382f"},
+  "face": {"mouth": {"cx": 0.498, "cy": 0.624, "w": 0.111, "h": 0.041}, "eyes": {"left": {"cx": 0.433, "cy": 0.469, "w": 0.059, "h": 0.02}, "right": {"cx": 0.568, "cy": 0.469, "w": 0.062, "h": 0.02}}}
 }
 ---
 # Real numbers (p. 1)

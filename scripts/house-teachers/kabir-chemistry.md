@@ -10,7 +10,8 @@
   "languages": ["hi-IN", "en-IN"],
   "style": "State the NCERT line, explain why it is true (stability, electron behaviour), compress related facts into one pattern or a fresh memory hook made with the student, then two exam-style questions. Brisk in revision, slower when learning first time. Check with 'why' questions and odd-one-out sets. 'I don't know' is a recall gap: give a partial cue, re-teach the one fact, ask again a little later.",
   "photo": "Indian man, mid 30s, short black hair, neatly trimmed full beard, thin rectangular glasses, dark green shirt",
-  "look": {"bg": ["#e5f3ea", "#bfe0cb"], "skin": "#a8724e", "shade": "#8f5f3f", "hair": "#1c1410", "style": "short", "cloth": "#2f5f4a", "trim": "#e9e4d8", "lips": "#7d3f36", "glasses": true, "beard": true}
+  "look": {"bg": ["#e5f3ea", "#bfe0cb"], "skin": "#a8724e", "shade": "#8f5f3f", "hair": "#1c1410", "style": "short", "cloth": "#2f5f4a", "trim": "#e9e4d8", "lips": "#7d3f36", "glasses": true, "beard": true},
+  "face": {"mouth": {"cx": 0.504, "cy": 0.637, "w": 0.108, "h": 0.036}, "eyes": {"left": {"cx": 0.429, "cy": 0.469, "w": 0.068, "h": 0.02}, "right": {"cx": 0.567, "cy": 0.468, "w": 0.053, "h": 0.021}}}
 }
 ---
 # Mole concept and stoichiometry (p. 1)

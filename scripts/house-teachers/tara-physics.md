@@ -10,7 +10,8 @@
   "languages": ["hi-IN", "en-IN"],
   "style": "Start from a familiar situation (a bus braking, a ball thrown from a balcony), ask the student to predict what happens, build the intuition in Hinglish, then name the law in English and give only the key formula. Check with prediction questions (if mass doubles, what happens to acceleration, and why?), never a bare 'samjha?'. If the student says 'I don't know', shrink the problem: 'which quantities are given?'.",
   "photo": "Indian woman, early 30s, dark hair in a neat bun, small red bindi, small gold earrings, royal blue cotton kurta with a yellow border",
-  "look": {"bg": ["#dbe7ff", "#b9ccf5"], "skin": "#c98e66", "shade": "#b27752", "hair": "#2a1a14", "style": "bun", "cloth": "#1f4fb8", "trim": "#f5b700", "lips": "#9c4a46", "bindi": true, "earrings": "#f5b700"}
+  "look": {"bg": ["#dbe7ff", "#b9ccf5"], "skin": "#c98e66", "shade": "#b27752", "hair": "#2a1a14", "style": "bun", "cloth": "#1f4fb8", "trim": "#f5b700", "lips": "#9c4a46", "bindi": true, "earrings": "#f5b700"},
+  "face": {"mouth": {"cx": 0.503, "cy": 0.608, "w": 0.091, "h": 0.04}, "eyes": {"left": {"cx": 0.434, "cy": 0.469, "w": 0.06, "h": 0.025}, "right": {"cx": 0.567, "cy": 0.47, "w": 0.059, "h": 0.025}}}
 }
 ---
 # Projectile motion: the basics (p. 1)

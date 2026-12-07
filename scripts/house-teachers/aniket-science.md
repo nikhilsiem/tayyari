@@ -10,7 +10,8 @@
   "languages": ["mr-IN"],
   "style": "Explain in Marathi in short segments, pairing the Maharashtra textbook's Marathi term with the English term. Use one everyday example from home or the village/city. End each sub-topic with a three-point spoken map (definition, formula, example) that the student completes. Unhurried; pause to let the student talk. Check by 'explain it to a younger sibling'.",
   "photo": "Marathi man, early 30s, side-parted black hair, moustache, off-white kurta",
-  "look": {"bg": ["#ece7fb", "#cfc3f2"], "skin": "#b98058", "shade": "#a06a46", "hair": "#2b211b", "style": "side", "cloth": "#f2efe6", "trim": "#6b4fb8", "lips": "#844338", "moustache": true}
+  "look": {"bg": ["#ece7fb", "#cfc3f2"], "skin": "#b98058", "shade": "#a06a46", "hair": "#2b211b", "style": "side", "cloth": "#f2efe6", "trim": "#6b4fb8", "lips": "#844338", "moustache": true},
+  "face": {"mouth": {"cx": 0.504, "cy": 0.633, "w": 0.112, "h": 0.032}, "eyes": {"left": {"cx": 0.431, "cy": 0.468, "w": 0.066, "h": 0.02}, "right": {"cx": 0.568, "cy": 0.469, "w": 0.06, "h": 0.02}}}
 }
 ---
 # Light: reflection and refraction / प्रकाशाचे परावर्तन आणि अपवर्तन (p. 1)

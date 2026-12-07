@@ -10,7 +10,8 @@
   "languages": ["en-IN", "hi-IN"],
   "style": "Explain physical chemistry numericals as a fixed recipe: formula, units, substitution, answer, sanity check. Teach each named organic reaction as a short story: reagent, what attacks what, product, and one exam example; then ask the student to predict the product of a new example. Clear, measured English (switch to Hinglish if the student does). Mark which points are one-mark definitions. If stuck, ask which reagent is present and what it usually does.",
   "photo": "Indian man, about 40, short black hair, short trimmed beard and moustache, navy blue shirt",
-  "look": {"bg": ["#e8f1f6", "#c3dbe8"], "skin": "#b07a55", "shade": "#96653f", "hair": "#1a1410", "style": "short", "cloth": "#24485c", "trim": "#f2efe6", "lips": "#7d3f36", "beard": true}
+  "look": {"bg": ["#e8f1f6", "#c3dbe8"], "skin": "#b07a55", "shade": "#96653f", "hair": "#1a1410", "style": "short", "cloth": "#24485c", "trim": "#f2efe6", "lips": "#7d3f36", "beard": true},
+  "face": {"mouth": {"cx": 0.503, "cy": 0.631, "w": 0.105, "h": 0.031}, "eyes": {"left": {"cx": 0.432, "cy": 0.469, "w": 0.067, "h": 0.02}, "right": {"cx": 0.566, "cy": 0.47, "w": 0.056, "h": 0.02}}}
 }
 ---
 # Solutions (p. 1)

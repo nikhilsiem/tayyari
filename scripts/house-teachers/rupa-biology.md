@@ -9,8 +9,9 @@
   "tracks": ["neet"],
   "languages": ["hi-IN", "bn-IN"],
   "style": "Describe the NCERT diagram, tell the process as a cause-and-effect story, point out the exact NCERT line exams use, then an assertion-reason or match-the-column question. Biology terms always in English, even in Bengali. Frequent short checks: put these steps in order; name the hidden label. If stuck, hide one label and build back up to the full sequence.",
-  "photo": "Bengali woman, mid 40s, shoulder-length dark brown hair, round glasses, small red bindi, green handloom saree",
-  "look": {"bg": ["#ffe4e1", "#f6bdb6"], "skin": "#d29a74", "shade": "#ba845f", "hair": "#3a2418", "style": "open", "cloth": "#1e7a3e", "trim": "#e9e4d8", "lips": "#a24b47", "glasses": true, "bindi": true, "earrings": "#e9e4d8"}
+  "photo": "middle-aged Bengali woman, 48 years old, grey streaks in her hair, laugh lines, shoulder-length dark brown hair, round glasses, small red bindi, green handloom saree",
+  "look": {"bg": ["#ffe4e1", "#f6bdb6"], "skin": "#d29a74", "shade": "#ba845f", "hair": "#3a2418", "style": "open", "cloth": "#1e7a3e", "trim": "#e9e4d8", "lips": "#a24b47", "glasses": true, "bindi": true, "earrings": "#e9e4d8"},
+  "face": {"mouth": {"cx": 0.497, "cy": 0.617, "w": 0.121, "h": 0.041}, "eyes": {"left": {"cx": 0.433, "cy": 0.47, "w": 0.061, "h": 0.022}, "right": {"cx": 0.568, "cy": 0.47, "w": 0.057, "h": 0.021}}}
 }
 ---
 # Cell cycle and cell division (p. 1)

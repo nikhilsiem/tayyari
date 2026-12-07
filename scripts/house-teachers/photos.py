@@ -32,7 +32,7 @@ def tutors():
 def prompt(p):
     return (
         f"photorealistic studio headshot portrait of a fictional {p['photo']}, a friendly school teacher, "
-        "gentle closed-lip smile, looking straight into the camera, head upright and centred, head and shoulders, "
+        "modest clothing with a high neckline, gentle closed-lip smile, looking straight into the camera, head upright and centred, head and shoulders, "
         "plain soft pastel background, soft even light, sharp focus, 85mm photo"
     )
 
