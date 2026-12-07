@@ -19,6 +19,22 @@ Rejected: Lernova (several existing ed projects), Tutoko (close to Toko, an AI E
 
 **Recommendation: Klazo.** Buy klazo.ai plus getklazo.com now, and try to buy klazo.com from its holder later. Tagline: *"Klazo: your tutor, one call away."* Fallback: **Teachyo**, the only one with the .com free.
 
+## More names like Klazo (round 4)
+
+Same pattern: two syllables, a hard K/T/Z sound, ending in -o or -u, loosely hinting at class, tutor, learn or voice.
+
+| Name | Hint | .ai | get-.com | Search |
+|---|---|---|---|---|
+| **Tutzo** | tutor | ✓ | gettutzo.com ✓ | Clean (nearest: UTZO, a US home-services app) |
+| **Vokzo** | voice (vox) | ✓ | getvokzo.com ✓ | Clean (nearest: Vokalz, a social app) |
+| **Klazu** | class | ✓ | getklazu.com ✓ | Clean |
+| **Lerzo** | learn | ✓ | getlerzo.com ✓ | Mostly clean (LEZO, a Ukrainian AI jobs marketplace; Alerzo, Nigerian retail) |
+| **Tikzo** | tick, quick | ✓ | gettikzo.com ✓ | Clean |
+| **Klazi** | class | ✓ | getklazi.com ✓ | Not searched |
+| Klovo, Kalzo, Tutko, Mentzo, Lexzo, Skolzo, Nerdzo, Brainko, Learnko, Tuvko | various | ✓ | not checked | Not searched |
+
+Rejected this round: Kwizo (Kwizu, Kwizz, KwizzBit already exist), Teachzo (Teachzy is an Indian tuition-class app), Klasko (Klaskoo is an education app). All plain .coms in this round are taken.
+
 ## Brief (updated)
 
 The founder wants **no Hindi words**: a name people understand **globally**. The earlier India-only shortlist (Tutorji, Samjhao, DoubtCall...) is below for reference only.
