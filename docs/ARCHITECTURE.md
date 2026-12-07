@@ -464,6 +464,7 @@ tool, not a realtime service.
 | `ACCOUNTS_REQUIRED=1` | Vercel | Paid routes need a phone account whose status is ok (a parent's consent for under-18 students). Turn on only once SMS works |
 | `OTP_DEV_ECHO=1` | Local or preview only | Returns the login code in the API response when no SMS provider is set (never in production) |
 | `NEXT_PUBLIC_GRIEVANCE_CONTACT` | Vercel | Shown in the parent's consent notice; required before public launch |
+| `TTS_CACHE=0`, `TTS_CACHE_MAX_MB` | Vercel | Spoken-audio cache for voice replies (on by default; Neon table `tts_cache`, pruned to 150 MB least-recently-used) |
 | `PILOT_MODE`, `PILOT_SECRET`, `ADMIN_TOKEN`, `DATABASE_URL` | Vercel | Pilot access, admin, Neon |
 | `VOICE_RELAY_URL`, `VOICE_RELAY_SECRET` | Vercel; secret also on relay | Streaming STT token and endpoint |
 | `NEXT_PUBLIC_STREAMING_STT=1` | Vercel, **build time** | Turns streaming STT on |

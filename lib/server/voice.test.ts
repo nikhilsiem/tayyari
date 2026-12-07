@@ -7,6 +7,7 @@ import { POST as warmPOST } from "@/app/api/warm/route";
 import { buildRequestBody, chooseRoute, sarvamProvider, VOICE_MAX_TOKENS } from "./llm";
 import { parseChatRequest, resetRateLimits } from "./http";
 import { GET as ttsStreamGET } from "@/app/api/tts/stream/route";
+import { resetTtsCacheForTests } from "./tts-cache";
 
 const ENV = ["SARVAM_API_KEY", "SARVAM_TTS_MODEL", "SARVAM_TTS_SPEAKER", "SARVAM_TTS_PACE", "REASONING_API_BASE", "REASONING_API_KEY", "REASONING_MODEL"];
 beforeEach(() => {
@@ -94,8 +95,34 @@ describe("GET /api/tts/stream", () => {
     expect(url).toBe("https://api.sarvam.ai/text-to-speech/stream");
     expect(JSON.parse(init.body as string)).toMatchObject({ text: "Namaste dosto.", target_language_code: "hi-IN", speaker: "simran" });
   });
+  it("serves a sentence spoken before from the audio cache, without calling the provider", async () => {
+    process.env.SARVAM_API_KEY = "sk-test";
+    resetTtsCacheForTests();
+    const fetchMock = vi.fn(async () => new Response(new Uint8Array([0xff, 0xfb, 7, 7]), { headers: { "content-type": "audio/mpeg" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const first = await get("text=Good%20question!&lang=hi-IN");
+    expect(first.headers.get("x-brightor-tts-cache")).toBe("miss");
+    await first.arrayBuffer(); // the student hears the whole sentence; then it is stored
+    await new Promise((r) => setTimeout(r, 0));
+    const second = await get("text=good%20%20question!&lang=hi-IN"); // case and spacing do not matter
+    expect(second.headers.get("x-brightor-tts-cache")).toBe("hit");
+    expect(Array.from(new Uint8Array(await second.arrayBuffer()))).toEqual([0xff, 0xfb, 7, 7]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // A different language is a different recording.
+    expect((await get("text=Good%20question!&lang=ta-IN")).headers.get("x-brightor-tts-cache")).toBe("miss");
+  });
+  it("does not store a sentence the student cut off", async () => {
+    process.env.SARVAM_API_KEY = "sk-test";
+    resetTtsCacheForTests();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { headers: { "content-type": "audio/mpeg" } })));
+    const first = await get("text=Cut%20off.&lang=hi-IN");
+    await first.body!.cancel();
+    await new Promise((r) => setTimeout(r, 0));
+    expect((await get("text=Cut%20off.&lang=hi-IN")).headers.get("x-brightor-tts-cache")).toBe("miss");
+  });
   it("maps upstream failures and rate-limits generously", async () => {
     process.env.SARVAM_API_KEY = "sk-test";
+    resetTtsCacheForTests();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 500 })));
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await get("text=hi&lang=hi-IN")).status).toBe(502);

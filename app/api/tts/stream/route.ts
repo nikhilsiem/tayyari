@@ -6,6 +6,8 @@ import { requestTeacherId, resolveTeacher } from "@/lib/server/teachers";
 import { VOICES } from "@/lib/teachers";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
 import { sharedRateLimit } from "@/lib/server/shared-limit";
+import { after } from "next/server";
+import { TTS_CACHE_MAX_CHARS, teeForCache, ttsCacheGet, ttsCacheOn, ttsCachePut, ttsKey } from "@/lib/server/tts-cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +33,16 @@ export async function GET(req: Request): Promise<Response> {
   // ?voice= previews a catalogue voice (the teacher creator); otherwise the request's teacher.
   const preview = url.searchParams.get("voice");
   const voiceId = VOICES.some((v) => v.id === preview) ? preview! : (await resolveTeacher(requestTeacherId(req))).voiceId;
+  // Audio cache (lib/server/tts-cache.ts): a sentence already spoken in this voice and language plays at once, free.
+  const cacheKey = ttsCacheOn() && text.length <= TTS_CACHE_MAX_CHARS ? ttsKey(isFreeMode() ? "gnani" : "sarvam", voiceId, lang, text) : null;
+  if (cacheKey) {
+    const hit = await ttsCacheGet(cacheKey);
+    if (hit) {
+      return new Response(hit.audio as BodyInit, {
+        headers: { "Content-Type": hit.contentType, "Content-Length": String(hit.audio.byteLength), "Cache-Control": "private, max-age=86400", "X-Brightor-Tts-Cache": "hit" },
+      });
+    }
+  }
   let body!: BodyInit;
   let contentType = "audio/mpeg";
   try {
@@ -61,11 +73,30 @@ export async function GET(req: Request): Promise<Response> {
     console.error("[tts/stream]", (e as Error).message);
     return jsonError("tts_failed", status === 429 || status === 503 ? status : 502);
   }
+  if (cacheKey) {
+    // Store once the whole sentence has gone to the student. after() is registered now (inside the request) and
+    // waits for the stream to finish; an aborted stream resolves with nothing and stores nothing.
+    const type = contentType;
+    let finish!: (audio: Uint8Array | null) => void;
+    const done = new Promise<Uint8Array | null>((r) => (finish = r));
+    const task = async () => {
+      const audio = await Promise.race([done, new Promise<null>((r) => setTimeout(() => r(null), 55_000))]);
+      if (audio) await ttsCachePut(cacheKey, { audio, contentType: type });
+    };
+    try {
+      after(task);
+    } catch {
+      void task(); // outside a Next.js request (unit tests)
+    }
+    if (body instanceof ReadableStream) body = teeForCache(body as ReadableStream<Uint8Array>, finish, () => finish(null));
+    else finish(body instanceof Uint8Array ? body : null);
+  }
   return new Response(body, {
     headers: {
       "Content-Type": contentType,
       "Cache-Control": "no-store, no-transform",
       "X-Accel-Buffering": "no",
+      ...(cacheKey ? { "X-Brightor-Tts-Cache": "miss" } : {}),
     },
   });
 }
