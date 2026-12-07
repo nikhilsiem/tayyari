@@ -1,0 +1,76 @@
+Brightor student journey on https://tayyari-nikhil-singhs-projects-75e7030a.vercel.app (voice mode), student journey-mxcyxc8f
+
+Ananya (ananya-jeephysics), jee, en-IN
+  1. When is the range of a projectile maximum, and why at 45 degrees?
+     first text 1.86s · first sentence 1.88s · full answer 2.06s · reasoning
+     from Brightor's syllabus notes: Projectile motion
+     "The range is maximum when the launch angle is forty‑five degrees. At that angle the horizontal and vertical components of the initial velocity are equal, giving the largest product of speed and time of flight. Do you wan…"
+  2. And if it is thrown from the top of a tower, is it still 45?
+     first text 0.68s · first sentence 0.68s · full answer 0.88s · reasoning
+     from Brightor's syllabus notes
+     "Good question, let’s think about it. When you launch from a height, the time of flight changes because the projectile has extra distance to fall, so the angle for maximum horizontal distance is no longer exactly forty‑fi…"
+
+Zoya (zoya-neetchemistry), neet, hi-IN
+  3. Ma'am, SN1 aur SN2 mein farak simple tarike se samjhao
+     (the AI provider was busy: answered after 2 retries; times below are for the answer that went through)
+     first text 1.29s · first sentence 1.31s · full answer 1.84s · reasoning
+     from the teacher's own notes: Organic reactions to know (p. 5)
+     "बहुत बढ़िया, SN1 और SN2 का फर्क समझते हैं। मेरी नोट्स में “Organic reactions to know” पेज पाँच पर मैंने यह बताया है। SN1 दो‑स्टेप वाला होता है: पहले लिविंग ग्रुप निकलता है और कार्बोकैशन बनता है, फिर न्यूक्लियोफ़ाइल उस प्…"
+  4. Tertiary alkyl halide kaunsa follow karega aur kyun?
+     first text 1.20s · first sentence 1.20s · full answer 1.52s · reasoning
+     from the teacher's own notes: Common doubts and NEET strategy (p. 7)
+     "बहुत अच्छा सवाल! मेरी नोट्स में “Organic reactions to know” पेज पाँच से बता रही हूँ। टरशियरी अल्काइल हैलाइड SN1 फॉलो करता है क्योंकि वह स्थिर कार्बोकैशन बना सकता है, जबकि SN2 में बैकसाइड अटैक के लिए बहुत घना सब्सट्रेट बा…"
+
+Rohan (rohan-jeemaths), jee, hi-IN
+  5. Integration by parts kab use karte hain? ILATE kya hai?
+     (the AI provider was busy: answered after 1 retry; times below are for the answer that went through)
+     first text 1.23s · first sentence 1.29s · full answer 1.67s · reasoning
+     from the teacher's own notes: Definite integration (p. 5)
+     "Bilkul, integration by parts ka use tab hota hai jab integrand do factors ka product ho aur ek factor differentiate karne se simple ho jaaye। मेरी notes में, techniques of integration वाले सेक्शन में यह बताया गया है। ILA…"
+  6. ∫ x e^x dx karke dikhao step by step
+     (the AI provider was busy: answered after 1 retry; times below are for the answer that went through)
+     first text 1.16s · first sentence 1.19s · full answer 1.74s · reasoning
+     from the teacher's own notes: Definite integration (p. 5)
+     "Chalo, ∫ x eⁿˣ dx ko solve karte hain। सबसे पहले हम integration by parts लागू करेंगे, जैसा कि मेरी notes में techniques of integration वाले भाग में बताया गया है। पहला कदम: u और dv चुनते हैं। ILATE के अनुसार, x (algebraic…"
+
+Rupa (rupa-biology), neet, hi-IN
+  7. Mitosis aur meiosis mein main difference kya hai?
+     (the AI provider was busy: answered after 2 retries; times below are for the answer that went through)
+     first text 1.12s · first sentence 1.16s · full answer 1.31s · reasoning
+     from the teacher's own notes: Cell cycle and cell division (p. 1)
+     "बहुत बढ़िया, चलिए mitosis aur meiosis के अंतर को समझते हैं। मेरी notes में “Cell cycle and cell division” के पेज एक से, mitosis एक equational division है जहाँ chromosome संख्या वही रहती है, जबकि meiosis एक reductional di…"
+  8. Crossing over kis stage mein hota hai?
+     first text 1.35s · first sentence 1.36s · full answer 1.55s · reasoning
+     from the teacher's own notes: Cell cycle and cell division (p. 1)
+     "बहुत अच्छा, आप सही दिशा में हैं। मेरी notes में “Cell cycle and cell division” के पेज एक से, crossing over prophase I के pachytene stage में होता है। अब बताइए, pachytene के बाद कौन‑सा stage आता है? <<NOTES>>"
+
+Nila (nila-maths), school, ta-IN
+  9. இருபடிச் சமன்பாட்டின் மூலங்களை எப்படி கண்டுபிடிப்பது?
+     (the AI provider was busy: answered after 1 retry; times below are for the answer that went through)
+     first text 1.52s · first sentence 1.57s · full answer 1.83s · reasoning
+     from Brightor's syllabus notes
+     "சரி, இருபடிச் சமன்பாட்டின் மூலங்களை கண்டுபிடிப்பது எப்படி என்று பார்க்கலாம். முதலில், சமன்பாட்டை ax வர்க்கம் பி x பி c = பூஜ்ஜியம் என்று எழுதுங்கள். பின்னர், discriminant என்றால் b சதுரம் கழித்து நான்கு a c ஐப் பெறுங்கள்…"
+  10. x² - 5x + 6 = 0 தீர்த்துக் காட்டுங்கள்
+     (the AI provider was busy: answered after 2 retries; times below are for the answer that went through)
+     first text 1.14s · first sentence 1.17s · full answer 1.33s · reasoning
+     from the teacher's own notes: Quadratic equations / இருபடிச் சமன்பாடுகள் (p. 1)
+     "சரி, x வர்க்கம் குறைவு ஐந்து x கூட்டம் ஆறு சமம் பூஜ்ஜியம் என்ற சமன்பாட்டை தீர்ப்போம். முதலில் a ஐ ஒன்று, b ஐ மைனஸ் ஐந்து, c ஐ ஆறு என்று எழுதுகிறோம். பின்னர் discriminant D ஐ கணக்கிடுகிறோம், D என்பது b சதுரம் கழித்து நான்…"
+
+Sravani (sravani-science10), school, te-IN
+  11. Ohm's law ante enti? Oka example tho cheppandi
+     first text 1.05s · first sentence 1.08s · full answer 1.43s · reasoning
+     from Brightor's syllabus notes: Ohm's law, resistivity and electric power [school]; Magnetic force, Biot-Savart law and Ampere's law [JEE-NEET]
+     "చాలా బాగుంది, ఓమ్ లా అంటే ఏమిటో చూద్దాం. ఓమ్ లా అనగా ఒక లోహ కండక్టర్‌లో స్థిర ఉష్ణోగ్రతలో వోల్టేజ్ పెంచితే కరెంట్ కూడా సమానంగా పెరుగుతుంది, వాటి నిష్పత్తి రెసిస్టెన్స్. అంటే V equals I times R. ఉదాహరణకు, ఒక సర్క్యూట్‌లో …"
+  12. Resistance double aithe current emavutundi?
+     (the AI provider was busy: answered after 2 retries; times below are for the answer that went through)
+     first text 1.00s · first sentence 1.04s · full answer 1.21s · reasoning
+     from Brightor's syllabus notes: Ohm's law, resistivity and electric power [school]
+     "బాగుంది, రెసిస్టెన్స్ రెండింతలు అయితే కరెంట్ సగం అవుతుంది. ఉదాహరణకు, ముందుగా 5 ఓం రెసిస్టెన్స్‌లో 4 అంపియర్ వచ్చేది, ఇప్పుడు 10 ఓం రెసిస్టెన్స్‌లో ఎంత వస్తుంది? మీ అంచనాను చెప్పండి. <<NOTES>>"
+
+Latency over 12 answers (0 failed):
+  ! The AI provider said "too many requests" on 7 of 12 questions. In the app those fall back to a much slower on-device model: raise the provider's rate limit before a demo or a class.
+  first text       median 1.20s   p90 1.52s   worst 1.86s
+  first sentence   median 1.20s   p90 1.57s   worst 1.88s
+  full answer      median 1.55s   p90 1.84s   worst 2.06s
+  In a voice call the student hears the tutor about 0.3-0.6 s after "first sentence" (speech synthesis).
+  Sources: 7 from a tutor's own notes, 5 from syllabus notes, 0 flagged to check.
