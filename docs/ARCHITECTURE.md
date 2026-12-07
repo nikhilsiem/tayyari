@@ -455,6 +455,10 @@ tool, not a realtime service.
 | `GNANI_API_KEY`, `GNANI_TTS_VOICE`, `GNANI_TTS_SPEED` | Vercel, relay (key only) | Speech |
 | `REASONING_API_BASE`, `REASONING_API_KEY`, `REASONING_MODEL` | Vercel | Chat LLM (free mode) |
 | `STT_PROVIDER` | Vercel: `gnani` / `groq` / `auto` for REST. Relay: `gnani` / `sarvam` | Which vendor transcribes |
+| `REASONING_VISION_MODEL` | Vercel | Photo doubts when the chat model is text-only (production: Groq `qwen/qwen3.8-27b`) |
+| `BACKUP_API_BASE`, `BACKUP_API_KEY`, `BACKUP_MODEL`, `BACKUP_VISION_MODEL` | Vercel | Backup AI provider tried when the routed one refuses or fails (any OpenAI-compatible endpoint) |
+| `LLM_BACKUP=sarvam` | Vercel | Or: Sarvam chat and glm5.3-flash photos as the backup, on `SARVAM_API_KEY`, even in free mode |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Vercel | Rate limits shared across instances (chat, speech, TTS, transcription, teacher sign-up); fails open |
 | `PILOT_MODE`, `PILOT_SECRET`, `ADMIN_TOKEN`, `DATABASE_URL` | Vercel | Pilot access, admin, Neon |
 | `VOICE_RELAY_URL`, `VOICE_RELAY_SECRET` | Vercel; secret also on relay | Streaming STT token and endpoint |
 | `NEXT_PUBLIC_STREAMING_STT=1` | Vercel, **build time** | Turns streaming STT on |

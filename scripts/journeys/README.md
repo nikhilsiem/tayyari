@@ -6,7 +6,12 @@ what a student actually waits for.
 ```bash
 node scripts/journeys/teacher.mjs --base <url> [--material <file> ...] [--ask "<question>" ...] [--delete]
 node scripts/journeys/student.mjs --base <url> [--mode voice|text] [--plan plan.json] [--photo question.jpg]
+node scripts/journeys/photo-eval.mjs --base <url> [--runs 3]
 ```
+
+**photo-eval.mjs**: 8 photo doubts with known answers (printed, handwriting-style, Hindi, tilted, faint, a table),
+drawn with Playwright and scored. Use it to compare vision models. On 7 Dec production (Groq `qwen/qwen3.8-27b`) scored
+8/8 with a 1.6 s median to the first text.
 
 **teacher.mjs**: onboarding (profile, photo, voice, style, consent), then study material in any form, then students'
 questions answered from it, then the teacher's dashboard.
