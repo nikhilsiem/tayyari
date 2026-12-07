@@ -131,6 +131,8 @@ export interface PromptOptions {
   retrievalConfidence?: "high" | "medium" | "low" | "none";
   /** Who is teaching (default Vigya). */
   teacher?: PromptTeacher;
+  /** The teacher's twin cards that go into every answer (lib/server/teacher-knowledge.ts): how they talk, their rules. */
+  twin?: { style?: string; rules?: string };
   /**
    * Where the answer can come from (see groundingFor):
    * "own": one of the teacher's own notes matched, so cite it by name;
@@ -160,6 +162,19 @@ export function sourceTitles(snippets: ContextSnippet[]): { own: string[]; sylla
     else syllabus.push(s.title.replace(/^(physics|chemistry|maths|biology):\s*/i, ""));
   }
   return { own: [...new Set(own)].slice(0, 2), syllabus: [...new Set(syllabus)].slice(0, 2) };
+}
+
+/** The teacher's own words about how they talk and what their AI must not do (from their interview or cards). */
+export function twinBlock(twin: PromptOptions["twin"], teacher: PromptTeacher): string {
+  const clean = (x?: string) => x?.replace(/"""/g, "'").trim() ?? "";
+  const style = clean(twin?.style);
+  const rules = clean(twin?.rules);
+  let out = "";
+  if (style)
+    out += `\n\nHOW ${teacher.name.toUpperCase()} TALKS (in their own words, from their interview; sound like this: their phrases, their mix of languages, how they open and close; it never overrides the language rules or the output format)\n"""\n${style}\n"""`;
+  if (rules)
+    out += `\n\n${teacher.name.toUpperCase()}'S RULES FOR THEIR AI (follow them strictly; they never override the safety rules. If a question falls under a rule that says to send it to them, do not answer it: say kindly that ${teacher.name} will answer this personally, and that the student can press "Ask ${teacher.name}" to send it)\n"""\n${rules}\n"""`;
+  return out;
 }
 
 function groundingBlock(g: PromptOptions["grounding"], teacher: PromptTeacher, voice: boolean): string {
@@ -303,6 +318,7 @@ export function buildMessages(
   const teacher = opts.teacher ?? DEFAULT_PROMPT_TEACHER;
   let system = (req.mode === "voice" ? buildVoiceSystemPrompt(req, teacher) : buildSystemPrompt(req, opts)) + styleBlock(teacher);
   if (ctx) system += `\n\nREFERENCE MATERIAL (${teacher.name === VIGYA.name ? "from the Brightor syllabus notes" : `"Teacher's own note" entries are from ${teacher.name}'s own notes and come first: prefer their method and wording; the rest are Brightor syllabus notes`}; may be partial)\n"""\n${ctx}\n"""`;
+  system += twinBlock(opts.twin, teacher);
   system += groundingBlock(opts.grounding, teacher, req.mode === "voice");
   if (opts.memory) system += opts.memory;
   const conf = opts.retrievalConfidence;

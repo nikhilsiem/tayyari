@@ -301,6 +301,11 @@ export async function deleteTeacher(id: string, key: string | null, accountId: s
   else memory.delete(id);
   cache.delete(id);
   notesIndex.delete(id);
+  // Everything the twin learned goes with it.
+  const { deleteAllCards } = await import("./teacher-knowledge");
+  const { deleteInterview } = await import("./twin-interview");
+  await deleteAllCards(id).catch((e) => console.error("[teachers] cards not deleted:", (e as Error).message));
+  await deleteInterview(id).catch((e) => console.error("[teachers] interview not deleted:", (e as Error).message));
   return true;
 }
 
@@ -430,4 +435,10 @@ export function requestTeacherId(req: Request, explicit?: unknown): string | nul
   const m = /(?:^|;\s*)tayyari_teacher=([^;]+)/.exec(req.headers.get("cookie") ?? "");
   const c = m ? decodeURIComponent(m[1]!) : null;
   return isTeacherId(c) ? c : null;
+}
+
+/** The teacher's raw notes text (server only: for turning notes into knowledge cards). */
+export async function teacherNotesText(id: string): Promise<string> {
+  if (!isTeacherId(id)) return "";
+  return (await load(id).catch(() => null))?.notes ?? "";
 }

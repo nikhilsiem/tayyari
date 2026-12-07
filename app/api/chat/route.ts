@@ -8,6 +8,7 @@ import { retrieveEx } from "@/lib/server/retrieval";
 import { isFreeMode } from "@/lib/server/provider";
 import { preconnectSarvam } from "@/lib/server/sarvam";
 import { requestTeacherId, resolveTeacher, teacherNotesFor } from "@/lib/server/teachers";
+import { twinContext } from "@/lib/server/teacher-knowledge";
 import { recordTeacherEvent, studentHash, topicFromTitle } from "@/lib/server/teacher-stats";
 import { EMPTY_MEMORY, memoryBlock, studentMemory } from "@/lib/server/student-memory";
 import { clientIp, jsonError, LIMITS, parseChatRequest, rateLimit, tooManyRequests } from "@/lib/server/http";
@@ -78,12 +79,16 @@ export async function POST(req: Request): Promise<Response> {
   const student = studentHash(teacher.id, rawStudent);
   // Memory must never slow a reply: whatever is not back in 300 ms is skipped for this turn.
   const memory = Promise.race([studentMemory(teacher.id, student), new Promise<typeof EMPTY_MEMORY>((r) => setTimeout(() => r(EMPTY_MEMORY), 300))]);
-  const [own, found, mem] = await Promise.all([
+  const twinOn = !teacher.builtin && !teacher.house;
+  const [twin, notes, found, mem] = await Promise.all([
+    twinOn ? twinContext(teacher.id, lastUser, voice ? 1 : 2) : Promise.resolve({ snippets: [], style: "", rules: "" }),
     teacherNotesFor(teacher.id, lastUser, voice ? 1 : 2),
     retrieveEx(lastUser, { k: voice ? 2 : 4, rewrite: true, rewriteTimeoutMs: voice ? 1200 : 3000 }),
     memory,
   ]);
   const contextMs = Math.round(performance.now() - t0);
+  // The teacher's cards first (their corrections, interview, replies), then their raw notes: at most 2 in voice, 3 in text.
+  const own = [...twin.snippets, ...notes].slice(0, voice ? 2 : 3);
   const snippets = [...own, ...found.snippets.slice(0, Math.max(1, found.snippets.length - own.length))];
   const confidence = own.length && found.confidence.level !== "high" ? "medium" : found.confidence.level;
   // Grounding: cite the teacher's note when one matched; for a created teacher with nothing solid, say the real teacher
@@ -93,6 +98,7 @@ export async function POST(req: Request): Promise<Response> {
   const messages = buildMessages(parsed, snippets, {
     grounding,
     memory: memoryBlock(mem, teacher.name),
+    twin: { style: twin.style, rules: twin.rules },
     retrievalConfidence: confidence,
     teacher: { name: teacher.name, gender: teacher.gender, subjects: teacher.subjects, style: teacher.style, house: teacher.house, tracks: teacher.tracks },
   });
