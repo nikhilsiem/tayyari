@@ -2,7 +2,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Tayyari for teachers — your AI teacher, available to every student",
+  title: "Brightor for teachers — your AI teacher, available to every student",
   description: "Create an AI version of yourself with your face, a voice, your notes and your teaching style. Your students can study with you by voice, in 7 Indian languages, any time.",
 };
 
@@ -24,7 +24,7 @@ export default function ForTeachersPage() {
     <div className="scroll-area absolute inset-0">
       <main className="page-col space-y-6 px-5 pb-14 pt-[max(1.25rem,env(safe-area-inset-top))]">
         <Link href="/" className="inline-flex min-h-11 items-center text-sm font-bold text-accent">
-          ‹ Tayyari
+          ‹ Brightor
         </Link>
         <section>
           <p className="text-sm font-bold text-accent">For tutors and coaching centres</p>

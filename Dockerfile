@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Tayyari (Vigya) — production image. `docker compose up` builds this and serves on :3000.
+# Brightor (Vigya) — production image. `docker compose up` builds this and serves on :3000.
 # Starts with no .env at all: without keys the app runs its free in-browser fallbacks and shows a
 # "key not set" banner. Note: next/font downloads Google Fonts at build time, so the build needs internet.
 FROM node:22-alpine AS deps

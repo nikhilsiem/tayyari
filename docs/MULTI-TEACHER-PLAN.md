@@ -1,9 +1,9 @@
-# Tayyari for teachers: plan to the finale (13 Dec 2026)
+# Brightor for teachers: plan to the finale (13 Dec 2026)
 
 **The pitch in one line:** any teacher can create an AI version of themselves (their face, a voice, their notes, their way of
 teaching), and their students can study with that teacher by voice, in their own language, at any hour.
 
-Vigya stays the house teacher. Teachers bring their own students, and Tayyari is how they reach more of them.
+Vigya stays the house teacher. Teachers bring their own students, and Brightor is how they reach more of them.
 
 ## Who pays
 

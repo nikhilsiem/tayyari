@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Create the finale demo teacher (JEE physics, real notes in jee-physics-notes.md) on a Tayyari deployment.
+// Create the finale demo teacher (JEE physics, real notes in jee-physics-notes.md) on a Brightor deployment.
 //
 //   node scripts/demo-teacher/create.mjs --photo ./me.jpg [--name "Sharma Sir"] [--gender male|female]
 //        [--voice rahulmehta] [--base https://your-deployment.vercel.app]

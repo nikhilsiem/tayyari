@@ -1,4 +1,4 @@
-# Tayyari — Vigya, your AI tutor
+# Brightor — Vigya, your AI tutor
 
 Vigya is a voice tutor for Indian JEE, NEET and Class 9–12 students. Students ask a doubt by voice, text or a photo of the question in **English, Hindi, Tamil, Telugu, Marathi, Bengali or Kannada**. She explains it with step-by-step working on screen (KaTeX) and speaks a short summary while her photo avatar's lips move.
 

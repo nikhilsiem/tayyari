@@ -1,6 +1,6 @@
 # voice-relay
 
-A tiny stateless WebSocket relay that lets the Tayyari browser app use **streaming speech-to-text** without exposing
+A tiny stateless WebSocket relay that lets the Brightor browser app use **streaming speech-to-text** without exposing
 a vendor key. Two providers, chosen with `STT_PROVIDER`: **Sarvam** `saaras:v3-realtime` (default) or **Gnani**
 `prisma-v3.0` (the provider used in `AI_PROVIDER=free` mode; see "Gnani provider" below).
 
@@ -33,7 +33,7 @@ audio frames and Sarvam's JSON events and enforces connection limits.
   `transcript.final`, `error`, `session.end`.
 - Relay close codes: `4001` upstream failure, `4002` session limit, `4003` idle.
 - Sarvam bills **audio duration sent**, silence included (measured: 4 s of silence = `audio_duration_s: 4`), and closes
-  a session after 60 s without audio. The Tayyari client therefore only streams while the student is speaking (plus
+  a session after 60 s without audio. The Brightor client therefore only streams while the student is speaking (plus
   a short tail); the relay pings Sarvam every 20 s so an idle call stays open at no cost.
 
 ## Gnani provider (`STT_PROVIDER=gnani`)

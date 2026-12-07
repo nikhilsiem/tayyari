@@ -34,11 +34,11 @@ const telu = Noto_Sans_Telugu({ subsets: ["telugu"], variable: "--font-telu", di
 const knda = Noto_Sans_Kannada({ subsets: ["kannada"], variable: "--font-knda", display: "swap", preload: false });
 
 export const metadata: Metadata = {
-  title: "Tayyari — Vigya, your AI tutor",
+  title: "Brightor — Vigya, your AI tutor",
   description: "Ask doubts by voice in your language. JEE, NEET and Class 9–12.",
   manifest: "/manifest.webmanifest",
-  applicationName: "Tayyari",
-  appleWebApp: { capable: true, title: "Tayyari", statusBarStyle: "default" },
+  applicationName: "Brightor",
+  appleWebApp: { capable: true, title: "Brightor", statusBarStyle: "default" },
   icons: {
     icon: [
       { url: "/icons/icon.svg", type: "image/svg+xml" },

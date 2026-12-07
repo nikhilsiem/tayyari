@@ -1,4 +1,4 @@
-"""Photo-realistic portraits for Tayyari's fictional tutors (generated people who do not exist).
+"""Photo-realistic portraits for Brightor's fictional tutors (generated people who do not exist).
 
   python scripts/house-teachers/photos.py fetch [ids...]  -> candidates in $OUT/<name>-<seed>.jpg (free, keyless Pollinations service; check the model licence before commercial use)
   python scripts/house-teachers/photos.py align <name> <seed> -> public/avatar/house/<name>.jpg + "face" boxes in the .md

@@ -1,4 +1,4 @@
-# Tayyari / Vigya: technical architecture
+# Brightor / Vigya: technical architecture
 
 Written 17 Nov 2026 from the code at `main` plus the streaming-STT branch. Two halves: **how it works today** (sections 1-6) and
 **how we get it to 10,000+ users a day** (sections 7-12). Every number is tagged: **measured** (we ran it), **documented**

@@ -3,7 +3,7 @@
 services:
   app:
     build: .
-    image: tayyari-app
+    image: brightor-app
     ports:
       - "3000:3000"
     env_file:

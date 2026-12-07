@@ -1,6 +1,6 @@
 "use client";
 // Under an answer: which of the teacher's notes it came from, or that the question went to the teacher to check
-// (server headers X-Tayyari-Grounding / X-Tayyari-Sources, see app/api/chat/route.ts).
+// (server headers X-Brightor-Grounding / X-Brightor-Sources, see app/api/chat/route.ts).
 import type { HistoryItem } from "@/lib/types";
 import { BookIcon } from "./icons";
 
@@ -12,7 +12,7 @@ export default function SourceLine({ g, teacherName, builtin, dark = false }: { 
       ? `From ${teacherName}'s notes${g.sources.length ? `: ${g.sources.join(" · ")}` : ""}`
       : g.kind === "check"
         ? `Not in the notes yet. Sent to ${teacherName} to check.`
-        : `From the Tayyari syllabus notes: ${g.sources.join(" · ")}`;
+        : `From the Brightor syllabus notes: ${g.sources.join(" · ")}`;
   const tone =
     g.kind === "own"
       ? dark ? "bg-white/12 text-[#7bd88f]" : "bg-accent-2-soft text-success"

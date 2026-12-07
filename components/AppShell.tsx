@@ -1,5 +1,5 @@
 "use client";
-// App frame: phone-width column, bottom navigation (Vigya · Practice · Profile), the settings
+// App frame: full screen; bottom tab bar on phones, a left rail on tablets, a named sidebar on desktop; the settings
 // sheet, toasts and first-run onboarding. The nav hides during a live call for full immersion.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -57,7 +57,7 @@ export default function AppShell({ children, hideNav = false }: { children: Reac
       <span className={`w-full truncate text-center text-[0.68rem] leading-tight ${active ? "font-bold text-fg" : "font-semibold text-muted"}`}>{label}</span>
     </>
   );
-  const cls = "press flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 lg:flex-none lg:py-2";
+  const cls = "nav-item press flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1";
   const link = (href: string, label: string, icon: ReactNode) => {
     const active = href === "/" ? path === "/" : path.startsWith(href) || (href === "/chats" && path === "/chat");
     return (
@@ -73,7 +73,10 @@ export default function AppShell({ children, hideNav = false }: { children: Reac
 
       {!hideNav && (
         <nav aria-label="Main" className="app-nav relative z-30 flex shrink-0 gap-0.5 border-t border-border bg-bg px-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1">
-          <img src="/icons/icon.svg" alt="Tayyari" width={40} height={40} className="mb-4 hidden h-10 w-10 self-center rounded-xl lg:block" />
+          <Link href="/" className="app-brand" aria-label="Brightor home">
+            <img src="/icons/icon.svg" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl" />
+            <span className="app-brand-name text-[1.35rem] font-extrabold tracking-tight">Brightor</span>
+          </Link>
           {link("/", t(lang, "navHome"), <HomeIcon className="h-5 w-5" />)}
           {link("/live", t(lang, "navLive"), <MicIcon className="h-5 w-5" />)}
           {link("/chats", t(lang, "navChats"), <ChatIcon className="h-5 w-5" />)}

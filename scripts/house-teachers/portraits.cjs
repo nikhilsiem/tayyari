@@ -1,4 +1,4 @@
-// Illustrated portraits for Tayyari's original tutors (fictional; drawn, not photos of anyone).
+// Illustrated portraits for Brightor's original tutors (fictional; drawn, not photos of anyone).
 // node scripts/house-teachers/portraits.cjs -> public/avatar/house/<id>.jpg (768x768). Face geometry is fixed so the
 // mouth/eye boxes in lib/server/house-teachers.ts line up: eyes at y=0.47, mouth at y=0.632.
 const { chromium } = require("playwright");

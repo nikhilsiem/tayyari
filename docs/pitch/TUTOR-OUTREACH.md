@@ -13,7 +13,7 @@ Hindi-medium physics tutor and a Tamil- or Marathi-medium maths tutor).
 
 **English**
 
-> Namaste {Sir/Ma'am}, I'm {your name}. I'm building Tayyari, a voice app where a student can call an AI version of their
+> Namaste {Sir/Ma'am}, I'm {your name}. I'm building Brightor, a voice app where a student can call an AI version of their
 > own teacher at 10 pm and get the doubt answered in Hindi, Hinglish or {Tamil/Marathi/…}, from the teacher's own notes.
 >
 > Would you try it for 15 minutes this week? You add a photo, pick a voice, upload a page of notes (or speak for 2
@@ -25,7 +25,7 @@ Hindi-medium physics tutor and a Tamil- or Marathi-medium maths tutor).
 
 **Hinglish**
 
-> Namaste {Sir/Ma'am}, main {your name}. Main Tayyari bana raha/rahi hoon: ek voice app jismein student raat 10 baje
+> Namaste {Sir/Ma'am}, main {your name}. Main Brightor bana raha/rahi hoon: ek voice app jismein student raat 10 baje
 > apne hi teacher ke AI version ko call karke doubt pooch sakta hai, Hindi ya Hinglish mein, teacher ke apne notes se.
 >
 > Kya aap is hafte 15 minute de sakte hain? Ek photo, ek voice choose karni hai, ek page notes (ya 2 minute bolkar), aur

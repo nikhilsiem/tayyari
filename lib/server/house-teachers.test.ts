@@ -43,7 +43,7 @@ describe("house tutors (original personas)", () => {
     expect(await checkEditKey("tara-physics", "anything")).toBeNull();
     const t = HOUSE_TEACHERS[0]!;
     const p = buildMessages({ language: "hi-IN", messages: [{ role: "user", content: "hi" }] }, [], { teacher: { name: t.name, gender: t.gender, style: t.style, house: true } })[0]!.content as string;
-    expect(p).toContain("original Tayyari AI tutor persona");
+    expect(p).toContain("original Brightor AI tutor persona");
     expect(p).not.toContain("the real teacher you represent");
     expect(p).toContain("similar problem for them to solve alone"); // the shared help ladder survives the cap
     const rohan = HOUSE_TEACHERS.find((h) => h.id === "rohan-jeemaths")!;

@@ -30,7 +30,13 @@ export default function HomeScreen() {
   return (
     <AppShell>
       <div className="scroll-area absolute inset-0">
-        <main className="page-col px-4 pb-8 pt-[max(1rem,env(safe-area-inset-top))]">
+        <main className="page-col page-wide px-4 pb-8 pt-[max(1rem,env(safe-area-inset-top))] md:pt-8">
+          <p className="mb-2 flex items-center gap-2 text-[0.95rem] font-extrabold tracking-tight md:hidden">
+            <img src="/icons/icon.svg" alt="" width={22} height={22} className="h-[22px] w-[22px] rounded-md" />
+            Brightor
+          </p>
+          <div className="home-grid">
+          <div className="home-main">
           {/* Greeting: plain text on paper, language within thumb reach */}
           <header className="fade-up flex items-start gap-3">
             <h1 className="min-w-0 flex-1 text-[1.35rem] font-extrabold leading-tight min-[400px]:text-[1.5rem]">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</h1>
@@ -43,7 +49,7 @@ export default function HomeScreen() {
           <section className="fade-up card mt-4 overflow-hidden p-4" aria-label={teacher.name}>
             <div className="flex items-center gap-4">
               <span className="relative shrink-0">
-                <img src={face} alt="" width={88} height={88} className="h-[88px] w-[88px] rounded-full object-cover object-[50%_30%] ring-2 ring-border" />
+                <img src={face} alt="" width={88} height={88} className="h-[88px] w-[88px] rounded-full object-cover object-[50%_30%] ring-2 ring-border md:h-[112px] md:w-[112px]" />
                 <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-card bg-success" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
@@ -89,18 +95,20 @@ export default function HomeScreen() {
             </section>
           )}
 
+          </div>
+          <div className="home-side">
           {/* Quick start */}
           <section className="mt-6">
             <div className="mb-2 flex items-center gap-2">
               <h2 className="flex-1 text-[0.95rem] font-bold">{t(lang, "quickStart")}</h2>
             </div>
             <ExamPicker lang={lang} exam={exam} onExam={setExam} />
-            <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+            <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 xl:grid-cols-1">
               {starters(lang, exam).map((s) => (
                 <Link
                   key={s.q}
                   href={`/chat?send=1&q=${encodeURIComponent(s.q)}`}
-                  className="press flex w-56 shrink-0 flex-col gap-1 rounded-2xl border border-border bg-card p-3 text-sm shadow-[var(--shadow-sm)] hover:border-accent"
+                  className="press flex w-56 shrink-0 flex-col gap-1 rounded-2xl md:w-auto border border-border bg-card p-3 text-sm shadow-[var(--shadow-sm)] hover:border-accent"
                 >
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-muted">
                     <span className="h-2 w-2 rounded-full" style={{ background: DOT[s.subject] }} aria-hidden />
@@ -152,6 +160,8 @@ export default function HomeScreen() {
               </div>
             </section>
           )}
+          </div>
+          </div>
         </main>
       </div>
     </AppShell>

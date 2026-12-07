@@ -1,4 +1,4 @@
-# Tech debt audit: Tayyari (Vigya)
+# Tech debt audit: Brightor (Vigya)
 
 Audit date: 3 Nov 2026, at commit `fe0492d` (Home / Live / Chats redesign).
 

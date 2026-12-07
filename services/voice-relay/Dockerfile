@@ -1,4 +1,4 @@
-# Tayyari voice relay: browser WebSocket <-> Sarvam streaming STT. Needs Node 22+ (built-in WebSocket client).
+# Brightor voice relay: browser WebSocket <-> Sarvam streaming STT. Needs Node 22+ (built-in WebSocket client).
 FROM node:22-alpine
 WORKDIR /app
 ENV NODE_ENV=production

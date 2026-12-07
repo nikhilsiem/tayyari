@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const t = await getTeacher((await params).id);
-  if (!t) return { title: "Teacher not found — Tayyari" };
-  const title = `Study with ${t.name} — Tayyari`;
+  if (!t) return { title: "Teacher not found — Brightor" };
+  const title = `Study with ${t.name} — Brightor`;
   const description = t.tagline || `Ask ${t.name} any doubt by voice, in your language, any time.`;
   return { title, description, openGraph: { title, description, images: [{ url: t.portrait }] } };
 }

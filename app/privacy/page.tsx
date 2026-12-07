@@ -1,15 +1,15 @@
 import Link from "next/link";
 
-export const metadata = { title: "Privacy — Tayyari" };
+export const metadata = { title: "Privacy — Brightor" };
 
 export default function Privacy() {
   return (
     <main className="mx-auto max-w-2xl px-5 py-8 leading-relaxed [&_h2]:text-accent-2">
       <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-2 px-4 font-semibold">
-        ← Tayyari
+        ← Brightor
       </Link>
       <h1 className="mt-4 text-3xl font-extrabold tracking-tight">Privacy note</h1>
-      <p className="mt-1 text-sm text-muted">Applies to this early (MVP) version of Tayyari. Written with India&apos;s Digital Personal Data Protection Act, 2023 in mind.</p>
+      <p className="mt-1 text-sm text-muted">Applies to this early (MVP) version of Brightor. Written with India&apos;s Digital Personal Data Protection Act, 2023 in mind.</p>
 
       <h2 className="mt-6 text-lg font-bold">What we keep, and where</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -26,13 +26,13 @@ export default function Privacy() {
       </ul>
 
       <h2 className="mt-6 text-lg font-bold">Students under 18</h2>
-      <p className="mt-2">If you are under 18, a parent or guardian must read this note and agree before you use Tayyari. Please don&apos;t share personal details such as your phone number or address in chats or photos.</p>
+      <p className="mt-2">If you are under 18, a parent or guardian must read this note and agree before you use Brightor. Please don&apos;t share personal details such as your phone number or address in chats or photos.</p>
 
       <h2 className="mt-6 text-lg font-bold">About Vigya</h2>
       <p className="mt-2">Vigya is an AI tutor, not a real person. She can make mistakes, so check important answers with your textbook or teacher.</p>
 
       <h2 className="mt-6 text-lg font-bold">Contact</h2>
-      <p className="mt-2">Questions or requests about your data: contact the Tayyari team (grievance contact to be added before public launch).</p>
+      <p className="mt-2">Questions or requests about your data: contact the Brightor team (grievance contact to be added before public launch).</p>
     </main>
   );
 }

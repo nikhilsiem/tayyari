@@ -1,8 +1,8 @@
 {
-  "name": "tayyari",
+  "name": "brightor",
   "version": "0.1.0",
   "private": true,
-  "description": "Tayyari — Vigya, an AI voice tutor for JEE/NEET and Class 9-12 students in Indian languages",
+  "description": "Brightor — Vigya, an AI voice tutor for JEE/NEET and Class 9-12 students in Indian languages",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

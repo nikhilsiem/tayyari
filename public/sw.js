@@ -2,7 +2,7 @@
 // - Navigations: network first, fall back to the cached page (or the cached home shell) offline.
 // - Static assets (/_next/static, icons, avatar, fonts): cache first (they are content-hashed).
 // - /api/* and cross-origin requests (e.g. WebLLM model shards) are never touched.
-const VERSION = "tayyari-shell-v3";
+const VERSION = "brightor-shell-v4";
 const SHELL = ["/", "/chats", "/chat", "/live", "/practice", "/privacy", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/avatar/vigya.svg"];
 
 self.addEventListener("install", (event) => {

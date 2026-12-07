@@ -1,4 +1,4 @@
-// Retrieval over the Tayyari notes and question bank, with no database and no embeddings.
+// Retrieval over the Brightor notes and question bank, with no database and no embeddings.
 //  - content/index.json is a PREBUILT inverted index (npm run kb:build), loaded lazily on first use. If it is
 //    missing (or TAYYARI_CONTENT_DIR points at a folder without one) the index is built in memory from
 //    concepts.json, notes-*.json and questions.json.

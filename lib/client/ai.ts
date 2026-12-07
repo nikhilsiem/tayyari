@@ -24,7 +24,7 @@ export interface AskOptions {
   signal?: AbortSignal;
 }
 
-/** Where an answer came from (server headers X-Tayyari-Grounding / X-Tayyari-Sources). */
+/** Where an answer came from (server headers X-Brightor-Grounding / X-Brightor-Sources). */
 export interface Grounding {
   kind: "own" | "syllabus" | "check";
   sources: string[];
@@ -32,11 +32,11 @@ export interface Grounding {
 
 /** Parse the grounding headers of a /api/chat response (absent on older servers and the on-device fallback). */
 export function groundingFromHeaders(h: Headers): Grounding | undefined {
-  const kind = h.get("X-Tayyari-Grounding");
+  const kind = h.get("X-Brightor-Grounding");
   if (kind !== "own" && kind !== "syllabus" && kind !== "check") return undefined;
   let sources: string[] = [];
   try {
-    const v = JSON.parse(decodeURIComponent(h.get("X-Tayyari-Sources") ?? "%5B%5D")) as unknown;
+    const v = JSON.parse(decodeURIComponent(h.get("X-Brightor-Sources") ?? "%5B%5D")) as unknown;
     if (Array.isArray(v)) sources = v.filter((x): x is string => typeof x === "string").slice(0, 3);
   } catch {}
   return { kind, sources };

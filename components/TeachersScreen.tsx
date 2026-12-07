@@ -12,13 +12,13 @@ const SUBJECT_LABEL: Record<string, string> = { physics: "Physics", chemistry: "
 
 export function TeacherCard({ t, selected, owned, onPick }: { t: Teacher; selected: boolean; owned: boolean; onPick: () => void }) {
   return (
-    <div className={`card flex items-center gap-3 p-3 ${selected ? "ring-2 ring-accent" : ""}`}>
+    <div className={`card flex h-full flex-wrap items-center gap-3 p-3 md:content-start md:p-4 ${selected ? "ring-2 ring-accent" : ""}`}>
       <img src={t.portrait} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-full object-cover object-[50%_28%] ring-2 ring-border" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate font-extrabold">{t.name}</span>
           <span className="shrink-0 rounded-full bg-highlight px-1.5 py-0.5 text-[0.65rem] font-extrabold text-[#1b2433]">AI</span>
-          {(t.builtin || t.house) && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.65rem] font-bold text-accent-strong">Tayyari</span>}
+          {(t.builtin || t.house) && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.65rem] font-bold text-accent-strong">Brightor</span>}
           {owned && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[0.65rem] font-bold text-muted">Yours</span>}
         </div>
         <p className="line-clamp-2 text-sm text-muted">{t.tagline}</p>
@@ -26,7 +26,7 @@ export function TeacherCard({ t, selected, owned, onPick }: { t: Teacher; select
           {[...(t.tracks ?? []).map((k) => TRACK_LABELS[k]), ...t.subjects.map((s) => SUBJECT_LABEL[s] ?? s)].join(" · ")} · voice {voiceById(t.voiceId).label}
         </p>
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-1">
+      <div className="flex shrink-0 flex-col items-end gap-1 md:basis-full md:flex-row-reverse md:items-center md:justify-start md:gap-2">
         <button type="button" onClick={onPick} aria-pressed={selected} className={`press inline-flex min-h-11 items-center gap-1 rounded-full px-4 text-sm font-extrabold ${selected ? "bg-accent-soft text-accent-strong" : "bg-accent text-white"}`}>
           {selected ? (
             <>
@@ -63,7 +63,7 @@ export default function TeachersScreen() {
   return (
     <AppShell>
       <div className="scroll-area absolute inset-0">
-        <main className="page-col space-y-3 px-4 pb-8 pt-[max(1rem,env(safe-area-inset-top))]">
+        <main className="page-col page-wide space-y-3 px-4 pb-8 pt-[max(1rem,env(safe-area-inset-top))] md:pt-8">
           <div className="flex items-center gap-2">
             <Link href="/" className="press inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card" aria-label="Back">
               <ChevronLeftIcon className="h-5 w-5" />
@@ -87,6 +87,7 @@ export default function TeachersScreen() {
               ))}
             </div>
           )}
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {shown?.map((t) => (
             <TeacherCard
               key={t.id}
@@ -99,6 +100,7 @@ export default function TeachersScreen() {
               }}
             />
           ))}
+          </div>
           <Link href="/teach/new" className="press flex min-h-16 items-center justify-center gap-2 rounded-[var(--radius)] border-2 border-dashed border-border-strong/50 text-sm font-extrabold">
             <PlusIcon className="h-5 w-5" /> I&apos;m a teacher: create my AI teacher
           </Link>

@@ -1,4 +1,4 @@
-// Tayyari's own tutors: ORIGINAL, fictional personas built from research on how India's most-watched YouTube
+// Brightor's own tutors: ORIGINAL, fictional personas built from research on how India's most-watched YouTube
 // educators teach (docs/research/Indian YouTube teaching styles.md). Each borrows shared teaching patterns, never a real
 // teacher's name, face, voice or catchphrases. Personas and notes live in scripts/house-teachers/<id>.md (JSON front
 // matter + "# Heading (p. N)" notes), bundled into ./house-notes.ts by build-notes.mjs; portraits are AI-generated photos of people who do not exist

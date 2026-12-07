@@ -2,7 +2,7 @@
 @import "katex/dist/katex.min.css";
 
 /* ==========================================================================================
- * Tayyari design tokens.
+ * Brightor design tokens.
  * "Copy & Chalk": an Indian school notebook by day (paper, blue ink, red pen, marigold highlighter) and a
  * blackboard at night. See docs/UI-UX-RESEARCH.md.
  * Theme: system by default; <html data-theme="light|dark"> forces one (set in Settings).
@@ -162,33 +162,21 @@ button {
   outline-offset: 2px;
 }
 
-/* ---------- App frame: phone-width column, centred on larger screens ---------- */
+/* ---------- App frame: full screen at every size ----------
+ * Phone  (< 768px):   one column, bottom tab bar.
+ * Tablet (768-1279):  icon rail on the left, one centred column (~760px), two-column grids.
+ * Desktop (>= 1280):  named sidebar with the Brightor wordmark, wide pages with side-by-side sections. */
 .app-frame {
   position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 480px;
   height: 100dvh;
-  margin: 0 auto;
   background: var(--bg);
   overflow: hidden;
 }
-@media (min-width: 640px) {
-  body {
-    background:
-      radial-gradient(60rem 40rem at 10% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
-      radial-gradient(50rem 40rem at 110% 110%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 60%),
-      var(--bg-deep);
-  }
-  .app-frame {
-    height: calc(100dvh - 2rem);
-    margin: 1rem auto;
-    border-radius: 28px;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-lg);
-  }
-}
+.app-brand { display: none; }
+.app-brand-name { display: none; }
 
 .card {
   background: var(--card);
@@ -218,12 +206,9 @@ button {
   display: none;
 }
 
-/* Desktop: wide frame with a side rail; content stays readable, the call portrait stays a portrait. */
-@media (min-width: 1024px) {
-  .app-frame {
-    max-width: 1120px;
-    flex-direction: row;
-  }
+/* Tablet and up: the nav becomes a rail on the left. */
+@media (min-width: 768px) {
+  .app-frame { flex-direction: row; }
   .app-nav {
     order: -1;
     flex-direction: column;
@@ -234,6 +219,12 @@ button {
     border-right: 1px solid var(--border);
     gap: 0.35rem;
   }
+  .app-nav .nav-item { flex: none; padding-block: 0.5rem; }
+  .app-brand { display: flex; align-self: center; margin-bottom: 1rem; }
+  .page-col { max-width: 760px; margin-inline: auto; padding-inline: 1.5rem; }
+}
+/* The call keeps its portrait a portrait on wide screens. */
+@media (min-width: 1024px) {
   .call-stage .call-portrait {
     left: 50%;
     right: auto;
@@ -241,7 +232,26 @@ button {
     transform: translateX(-50%);
   }
   .call-stage .call-vignette { background: linear-gradient(to top, rgb(8 6 5 / 0.85), rgb(8 6 5 / 0) 45%), radial-gradient(60% 100% at 50% 40%, transparent 60%, rgb(8 6 5 / 0.6)); }
-  .page-col { max-width: 720px; margin-inline: auto; }
+}
+/* Desktop: a named sidebar with icon + label rows, and wide pages. */
+@media (min-width: 1280px) {
+  .app-nav { width: 248px; padding: 1.5rem 1rem; gap: 0.25rem; }
+  .app-brand { align-self: stretch; align-items: center; gap: 0.7rem; margin: 0 0.25rem 1.5rem; }
+  .app-brand-name { display: inline; }
+  .app-nav .nav-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  }
+  .app-nav .nav-item[aria-current="page"] { background: var(--accent-soft); }
+  .app-nav .nav-item > span:last-child { width: auto; text-align: left; font-size: 0.95rem; }
+  .page-col { max-width: 880px; padding-inline: 2.5rem; }
+  .page-col.page-wide { max-width: 1200px; }
+  .home-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .home-side > :first-child { margin-top: 0; }
+  .home-side { padding-top: 0.25rem; }
 }
 
 /* ---------- Avatar (its markup is fixed; these are frame styles) ---------- */
@@ -608,6 +618,7 @@ input, textarea { caret-color: var(--accent-2); accent-color: var(--accent-2); }
 .tabular { font-variant-numeric: tabular-nums; }
 /* Horizontal chip rails fade out on the right edge so a clipped chip reads as "more", not "broken". */
 .no-scrollbar.overflow-x-auto { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+@media (min-width: 768px) { .no-scrollbar.overflow-x-auto.md\:grid { -webkit-mask-image: none; mask-image: none; } }
 .skeleton { border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: skeleton 1.4s linear infinite; }
 @keyframes skeleton { to { background-position: -200% 0; } }
 

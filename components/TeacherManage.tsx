@@ -50,7 +50,7 @@ export default function TeacherManage({ id }: { id: string }) {
   };
 
   const link = `${origin}/t/${id}`;
-  const share = `Study with my AI teacher ${t.name} on Tayyari: ask any doubt by voice, in your language, any time. ${link}`;
+  const share = `Study with my AI teacher ${t.name} on Brightor: ask any doubt by voice, in your language, any time. ${link}`;
   const copy = async () => {
     await navigator.clipboard?.writeText(link).catch(() => {});
     setCopied(true);

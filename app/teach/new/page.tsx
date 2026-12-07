@@ -1,6 +1,6 @@
 import TeacherEditor from "@/components/TeacherEditor";
 
-export const metadata = { title: "Create your AI teacher — Tayyari" };
+export const metadata = { title: "Create your AI teacher — Brightor" };
 
 export default function NewTeacherPage() {
   return (

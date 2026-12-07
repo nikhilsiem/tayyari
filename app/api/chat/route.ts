@@ -133,10 +133,10 @@ export async function POST(req: Request): Promise<Response> {
       "X-Accel-Buffering": "no",
       "X-Vigya-Provider": result.provider.id,
       "X-Vigya-Router": voice ? "voice" : routerMode(),
-      "X-Tayyari-Teacher": teacher.id,
+      "X-Brightor-Teacher": teacher.id,
       // Shown under the answer: "From Sharma Sir's notes: Projectile motion (p. 3)" or "Sent to Sharma Sir to check".
-      "X-Tayyari-Grounding": grounding,
-      "X-Tayyari-Sources": encodeURIComponent(JSON.stringify(grounding === "own" ? sources.own : grounding === "syllabus" ? sources.syllabus : [])),
+      "X-Brightor-Grounding": grounding,
+      "X-Brightor-Sources": encodeURIComponent(JSON.stringify(grounding === "own" ? sources.own : grounding === "syllabus" ? sources.syllabus : [])),
     },
   });
 }
