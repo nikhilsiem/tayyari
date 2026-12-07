@@ -17,6 +17,8 @@ export interface Conversation {
 }
 
 const KEY = "tayyari.conversations.v1";
+/** Deleted conversation id -> when, so a signed-in student's deletion reaches their other devices (lib/ui/sync.ts). */
+const DELETED_KEY = "tayyari.conversations.deleted";
 const LEGACY_KEYS = ["tayyari.history.v1", "tayyari.chat"];
 export const MAX_CONVERSATIONS = 50;
 export const MAX_ITEMS = 200;
@@ -85,6 +87,29 @@ function migrate(): Conversation[] {
 }
 
 /* ---------------------------------- store ---------------------------------- */
+
+function markDeleted(ids: string[]) {
+  if (!ids.length) return;
+  const now = Date.now();
+  const d = conversations.deleted();
+  for (const id of ids) d[id] = now;
+  try {
+    localStorage.setItem(DELETED_KEY, JSON.stringify(d));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** The sync module's listener: skipped when the change came from sync itself. */
+let syncListener: (() => void) | null = null;
+export function onLocalHistoryChange(l: () => void): () => void {
+  syncListener = l;
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+    if (syncListener === l) syncListener = null;
+  };
+}
 
 let state: Conversation[] = [];
 let loaded = false;
@@ -165,17 +190,40 @@ export const conversations = {
     return id;
   },
   removeItem(id: string, itemId: string) {
-    commit(state.map((c) => (c.id === id ? { ...c, items: c.items.filter((h) => h.id !== itemId) } : c)));
+    commit(state.map((c) => (c.id === id ? { ...c, items: c.items.filter((h) => h.id !== itemId), updatedAt: Date.now() } : c)));
   },
   rename(id: string, title: string) {
     const t = title.trim().slice(0, 80);
-    if (t) commit(state.map((c) => (c.id === id ? { ...c, title: t } : c)));
+    if (t) commit(state.map((c) => (c.id === id ? { ...c, title: t, updatedAt: Date.now() } : c)));
   },
   remove(id: string) {
+    markDeleted([id]);
     commit(state.filter((c) => c.id !== id));
   },
   clearAll() {
+    load();
+    markDeleted(state.map((c) => c.id));
     commit([]);
+  },
+  /** Deletions not yet seen by the student's other devices. */
+  deleted(): Record<string, number> {
+    try {
+      return (JSON.parse(localStorage.getItem(DELETED_KEY) ?? "{}") as Record<string, number>) || {};
+    } catch {
+      return {};
+    }
+  },
+  /** Sync: replace everything with the merged copy (lib/sync-merge.ts) without counting it as a local change. */
+  replaceFromSync(list: Conversation[], deleted: Record<string, number>) {
+    load();
+    try {
+      localStorage.setItem(DELETED_KEY, JSON.stringify(deleted));
+    } catch {
+      /* storage unavailable */
+    }
+    state = [...list].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, MAX_CONVERSATIONS);
+    persist();
+    for (const l of listeners) if (l !== syncListener) l();
   },
   /** Demo only: replace everything. */
   seed(list: Conversation[]) {

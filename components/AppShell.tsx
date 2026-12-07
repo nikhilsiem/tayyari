@@ -1,6 +1,7 @@
 "use client";
 // App frame: full screen; bottom tab bar on phones, a left rail on tablets, a named sidebar on desktop; the settings
 // sheet, toasts and first-run onboarding. The nav hides during a live call for full immersion.
+import { startSync } from "@/lib/ui/sync";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -27,6 +28,9 @@ export default function AppShell({ children, hideNav = false }: { children: Reac
   useEffect(() => {
     if (isDemo()) seedDemo();
   }, []);
+
+  // A signed-in student's chats, progress and settings follow them to other devices.
+  useEffect(() => startSync(), []);
 
   // Accounts: when the deployment requires them, sign in (and, under 18, get a parent's consent) first.
   useEffect(() => {

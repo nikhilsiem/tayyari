@@ -198,3 +198,27 @@ describe("the whole flow", () => {
     expect((await middleware(new NextRequest("http://x/api/chat", { method: "POST" }))).status).toBe(200);
   });
 });
+
+describe("synced data", () => {
+  it("only a signed-in account in good standing can read and write it; deletion erases it", async () => {
+    const { GET: dataGet, PUT: dataPut } = await import("@/app/api/auth/data/route");
+    expect((await dataGet(req("/api/auth/data"))).status).toBe(401);
+    let cookie = await signIn();
+    let res = await mePatch(req("/api/auth/me", { name: "Asha", role: "student", birthYear: year - 14 }, cookie, "PATCH"));
+    cookie = `${SESSION_COOKIE}=${cookieOf(res)}`;
+    // Under 18 without a parent's consent: nothing is stored.
+    expect(await (await dataPut(req("/api/auth/data", { kind: "progress", data: { d: { n: 1, c: 1 } } }, cookie, "PUT"))).json()).toEqual({ error: "consent_required" });
+    res = await mePatch(req("/api/auth/me", { name: "Asha", role: "student", birthYear: year - 30 }, cookie, "PATCH"));
+    cookie = `${SESSION_COOKIE}=${cookieOf(res)}`;
+    expect((await dataPut(req("/api/auth/data", { kind: "secrets", data: {} }, cookie, "PUT"))).status).toBe(400);
+    expect((await dataPut(req("/api/auth/data", { kind: "prefs", data: { at: 1, values: { x: "y".repeat(30_000) } } }, cookie, "PUT"))).status).toBe(413);
+    expect((await dataPut(req("/api/auth/data", { kind: "progress", data: { d: { n: 1, c: 1 } } }, cookie, "PUT"))).status).toBe(200);
+    expect(await (await dataGet(req("/api/auth/data", undefined, cookie))).json()).toEqual({ progress: { d: { n: 1, c: 1 } } });
+    await meDelete(req("/api/auth/me", undefined, cookie, "DELETE"));
+    resetOtpForTests(); // the 30 s resend wait
+    cookie = await signIn(); // the same number makes a new, empty account
+    res = await mePatch(req("/api/auth/me", { name: "Asha", role: "student", birthYear: year - 30 }, cookie, "PATCH"));
+    cookie = `${SESSION_COOKIE}=${cookieOf(res)}`;
+    expect(await (await dataGet(req("/api/auth/data", undefined, cookie))).json()).toEqual({});
+  });
+});

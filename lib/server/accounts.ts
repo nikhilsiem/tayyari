@@ -6,12 +6,13 @@
 //      the notice, proves they hold that phone with a second code, and agrees. Only then can the student ask
 //      questions. The parent can withdraw at the same link at any time; the student is stopped again.
 //   4. Deleting an account removes the phone, the name and the student's questions on teachers' dashboards.
-//      A teacher account's teachers stay, manageable by their private link.
+//      A teacher account's teachers stay, manageable by their private link. Synced chats and progress go.
 // Without DATABASE_URL everything lives in memory (local development and tests).
 import { randomBytes } from "node:crypto";
 import { dbEnabled, sql, type Row } from "./db";
 import { studentHash } from "./teacher-stats";
 import { releaseTeachers } from "./teachers";
+import { deleteAccountData } from "./account-data";
 import type { SessionStatus } from "../session-token";
 
 /** Bump when the parent's notice (lib/consent-notice.ts) changes in substance; stored with each consent. */
@@ -246,6 +247,7 @@ export const accountStudentKey = (accountId: string) => `acc:${accountId}`;
 export async function deleteAccount(id: string): Promise<boolean> {
   cache.delete(id);
   await releaseTeachers(id).catch((e) => console.error("[accounts] release teachers failed:", (e as Error).message));
+  await deleteAccountData(id); // synced chats, progress and settings
   if (!dbEnabled()) {
     for (const [k, v] of memConsents) if (v.studentId === id) memConsents.delete(k);
     return memAccounts.delete(id);

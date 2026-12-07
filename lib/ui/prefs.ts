@@ -34,9 +34,14 @@ function read<T>(key: string): T | null {
     return null;
   }
 }
+/** When the settings last changed on this device: the newest copy wins when a signed-in student syncs. */
+export const PREFS_AT_KEY = "tayyari.prefs.at";
+export const PREF_KEYS = KEYS;
+
 function write(key: string, v: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(v));
+    localStorage.setItem(PREFS_AT_KEY, String(Date.now()));
     window.dispatchEvent(new Event("tayyari:prefs"));
   } catch {
     /* storage unavailable: keep in memory only */
