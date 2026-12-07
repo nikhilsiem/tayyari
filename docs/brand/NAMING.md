@@ -2,6 +2,23 @@
 
 Researched 7 Dec 2026. Domain results are live registry lookups. Name conflicts were checked with web and app-store searches only. **Before choosing, run a trademark search on IP India (classes 9, 41 and 42) and check the Play Store and App Store.**
 
+## Brandable coined names (round 3)
+
+The founder wants a name that sounds like a brand (Zomato, Udemy, Ola): short, made up, easy to say in any language. Almost every 2-syllable coinage has its .com taken: all 49 checked were (only doubtoo.com was free). Startups today launch on **.ai** (or a get-/use- prefixed .com) and buy the plain .com later.
+
+| Name | Sounds like | Domains free | Web/app-store search | Verdict |
+|---|---|---|---|---|
+| **Klazo** ★ | "KLAH-zo": class + o | klazo.ai, klazo.io, klazo.co, getklazo.com, klazoapp.com (klazo.com and klazo.app are taken) | Nothing found under the name (Klazify, an unrelated API company, is the nearest) | Best: short, punchy, hints at "class", no clash found |
+| **Teachyo** | "TEE-cho": teach + yo | **teachyo.com + teachyo.ai + teachyo.app** | Nothing exact; Teachy (a Brazilian AI tool for teachers) is close | Only one with the .com; playful |
+| **Askaro** | "ah-SKA-ro": ask + o | askaro.ai, askaro.app | Askara, a Chinese AI chat app, is close | Good sound, mild clash |
+| **Tutoo** | "too-TOO" | tutoo.ai, tutoo.app, tutoo.co | Tutoroo (Singapore) and OTOO Tutor (India) are close | Cute but crowded |
+| **Tutiva** | "too-TEE-va" | tutiva.ai | Not searched yet | Softer, more premium |
+| **Tutzy** | "TUT-zee" | tutzy.ai | Not searched yet | Young, casual |
+
+Rejected: Lernova (several existing ed projects), Tutoko (close to Toko, an AI English-speaking app), Studoo (close to Studo, a German student app); taken: Tutora, Lerno, Kivo, Zuno, Mentro, Askio, Vocca, Mentora, Tutorio, Owlo...
+
+**Recommendation: Klazo.** Buy klazo.ai plus getklazo.com now, and try to buy klazo.com from its holder later. Tagline: *"Klazo: your tutor, one call away."* Fallback: **Teachyo**, the only one with the .com free.
+
 ## Brief (updated)
 
 The founder wants **no Hindi words**: a name people understand **globally**. The earlier India-only shortlist (Tutorji, Samjhao, DoubtCall...) is below for reference only.
