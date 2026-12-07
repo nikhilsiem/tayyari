@@ -9,6 +9,7 @@ import TeacherDashboard from "./TeacherDashboard";
 import TwinKnowledge from "./TwinKnowledge";
 import TwinInbox from "./TwinInbox";
 import TwinAccess from "./TwinAccess";
+import TwinEmbed from "./TwinEmbed";
 import TeacherEditor, { type EditorInitial } from "./TeacherEditor";
 import { CheckIcon, ChevronLeftIcon, CopyIcon, PhoneIcon, TrashIcon } from "./icons";
 import { ACCOUNT_KEY, fetchTeacher, forgetTeacher, ownedTeachers, rememberOwned, selectTeacher } from "@/lib/ui/teacher";
@@ -146,6 +147,7 @@ export default function TeacherManage({ id }: { id: string }) {
       {key && <TwinKnowledge id={id} editKey={key} hasNotes={(t.notes?.length ?? t.notesChars ?? 0) > 0} />}
       {key && <TeacherDashboard id={id} editKey={key} onAddNote={addNote} />}
       {key && <HomeworkEditor id={id} editKey={key} />}
+      {key && <TwinEmbed id={id} name={t.name ?? ""} origin={origin} batchOnly={!!(t as { joinCode?: string | null }).joinCode} />}
       {key && (
         <div className="grid grid-cols-2 gap-3">
           <button type="button" onClick={() => setEditing(true)} className="press min-h-12 rounded-[var(--radius)] border border-border-strong/50 bg-card font-bold">

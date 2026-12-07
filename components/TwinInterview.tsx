@@ -2,7 +2,7 @@
 // /teach/<id>/interview: about ten questions, answered by voice or typing. Each answer becomes knowledge cards the
 // teacher checks right away ("this is what your AI learned"). Any question can be skipped or redone later.
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import KnowledgeCardView from "./KnowledgeCardView";
 import VoiceInput from "./VoiceInput";
 import { CheckIcon, ChevronLeftIcon } from "./icons";
@@ -22,28 +22,33 @@ export default function TwinInterview({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [learned, setLearned] = useState<KnowledgeCard[] | null>(null);
+  const answersRef = useRef<Record<string, string>>({});
 
   useEffect(() => {
     void (async () => {
       const k = ownedTeachers()[id] ?? ACCOUNT_KEY;
       const t = await fetchTeacher(id, k);
       if (!t || t.notes === undefined) return setKey(null); // the public view has no notes: not the owner
-      setKey(k);
+      const a = await twinApi.interview(id, k).catch(() => ({}) as Record<string, string>);
+      const first = INTERVIEW.findIndex((q) => !a[q.id]);
       setName(t.name ?? "");
       setSubject(SUBJECT[t.subjects?.[0] ?? ""] ?? "Physics");
-      const a = await twinApi.interview(id, k).catch(() => ({}) as Record<string, string>);
       setAnswers(a);
-      const first = INTERVIEW.findIndex((q) => !a[q.id]);
+      answersRef.current = a;
       setI(first < 0 ? 0 : first);
+      setDraft(a[INTERVIEW[first < 0 ? 0 : first]!.id] ?? "");
+      setKey(k); // last: the screen shows only once the saved answers are in
     })();
   }, [id]);
 
   const q = INTERVIEW[i]!;
+  // A new question: its saved answer (if any) in the box. Not on `answers` changes: saving must keep "what it learned".
+  answersRef.current = answers;
   useEffect(() => {
-    setDraft(answers[q.id] ?? "");
+    setDraft(answersRef.current[q.id] ?? "");
     setLearned(null);
     setErr(null);
-  }, [q.id, answers]);
+  }, [q.id]);
   const done = useMemo(() => INTERVIEW.filter((x) => answers[x.id]).length, [answers]);
 
   if (key === undefined) return <p className="page-col px-4 py-10 text-center text-sm text-muted">Loading…</p>;

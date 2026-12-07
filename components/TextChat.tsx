@@ -35,6 +35,7 @@ import Markdown from "./Markdown";
 import ReportAnswer from "./ReportAnswer";
 import AskTeacher from "./AskTeacher";
 import TeacherReplies from "./TeacherReplies";
+import PracticeWith from "./PracticeWith";
 import SourceLine from "./SourceLine";
 import LanguageChip from "./LanguageChip";
 import { tp } from "@/lib/ui/i18n-pilot";
@@ -405,6 +406,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                   </button>
                 ))}
               </div>
+              <PracticeWith lang={lang} teacherName={teacher.name} onStart={send} />
             </div>
           )}
 

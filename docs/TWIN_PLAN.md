@@ -27,15 +27,15 @@ Free services only for now (Groq for the LLM and transcription, Neon for storage
 
 | # | What | Free? | Status |
 |---|---|---|---|
-| 1 | **Knowledge cards** (our "context graph"): table `teacher_knowledge`, kinds method / mistake / example / fact / opinion / boundary / style / qa, linked by topic; search with topic expansion; style and boundary cards always in the prompt | yes | |
-| 2 | **Interview setup** (~10 min): the AI asks the teacher ~10 questions, answered by voice (transcribed) or typing; each answer becomes cards the teacher checks and edits | yes | |
-| 3 | **Organise my notes**: turn existing notes into cards with the LLM | yes | |
-| 4 | **Review and correct**: recent answers on the dashboard, approve or correct (typed or spoken); corrections become top-ranked cards | yes | |
-| 5 | **Inbox / handoff**: "I'll check with your teacher" questions go to the teacher's inbox; the reply reaches the student in the app and becomes a card | yes | |
-| 6 | **Who can use it**: anyone with the link, or only a batch with a join code | yes | |
-| 7 | **Consent upgrade**: declare "this is me" or "I have written permission from this teacher"; 18+ only; no minor's face or voice; withdrawal hides the twin at once and deletes within 7 days | yes | |
-| 8 | **Practice mode**: viva / oral test / interview role-play with the teacher's AI | yes | |
-| 9 | **Embed**: a widget for the teacher's own website or coaching page | yes | |
+| 1 | **Knowledge cards** (our "context graph"): table `teacher_knowledge`, kinds method / mistake / example / fact / opinion / boundary / style / qa, linked by topic; search with topic expansion; style and boundary cards always in the prompt | yes | built |
+| 2 | **Interview setup** (~10 min): the AI asks the teacher ~10 questions, answered by voice (transcribed) or typing; each answer becomes cards the teacher checks and edits | yes | built |
+| 3 | **Organise my notes**: turn existing notes into cards with the LLM | yes | built |
+| 4 | **Review and correct**: recent answers on the dashboard, approve or correct (typed or spoken); corrections become top-ranked cards | yes | built |
+| 5 | **Inbox / handoff**: "I'll check with your teacher" questions go to the teacher's inbox; the reply reaches the student in the app and becomes a card | yes | built |
+| 6 | **Who can use it**: anyone with the link, or only a batch with a join code | yes | built |
+| 7 | **Consent upgrade**: declare "this is me" or "I have written permission from this teacher"; 18+ only; no minor's face or voice; withdrawal hides the twin at once and deletes within 7 days | yes | built |
+| 8 | **Practice mode**: viva / oral test / interview role-play with the teacher's AI | yes | built |
+| 9 | **Embed**: a widget for the teacher's own website or coaching page | yes | built |
 | 10 | Teacher's own cloned voice | paid (TTS with cloning) | later |
 | 11 | Talking video from the teacher's photo | paid (avatar API) | later |
 | 12 | Live takeover: the teacher joins a student's chat in real time | free but large | later |
