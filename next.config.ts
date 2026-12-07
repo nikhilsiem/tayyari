@@ -20,4 +20,6 @@ export default withSentryConfig(nextConfig, {
   silent: !process.env.CI,
   sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN, deleteSourcemapsAfterUpload: true },
   telemetry: false,
+  // No managed tunnel: on Vercel it generates an untyped app/sentry-tunnel/route.js that fails the type check.
+  tunnelRoute: false,
 });
