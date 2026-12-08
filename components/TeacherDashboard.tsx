@@ -272,7 +272,7 @@ function WeekStrip({ weeks }: { weeks: WeekSignals[] }) {
           ))}
         </tbody>
       </table>
-      <p className="text-xs text-muted">&quot;Right&quot; counts only the answers you checked, so it is not the AI&apos;s accuracy on everything.</p>
+      <p className="text-xs text-muted">&quot;Right&quot; counts only the answers you checked. It is not the AI&apos;s accuracy on everything.</p>
     </div>
   );
 }

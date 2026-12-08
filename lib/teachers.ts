@@ -86,7 +86,7 @@ export const ANSWER_MODES = ["all", "unsure", "send"] as const;
 export type AnswerMode = (typeof ANSWER_MODES)[number];
 export const ANSWER_MODE_LABEL: Record<AnswerMode, { title: string; note: string }> = {
   all: { title: "I check every answer", note: "Students see an answer only after you approve it. Most work for you." },
-  unsure: { title: "I check only when the AI is unsure", note: "Answers from your own notes go out at once; the rest wait for you." },
+  unsure: { title: "I check only when the AI is unsure", note: "Answers from your own notes go out at once. The rest wait for you." },
   send: { title: "Answers go out at once", note: "You can still approve or correct them afterwards." },
 };
 /** New teachers start here: safe for month 1 without checking everything. */

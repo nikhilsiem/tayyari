@@ -67,7 +67,7 @@ export default function TwinSettings({
             </label>
           ))}
         </div>
-        <p className="mt-2 text-xs text-muted">Waiting answers appear in your inbox below. Students are told the answer is with you; it reaches them as soon as you approve or correct it. In a voice call, they hear that it was sent to you.</p>
+        <p className="mt-2 text-xs text-muted">Waiting answers appear in your inbox below. Students hear that the answer is with you. It reaches them as soon as you approve or correct it. In a voice call, they hear that it was sent to you.</p>
       </fieldset>
 
       <label className="flex cursor-pointer items-start gap-3">
@@ -82,7 +82,7 @@ export default function TwinSettings({
         />
         <span>
           <span className="block text-sm font-bold">Hints first, so students don&apos;t just copy</span>
-          <span className="block text-xs text-muted">For a problem, your AI gives a hint and the next step, and the full solution only when the student asks for it. Concept questions are answered in full.</span>
+          <span className="block text-xs text-muted">For a problem, your AI gives a hint and the next step. It gives the full solution when the student asks. It answers concept questions in full.</span>
         </span>
       </label>
       <p aria-live="polite" className="min-h-4 text-xs font-semibold text-muted">

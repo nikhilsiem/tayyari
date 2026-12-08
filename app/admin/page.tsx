@@ -109,7 +109,7 @@ function PilotPanel({ token }: { token: string }) {
   return (
     <div className="mt-2 space-y-2">
       <p className="text-sm text-muted">
-        {d.month.from} to {d.month.to}. Usage is measured; prices are the paid vendors&apos; list rates (COST_RATES), not today&apos;s free-tier bill. Target: Rs 20 or less per active student.
+        {d.month.from} to {d.month.to}. Usage is measured. Prices are the paid vendors&apos; list rates (COST_RATES), not today&apos;s free-tier bill. Target: Rs 20 or less per active student.
       </p>
       <div className="overflow-x-auto rounded-2xl border border-border bg-card">
         <table className="w-full min-w-[560px] text-left text-sm tabular-nums">
@@ -166,7 +166,7 @@ export default function AdminPage() {
       {err && <p className="mt-3 font-semibold text-danger">{err}</p>}
       {data && (
         <>
-          {data.db === false && <p className="mt-6 rounded-2xl bg-surface-2 p-3 text-sm text-muted">No database is connected, so student usage and reports are not recorded here. Tutors and pilot numbers below come from memory and reset when the server restarts.</p>}
+          {data.db === false && <p className="mt-6 rounded-2xl bg-surface-2 p-3 text-sm text-muted">No database is connected, so this page cannot record student usage or reports. Tutors and pilot numbers below come from memory and reset when the server restarts.</p>}
           {data.db !== false && (
             <>
           <h2 className="mt-8 text-lg font-bold">This month</h2>

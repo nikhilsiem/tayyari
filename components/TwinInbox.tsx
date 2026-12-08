@@ -57,7 +57,7 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
       {!!box.held?.length && (
         <div>
           <h3 id="twin-held" className="scroll-mt-4 font-extrabold text-redpen">Students waiting for your check ({box.held.length})</h3>
-          <p className="mb-2 text-xs text-muted">Your AI wrote these answers; the students have not seen them yet. Send them as they are, or correct them first.</p>
+          <p className="mb-2 text-xs text-muted">Your AI wrote these answers. The students have not seen them yet. Send each one as it is, or correct it first.</p>
           <ul className="space-y-3">
             {box.held.map((t) => (
               <ThreadItem key={t.id} t={t} mode="held" name={name} onAct={act} />
@@ -82,7 +82,7 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
 
       <div>
         <h3 className="font-extrabold">Check recent answers ({box.answers.length})</h3>
-        <p className="mb-2 text-xs text-muted">Approve what is right; correct what is not. A correction is sent to that student too.</p>
+        <p className="mb-2 text-xs text-muted">Approve what is right and correct what is not. Your correction also goes to that student.</p>
         {box.answers.length === 0 ? (
           <p className="rounded-[var(--radius-sm)] bg-surface-2 p-3 text-sm text-muted">No new answers to check.</p>
         ) : (
