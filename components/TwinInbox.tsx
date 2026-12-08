@@ -48,7 +48,7 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
   return (
     <section className="card space-y-4 p-4" aria-labelledby="twin-inbox">
       <div>
-        <h2 id="twin-inbox" className="font-extrabold">
+        <h2 id="twin-inbox" className="scroll-mt-4 font-extrabold">
           Your inbox
         </h2>
         <p className="text-sm text-muted">Students stay anonymous. What you write here reaches the student in the app and teaches your AI for next time.</p>
@@ -56,7 +56,7 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
 
       {!!box.held?.length && (
         <div>
-          <h3 className="font-extrabold text-redpen">Students waiting for your check ({box.held.length})</h3>
+          <h3 id="twin-held" className="scroll-mt-4 font-extrabold text-redpen">Students waiting for your check ({box.held.length})</h3>
           <p className="mb-2 text-xs text-muted">Your AI wrote these answers; the students have not seen them yet. Send them as they are, or correct them first.</p>
           <ul className="space-y-3">
             {box.held.map((t) => (
@@ -184,7 +184,7 @@ function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer
           </div>
         </div>
       ) : (
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className={`mt-2 flex flex-wrap gap-2 ${mode === "held" ? "sticky bottom-0 z-10 -mx-1 rounded-xl bg-surface-2/95 px-1 py-2 backdrop-blur" : ""}`}>
           <button type="button" disabled={busy} onClick={() => void run("approve")} className="press min-h-11 rounded-full bg-success px-4 text-xs font-bold text-white disabled:opacity-50">
             {mode === "held" ? "✓ Right: send it" : "✓ Right"}
           </button>

@@ -13,7 +13,7 @@ export default function WaitingBanner({ id, editKey }: { id: string; editKey: st
         .then((j) => live && j && setN({ held: j.held?.length ?? 0, asks: j.asks?.length ?? 0 }))
         .catch(() => {});
     void load();
-    const t = setInterval(load, 30_000);
+    const t = setInterval(() => document.hidden || void load(), 30_000);
     const again = () => void load();
     window.addEventListener("brightor:inbox-changed", again);
     return () => {
@@ -30,7 +30,7 @@ export default function WaitingBanner({ id, editKey }: { id: string; editKey: st
       href="#twin-inbox"
       onClick={(e) => {
         e.preventDefault();
-        document.getElementById("twin-inbox")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        (document.getElementById(n.held ? "twin-held" : "twin-inbox") ?? document.getElementById("twin-inbox"))?.scrollIntoView({ behavior: "smooth", block: "start" });
       }}
       className="press flex min-h-14 items-center gap-3 rounded-[var(--radius)] border-2 border-redpen/50 bg-card px-4 py-3 shadow-[var(--shadow)]"
     >

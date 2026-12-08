@@ -167,6 +167,8 @@ export default function AdminPage() {
       {data && (
         <>
           {data.db === false && <p className="mt-6 rounded-2xl bg-surface-2 p-3 text-sm text-muted">No database is connected, so student usage and reports are not recorded here. Tutors and pilot numbers below come from memory and reset when the server restarts.</p>}
+          {data.db !== false && (
+            <>
           <h2 className="mt-8 text-lg font-bold">This month</h2>
           <div className="mt-2 overflow-x-auto rounded-2xl border border-border bg-card">
             <table className="w-full min-w-[560px] text-left text-sm">
@@ -185,6 +187,8 @@ export default function AdminPage() {
             ))}
             {!data.today.some((r) => Number(r.answers) > 0) && <span className="text-muted">No answers yet today.</span>}
           </div>
+            </>
+          )}
           <h2 className="mt-8 text-lg font-bold">Tutor pilot: cost and signals</h2>
           <PilotPanel token={token} />
           <h2 className="mt-8 text-lg font-bold">AI teachers</h2>
