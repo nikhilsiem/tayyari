@@ -47,6 +47,10 @@ languages wait until 15 January.
   - *Check only the unsure ones* (default for new teachers): held unless the answer comes from the tutor's own notes.
   - *Send every answer*: as before (existing teachers keep this).
   Greetings and short chat (under 15 characters, no photo) are never held. Held answers are in the inbox, oldest first.
+  A question sent as a photo is never held: the inbox does not keep the photo, so the tutor could only approve blind.
+  It is answered at once and listed for review as "(a photo of a question)".
+  The tutor acts once on each thread (a second tap or tab gets "Already handled"); the one exception is correcting a
+  sent answer they had marked right. A held answer cannot be skipped, and the old-row cleanup never deletes one.
 - **Hints first** (default on): a hint and a question back, the full solution only when the student asks ("Show me
   the full answer").
 - **Photo optional.** Without a photo the tutor is shown as an initials tile everywhere, and the call uses the still
