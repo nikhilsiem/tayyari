@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { costReport, meter, monthRange, resetMeterForTests } from "./cost-meter";
+import { addUsage, costReport, DEFAULT_RATES, meter, monthRange, resetMeterForTests, summarizeUsage } from "./cost-meter";
 import { signalsCsv, weekOf, weeklySignals } from "./pilot-signals";
 import type { TeacherEvent } from "./teacher-stats";
 import type { Thread } from "./teacher-inbox";
@@ -121,5 +121,16 @@ describe("voice cap", () => {
     expect(await overVoiceCap("t1", "s1")).toBe(true);
     expect(await overVoiceCap("t1", "s2")).toBe(false);
     delete process.env.VOICE_CAP_CHARS;
+  });
+});
+
+describe("the cost per active student in docs/VENDOR-QUOTES.md", () => {
+  it("is Rs 21.05 at list prices for the stated month of one student, and Rs 16.85 with a 4,000-character speech budget", () => {
+    // 60 questions (18 by voice): 7,400 prompt and 1,200 answer characters each, 300 spoken characters and 4 s of speech per voice turn.
+    const month = (spoken: number) =>
+      addUsage([], "2026-12-01", "t1", "s1", { answers: 60, llm_in_chars: 60 * 7400, llm_out_chars: 60 * 1200, tts_chars: spoken, stt_seconds: 18 * 4 });
+    const [all] = summarizeUsage(month(18 * 300), DEFAULT_RATES);
+    expect(all!.costPerActiveStudent).toBe(21.05);
+    expect(summarizeUsage(month(4000), DEFAULT_RATES)[0]!.costPerActiveStudent).toBe(16.85);
   });
 });

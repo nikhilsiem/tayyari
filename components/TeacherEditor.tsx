@@ -380,7 +380,7 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
             Subjects
             <div className="mt-1 flex flex-wrap gap-2">
               {SUBJECTS.map((s) => (
-                <button key={s} type="button" onClick={() => toggleSubject(s)} aria-pressed={subjects.includes(s)} className={`press min-h-10 rounded-full border px-4 text-sm font-bold ${subjects.includes(s) ? "border-accent bg-accent-soft text-accent-strong" : "border-border bg-card"}`}>
+                <button key={s} type="button" onClick={() => toggleSubject(s)} aria-pressed={subjects.includes(s)} className={`press min-h-11 rounded-full border px-4 text-sm font-bold ${subjects.includes(s) ? "border-accent bg-accent-soft text-accent-strong" : "border-border bg-card"}`}>
                   {subjects.includes(s) && <CheckIcon className="-ml-1 mr-1 inline h-4 w-4" />}
                   {SUBJECT_LABEL[s]}
                 </button>

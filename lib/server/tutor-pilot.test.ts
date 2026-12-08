@@ -114,6 +114,22 @@ describe("training wheels and the trial", () => {
     expect((await listCards(teacher.id)).map((c) => c.source).sort()).toEqual(["approved", "correction"]);
   });
 
+  it("a held answer cannot be dismissed or approved empty: the student would wait for ever", async () => {
+    const { teacher, editKey } = await (await create(req("/api/teachers", { method: "POST", body }))).json();
+    const student = studentHash(teacher.id, "dev-wait");
+    const h = await addThread(teacher.id, { kind: "held", student, question: "Unit of charge?", answer: "The coulomb." });
+    const ask = await addThread(teacher.id, { kind: "ask", student, question: "Can you explain Gauss's law?" });
+    const act = async (id: string, action: string, text = "") => {
+      const r = await inboxPOST(req(`/api/teachers/${teacher.id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey }, body: { id, action, text } }), ctx(teacher.id));
+      return { status: r.status, body: await r.json() };
+    };
+    expect(await act(h!.id, "dismiss")).toEqual({ status: 400, body: expect.objectContaining({ error: "held_cannot_be_dismissed" }) });
+    expect(await act(ask!.id, "approve")).toEqual({ status: 400, body: expect.objectContaining({ error: "nothing_to_approve" }) });
+    const box = await (await inboxGET(req(`/api/teachers/${teacher.id}/inbox`, { headers: { "x-edit-key": editKey } }), ctx(teacher.id))).json();
+    expect(box.held.map((t: { id: string }) => t.id)).toEqual([h!.id]); // still waiting for the tutor
+    expect((await act(ask!.id, "dismiss")).status).toBe(200); // an ask the tutor chooses to skip is allowed
+  });
+
   it("puts the hints-first rule in the prompt only when the teacher turned it on", () => {
     const r = { messages: [{ role: "user", content: "Solve: a ball is thrown at 20 m/s at 30 degrees. Find the range." }], language: "en-IN", mode: "text" } as never;
     const teacher = { name: "Sharma Sir", gender: "male" as const, subjects: ["physics" as const], style: "" };

@@ -56,7 +56,7 @@ export default async function ForTeachersPage({ searchParams }: { searchParams: 
 
         {/* What the student sees: a phone-sized preview, so a tutor can picture it before signing up. */}
         <section aria-label="What your students see" className="mx-auto w-full max-w-[300px] rounded-[30px] border-[6px] border-fg/85 bg-bg p-3 shadow-[var(--shadow)]">
-          <p className="text-center text-[0.7rem] font-bold text-muted">What your students see</p>
+          <p className="text-center text-xs font-bold text-muted">What your students see</p>
           <div className="card mt-2 p-3">
             <div className="flex items-center gap-3">
               <span aria-hidden className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-accent-strong text-lg font-extrabold text-on-accent">
@@ -64,7 +64,7 @@ export default async function ForTeachersPage({ searchParams }: { searchParams: 
               </span>
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 font-extrabold">
-                  Your name <span className="rounded-full bg-highlight px-1.5 py-0.5 text-[0.65rem] text-[#1b2433]">AI</span>
+                  Your name <span className="rounded-full bg-highlight px-1.5 py-0.5 text-xs text-[#1b2433]">AI</span>
                 </p>
                 <p className="text-xs text-muted">JEE physics</p>
               </div>

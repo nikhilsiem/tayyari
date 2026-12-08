@@ -88,7 +88,7 @@ describe("handoff and review flow", () => {
   it("marks seen only for the right student", async () => {
     const th = await addThread("t2", { kind: "ask", student: "a", question: "q one" });
     const { settleThread } = await import("./teacher-inbox");
-    await settleThread("t2", th!.id, "replied", "ok");
+    await settleThread("t2", th!.id, "reply", "ok");
     await markSeen("t2", "b", th!.id);
     expect(await studentReplies("t2", "a", true)).toHaveLength(1);
   });

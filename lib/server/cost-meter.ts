@@ -48,15 +48,15 @@ export function costRates(): Record<MeterKind, number> {
 
 const day = (d = new Date()) => d.toISOString().slice(0, 10);
 
-interface MemRow {
+export interface UsageRow {
   day: string;
   teacherId: string;
   student: string;
   kind: MeterKind;
   units: number;
 }
-const g = globalThis as { __brightorMeter?: MemRow[] };
-const mem: MemRow[] = (g.__brightorMeter ??= []);
+const g = globalThis as { __brightorMeter?: UsageRow[] };
+const mem: UsageRow[] = (g.__brightorMeter ??= []);
 
 let ready: Promise<void> | null = null;
 function ensureTable(): Promise<void> {
@@ -84,17 +84,14 @@ export function resetMeterForTests(): void {
 
 /** Add usage. Never throws (metering must not break an answer). */
 export async function meter(teacherId: string, student: string, units: Partial<Record<MeterKind, number>>): Promise<void> {
-  const entries = Object.entries(units).filter(([k, v]) => (METER_KINDS as readonly string[]).includes(k) && typeof v === "number" && v > 0) as [MeterKind, number][];
+  const entries = Object.entries(units).filter(([k, v]) => (METER_KINDS as readonly string[]).includes(k) && typeof v === "number" && Number.isFinite(v) && v > 0) as [MeterKind, number][];
   if (!entries.length) return;
   const d = day();
   const s = student.slice(0, 64);
   try {
     if (!dbEnabled()) {
-      for (const [kind, v] of entries) {
-        const row = mem.find((r) => r.day === d && r.teacherId === teacherId && r.student === s && r.kind === kind);
-        if (row) row.units += v;
-        else mem.push({ day: d, teacherId, student: s, kind, units: v });
-      }
+      const next = addUsage(mem, d, teacherId, s, Object.fromEntries(entries));
+      mem.splice(0, mem.length, ...next);
       return;
     }
     await ensureTable();
@@ -135,7 +132,7 @@ export interface CostRow {
 
 /** Usage and cost per teacher (and "*" for all) between two days (inclusive), at the current rates. */
 export async function costReport(from: string, to: string): Promise<CostRow[]> {
-  let rows: MemRow[];
+  let rows: UsageRow[];
   if (!dbEnabled()) rows = mem.filter((r) => r.day >= from && r.day <= to);
   else {
     await ensureTable();
@@ -147,8 +144,25 @@ export async function costReport(from: string, to: string): Promise<CostRow[]> {
       units: Number(r.units),
     }));
   }
-  const rates = costRates();
-  const build = (teacherId: string, list: MemRow[]): CostRow => {
+  return summarizeUsage(rows, costRates());
+}
+
+/** Pure: one usage entry added to a list of rows (the in-memory store's step; the database does the same with an upsert). */
+export function addUsage(rows: readonly UsageRow[], day: string, teacherId: string, student: string, units: Partial<Record<MeterKind, number>>): UsageRow[] {
+  const out = rows.map((r) => ({ ...r }));
+  const s = student.slice(0, 64);
+  for (const [k, v] of Object.entries(units)) {
+    if (!(METER_KINDS as readonly string[]).includes(k) || typeof v !== "number" || !Number.isFinite(v) || v <= 0) continue;
+    const row = out.find((r) => r.day === day && r.teacherId === teacherId && r.student === s && r.kind === k);
+    if (row) row.units += v;
+    else out.push({ day, teacherId, student: s, kind: k as MeterKind, units: v });
+  }
+  return out;
+}
+
+/** Pure: usage and cost per teacher, and "*" for all of them, at the given rates. Unit-tested and model-checked. */
+export function summarizeUsage(rows: readonly UsageRow[], rates: Record<MeterKind, number>): CostRow[] {
+  const build = (teacherId: string, list: readonly UsageRow[]): CostRow => {
     const units = Object.fromEntries(METER_KINDS.map((k) => [k, 0])) as Record<MeterKind, number>;
     const active = new Set<string>();
     for (const r of list) {
@@ -167,7 +181,7 @@ export async function costReport(from: string, to: string): Promise<CostRow[]> {
       cacheHitRate: spoken ? Math.round((units.tts_cached_chars / spoken) * 1000) / 1000 : null,
     };
   };
-  const byTeacher = new Map<string, MemRow[]>();
+  const byTeacher = new Map<string, UsageRow[]>();
   for (const r of rows) byTeacher.set(r.teacherId, [...(byTeacher.get(r.teacherId) ?? []), r]);
   return [build("*", rows), ...[...byTeacher.entries()].map(([t, l]) => build(t, l)).sort((a, b) => b.cost - a.cost)];
 }

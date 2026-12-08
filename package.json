@@ -2,7 +2,7 @@
   "name": "brightor",
   "version": "0.1.0",
   "private": true,
-  "description": "Brightor — Vigya, an AI voice tutor for JEE/NEET and Class 9-12 students in Indian languages",
+  "description": "Brightor \u2014 Vigya, an AI voice tutor for JEE/NEET and Class 9-12 students in Indian languages",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,7 +12,9 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run test && npm run build",
     "kb:build": "python3 scripts/kb/build_aliases.py && python3 scripts/kb/build_notes.py && vite-node scripts/kb/build-index.ts",
-    "kb:eval": "vite-node scripts/kb/eval/hit-at-4.ts"
+    "kb:eval": "vite-node scripts/kb/eval/hit-at-4.ts",
+    "readiness": "node scripts/readiness.mjs",
+    "peak": "node scripts/peak.mjs"
   },
   "engines": {
     "node": ">=20"

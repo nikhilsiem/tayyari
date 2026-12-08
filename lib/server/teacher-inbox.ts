@@ -8,8 +8,8 @@
 // Neon table teacher_threads, or memory.
 import { dbEnabled, sql, type Row } from "./db";
 
-export type ThreadKind = "ask" | "answer" | "held";
-export type ThreadStatus = "new" | "approved" | "corrected" | "replied" | "dismissed";
+import { ACTION_STATUS, settle, studentView, type ThreadKind, type ThreadStatus, type TutorAction } from "../thread-flow";
+export type { ThreadKind, ThreadStatus, TutorAction } from "../thread-flow";
 
 export interface Thread {
   id: string;
@@ -167,18 +167,22 @@ export async function getThread(teacherId: string, id: string): Promise<Thread |
   return rows[0] ? fromRow(rows[0]) : null;
 }
 
-/** The teacher acts on a thread. A reply or correction is shown to the student (seen = false). */
-export async function settleThread(teacherId: string, id: string, status: Exclude<ThreadStatus, "new">, reply = ""): Promise<Thread | null> {
-  const r = reply.trim().slice(0, LIMIT.reply);
-  if ((status === "replied" || status === "corrected") && !r) return null;
+/**
+ * The teacher acts on a thread (rules in lib/thread-flow.ts: throws ThreadRuleError when the action is not allowed).
+ * A reply, correction or approved held answer is shown to the student (seen = false). Null when there is no such thread.
+ */
+export async function settleThread(teacherId: string, id: string, action: TutorAction, text = ""): Promise<Thread | null> {
+  const cur = await getThread(teacherId, id);
+  if (!cur) return null;
+  const next = settle(cur, action, text);
   if (!dbEnabled()) {
     const t = mem.find((x) => x.teacherId === teacherId && x.id === id);
     if (!t) return null;
-    Object.assign(t, { status, reply: r, replyAt: new Date().toISOString(), seen: false });
+    Object.assign(t, { status: next.status, reply: next.reply, replyAt: new Date().toISOString(), seen: false });
     return strip(t);
   }
   await ensureTable();
-  const rows = await sql()`update teacher_threads set status = ${status}, reply = ${r}, reply_at = now(), seen = false
+  const rows = await sql()`update teacher_threads set status = ${ACTION_STATUS[action]}, reply = ${next.reply}, reply_at = now(), seen = false
     where teacher_id = ${teacherId} and id = ${Number(id) || 0} returning *`;
   return rows[0] ? fromRow(rows[0]) : null;
 }
@@ -206,18 +210,14 @@ export async function studentReplies(teacherId: string, student: string, onlyUns
     list = (await sql()`select * from teacher_threads where teacher_id = ${teacherId} and student = ${student}
       and (status in ('replied', 'corrected') or (kind = 'held' and status = 'approved')) order by reply_at desc limit 20`).map(fromRow);
   }
-  const delivered = (t: Thread) => t.status === "replied" || t.status === "corrected" || (t.kind === "held" && t.status === "approved");
+  // What the student sees comes from one rule (lib/thread-flow.ts studentView); the query above only narrows the rows.
   return list
-    .filter((t) => delivered(t) && (!onlyUnseen || !t.seen))
+    .filter((t) => !onlyUnseen || !t.seen)
     .sort((a, b) => ((a.replyAt ?? "") < (b.replyAt ?? "") ? 1 : -1))
-    .map((t) => ({
-      id: t.id,
-      question: t.question,
-      // An approved held answer: the AI's answer, now checked. A held answer the teacher corrected is a reply to the student.
-      reply: t.status === "approved" ? t.answer : t.reply,
-      kind: t.status === "approved" ? "checked" : t.status === "corrected" && t.kind !== "held" ? "correction" : "reply",
-      at: t.replyAt ?? t.at,
-    }));
+    .flatMap((t) => {
+      const v = studentView(t);
+      return v ? [{ id: t.id, question: t.question, reply: v.reply, kind: v.kind, at: t.replyAt ?? t.at }] : [];
+    });
 }
 
 export async function markSeen(teacherId: string, student: string, id: string): Promise<void> {

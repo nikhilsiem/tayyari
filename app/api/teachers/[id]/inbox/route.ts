@@ -11,6 +11,7 @@ import { addStudentNote } from "@/lib/server/student-memory";
 import { addCards, bumpMisses, deleteCardsByRef } from "@/lib/server/teacher-knowledge";
 import { reviewNewCards } from "@/lib/server/twin-review";
 import { getThread, inbox, settleThread } from "@/lib/server/teacher-inbox";
+import { ThreadRuleError } from "@/lib/thread-flow";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,7 +42,14 @@ export async function POST(req: Request, ctx: Ctx): Promise<Response> {
   try {
     const cur = await getThread(id, b.id);
     if (!cur) return jsonError("not_found", 404);
-    const thread = await settleThread(id, cur.id, ACTION[action], text);
+    let thread;
+    try {
+      thread = await settleThread(id, cur.id, action, text);
+    } catch (e) {
+      // Not allowed by the thread rules (lib/thread-flow.ts), e.g. dismissing an answer a student is waiting for.
+      if (e instanceof ThreadRuleError) return jsonError(e.code, 400);
+      throw e;
+    }
     if (!thread) return jsonError("not_found", 404);
     const ref = `thread:${cur.id}`;
     await deleteCardsByRef(id, ref);
