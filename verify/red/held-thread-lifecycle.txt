@@ -1,14 +1,14 @@
 # made by 100x verify mutate
-# command: node --no-warnings verify/thread-flow.check.mjs && npx vitest run lib/thread-flow.test.ts --reporter=dot
-# defect: lib/thread-flow.ts:12 compare: < becomes <=
+# command: node --no-warnings verify/thread-flow.check.mjs && npx vitest run lib/pilot-rules.test.ts --reporter=dot
+# defect: lib/thread-flow.ts:13 compare: < becomes <=
 # exit: 1
-# digest: 90ca4294d16e4aea
-FAIL  held-thread-lifecycle. a planted defect made the check fail at lib/thread-flow.ts:12: compare: < becomes <= (exit 1)
+# digest: c3c33bd77b045bae
+FAIL  held-thread-lifecycle. a planted defect made the check fail at lib/thread-flow.ts:13: compare: < becomes <= (exit 1)
 node:internal/modules/run_main:123
     triggerUncaughtException(
     ^
 
-<project>/lib/thread-flow.ts:12
+<project>/lib/thread-flow.ts:13
 
 export const ACTION_STATUS: Record<=TutorAction, Exclude<ThreadStatus, "new">> = { approve: "approved", correct: "corrected", reply: "replied", dismiss: "dismissed" };
                                    ^

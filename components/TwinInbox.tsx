@@ -53,8 +53,9 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
   const act = async (thread: Thread, action: Action, text = "", scope: Scope = "all") => {
     const r = await fetch(`/api/teachers/${id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey, "Content-Type": "application/json" }, body: JSON.stringify({ id: thread.id, action, text, scope }) });
     if (r.status === 409) {
-      // Already handled (another tab, a double tap): show the inbox as it is now.
-      await load();
+      // Already handled (another tab, a double tap): show the inbox as it is now, and the banner's count with it.
+      const fresh = await load();
+      window.dispatchEvent(new CustomEvent("brightor:inbox-changed", { detail: fresh ? { held: fresh.held?.length ?? 0, asks: fresh.asks.length } : null }));
       setDone((d) => ({ text: "Already handled.", n: (d?.n ?? 0) + 1 }));
       return;
     }
@@ -176,7 +177,15 @@ function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer
         Student {labelOf(t.student)} · {ago(t.at)}
         {t.topic ? ` · ${t.topic}` : ""}
       </p>
+      {t.context && (
+        <details className="mt-1 text-xs text-muted">
+          <summary className="flex min-h-11 cursor-pointer items-center font-bold">Earlier in the chat</summary>
+          <p className="whitespace-pre-wrap rounded-lg bg-card p-2">{t.context}</p>
+        </details>
+      )}
       <p className="mt-1 font-semibold">{t.question}</p>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a data URL the student sent */}
+      {t.image && <img src={t.image} alt="The photo the student sent" className="mt-2 max-h-80 w-full rounded-lg border border-border object-contain" />}
       {t.answer && (
         <details className="mt-1" open={mode !== "ask"}>
           <summary className="flex min-h-11 cursor-pointer items-center text-xs font-bold text-accent">{mode === "ask" ? "What your AI said" : mode === "held" ? "Your AI's answer (not sent yet)" : `${name}'s AI answered`}</summary>

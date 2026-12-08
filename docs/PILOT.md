@@ -46,9 +46,10 @@ languages wait until 15 January.
     home screen once approved or corrected.
   - *Check only the unsure ones* (default for new teachers): held unless the answer comes from the tutor's own notes.
   - *Send every answer*: as before (existing teachers keep this).
-  Greetings and short chat (under 15 characters, no photo) are never held. Held answers are in the inbox, oldest first.
-  A question sent as a photo is never held: the inbox does not keep the photo, so the tutor could only approve blind.
-  It is answered at once and listed for review as "(a photo of a question)".
+  Greetings and thanks ("hi", "ok thank you ma'am", "धन्यवाद") are never held; any other message is, however short
+  ("F=ma?" is a doubt). Held answers are in the inbox, oldest first, with the last two turns of the chat
+  ("Earlier in the chat") so a follow-up makes sense. A question sent as a photo is held too, and the inbox keeps the
+  photo (JPEG or PNG, up to about 1.2 MB) so the tutor checks against it; it is deleted with the thread.
   The tutor acts once on each thread (a second tap or tab gets "Already handled"); the one exception is correcting a
   sent answer they had marked right. A held answer cannot be skipped, and the old-row cleanup never deletes one.
 - **Hints first** (default on): a hint and a question back, the full solution only when the student asks ("Show me
@@ -57,6 +58,8 @@ languages wait until 15 January.
   tile.
 - **Parent note.** The tutor's page, "Weekly note for parents": the batch's week (topics, what needs practice, the
   tutor's checks, homework), copy or send on WhatsApp. About the batch only: students are anonymous to the tutor.
+  With fewer than 3 students that week, the note leaves out topics and counts and says why: they would point at one
+  child.
 - **Tutor's numbers.** The dashboard shows this week's "right, of N you checked", answers waiting, and reply time,
   with four weeks of history.
 - **Cost.** `/admin`, "Tutor pilot: cost and signals": this month's cost per active student at paid-vendor list
@@ -99,10 +102,14 @@ Proposed rule for results between go and kill: run two more weeks with the same 
   `ADMIN_TOKEN` in the environment for the owner checks. GET requests only: it creates nothing and calls no AI vendor.
   One PASS or FAIL line per check with its time (health, speech configured, pages, the trial and price arm, embed
   script, the admin numbers and CSV, and that admin refuses without a token). Exit 1 on any failure, 2 without `--url`.
+  Health fails unless the database answers, and a check fails unless rate limits are shared across servers: a local
+  run with `DATABASE_URL` empty fails those two by design. `--no-speech` skips the speech check.
 - **Peak test.** `npm run peak -- --url http://localhost:3100 --users 40 --seconds 60`. Local addresses only: it
   refuses previews and production. Run the app with `DATABASE_URL` empty and, to measure the app and not a vendor's
   free-tier limit, point `REASONING_API_BASE` at a stand-in model. Prints first-byte and full-answer p50, p95 and p99,
-  answers a second and errors. On a laptop-class machine: 30 students for 20 s gave 439 answers, first byte p95 1.4 s,
+  answers a second and errors. `--same-ip` sends every student from one address, as a classroom on one Wi-Fi does:
+  the chat limits are per student (20 a minute) and wide per address (240 a minute), so a batch behind one router is
+  not refused. On a laptop-class machine: 30 students for 20 s gave 439 answers, first byte p95 1.4 s,
   no errors. These are this machine's numbers; the vendors' limits at peak are in `docs/VENDOR-QUOTES.md`.
 - **Vendor quotes.** `docs/VENDOR-QUOTES.md`: the usage behind the cost (what is measured, what is assumed), the cost
   per active student worked by hand (Rs 21.05 at list rates, Rs 16.85 with `VOICE_CAP_CHARS=4000`), the volumes to

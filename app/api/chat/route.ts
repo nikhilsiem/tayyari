@@ -30,8 +30,12 @@ export async function POST(req: Request): Promise<Response> {
   console.info("[chat] request");
   const t0 = performance.now(); // per-stage timing, logged once the answer has streamed (see "[chat] timing")
   if (!getProviderConfig().serverLLM) return jsonError("no_server_llm", 503);
-  // A voice call sends a turn every few seconds (and barge-ins abort and resend), so allow bursts.
-  if (!(await sharedRateLimit(`chat:${clientIp(req)}`, 20, 10))) return tooManyRequests();
+  // A voice call sends a turn every few seconds (and barge-ins abort and resend), so allow bursts. The tight limit is per
+  // student; the address limit is wide, because a coaching room's wifi puts a whole batch of 40 behind one address.
+  const ip = clientIp(req);
+  const who = req.headers.get("x-vigya-student")?.slice(0, 64) || ip;
+  if (!(await sharedRateLimit(`chat:ip:${ip}`, 240, 80))) return tooManyRequests();
+  if (!(await sharedRateLimit(`chat:s:${who}`, 20, 10))) return tooManyRequests();
 
   // Pilot: a student's daily answer limit (the middleware has already checked the signed cookie).
   const pilotStudent = studentCode(req);
@@ -107,6 +111,11 @@ export async function POST(req: Request): Promise<Response> {
   const usedCards = own.map((s) => s.id.match(/^teacher-card-(\d+)$/)?.[1]).filter((x): x is string => !!x);
   // Training wheels (docs/PILOT.md): the teacher checks this answer before the student sees it.
   const held = twinOn && shouldHold(teacher.answerMode, grounding, lastUser, !!lastMsg.image);
+  // What the tutor needs to judge the answer: the question (named as a photo when it came with no words), the photo of a
+  // held question, and the turns just before it, so "is 45 right?" is not read on its own.
+  const question = lastMsg.image ? (lastUser.trim() ? `${PHOTO_QUESTION} ${lastUser.trim()}` : PHOTO_QUESTION) : lastUser;
+  const before = parsed.messages.slice(0, -1).slice(-2);
+  const context = before.map((m) => `${m.role === "user" ? "Student" : "AI"}: ${m.content.replace(SPEAK_MARKER, " ").replace(NOTES_MARKER, " ").trim().slice(0, 700)}`).join("\n");
   const sources = sourceTitles(snippets);
   const messages = buildMessages(parsed, snippets, {
     grounding,
@@ -171,7 +180,7 @@ export async function POST(req: Request): Promise<Response> {
       }
       const answer = text.replace(SPEAK_MARKER, "\n").replace(NOTES_MARKER, "\n").trim();
       await meterAnswer(text.length);
-      await addThread(teacher.id, { kind: "held", student, question: lastUser, answer, topic, language: parsed.language, cards: usedCards }).catch((e) =>
+      await addThread(teacher.id, { kind: "held", student, question, answer, topic, language: parsed.language, cards: usedCards, image: lastMsg.image, context }).catch((e) =>
         console.error("[chat] inbox", (e as Error).message),
       );
       console.info("[chat] timing", JSON.stringify({ outcome: "held", mode: parsed.mode, language: parsed.language, grounding, contextMs, totalMs: Math.round(performance.now() - t0), chars: text.length }));
@@ -191,13 +200,11 @@ export async function POST(req: Request): Promise<Response> {
     await finished;
     await meterAnswer(full.length);
   });
-  // A photo question is listed too, named as one: the photo itself is not kept (lib/hold.ts).
-  const question = lastMsg.image ? (lastUser.trim() ? `${PHOTO_QUESTION} ${lastUser.trim()}` : PHOTO_QUESTION) : lastUser;
   if (twinOn && question.trim()) {
     after(async () => {
       if (!(await finished) || !full.trim()) return;
       const answer = full.replace(SPEAK_MARKER, "\n").replace(NOTES_MARKER, "\n").trim();
-      await addThread(teacher.id, { kind: grounding === "check" ? "ask" : "answer", student, question, answer, topic, language: parsed.language, cards: usedCards }).catch((e) =>
+      await addThread(teacher.id, { kind: grounding === "check" ? "ask" : "answer", student, question, context, answer, topic, language: parsed.language, cards: usedCards }).catch((e) =>
         console.error("[chat] inbox", (e as Error).message),
       );
     });

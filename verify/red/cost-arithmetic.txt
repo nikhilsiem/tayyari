@@ -1,5 +1,5 @@
 # made by 100x verify mutate
-# command: node --no-warnings verify/cost.check.mjs && npx vitest run lib/thread-flow.test.ts --reporter=dot
+# command: node --no-warnings verify/cost.check.mjs && npx vitest run lib/pilot-rules.test.ts --reporter=dot
 # defect: lib/usage.ts:5 word: "answers" becomes "llm_in_chars"
 # exit: 1
 # digest: 1fb1a21ad6b65390

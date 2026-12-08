@@ -84,8 +84,14 @@ describe("training wheels and the trial", () => {
     expect(shouldHold("unsure", "check", "What is the moment of inertia of a ring?", false)).toBe(true);
     expect(shouldHold("all", "own", "What is the moment of inertia of a ring?", false)).toBe(true);
     expect(shouldHold("all", "syllabus", "thanks sir", false)).toBe(false);
-    expect(shouldHold("all", "syllabus", "", true)).toBe(false); // a photo: the tutor cannot see it, so it is sent and listed for review
-    expect(shouldHold("all", "syllabus", "Why is this wrong? See my working", true)).toBe(false);
+    expect(shouldHold("all", "syllabus", "Ok thank you ma'am 🙏", false)).toBe(false);
+    expect(shouldHold("all", "syllabus", "धन्यवाद", false)).toBe(false);
+    // Short doubts are doubts: in "check every answer" they wait for the tutor too.
+    expect(shouldHold("all", "syllabus", "बल क्या है?", false)).toBe(true);
+    expect(shouldHold("all", "syllabus", "solve 2x+3=7", false)).toBe(true);
+    expect(shouldHold("all", "syllabus", "what is force?", false)).toBe(true);
+    expect(shouldHold("all", "syllabus", "", true)).toBe(true); // a photo of a question: held, and the inbox keeps the photo
+    expect(shouldHold("all", "syllabus", "Why is this wrong? See my working", true)).toBe(true);
     expect(shouldHold(undefined, "check", "What is the moment of inertia of a ring?", false)).toBe(false); // older teachers
     expect(heldReply("Sharma Sir", "en-IN", false)).toContain(SPEAK_MARKER);
     expect(heldReply("Sharma Sir", "hi-IN", true)).toMatch(/Sharma Sir को भेज दिया/);
@@ -156,9 +162,14 @@ describe("training wheels and the trial", () => {
     expect(resend!.id).toBe(again!.id);
   });
 
-  it("never holds a photo question, because the tutor cannot see the photo", () => {
-    expect(shouldHold("all", "check", "", true)).toBe(false);
-    expect(PHOTO_QUESTION).toMatch(/photo/);
+  it("keeps the photo and the earlier turns of a held question, so the tutor checks what the student saw", async () => {
+    const { teacher, editKey } = await (await create(req("/api/teachers", { method: "POST", body }))).json();
+    const photo = "data:image/jpeg;base64," + "A".repeat(2000);
+    await addThread(teacher.id, { kind: "held", student: studentHash(teacher.id, "dev-photo"), question: PHOTO_QUESTION, answer: "θ = 45°", image: photo, context: "Student: what is the range?\nAI: Hint: R = u² sin 2θ / g" });
+    await addThread(teacher.id, { kind: "held", student: studentHash(teacher.id, "dev-bad"), question: "x", answer: "y", image: "javascript:alert(1)" });
+    const box = await (await inboxGET(req(`/api/teachers/${teacher.id}/inbox`, { headers: { "x-edit-key": editKey } }), ctx(teacher.id))).json();
+    expect(box.held[0]).toMatchObject({ question: PHOTO_QUESTION, image: photo, context: expect.stringContaining("Hint: R") });
+    expect(box.held[1].image).toBe(""); // only a JPEG or PNG data URL is kept
   });
 
   it("puts the hints-first rule in the prompt only when the teacher turned it on", () => {

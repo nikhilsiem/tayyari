@@ -54,7 +54,9 @@ const json = (fn) => (r, body) => {
 };
 
 console.log(`Readiness of ${base}${token ? " (with owner checks)" : " (no ADMIN_TOKEN: owner checks skipped)"}\n`);
-await check("health: AI configured and database up", "/api/health", json((j) => (j.ok && j.ai ? true : `ok=${j.ok} ai=${j.ai} db=${j.db}`)));
+// A deployment without its database keeps held answers in one server's memory, where they vanish: that is a failure.
+await check("health: AI configured and database up", "/api/health", json((j) => (j.ok && j.ai && j.db === "ok" ? true : `ok=${j.ok} ai=${j.ai} db=${j.db}${j.db === "off" ? " (no DATABASE_URL: held answers would live in memory and vanish)" : ""}`)));
+await check("health: rate limits shared across servers", "/api/health", json((j) => (j.sharedLimits ? true : "sharedLimits=false: each server counts on its own (set the shared store, docs/ARCHITECTURE.md section 12)")));
 if (noSpeech) {
   const r = await fetch(base + "/api/config").then((x) => x.json()).catch(() => null);
   console.log(`INFO  speech: tts=${r?.serverTTS} stt=${r?.serverSTT} (--no-speech: not a failure)`);

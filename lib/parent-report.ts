@@ -23,6 +23,7 @@ export type ParentLang = (typeof PARENT_LANGS)[number];
 const COPY: Record<ParentLang, {
   title: (name: string, from: string, to: string) => string;
   none: string;
+  few: string;
   asked: (students: number, questions: number, voice: number) => string;
   worked: string;
   practice: string;
@@ -39,7 +40,8 @@ const COPY: Record<ParentLang, {
     worked: "*Worked on*",
     practice: "*Needs more practice*",
     willCover: (n, k) => `${n} will go over ${k === 1 ? "this" : "these"} in class.`,
-    checked: (n, r, a) => `${n} checked ${r} of the AI's answers this week. ${a} were right as given, and ${n} corrected the rest.`,
+    checked: (n, r, a) => `${n} checked ${r} of the AI's answers this week. ${a} ${a === 1 ? "was" : "were"} right as given${a < r ? `, and ${n} corrected the rest` : ""}.`,
+    few: "Fewer than 3 students used the app this week, so this note leaves out the batch's topics and counts: with so few, they would point at one child.",
     homework: "*Homework*",
     done: (d, o) => ` (${d} of ${o} marked done)`,
     footer: "Ask your child to show you their questions and answers in the app. No child's name or messages are shared in this note.",
@@ -51,7 +53,8 @@ const COPY: Record<ParentLang, {
     worked: "*इन विषयों पर काम हुआ*",
     practice: "*इनमें और अभ्यास चाहिए*",
     willCover: (n) => `${n} इन्हें क्लास में फिर से समझाएँगे।`,
-    checked: (n, r, a) => `${n} ने इस हफ़्ते AI के ${r} जवाब जाँचे। ${a} जवाब सही थे, और बाक़ी ${n} ने सुधारे।`,
+    checked: (n, r, a) => `${n} ने इस हफ़्ते AI के ${r} जवाब जाँचे। ${a} जवाब सही थे${a < r ? `, और बाक़ी ${n} ने सुधारे` : ""}।`,
+    few: "इस हफ़्ते 3 से कम विद्यार्थियों ने ऐप इस्तेमाल किया, इसलिए इस नोट में बैच के विषय और गिनती नहीं हैं: इतने कम में वे किसी एक बच्चे की ओर इशारा करते।",
     homework: "*होमवर्क*",
     done: (d, o) => ` (${o} में से ${d} ने पूरा किया)`,
     footer: "अपने बच्चे से ऐप में उनके सवाल और जवाब दिखाने को कहें। इस संदेश में किसी बच्चे का नाम या संदेश शामिल नहीं है।",
@@ -65,6 +68,9 @@ export interface ParentReport {
 }
 
 const fmtDay = (iso: string, lang: ParentLang = "en") => new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** The fewest students a weekly note gives topics and counts for. */
+export const MIN_STUDENTS = 3;
 
 /** Pure. Topics many students asked about, and topics the notes could not answer well, for "worked on" / "needs work". */
 export function parentReport(i: ParentReportInput): ParentReport {
@@ -87,7 +93,10 @@ export function parentReport(i: ParentReportInput): ParentReport {
 
   const c = COPY[i.lang ?? "en"] ?? COPY.en;
   const lines = [c.title(i.teacherName, fmtDay(i.week, i.lang), fmtDay(end, i.lang)), ""];
+  // Below this many students, topics and counts would point at one child (docs/PILOT.md): the note says so instead.
+  const few = students.size > 0 && students.size < MIN_STUDENTS;
   if (!i.events.length) lines.push(c.none);
+  else if (few) lines.push(c.few);
   else {
     lines.push(c.asked(students.size, i.events.length, voice));
     if (worked.length) lines.push("", c.worked, ...worked.map((t) => `• ${t}`));
@@ -95,7 +104,7 @@ export function parentReport(i: ParentReportInput): ParentReport {
   }
   if (i.reviewed) lines.push("", c.checked(i.teacherName, i.reviewed, i.approved));
   const hw = i.homework.filter((h) => h.text);
-  if (hw.length) lines.push("", c.homework, ...hw.slice(0, 3).map((h) => `• ${h.text}${students.size ? c.done(h.done, students.size) : ""}`));
+  if (hw.length) lines.push("", c.homework, ...hw.slice(0, 3).map((h) => `• ${h.text}${students.size && !few ? c.done(h.done, students.size) : ""}`));
   lines.push("", c.footer);
   return { text: lines.join("\n"), students: students.size, questions: i.events.length };
 }

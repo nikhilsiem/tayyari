@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Peak test for the chat path (docs/PILOT.md): many students asking at once, for a fixed time.
 //
-//   npm run peak -- --url http://localhost:3100 [--users 40] [--seconds 60] [--teacher <id>] [--think-ms 3000]
+//   npm run peak -- --url http://localhost:3100 [--users 40] [--seconds 60] [--teacher <id>] [--think-ms 3000] [--same-ip]
 //
 // Local only, on purpose: every answer writes dashboard rows and may call the AI vendor, so this refuses any address
 // that is not this machine. Run the app with DATABASE_URL empty (in memory) and, to measure the app and not a vendor's
@@ -9,8 +9,9 @@
 // are this machine's, not production's: the vendors' limits at peak are a question for the vendor quote
 // (docs/VENDOR-QUOTES.md).
 //
-// Each virtual student has its own student id and address, so the per-address rate limit is not what is measured;
-// 429 answers are still counted apart. Prints first-byte and full-answer times (p50, p95, p99), answers a second and
+// Each virtual student has its own student id. By default each also has its own address; --same-ip puts the whole
+// batch behind one address, as a coaching room's wifi does, so the per-address limit is measured too. 429 answers are
+// counted apart. Prints first-byte and full-answer times (p50, p95, p99), answers a second and
 // errors. Exits 1 when more than 1% of answers fail.
 const args = process.argv.slice(2);
 const arg = (n, d) => {
@@ -30,6 +31,7 @@ const users = Math.max(1, Number(arg("users", 40)));
 const seconds = Math.max(1, Number(arg("seconds", 60)));
 const thinkMs = Math.max(0, Number(arg("think-ms", 3000)));
 const teacher = arg("teacher");
+const sameIp = args.includes("--same-ip");
 
 const QUESTIONS = [
   "Why is the range of a projectile maximum at 45 degrees?",
@@ -47,7 +49,7 @@ const end = Date.now() + seconds * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function student(n) {
-  const headers = { "Content-Type": "application/json", "x-vigya-student": `peak-${n}`, "x-forwarded-for": `10.77.${(n >> 8) & 255}.${n & 255}` };
+  const headers = { "Content-Type": "application/json", "x-vigya-student": `peak-${n}`, "x-forwarded-for": sameIp ? "10.77.0.1" : `10.77.${(n >> 8) & 255}.${n & 255}` };
   await sleep(Math.random() * Math.min(thinkMs, 2000)); // students do not all press send on the same millisecond
   let i = n;
   while (Date.now() < end) {
@@ -91,7 +93,7 @@ const pct = (xs, p) => {
   const s = [...xs].sort((a, b) => a - b);
   return `${Math.round(s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))])} ms`;
 };
-console.log(`Peak test: ${users} students for ${seconds} s against ${base}${teacher ? ` (teacher ${teacher})` : ""}, about ${thinkMs} ms between questions each`);
+console.log(`Peak test: ${users} students for ${seconds} s against ${base}${teacher ? ` (teacher ${teacher})` : ""}, about ${thinkMs} ms between questions each${sameIp ? ", all behind one address" : ""}`);
 const t0 = Date.now();
 await Promise.all(Array.from({ length: users }, (_, n) => student(n)));
 const took = (Date.now() - t0) / 1000;

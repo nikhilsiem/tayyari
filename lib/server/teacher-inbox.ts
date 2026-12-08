@@ -26,6 +26,10 @@ export interface Thread {
   seen: boolean;
   /** Knowledge cards the AI used for this answer (ids), so a correction or a report can count against them. */
   cards: string[];
+  /** The photo the student sent with a held question (JPEG data URL), so the tutor checks what the student saw; else "". */
+  image: string;
+  /** The turns just before the question (the student's earlier message and the AI's reply), so a follow-up makes sense. */
+  context: string;
 }
 
 /** What a student sees of a thread: their question and the teacher's words. */
@@ -39,7 +43,9 @@ export interface StudentReply {
   at: string;
 }
 
-const LIMIT = { question: 800, answer: 3000, reply: 3000, keepDays: 60 };
+const LIMIT = { question: 800, answer: 3000, reply: 3000, keepDays: 60, image: 1_200_000, context: 1500 };
+/** Only a photo the chat route already checked (a JPEG or PNG data URL), and not a huge one. */
+const keepImage = (s: string | undefined) => (s && /^data:image\/(jpeg|png);base64,/.test(s) && s.length <= LIMIT.image ? s : "");
 
 interface MemThread extends Thread {
   teacherId: string;
@@ -67,6 +73,8 @@ function ensureTable(): Promise<void> {
       cards text not null default ''
     )`;
     await sql()`alter table teacher_threads add column if not exists cards text not null default ''`;
+    await sql()`alter table teacher_threads add column if not exists image text not null default ''`;
+    await sql()`alter table teacher_threads add column if not exists context text not null default ''`;
     await sql()`create index if not exists teacher_threads_teacher on teacher_threads (teacher_id, kind, status, at desc)`;
     await sql()`create index if not exists teacher_threads_student on teacher_threads (teacher_id, student)`;
   })().catch((e) => {
@@ -95,10 +103,15 @@ const fromRow = (r: Row): Thread => ({
   replyAt: r.reply_at ? new Date(r.reply_at as string).toISOString() : null,
   seen: !!r.seen,
   cards: String(r.cards ?? "").split(",").filter(Boolean),
+  image: String(r.image ?? ""),
+  context: String(r.context ?? ""),
 });
 const strip = ({ teacherId: _t, ...t }: MemThread): Thread => t;
 
-export async function addThread(teacherId: string, t: { kind: ThreadKind; student: string; question: string; answer?: string; topic?: string; language?: string; cards?: string[] }): Promise<Thread | null> {
+export async function addThread(
+  teacherId: string,
+  t: { kind: ThreadKind; student: string; question: string; answer?: string; topic?: string; language?: string; cards?: string[]; image?: string; context?: string },
+): Promise<Thread | null> {
   const v = {
     kind: t.kind,
     student: t.student.slice(0, 64),
@@ -107,6 +120,8 @@ export async function addThread(teacherId: string, t: { kind: ThreadKind; studen
     topic: (t.topic ?? "").slice(0, 80),
     language: (t.language ?? "").slice(0, 10),
     cards: (t.cards ?? []).filter((x) => /^\d+$/.test(x)).slice(0, 6),
+    image: keepImage(t.image),
+    context: (t.context ?? "").trim().slice(0, LIMIT.context),
   };
   if (!v.question) return null;
   if (!dbEnabled()) {
@@ -132,8 +147,8 @@ export async function addThread(teacherId: string, t: { kind: ThreadKind; studen
       kind = case when ${v.kind} <> 'answer' and kind = 'answer' then ${v.kind} else kind end where id = ${dup[0].id} and status = 'new' returning *`;
     return rows[0] ? fromRow(rows[0]) : null;
   }
-  const rows = await sql()`insert into teacher_threads (teacher_id, kind, student, question, answer, topic, language, cards)
-    values (${teacherId}, ${v.kind}, ${v.student}, ${v.question}, ${v.answer}, ${v.topic}, ${v.language}, ${v.cards.join(",")}) returning *`;
+  const rows = await sql()`insert into teacher_threads (teacher_id, kind, student, question, answer, topic, language, cards, image, context)
+    values (${teacherId}, ${v.kind}, ${v.student}, ${v.question}, ${v.answer}, ${v.topic}, ${v.language}, ${v.cards.join(",")}, ${v.image}, ${v.context}) returning *`;
   // Now and then: drop old rows the teacher never acted on, and old answers the teacher already handled.
   // A held answer nobody acted on is kept: a student is still waiting for it.
   if (Math.random() < 0.02)

@@ -85,3 +85,9 @@ ts	id	event	commit	hash	note	result
 2026-12-08T18:00:16Z	held-thread-lifecycle	run	fb36f27	11e2ebb073d78367	exit 0, 1.7 s	holds
 2026-12-08T18:00:18Z	tutor-actions	run	fb36f27	11e2ebb073d78367	exit 0, 2 s	holds
 2026-12-08T18:00:20Z	cost-arithmetic	run	fb36f27	4a63eb8a21fdd74a	exit 0, 2.8 s	holds
+2026-12-08T18:02:49Z	held-thread-lifecycle	mutate	e2ea7ce	11e2ebb073d78367	killed 185, survived 115, invalid 0. 300 planted of 388 possible, seed 1. Report in verify/mutation/held-thread-lifecycle.txt	killed 185 of 300
+2026-12-08T18:02:49Z	tutor-actions	mutate	e2ea7ce	11e2ebb073d78367	killed 185, survived 115, invalid 0. 300 planted of 388 possible, seed 1. Report in verify/mutation/tutor-actions.txt	killed 185 of 300
+2026-12-08T18:03:41Z	cost-arithmetic	mutate	e2ea7ce	4a63eb8a21fdd74a	killed 108, survived 3, invalid 0. 111 planted. Report in verify/mutation/cost-arithmetic.txt	killed 108 of 111
+2026-12-08T18:14:18Z	held-thread-lifecycle	run	e2ea7ce	11e2ebb073d78367	exit 0, 1.7 s	holds
+2026-12-08T18:14:20Z	tutor-actions	run	e2ea7ce	11e2ebb073d78367	exit 0, 1.6 s	holds
+2026-12-08T18:14:21Z	cost-arithmetic	run	e2ea7ce	4a63eb8a21fdd74a	exit 0, 2.3 s	holds

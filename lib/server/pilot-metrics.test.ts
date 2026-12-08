@@ -46,7 +46,7 @@ const ev = (student: string, at: string, topic = "Kinematics", confidence: Teach
   teacherId: "t1", student, mode: "text", language: "en", question: "q", topic, confidence, ownNote: true, at,
 });
 const th = (p: Partial<Thread>): Thread => ({
-  id: "x", kind: "answer", student: "s1", question: "q", answer: "a", topic: "", language: "en", status: "new", reply: "", at: "2026-12-08T04:00:00Z", replyAt: null, seen: false, cards: [], ...p,
+  id: "x", kind: "answer", student: "s1", question: "q", answer: "a", topic: "", language: "en", status: "new", reply: "", at: "2026-12-08T04:00:00Z", replyAt: null, seen: false, cards: [], image: "", context: "", ...p,
 });
 
 describe("pilot signals", () => {
@@ -96,24 +96,34 @@ describe("parent report", () => {
       ev("s1", "2026-12-08T04:00:00Z", "Projectile motion", "low"),
       ev("s2", "2026-12-08T04:00:00Z", "Projectile motion", "none"),
       ev("s2", "2026-12-08T05:00:00Z", "Vectors"),
+      ev("s3", "2026-12-08T06:00:00Z", "Vectors"),
     ];
     const r = parentReport({ teacherName: "Sharma Sir", week: "2026-12-07", events, reviewed: 5, approved: 4, homework: [{ text: "HC Verma ch 4, Q1-10", done: 1 }] });
-    expect(r.students).toBe(2);
-    expect(r.text).toContain("2 students asked 3 questions");
+    expect(r.students).toBe(3);
+    expect(r.text).toContain("3 students asked 4 questions");
     expect(r.text).toMatch(/Needs more practice\*\n• Projectile motion/);
     expect(r.text).toContain("checked 5 of the AI's answers");
-    expect(r.text).toContain("(1 of 2 marked done)");
-    expect(r.text).not.toMatch(/s1|s2/);
+    expect(r.text).toContain("(1 of 3 marked done)");
+    expect(r.text).toContain("4 were right as given, and Sharma Sir corrected the rest.");
+    expect(r.text).not.toMatch(/s1|s2|s3/);
   });
 
   it("can be written in Hindi, with the same facts", () => {
-    const events = [ev("s1", "2026-12-08T04:00:00Z", "Vectors"), ev("s2", "2026-12-08T05:00:00Z", "Vectors")];
+    const events = [ev("s1", "2026-12-08T04:00:00Z", "Vectors"), ev("s2", "2026-12-08T05:00:00Z", "Vectors"), ev("s3", "2026-12-08T05:30:00Z", "Vectors")];
     const r = parentReport({ teacherName: "Sharma Sir", week: "2026-12-07", events, reviewed: 3, approved: 2, homework: [{ text: "NCERT ch 4", done: 1 }], lang: "hi" });
-    expect(r.text).toContain("2 विद्यार्थियों ने क्लास के बीच 2 सवाल पूछे");
+    expect(r.text).toContain("3 विद्यार्थियों ने क्लास के बीच 3 सवाल पूछे");
     expect(r.text).toContain("AI के 3 जवाब जाँचे। 2 जवाब सही");
-    expect(r.text).toContain("(2 में से 1 ने पूरा किया)");
+    expect(r.text).toContain("(3 में से 1 ने पूरा किया)");
     expect(r.text).toContain("• Vectors");
     expect(r.text).not.toMatch(/s1|s2/);
+  });
+
+  it("leaves out topics and counts when fewer than 3 students used it, so the note cannot point at one child", () => {
+    const events = [ev("s1", "2026-12-08T04:00:00Z", "Vectors"), ev("s2", "2026-12-08T05:00:00Z", "Projectile motion")];
+    const r = parentReport({ teacherName: "Sharma Sir", week: "2026-12-07", events, reviewed: 1, approved: 1, homework: [{ text: "NCERT ch 4", done: 1 }] });
+    expect(r.text).toContain("Fewer than 3 students");
+    expect(r.text).not.toMatch(/Vectors|Projectile|asked 2|of 2 marked/);
+    expect(r.text).toContain("1 was right as given.");
   });
 
   it("says so when nobody asked", () => {

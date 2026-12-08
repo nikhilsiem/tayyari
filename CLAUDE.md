@@ -106,7 +106,9 @@ approval and hints first, photo optional, Vigya hidden from batch students, cost
 tutor's weekly numbers, parent note, rewritten `/for-teachers`. Then, on the same branch: a held answer can no longer be dismissed (the
 student would wait for ever), readiness and peak scripts, vendor quote request (`docs/VENDOR-QUOTES.md`), remove a
 tutor's photo, parent note in Hindi, a "students waiting" banner and send confirmation on the tutor page, and the
-property checks in `verify/`. Until 15 January: no voice cloning, video avatar,
+property checks in `verify/`. After two review rounds: a tutor acts once per thread, photos and short doubts are
+held (the inbox keeps the photo and the last two chat turns), chat limits per student, and the parent note needs 3
+students. Until 15 January: no voice cloning, video avatar,
 live takeover or new languages.
 
 Next, not started: the teacher's cloned voice and a video avatar from their own video (paid); live takeover by the

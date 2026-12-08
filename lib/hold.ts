@@ -6,19 +6,26 @@ import { NOTES_MARKER, SPEAK_MARKER, type LanguageCode } from "./types";
 /** What the student sends with the "Show me the full answer" button (components/TextChat.tsx); the hints rule allows it. */
 export const FULL_ANSWER_REQUEST = "Show me the full solution now.";
 
-/** How a question sent as a photo is named in the tutor's inbox (the photo itself is not kept). */
+/** How a question sent as a photo is named in the tutor's inbox when it came with no words. */
 export const PHOTO_QUESTION = "(a photo of a question)";
 
-/** A greeting or "ok thanks" is not held: only something that looks like a real doubt. */
-export const looksLikeDoubt = (text: string, hasImage: boolean) => hasImage || text.replace(/\s+/g, " ").trim().length >= 15;
+/** Greetings, thanks and one-word acknowledgements, in English, Hinglish and Hindi. Everything else is a doubt. */
+const SMALL_TALK =
+  /^(?:(?:hi+|hello|hey|ok(?:ay)?|k|thanks?|thank\s*you|thx|ty|bye|good\s*(?:morning|night|evening|afternoon)|namaste|namaskar|yes|no|hmm+|haan|ha|nahi|theek\s*hai|thik\s*hai|accha|achha|got\s*it|शुक्रिया|धन्यवाद|नमस्ते|ठीक\s*है|हाँ|हां|नहीं|अच्छा|sir|madam|ma'?am|ji|didi|bhaiya)[\s.!?,🙏👍😊]*)+$/iu;
+
+/** A greeting or "ok thanks" is not held; any real doubt is, however short ("बल क्या है?") and any photo. */
+export const looksLikeDoubt = (text: string, hasImage: boolean) => {
+  if (hasImage) return true;
+  const t = text.replace(/\s+/g, " ").trim();
+  return t.length >= 2 && !SMALL_TALK.test(t);
+};
 
 /**
- * Hold this answer for the teacher? all: every doubt. unsure: anything not from the teacher's own checked notes.
- * A question with a photo is never held: the inbox does not keep the photo, so the tutor could only approve it blind.
- * It is answered at once and listed for the tutor to review (PHOTO_QUESTION), like any sent answer.
+ * Hold this answer for the teacher? all: every doubt, photos included. unsure: anything not from the teacher's own
+ * checked notes. A held photo question keeps its photo in the inbox (lib/server/teacher-inbox.ts), so the tutor sees
+ * what the student sent before approving.
  */
 export function shouldHold(mode: AnswerMode | undefined, grounding: "own" | "syllabus" | "check", text: string, hasImage: boolean): boolean {
-  if (hasImage) return false;
   if (!mode || mode === "send" || !looksLikeDoubt(text, hasImage)) return false;
   return mode === "all" || grounding !== "own";
 }

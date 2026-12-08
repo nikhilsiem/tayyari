@@ -1,4 +1,4 @@
-$ node --no-warnings verify/cost.check.mjs && npx vitest run lib/thread-flow.test.ts --reporter=dot
+$ node --no-warnings verify/cost.check.mjs && npx vitest run lib/pilot-rules.test.ts --reporter=dot
 mutate cost-arithmetic
 files lib/usage.ts
 planted 111 edits, every one this command can make here.
