@@ -103,6 +103,7 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
   const router = useRouter();
   const editing = !!initial?.id;
   const [photo, setPhoto] = useState<string | null>(null); // new upload (data URL)
+  const [removed, setRemoved] = useState(false); // the saved photo is to be removed (students see initials)
   const [name, setName] = useState(initial?.name ?? "");
   const [gender, setGender] = useState<TeacherGender>(initial?.gender ?? "female");
   const [tagline, setTagline] = useState(initial?.tagline ?? "");
@@ -154,7 +155,7 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
     return () => clearTimeout(id);
   }, [editing, draftReady, name, gender, tagline, style, notes, voiceId, subjects]);
 
-  const portrait = photo ?? initial?.portrait ?? null;
+  const portrait = photo ?? (removed ? null : initial?.portrait) ?? null;
   const voices = useMemo(() => VOICES.filter((v) => v.gender === gender), [gender]);
   useEffect(() => {
     if (!voices.some((v) => v.id === voiceId)) setVoiceId(voices[0]!.id);
@@ -273,7 +274,7 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
       notes,
       mouth,
       eyes,
-      ...(photo ? { portrait: photo } : {}),
+      ...(photo ? { portrait: photo } : editing && removed ? { portrait: "" } : {}),
       ...(editing ? {} : { consent: true, declaration: whose === "permission" ? { kind: "permission", from: permFrom } : { kind: "self" } }),
     };
     try {
@@ -325,6 +326,19 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
           <CameraIcon className="h-5 w-5" /> {portrait ? "Change photo" : "Upload or take a photo"}
           <input type="file" accept="image/*" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
         </label>
+        {portrait && (
+          <button
+            type="button"
+            onClick={() => {
+              setPhoto(null);
+              setRemoved(true);
+            }}
+            className="press mt-2 min-h-11 w-full rounded-full border border-border text-sm font-bold"
+          >
+            Remove the photo: students see my initials
+          </button>
+        )}
+        {removed && !photo && initial?.portrait && <p className="mt-2 text-xs text-muted">Your photo is removed when you save. Students will see your initials.</p>}
       </Section>
 
       {!portrait && <Section n={2} title="Line up your lips and eyes" locked="Only with a photo: you tap your lips and eyes so the face can talk. Skip this step if you have no photo." />}

@@ -99,6 +99,16 @@ describe("parent report", () => {
     expect(r.text).not.toMatch(/s1|s2/);
   });
 
+  it("can be written in Hindi, with the same facts", () => {
+    const events = [ev("s1", "2026-12-08T04:00:00Z", "Vectors"), ev("s2", "2026-12-08T05:00:00Z", "Vectors")];
+    const r = parentReport({ teacherName: "Sharma Sir", week: "2026-12-07", events, reviewed: 3, approved: 2, homework: [{ text: "NCERT ch 4", done: 1 }], lang: "hi" });
+    expect(r.text).toContain("2 विद्यार्थियों ने क्लास के बीच 2 सवाल पूछे");
+    expect(r.text).toContain("AI के 3 जवाब जाँचे; 2 जवाब सही");
+    expect(r.text).toContain("(2 में से 1 ने पूरा किया)");
+    expect(r.text).toContain("• Vectors");
+    expect(r.text).not.toMatch(/s1|s2/);
+  });
+
   it("says so when nobody asked", () => {
     const r = parentReport({ teacherName: "Sharma Sir", week: "2026-12-07", events: [], reviewed: 0, approved: 0, homework: [] });
     expect(r.text).toContain("No questions to the AI assistant this week.");

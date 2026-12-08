@@ -4,12 +4,13 @@ import { useState } from "react";
 
 export default function ParentReportCard({ id, editKey }: { id: string; editKey: string }) {
   const [week, setWeek] = useState<"last" | "this">("last");
+  const [lang, setLang] = useState<"en" | "hi">("en");
   const [text, setText] = useState<string | null>(null);
   const [state, setState] = useState<"" | "loading" | "error" | "copied">("");
 
-  const load = async (w = week) => {
+  const load = async (w = week, l = lang) => {
     setState("loading");
-    const r = await fetch(`/api/teachers/${id}/parent-report?week=${w}`, { headers: { "x-edit-key": editKey }, cache: "no-store" }).catch(() => null);
+    const r = await fetch(`/api/teachers/${id}/parent-report?week=${w}&lang=${l}`, { headers: { "x-edit-key": editKey }, cache: "no-store" }).catch(() => null);
     if (!r?.ok) return setState("error");
     setText(((await r.json()) as { text: string }).text);
     setState("");
@@ -32,10 +33,24 @@ export default function ParentReportCard({ id, editKey }: { id: string; editKey:
             key={w}
             type="button"
             aria-pressed={week === w && text !== null}
-            onClick={() => (setWeek(w), void load(w))}
-            className={`press min-h-10 rounded-full px-4 text-sm font-bold ${week === w && text !== null ? "bg-accent text-on-accent" : "border border-border"}`}
+            onClick={() => (setWeek(w), void load(w, lang))}
+            className={`press min-h-11 rounded-full px-4 text-sm font-bold ${week === w && text !== null ? "bg-accent text-on-accent" : "border border-border"}`}
           >
             {w === "last" ? "Last week" : "This week so far"}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-2 text-sm" role="radiogroup" aria-label="Language of the note">
+        {(["en", "hi"] as const).map((l) => (
+          <button
+            key={l}
+            type="button"
+            role="radio"
+            aria-checked={lang === l}
+            onClick={() => (setLang(l), text !== null && void load(week, l))}
+            className={`press min-h-11 rounded-full px-4 font-bold ${lang === l ? "bg-accent-soft text-accent-strong ring-1 ring-accent" : "border border-border"}`}
+          >
+            {l === "en" ? "English" : "हिन्दी"}
           </button>
         ))}
       </div>

@@ -13,7 +13,50 @@ export interface ParentReportInput {
   reviewed: number;
   approved: number;
   homework: { text: string; done: number }[];
+  /** The note's language: English (default) or Hindi. Topic names and homework stay as the tutor wrote them. */
+  lang?: ParentLang;
 }
+
+export const PARENT_LANGS = ["en", "hi"] as const;
+export type ParentLang = (typeof PARENT_LANGS)[number];
+
+const COPY: Record<ParentLang, {
+  title: (name: string, from: string, to: string) => string;
+  none: string;
+  asked: (students: number, questions: number, voice: number) => string;
+  worked: string;
+  practice: string;
+  willCover: (name: string, n: number) => string;
+  checked: (name: string, reviewed: number, approved: number) => string;
+  homework: string;
+  done: (done: number, of: number) => string;
+  footer: string;
+}> = {
+  en: {
+    title: (n, f, t) => `*${n}'s batch: week of ${f} to ${t}*`,
+    none: "No questions to the AI assistant this week.",
+    asked: (s, q, v) => `${s} student${s === 1 ? "" : "s"} asked ${q} question${q === 1 ? "" : "s"} between classes${v ? ` (${v} by voice)` : ""}.`,
+    worked: "*Worked on*",
+    practice: "*Needs more practice*",
+    willCover: (n, k) => `${n} will go over ${k === 1 ? "this" : "these"} in class.`,
+    checked: (n, r, a) => `${n} checked ${r} of the AI's answers this week; ${a} were right as given and the rest were corrected before students relied on them.`,
+    homework: "*Homework*",
+    done: (d, o) => ` (${d} of ${o} marked done)`,
+    footer: "Ask your child to show you their questions and answers in the app. No child's name or messages are shared in this note.",
+  },
+  hi: {
+    title: (n, f, t) => `*${n} का बैच: ${f} से ${t} तक का हफ़्ता*`,
+    none: "इस हफ़्ते AI सहायक से कोई सवाल नहीं पूछा गया।",
+    asked: (s, q, v) => `${s} ${s === 1 ? "विद्यार्थी" : "विद्यार्थियों"} ने क्लास के बीच ${q} सवाल पूछे${v ? ` (${v} आवाज़ से)` : ""}।`,
+    worked: "*इन विषयों पर काम हुआ*",
+    practice: "*इनमें और अभ्यास चाहिए*",
+    willCover: (n) => `${n} इन्हें क्लास में फिर से समझाएँगे।`,
+    checked: (n, r, a) => `${n} ने इस हफ़्ते AI के ${r} जवाब जाँचे; ${a} जवाब सही थे और बाक़ी विद्यार्थियों तक पहुँचने से पहले सुधारे गए।`,
+    homework: "*होमवर्क*",
+    done: (d, o) => ` (${o} में से ${d} ने पूरा किया)`,
+    footer: "अपने बच्चे से ऐप में उनके सवाल और जवाब दिखाने को कहें। इस संदेश में किसी बच्चे का नाम या संदेश शामिल नहीं है।",
+  },
+};
 
 export interface ParentReport {
   text: string;
@@ -21,7 +64,7 @@ export interface ParentReport {
   questions: number;
 }
 
-const fmtDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+const fmtDay = (iso: string, lang: ParentLang = "en") => new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 
 /** Pure. Topics many students asked about, and topics the notes could not answer well, for "worked on" / "needs work". */
 export function parentReport(i: ParentReportInput): ParentReport {
@@ -42,16 +85,17 @@ export function parentReport(i: ParentReportInput): ParentReport {
   const end = new Date(Date.parse(`${i.week}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
   const voice = i.events.filter((e) => e.mode === "voice").length;
 
-  const lines = [`*${i.teacherName}'s batch: week of ${fmtDay(i.week)} to ${fmtDay(end)}*`, ""];
-  if (!i.events.length) lines.push("No questions to the AI assistant this week.");
+  const c = COPY[i.lang ?? "en"] ?? COPY.en;
+  const lines = [c.title(i.teacherName, fmtDay(i.week, i.lang), fmtDay(end, i.lang)), ""];
+  if (!i.events.length) lines.push(c.none);
   else {
-    lines.push(`${students.size} student${students.size === 1 ? "" : "s"} asked ${i.events.length} question${i.events.length === 1 ? "" : "s"} between classes${voice ? ` (${voice} by voice)` : ""}.`);
-    if (worked.length) lines.push("", "*Worked on*", ...worked.map((t) => `• ${t}`));
-    if (hard.length) lines.push("", "*Needs more practice*", ...hard.map((t) => `• ${t}`), `${i.teacherName} will go over ${hard.length === 1 ? "this" : "these"} in class.`);
+    lines.push(c.asked(students.size, i.events.length, voice));
+    if (worked.length) lines.push("", c.worked, ...worked.map((t) => `• ${t}`));
+    if (hard.length) lines.push("", c.practice, ...hard.map((t) => `• ${t}`), c.willCover(i.teacherName, hard.length));
   }
-  if (i.reviewed) lines.push("", `${i.teacherName} checked ${i.reviewed} of the AI's answers this week; ${i.approved} were right as given and the rest were corrected before students relied on them.`);
+  if (i.reviewed) lines.push("", c.checked(i.teacherName, i.reviewed, i.approved));
   const hw = i.homework.filter((h) => h.text);
-  if (hw.length) lines.push("", "*Homework*", ...hw.slice(0, 3).map((h) => `• ${h.text}${students.size ? ` (${h.done} of ${students.size} marked done)` : ""}`));
-  lines.push("", "Ask your child to show you their questions and answers in the app. No child's name or messages are shared in this note.");
+  if (hw.length) lines.push("", c.homework, ...hw.slice(0, 3).map((h) => `• ${h.text}${students.size ? c.done(h.done, students.size) : ""}`));
+  lines.push("", c.footer);
   return { text: lines.join("\n"), students: students.size, questions: i.events.length };
 }
