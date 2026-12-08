@@ -7,6 +7,8 @@ import { LANGUAGES, type Exam, type LanguageCode } from "@/lib/types";
 import { t } from "@/lib/ui/i18n";
 import type { Profile } from "@/lib/ui/prefs";
 import ExamPicker from "./ExamPicker";
+import TeacherFace from "./TeacherFace";
+import { useTeacher } from "@/lib/ui/teacher";
 
 const CLASSES = ["9", "10", "11", "12", "dropper"] as const;
 
@@ -21,6 +23,8 @@ export default function Onboarding({
   initialExam: Exam;
   onDone: (p: Profile) => void;
 }) {
+  // The student's teacher, not always Vigya: a tutor's students first see their tutor (photo, or initials without one).
+  const { teacher } = useTeacher();
   const [name, setName] = useState("");
   const [klass, setKlass] = useState<string>("11");
   const [exam, setExam] = useState<Exam>(initialExam);
@@ -56,7 +60,7 @@ export default function Onboarding({
         <div className="scroll-area min-h-0 flex-1">
           <div className="px-5 pb-1 pt-[max(1.5rem,env(safe-area-inset-top))]">
             <div className="flex items-center gap-4">
-              <img src="/avatar/vigya-face.jpg" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-full object-cover object-center ring-2 ring-accent/30 ring-offset-2 ring-offset-bg" />
+              <TeacherFace t={teacher} src={teacher.builtin ? "/avatar/vigya-face.jpg" : teacher.portrait || undefined} size={64} className="h-16 w-16 shrink-0 rounded-full object-cover object-center ring-2 ring-accent/30 ring-offset-2 ring-offset-bg" />
               <div className="min-w-0">
                 <h2 id="ob-title" className="text-[1.5rem] font-extrabold leading-tight">{t(lang, "welcome")}</h2>
                 <p className="mt-1 text-[0.95rem] text-muted">{t(lang, "welcomeBody")}</p>
