@@ -39,7 +39,7 @@ function TeacherApprovals({ token }: { token: string }) {
           </div>
           <PlanEdit t={t} token={token} onSaved={() => void load()} />
           <button type="button" onClick={() => void toggle(t)} className={`min-h-10 rounded-full px-4 font-bold ${t.approved ? "border border-border" : "bg-accent text-on-accent"}`}>
-            {t.approved ? "Hide from list" : "Approve"}
+            {t.approved ? "Hide from public list" : "Show in public list"}
           </button>
         </div>
       ))}

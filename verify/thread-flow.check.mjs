@@ -17,6 +17,9 @@ const same = (field) => (before, after, p) => after.threads[p.i][field] === befo
 const isStatus = (a) => (before, after, p) => after.threads[p.i].status === STATUS[a] || `after ${a} the status must be ${STATUS[a]}`;
 const words = (text) => text.trim().slice(0, 3000);
 const SEEN = ['approved', 'corrected', 'replied'];
+// One action per thread; the one exception is correcting a sent answer the tutor had marked right.
+const open = (s, p) => s.threads[p.i].status === 'new';
+const laterFix = (s, p) => s.threads[p.i].kind === 'answer' && s.threads[p.i].status === 'approved';
 
 const tutorStep = (a, pre, replyPost) => ({
   name: a,
@@ -33,8 +36,11 @@ const model = {
     'texts tried: empty, a space, one letter, two letters, padded two letters, and 3001 letters (past the 3000 limit)',
     'the held thread has a non-empty AI answer, as the chat route only holds an answer it wrote',
     'the tutor eventually acts on what stays possible (strong fairness)',
+    'a second action on a settled thread is refused by the store too (update ... where status = <the status settle saw>), so two tabs at once cannot both act',
   ],
   refuses: 'throw',
+  // The tutor has acted on every thread and nothing more can happen.
+  terminal: (s) => s.threads.every((t) => t.status !== 'new') && !(s.threads[2].status === 'approved'),
   init: () => ({
     threads: [
       { kind: 'held', status: 'new', answer: 'Final answer: 45 degrees', reply: '' },
@@ -43,10 +49,10 @@ const model = {
     ],
   }),
   actions: [
-    tutorStep('approve', (s, p) => s.threads[p.i].answer.trim() !== '', (b, a, p) => a.threads[p.i].reply === '' || 'approving leaves no tutor words'),
-    tutorStep('correct', (s, p) => p.text.trim().length >= 2, (b, a, p) => a.threads[p.i].reply === words(p.text) || 'the correction is the trimmed text, at most 3000 characters'),
-    tutorStep('reply', (s, p) => p.text.trim().length >= 2, (b, a, p) => a.threads[p.i].reply === words(p.text) || 'the reply is the trimmed text, at most 3000 characters'),
-    tutorStep('dismiss', (s, p) => s.threads[p.i].kind !== 'held', (b, a, p) => a.threads[p.i].reply === '' || 'dismissing leaves no tutor words'),
+    tutorStep('approve', (s, p) => open(s, p) && s.threads[p.i].answer.trim() !== '', (b, a, p) => a.threads[p.i].reply === '' || 'approving leaves no tutor words'),
+    tutorStep('correct', (s, p) => (open(s, p) || laterFix(s, p)) && p.text.trim().length >= 2, (b, a, p) => a.threads[p.i].reply === words(p.text) || 'the correction is the trimmed text, at most 3000 characters'),
+    tutorStep('reply', (s, p) => open(s, p) && p.text.trim().length >= 2, (b, a, p) => a.threads[p.i].reply === words(p.text) || 'the reply is the trimmed text, at most 3000 characters'),
+    tutorStep('dismiss', (s, p) => open(s, p) && s.threads[p.i].kind !== 'held', (b, a, p) => a.threads[p.i].reply === '' || 'dismissing leaves no tutor words'),
     {
       name: 'unknown-action',
       optional: true,

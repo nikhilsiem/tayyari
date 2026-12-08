@@ -47,7 +47,7 @@ export async function POST(req: Request, ctx: Ctx): Promise<Response> {
       thread = await settleThread(id, cur.id, action, text);
     } catch (e) {
       // Not allowed by the thread rules (lib/thread-flow.ts), e.g. dismissing an answer a student is waiting for.
-      if (e instanceof ThreadRuleError) return jsonError(e.code, 400);
+      if (e instanceof ThreadRuleError) return jsonError(e.code, e.code === "already_settled" ? 409 : 400);
       throw e;
     }
     if (!thread) return jsonError("not_found", 404);

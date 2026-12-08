@@ -52,6 +52,12 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
 
   const act = async (thread: Thread, action: Action, text = "", scope: Scope = "all") => {
     const r = await fetch(`/api/teachers/${id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey, "Content-Type": "application/json" }, body: JSON.stringify({ id: thread.id, action, text, scope }) });
+    if (r.status === 409) {
+      // Already handled (another tab, a double tap): show the inbox as it is now.
+      await load();
+      setDone((d) => ({ text: "Already handled.", n: (d?.n ?? 0) + 1 }));
+      return;
+    }
     if (!r.ok) throw new Error(String(r.status));
     const who = `student ${labelOf(thread.student)}`;
     // Take the card away now: the action is saved, even if the reload below fails.

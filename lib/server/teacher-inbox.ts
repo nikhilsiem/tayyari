@@ -8,7 +8,7 @@
 // Neon table teacher_threads, or memory.
 import { dbEnabled, sql, type Row } from "./db";
 
-import { ACTION_STATUS, settle, studentView, type ThreadKind, type ThreadStatus, type TutorAction } from "../thread-flow";
+import { ACTION_STATUS, settle, studentView, ThreadRuleError, type ThreadKind, type ThreadStatus, type TutorAction } from "../thread-flow";
 export type { ThreadKind, ThreadStatus, TutorAction } from "../thread-flow";
 
 export interface Thread {
@@ -111,7 +111,8 @@ export async function addThread(teacherId: string, t: { kind: ThreadKind; studen
   if (!v.question) return null;
   if (!dbEnabled()) {
     // The same question asked again (a retry, a barge-in resend) within a minute is one thread.
-    const dup = mem.find((x) => x.teacherId === teacherId && x.student === v.student && x.question === v.question && Date.now() - Date.parse(x.at) < 60_000);
+    // Only into a thread the tutor has not acted on yet: a settled one keeps what the student was shown.
+    const dup = mem.find((x) => x.teacherId === teacherId && x.student === v.student && x.question === v.question && x.status === "new" && Date.now() - Date.parse(x.at) < 60_000);
     if (dup) {
       if (v.kind !== "answer" && dup.kind === "answer") dup.kind = v.kind;
       if (v.answer) dup.answer = v.answer;
@@ -123,17 +124,20 @@ export async function addThread(teacherId: string, t: { kind: ThreadKind; studen
     return strip(row);
   }
   await ensureTable();
-  const dup = await sql()`select id from teacher_threads where teacher_id = ${teacherId} and student = ${v.student} and question = ${v.question} and at > now() - interval '1 minute' limit 1`;
+  const dup = await sql()`select id from teacher_threads where teacher_id = ${teacherId} and student = ${v.student} and question = ${v.question}
+    and status = 'new' and at > now() - interval '1 minute' limit 1`;
   if (dup[0]) {
     const rows = await sql()`update teacher_threads set answer = case when ${v.answer} = '' then answer else ${v.answer} end,
       cards = case when ${v.cards.join(",")} = '' then cards else ${v.cards.join(",")} end,
-      kind = case when ${v.kind} <> 'answer' and kind = 'answer' then ${v.kind} else kind end where id = ${dup[0].id} returning *`;
+      kind = case when ${v.kind} <> 'answer' and kind = 'answer' then ${v.kind} else kind end where id = ${dup[0].id} and status = 'new' returning *`;
     return rows[0] ? fromRow(rows[0]) : null;
   }
   const rows = await sql()`insert into teacher_threads (teacher_id, kind, student, question, answer, topic, language, cards)
     values (${teacherId}, ${v.kind}, ${v.student}, ${v.question}, ${v.answer}, ${v.topic}, ${v.language}, ${v.cards.join(",")}) returning *`;
   // Now and then: drop old rows the teacher never acted on, and old answers the teacher already handled.
-  if (Math.random() < 0.02) await sql()`delete from teacher_threads where at < now() - make_interval(days => ${LIMIT.keepDays})`.catch(() => undefined);
+  // A held answer nobody acted on is kept: a student is still waiting for it.
+  if (Math.random() < 0.02)
+    await sql()`delete from teacher_threads where at < now() - make_interval(days => ${LIMIT.keepDays}) and not (kind = 'held' and status = 'new')`.catch(() => undefined);
   return rows[0] ? fromRow(rows[0]) : null;
 }
 
@@ -143,7 +147,11 @@ export async function inbox(teacherId: string, limit = 30): Promise<{ asks: Thre
   if (!dbEnabled()) all = mem.filter((t) => t.teacherId === teacherId).map(strip);
   else {
     await ensureTable();
-    const rows = await sql()`(select * from teacher_threads where teacher_id = ${teacherId} and status = 'new' order by at desc limit ${limit * 2})
+    // Each list is read on its own, so a busy day of sent answers never pushes a waiting student off the page.
+    // Students wait on held answers and asks: oldest first. Sent answers to review: newest first.
+    const rows = await sql()`(select * from teacher_threads where teacher_id = ${teacherId} and status = 'new' and kind = 'held' order by at asc limit ${limit})
+      union all (select * from teacher_threads where teacher_id = ${teacherId} and status = 'new' and kind = 'ask' order by at asc limit ${limit})
+      union all (select * from teacher_threads where teacher_id = ${teacherId} and status = 'new' and kind = 'answer' order by at desc limit ${limit})
       union all (select * from teacher_threads where teacher_id = ${teacherId} and status in ('replied', 'corrected', 'approved') order by coalesce(reply_at, at) desc limit 10)`;
     all = rows.map(fromRow);
   }
@@ -178,13 +186,16 @@ export async function settleThread(teacherId: string, id: string, action: TutorA
   if (!dbEnabled()) {
     const t = mem.find((x) => x.teacherId === teacherId && x.id === id);
     if (!t) return null;
+    if (t.status !== cur.status) throw new ThreadRuleError("already_settled", "the tutor already acted on this thread");
     Object.assign(t, { status: next.status, reply: next.reply, replyAt: new Date().toISOString(), seen: false });
     return strip(t);
   }
   await ensureTable();
+  // "and status = <what settle saw>": two taps or two tabs at once settle it once; the second is refused like any repeat.
   const rows = await sql()`update teacher_threads set status = ${ACTION_STATUS[action]}, reply = ${next.reply}, reply_at = now(), seen = false
-    where teacher_id = ${teacherId} and id = ${Number(id) || 0} returning *`;
-  return rows[0] ? fromRow(rows[0]) : null;
+    where teacher_id = ${teacherId} and id = ${Number(id) || 0} and status = ${cur.status} returning *`;
+  if (!rows[0]) throw new ThreadRuleError("already_settled", "the tutor already acted on this thread");
+  return fromRow(rows[0]);
 }
 
 /** The cards behind a student's recent answer to this question (for a student's report), or []. */

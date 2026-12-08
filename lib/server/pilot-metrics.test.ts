@@ -81,6 +81,13 @@ describe("pilot signals", () => {
     expect(row).toContain(`"'=HYPERLINK(""x""), Sir"`);
     expect(row).toContain("2026-12-07");
   });
+  it("guards every formula start, not only =", () => {
+    const [w] = weeklySignals([], [], [], 1, NOW);
+    for (const name of ["-1+1", "+A1", "@SUM(A1)", "\t=1", "\r=1"]) {
+      const row = signalsCsv([{ teacher: { id: "t1", name, plan: "trial" }, weeks: [w!] }]).trim().split("\n")[1]!;
+      expect(row.split(",")[1]!.replace(/^"/, "").startsWith("'")).toBe(true);
+    }
+  });
 });
 
 describe("parent report", () => {
@@ -103,7 +110,7 @@ describe("parent report", () => {
     const events = [ev("s1", "2026-12-08T04:00:00Z", "Vectors"), ev("s2", "2026-12-08T05:00:00Z", "Vectors")];
     const r = parentReport({ teacherName: "Sharma Sir", week: "2026-12-07", events, reviewed: 3, approved: 2, homework: [{ text: "NCERT ch 4", done: 1 }], lang: "hi" });
     expect(r.text).toContain("2 विद्यार्थियों ने क्लास के बीच 2 सवाल पूछे");
-    expect(r.text).toContain("AI के 3 जवाब जाँचे; 2 जवाब सही");
+    expect(r.text).toContain("AI के 3 जवाब जाँचे। 2 जवाब सही");
     expect(r.text).toContain("(2 में से 1 ने पूरा किया)");
     expect(r.text).toContain("• Vectors");
     expect(r.text).not.toMatch(/s1|s2/);

@@ -473,13 +473,13 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                             <ReplayIcon className="h-4 w-4" />
                           </MsgAction>
                         )}
-                        {/* Hints first (the teacher's setting): the full worked solution is one tap away, never forced. */}
-                        {teacher.hintsFirst && m.id === lastAssistant?.id && !pending && m.grounding?.kind !== "held" && !/\*\*Final answer/i.test(m.content) && (
-                          <button type="button" onClick={() => send(FULL_ANSWER_REQUEST)} className="press ml-1 min-h-11 rounded-full border border-border bg-card px-3 text-xs font-bold">
-                            {tw(lang, "showFull")}
-                          </button>
-                        )}
                       </div>
+                      {/* Hints first (the teacher's setting): the full worked solution is one tap away, never forced. */}
+                      {teacher.hintsFirst && m.id === lastAssistant?.id && !pending && m.grounding?.kind !== "held" && !/\*\*Final answer/i.test(m.content) && (
+                        <button type="button" onClick={() => send(FULL_ANSWER_REQUEST)} className="press mt-1 inline-flex min-h-11 items-center rounded-full border border-border-strong/50 bg-card px-4 text-sm font-bold">
+                          {tw(lang, "showFull")}
+                        </button>
+                      )}
                     </div>
                   </div>
                 )}

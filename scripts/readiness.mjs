@@ -4,6 +4,9 @@
 //
 //   npm run readiness -- --url https://<preview or production address> [--teacher <id>]
 //   ADMIN_TOKEN in the environment adds the owner checks (/admin data and the CSV). The token is never printed.
+//   --no-speech: the deployment runs on the browser's own voice on purpose (no speech keys); speech is then reported, not failed.
+//   It does not ask a question or touch the inbox: that would write to the deployment's database. The held-answer path is
+//   checked locally (lib/server/tutor-pilot.test.ts, verify/thread-flow.check.mjs).
 //
 // Prints one line per check: PASS or FAIL, the time it took and what it saw. Exits 1 when any check fails.
 const args = process.argv.slice(2);
@@ -19,6 +22,7 @@ if (!/^https?:\/\/[^/]+/.test(base)) {
 const teacher = arg("teacher");
 const token = process.env.ADMIN_TOKEN ?? "";
 const SLOW_MS = Number(arg("slow-ms") ?? 3000);
+const noSpeech = args.includes("--no-speech");
 
 const results = [];
 async function check(name, path, test, headers = {}) {
@@ -51,7 +55,10 @@ const json = (fn) => (r, body) => {
 
 console.log(`Readiness of ${base}${token ? " (with owner checks)" : " (no ADMIN_TOKEN: owner checks skipped)"}\n`);
 await check("health: AI configured and database up", "/api/health", json((j) => (j.ok && j.ai ? true : `ok=${j.ok} ai=${j.ai} db=${j.db}`)));
-await check("speech configured", "/api/config", json((j) => (j.serverTTS && j.serverSTT ? true : `tts=${j.serverTTS} stt=${j.serverSTT} (browser voice only)`)));
+if (noSpeech) {
+  const r = await fetch(base + "/api/config").then((x) => x.json()).catch(() => null);
+  console.log(`INFO  speech: tts=${r?.serverTTS} stt=${r?.serverSTT} (--no-speech: not a failure)`);
+} else await check("speech configured", "/api/config", json((j) => (j.serverTTS && j.serverSTT ? true : `tts=${j.serverTTS} stt=${j.serverSTT} (browser voice only; pass --no-speech if that is intended)`)));
 await check("home page", "/", status200);
 await check("offer page shows the trial", "/for-teachers", has(/30-day free trial/, "the 30-day trial"));
 await check("offer page price arm ?p=1499", "/for-teachers?p=1499", has(/1,499/, "Rs 1,499"));

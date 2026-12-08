@@ -106,8 +106,9 @@ const CSV_COLS = ["teacher_id", "teacher_name", "plan", "trial_ends", "price", "
 
 const cell = (v: unknown) => {
   const s = v === null || v === undefined ? "" : String(v);
-  // Quote everything that needs it; a leading = + - @ would run as a formula in a spreadsheet.
-  const safe = /^[=+\-@]/.test(s) && !/^-?\d/.test(s) ? `'${s}` : s;
+  // Quote everything that needs it. A leading = + - @, tab or carriage return can run as a formula in a spreadsheet;
+  // only a plain number (a negative one included) is left as it is.
+  const safe = /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s) ? `'${s}` : s;
   return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 

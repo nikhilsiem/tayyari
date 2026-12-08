@@ -4,12 +4,12 @@ import { POST as settings } from "../../app/api/teachers/[id]/settings/route";
 import { GET as inboxGET, POST as inboxPOST } from "../../app/api/teachers/[id]/inbox/route";
 import { GET as repliesGET } from "../../app/api/teachers/[id]/replies/route";
 import { POST as adminTeachers } from "../../app/api/admin/teachers/route";
-import { addThread, resetInboxForTests } from "./teacher-inbox";
+import { addThread, getThread, resetInboxForTests } from "./teacher-inbox";
 import { resetKnowledgeForTests, listCards } from "./teacher-knowledge";
 import { getPortrait, getTeacher, ownerTeacher, resetTeacherStoreForTests } from "./teachers";
 import { resetRateLimits } from "./http";
 import { studentHash } from "./teacher-stats";
-import { heldReply, shouldHold } from "../hold";
+import { heldReply, PHOTO_QUESTION, shouldHold } from "../hold";
 import { buildMessages } from "../prompts";
 import { parseTeacherInput, teacherInitials, TRIAL_DAYS } from "../teachers";
 import { SPEAK_MARKER } from "../types";
@@ -84,7 +84,8 @@ describe("training wheels and the trial", () => {
     expect(shouldHold("unsure", "check", "What is the moment of inertia of a ring?", false)).toBe(true);
     expect(shouldHold("all", "own", "What is the moment of inertia of a ring?", false)).toBe(true);
     expect(shouldHold("all", "syllabus", "thanks sir", false)).toBe(false);
-    expect(shouldHold("all", "syllabus", "", true)).toBe(true); // a photo of a question
+    expect(shouldHold("all", "syllabus", "", true)).toBe(false); // a photo: the tutor cannot see it, so it is sent and listed for review
+    expect(shouldHold("all", "syllabus", "Why is this wrong? See my working", true)).toBe(false);
     expect(shouldHold(undefined, "check", "What is the moment of inertia of a ring?", false)).toBe(false); // older teachers
     expect(heldReply("Sharma Sir", "en-IN", false)).toContain(SPEAK_MARKER);
     expect(heldReply("Sharma Sir", "hi-IN", true)).toMatch(/Sharma Sir को भेज दिया/);
@@ -128,6 +129,36 @@ describe("training wheels and the trial", () => {
     const box = await (await inboxGET(req(`/api/teachers/${teacher.id}/inbox`, { headers: { "x-edit-key": editKey } }), ctx(teacher.id))).json();
     expect(box.held.map((t: { id: string }) => t.id)).toEqual([h!.id]); // still waiting for the tutor
     expect((await act(ask!.id, "dismiss")).status).toBe(200); // an ask the tutor chooses to skip is allowed
+  });
+
+  it("settles a thread once: a second approve or a later reply is refused, and the student's view stays", async () => {
+    const { teacher, editKey } = await (await create(req("/api/teachers", { method: "POST", body }))).json();
+    const student = studentHash(teacher.id, "dev-once");
+    const h = await addThread(teacher.id, { kind: "held", student, question: "Unit of charge?", answer: "The coulomb." });
+    const act = async (action: string, text = "") =>
+      (await inboxPOST(req(`/api/teachers/${teacher.id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey }, body: { id: h!.id, action, text } }), ctx(teacher.id))).status;
+    expect(await act("approve")).toBe(200);
+    expect(await act("approve")).toBe(409);
+    expect(await act("reply", "Actually, something else")).toBe(409);
+    expect((await getThread(teacher.id, h!.id))!).toMatchObject({ status: "approved", reply: "" });
+  });
+
+  it("a repeat of the question after the tutor acted is a new thread, and never rewrites the settled one", async () => {
+    const { teacher, editKey } = await (await create(req("/api/teachers", { method: "POST", body }))).json();
+    const student = studentHash(teacher.id, "dev-repeat");
+    const first = await addThread(teacher.id, { kind: "held", student, question: "Unit of charge?", answer: "The coulomb." });
+    await inboxPOST(req(`/api/teachers/${teacher.id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey }, body: { id: first!.id, action: "approve" } }), ctx(teacher.id));
+    const again = await addThread(teacher.id, { kind: "held", student, question: "Unit of charge?", answer: "Something unchecked." });
+    expect(again!.id).not.toBe(first!.id);
+    expect((await getThread(teacher.id, first!.id))!).toMatchObject({ status: "approved", answer: "The coulomb." });
+    // Before the tutor acts, a quick resend is still one thread.
+    const resend = await addThread(teacher.id, { kind: "held", student, question: "Unit of charge?", answer: "Newer draft." });
+    expect(resend!.id).toBe(again!.id);
+  });
+
+  it("never holds a photo question, because the tutor cannot see the photo", () => {
+    expect(shouldHold("all", "check", "", true)).toBe(false);
+    expect(PHOTO_QUESTION).toMatch(/photo/);
   });
 
   it("puts the hints-first rule in the prompt only when the teacher turned it on", () => {

@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { buildMessages, groundingFor, sourceTitles } from "@/lib/prompts";
-import { heldReply, shouldHold } from "@/lib/hold";
+import { heldReply, PHOTO_QUESTION, shouldHold } from "@/lib/hold";
 import { IMAGE_CHARS, meter, SPOKEN_CHARS_PER_SEC } from "@/lib/server/cost-meter";
 import { detectLanguage } from "@/lib/language-detect";
 import { checkChatQuota, recordUsage, studentCode } from "@/lib/server/pilot";
@@ -191,11 +191,13 @@ export async function POST(req: Request): Promise<Response> {
     await finished;
     await meterAnswer(full.length);
   });
-  if (twinOn && lastUser.trim()) {
+  // A photo question is listed too, named as one: the photo itself is not kept (lib/hold.ts).
+  const question = lastMsg.image ? (lastUser.trim() ? `${PHOTO_QUESTION} ${lastUser.trim()}` : PHOTO_QUESTION) : lastUser;
+  if (twinOn && question.trim()) {
     after(async () => {
       if (!(await finished) || !full.trim()) return;
       const answer = full.replace(SPEAK_MARKER, "\n").replace(NOTES_MARKER, "\n").trim();
-      await addThread(teacher.id, { kind: grounding === "check" ? "ask" : "answer", student, question: lastUser, answer, topic, language: parsed.language, cards: usedCards }).catch((e) =>
+      await addThread(teacher.id, { kind: grounding === "check" ? "ask" : "answer", student, question, answer, topic, language: parsed.language, cards: usedCards }).catch((e) =>
         console.error("[chat] inbox", (e as Error).message),
       );
     });

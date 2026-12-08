@@ -316,8 +316,15 @@ export default function VoiceCall({
       <div className="call-backdrop" aria-hidden />
       <div className="call-portrait" aria-hidden={live ? undefined : true}>
         {lowData || !hasFace(teacher) ? (
-          // Voice only: a still photo, no canvas animation and no hosted video stream. No photo: the initials tile.
-          <TeacherFace t={teacher} alt={teacher.name} className="h-full w-full object-cover object-[50%_28%]" />
+          // Voice only: a still photo, no canvas animation and no hosted video stream. No photo: a round initials tile,
+          // the same shape the student knows from the home screen, not a full-screen block of colour.
+          hasFace(teacher) ? (
+            <TeacherFace t={teacher} alt={teacher.name} className="h-full w-full object-cover object-[50%_28%]" />
+          ) : (
+            <div className="flex h-full w-full items-start justify-center pt-[18vh]">
+              <TeacherFace t={teacher} alt={teacher.name} className="aspect-square w-40 rounded-full shadow-[var(--shadow)] ring-4 ring-white/20 [container-type:size]" />
+            </div>
+          )
         ) : (
           <>
             <Avatar

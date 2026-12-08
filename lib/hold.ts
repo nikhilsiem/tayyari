@@ -6,11 +6,19 @@ import { NOTES_MARKER, SPEAK_MARKER, type LanguageCode } from "./types";
 /** What the student sends with the "Show me the full answer" button (components/TextChat.tsx); the hints rule allows it. */
 export const FULL_ANSWER_REQUEST = "Show me the full solution now.";
 
+/** How a question sent as a photo is named in the tutor's inbox (the photo itself is not kept). */
+export const PHOTO_QUESTION = "(a photo of a question)";
+
 /** A greeting or "ok thanks" is not held: only something that looks like a real doubt. */
 export const looksLikeDoubt = (text: string, hasImage: boolean) => hasImage || text.replace(/\s+/g, " ").trim().length >= 15;
 
-/** Hold this answer for the teacher? all: every doubt. unsure: anything not from the teacher's own checked notes. */
+/**
+ * Hold this answer for the teacher? all: every doubt. unsure: anything not from the teacher's own checked notes.
+ * A question with a photo is never held: the inbox does not keep the photo, so the tutor could only approve it blind.
+ * It is answered at once and listed for the tutor to review (PHOTO_QUESTION), like any sent answer.
+ */
 export function shouldHold(mode: AnswerMode | undefined, grounding: "own" | "syllabus" | "check", text: string, hasImage: boolean): boolean {
+  if (hasImage) return false;
   if (!mode || mode === "send" || !looksLikeDoubt(text, hasImage)) return false;
   return mode === "all" || grounding !== "own";
 }
