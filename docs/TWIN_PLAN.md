@@ -55,6 +55,46 @@ A teacher's AI knows more than a chat bot that only repeats one person, so more 
 
 The teacher's page shows one list, "Check what your AI knows", most urgent first: may be wrong, disagrees with another card, led to a wrong answer, still true this year?, not checked yet.
 
+## Where the code is
+
+| Part | Code |
+|---|---|
+| Shared vocabulary (card kinds, sources, interview, review list, exam session) | `lib/twin.ts` |
+| Cards: store, search, trust, `twinContext` | `lib/server/teacher-knowledge.ts` |
+| Words into cards (LLM, with a word-for-word fallback) | `lib/server/twin-extract.ts` |
+| Background fact and contradiction check | `lib/server/twin-review.ts` (run with `later()` from `lib/server/later.ts`) |
+| Interview answers | `lib/server/twin-interview.ts`, `app/api/teachers/[id]/interview`, `components/TwinInterview.tsx` |
+| Notes into cards | `app/api/teachers/[id]/knowledge/from-notes` (4 chunks per call; the browser loops) |
+| Inbox, handoff, replies to students | `lib/server/teacher-inbox.ts`, `app/api/teachers/[id]/{inbox,ask,replies}`, `components/{TwinInbox,AskTeacher,TeacherReplies}.tsx` |
+| Check list | `components/TwinCheck.tsx`, `components/KnowledgeCardView.tsx` |
+| Batch access | `lib/server/teachers.ts` (`joinBatch`, `hasJoined`, `batchAllowed`), `app/api/teachers/[id]/{join,access}`, `components/TwinAccess.tsx`, `components/TeacherLanding.tsx` |
+| Consent declaration | `lib/teachers.ts` (`CONSENT_VERSION`, `TwinDeclaration`), `components/TeacherEditor.tsx` |
+| Practice mode, embed | `components/PracticeWith.tsx`, `public/embed.js`, `components/TwinEmbed.tsx` |
+| In the answer | `app/api/chat/route.ts` (cards first, then notes, then syllabus; only checked cards count as "in your notes"; the thread records the cards used), `lib/prompts.ts` (`twinBlock`) |
+| Strings | `lib/ui/i18n-twin.ts` (English and Hindi; teacher screens are English) |
+| Tests | `lib/server/{teacher-knowledge,twin-extract,twin-review,teacher-inbox,twin-access}.test.ts` |
+
+Neon tables (all created on first use): `teacher_knowledge` (cards: `checked`, `flag` jsonb, `valid_for`, `misses`,
+`ref` = the step that made it, so redoing a step replaces its cards), `teacher_interview`, `teacher_threads` (with
+`cards` used), `teacher_student_notes`; the teacher's `join_code` and `declaration` are columns on `teachers`.
+
+## Known limits
+
+- The LLM steps (cards from notes and interview, the background check) need an AI provider; with none they fall back
+  (word-for-word cards, no check). Check them on a Vercel preview with a real teacher.
+- The embed with "Only my batch" may not work: some browsers block the join cookie inside another site's iframe.
+- Student-facing twin strings exist in English and Hindi only.
+- Cards made before the knowledge checks shipped (December 2026) count as checked.
+- A teacher's correction is matched to the cards an answer used; a student's report is matched by the same student
+  and question within 7 days.
+
+## Next
+
+- Live takeover: the teacher joins a student's chat in real time (free, large).
+- Learning from links (a teacher's website, YouTube transcripts) into cards.
+- Cloned voice and a video avatar from the teacher's own short video (paid; see `docs/AVATAR.md`).
+- Developer API and webhooks; paid calls with the teacher's price (when the owner is ready for payments).
+
 ## Privacy and safety rules (apply to every phase)
 
 - Students stay anonymous to teachers (per-teacher hash), as now.
@@ -62,3 +102,4 @@ The teacher's page shows one list, "Check what your AI knows", most urgent first
 - Cards are the teacher's data: they can see, edit and delete every one; deleting the teacher deletes them.
 - Every reply is labelled AI ("AI replica of X"); synthetic voice and video stay labelled.
 - A twin is only ever of the person creating it, or made with that person's written permission.
+- A teacher's advice for one student (`teacher_student_notes`) is deleted with the student's account and the teacher.

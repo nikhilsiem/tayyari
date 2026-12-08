@@ -157,7 +157,11 @@ A hands-free loop in the browser. One turn, in order:
 | Store | What | Notes |
 |---|---|---|
 | Neon Postgres | `pilot_students` (code, caps), `usage_events` (one row per answer, avatar minutes), feedback reports | Over the serverless HTTP driver. A student's limits are cached 30 s per instance. If the DB is down the app **fails open** (keeps teaching) |
-| `localStorage` | History, progress, preferences | Lost on reinstall, not shared between devices |
+| Neon Postgres: accounts | `accounts`, `otp_codes`, `parental_consents`, `account_data` (synced chats, progress, settings) | Phone OTP login; a parent's consent for under-18s |
+| Neon Postgres: teachers | `teachers` (incl. `join_code`, `declaration`), `teacher_events` (dashboard and memory), `teacher_flags` (reported answers), `teacher_homework`, `homework_done`, `teacher_student_notes` | Students are a per-teacher anonymous hash |
+| Neon Postgres: twins | `teacher_knowledge` (cards), `teacher_interview`, `teacher_threads` (inbox and review) | See `docs/TWIN_PLAN.md` |
+| Neon Postgres: cache | `tts_cache` | Spoken audio for repeated voice replies |
+| `localStorage` | History, progress, preferences (synced to `account_data` when signed in) | Without sign-in: lost on reinstall, not shared between devices |
 | Bundle | Knowledge base, ack audio clips, avatar images | Versioned with each deploy |
 
 ### 2.7 The voice relay (`services/voice-relay`, new)
@@ -170,10 +174,10 @@ It keeps no state, logs no audio or text, and enforces connection limits. Detail
 
 ### 2.8 Operations today
 
-Deploys go from `main` to Vercel production by commit SHA. 353 unit tests, a GitHub Actions workflow (`.github/workflows/check.yml`)
+Deploys go from `main` to Vercel production by commit SHA; every pushed branch gets a preview. 448 unit tests (December 2026), a GitHub Actions workflow (`.github/workflows/check.yml`)
 and a fake-microphone end-to-end script (`scripts/voice-bench/stream-e2e.mjs`, run by hand, not in CI yet). The pilot is run from
-`/admin` and Neon's SQL editor (`docs/PILOT.md`). **No error tracking, no analytics, no alerting** (tech-debt audit, 3 Nov;
-CI has since been added).
+`/admin` and Neon's SQL editor (`docs/PILOT.md`). Errors go to Sentry (privacy filters; see the appendix). **No analytics and no alerting yet** (tech-debt
+audit, 3 Nov; CI and Sentry have since been added).
 
 ---
 

@@ -55,7 +55,9 @@ Free-tier limits (unverified, check before relying on them): Groq allows about 3
 | `lib/client/` | Browser side: `askVigya`, WebLLM fallback, `speak` (with level signal), `listen` |
 | `lib/persona.ts` | Teacher personas (Phase 2 adds more here) |
 | `content/` | Syllabus, questions, concept notes (original; see `content/sources.md`) |
-| `docs/` | Product and tech-stack research |
+| `app/teach`, `app/t`, `app/api/teachers` | Teachers: create and manage an AI teacher, the share page students open, teacher APIs |
+| `lib/twin.ts`, `lib/server/teacher-knowledge.ts`, `lib/server/twin-*.ts` | Teacher twins: knowledge cards, interview, background checks (`docs/TWIN_PLAN.md`) |
+| `docs/` | Architecture, twin plan, product and tech-stack research. Start with `CLAUDE.md` at the root |
 
 ## Swapping in Vigya's real portrait
 
