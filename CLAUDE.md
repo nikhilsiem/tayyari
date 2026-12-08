@@ -49,6 +49,9 @@ if not exists` for later columns): there is no migration tool.
 | `components/Avatar.tsx`, `SimliAvatar.tsx` | Canvas photo animation (free); hosted Simli avatar (paid, capped per student) |
 | `public/embed.js` | One-line widget for a teacher's own website |
 | `scripts/journeys/` | Teacher and student journey scripts with timing |
+| `lib/thread-flow.ts`, `lib/usage.ts` | Pure rules of an inbox thread (settle, studentView) and the usage and cost arithmetic |
+| `verify/` | Property checks of those two (`node --no-warnings verify/*.check.mjs`), the ledger and the planted-defect reports |
+| `scripts/readiness.mjs`, `scripts/peak.mjs` | `npm run readiness -- --url` (read-only check of a deployment); `npm run peak` (local load test) |
 
 ## Docs
 
@@ -85,6 +88,8 @@ if not exists` for later columns): there is no migration tool.
 ## How to check work
 
 - `npm run typecheck` and `npm test` (vitest; all tests must pass). `npm run check` also builds.
+- When `lib/thread-flow.ts` or `lib/usage.ts` changes, run both checks in `verify/` and keep `verify/ledger.tsv` true
+  (docs/PILOT.md, "Checks before and during the pilot").
 - Local run: `DATABASE_URL= npx next dev -p 3100`, then drive it with Playwright (`require('playwright')` works; no
   install needed). Without AI keys the app runs, but LLM steps use their fallbacks (notes become cards word for word;
   the background card check does nothing), so check those on the Vercel preview of the branch.
@@ -98,7 +103,10 @@ calls; teacher twins phases 1-9 and the six knowledge checks (`docs/TWIN_PLAN.md
 
 On branch `claude/tutor-pilot-sprint` (not merged): the tutor pilot (docs/PILOT.md): trial and batch plan, tutor
 approval and hints first, photo optional, Vigya hidden from batch students, cost meter and signals CSV in `/admin`,
-tutor's weekly numbers, parent note, rewritten `/for-teachers`. Until 15 January: no voice cloning, video avatar,
+tutor's weekly numbers, parent note, rewritten `/for-teachers`. Then, on the same branch: a held answer can no longer be dismissed (the
+student would wait for ever), readiness and peak scripts, vendor quote request (`docs/VENDOR-QUOTES.md`), remove a
+tutor's photo, parent note in Hindi, a "students waiting" banner and send confirmation on the tutor page, and the
+property checks in `verify/`. Until 15 January: no voice cloning, video avatar,
 live takeover or new languages.
 
 Next, not started: the teacher's cloned voice and a video avatar from their own video (paid); live takeover by the

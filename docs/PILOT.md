@@ -89,3 +89,23 @@ Proposed rule for results between go and kill: run two more weeks with the same 
 |---|---|
 | `COST_RATES` | optional JSON of rupees per unit to price the meter, e.g. `{"tts_chars":0.003}` (defaults: Sarvam's card) |
 | `VOICE_CAP_CHARS` | optional monthly paid-speech budget per student, in characters (off by default; turn on with paid speech, e.g. `4000`). Past it, the browser voice speaks, for free |
+
+## Checks before and during the pilot
+- **Readiness of a deployment.** `npm run readiness -- --url https://<preview or production> [--teacher <id>]`, with
+  `ADMIN_TOKEN` in the environment for the owner checks. GET requests only: it creates nothing and calls no AI vendor.
+  One PASS or FAIL line per check with its time (health, speech configured, pages, the trial and price arm, embed
+  script, the admin numbers and CSV, and that admin refuses without a token). Exit 1 on any failure, 2 without `--url`.
+- **Peak test.** `npm run peak -- --url http://localhost:3100 --users 40 --seconds 60`. Local addresses only: it
+  refuses previews and production. Run the app with `DATABASE_URL` empty and, to measure the app and not a vendor's
+  free-tier limit, point `REASONING_API_BASE` at a stand-in model. Prints first-byte and full-answer p50, p95 and p99,
+  answers a second and errors. On a laptop-class machine: 30 students for 20 s gave 439 answers, first byte p95 1.4 s,
+  no errors. These are this machine's numbers; the vendors' limits at peak are in `docs/VENDOR-QUOTES.md`.
+- **Vendor quotes.** `docs/VENDOR-QUOTES.md`: the usage behind the cost (what is measured, what is assumed), the cost
+  per active student worked by hand (Rs 21.05 at list rates, Rs 16.85 with `VOICE_CAP_CHARS=4000`), the volumes to
+  price at 200, 2,000 and 10,000 students, six questions for each vendor, and a table for the answers.
+- **Property checks.** The rules of a held answer (`lib/thread-flow.ts`) and the cost arithmetic (`lib/usage.ts`) are
+  checked by a small model that runs the real functions: `node --no-warnings verify/thread-flow.check.mjs` (every
+  reachable state) and `node --no-warnings verify/cost.check.mjs` (bounded). What each promises, its level and its
+  last result are in `verify/ledger.tsv`; the reports of planted defects are in `verify/mutation/`. A held answer
+  reaches the student exactly when the tutor approved, corrected or replied; it can never be dismissed; what the
+  student sees is never empty.
