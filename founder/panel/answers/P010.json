@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I would maybe play with the free version for 10 students, but I won't pay to put a copy of myself in every student's pocket. If the AI answers their doubts in my voice at 10 pm, parents will soon ask why they pay my fees, and one wrong answer in my name before a test is my reputation gone.",
+  "objection": "If an AI can teach like me, why would students keep paying me? I'd be paying Rs 99 a head to train my own replacement, and my notes become their product.",
+  "would_change_my_mind": "Proof from other tutors that it kept their students enrolled and cut their late-night WhatsApp load, plus a clear written promise that my notes and the student answers stay mine and are never used for anyone else.",
+  "price_too_cheap": 15,
+  "price_cheap": 30,
+  "price_expensive": 79,
+  "price_too_expensive": 150
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Parents pay me because I personally answer their child's doubts, and if an AI with my name and face gives one wrong JEE physics or organic answer, that call after the next test is on me. I might put 10 students on the free tier to see, but I won't pay Rs 99 a head for 40-50 kids when they already have ChatGPT and PW's doubt solver for free.",
+  "objection": "Will it actually get multi-step JEE/NEET numericals right from my notes, or will it confidently say something wrong under my name? Checking its answers could take as long as answering the doubts myself.",
+  "would_change_my_mind": "A month on the free tier where it solves my students' real doubt photos correctly and genuinely cuts my 10 pm WhatsApp load in half, with pricing I can pass to parents as a small add-on.",
+  "price_too_cheap": 15,
+  "price_cheap": 30,
+  "price_expensive": 79,
+  "price_too_expensive": 129
+}

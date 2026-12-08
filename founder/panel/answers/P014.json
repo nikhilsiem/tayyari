@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The 40 WhatsApp doubts every morning are a real headache, but my whole business runs on parents trusting my name, and a bot speaking in my voice at 10 pm is exactly where one wrong physics answer turns into a complaint. I might try the free 10-student version quietly with my strongest batch, but I won't pay for it for all my students this month.",
+  "objection": "If it gives a wrong answer in my voice, the label 'AI replica' won't save me. Parents will say 'sir told my child this' and I lose a batch. I also don't know how I'd check hundreds of answers when I already can't keep up with WhatsApp.",
+  "would_change_my_mind": "Seeing it handle a month of my own students' real doubts with almost no wrong answers, plus a setting where answers only go out after I approve them or it only answers from my notes and passes everything else to me.",
+  "price_too_cheap": 15,
+  "price_cheap": 35,
+  "price_expensive": 79,
+  "price_too_expensive": 149
+}

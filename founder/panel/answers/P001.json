@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already pay for Classplus and my students already struggle with one app; adding another link and paying Rs 99 for each student over ten would cost me around Rs 1,500 a month, and that comes out of a Rs 40,000 monthly income. Maybe I'd test the free ten-student version, but I wouldn't pay.",
+  "objection": "My students' phones and internet are weak, so voice calls at 10 pm will break up. And if the AI gets a board answer wrong in my name, the parents blame me, not the app.",
+  "would_change_my_mind": "If it worked inside WhatsApp itself or plugged into Classplus, so no new link, and stayed under about Rs 30 per student, I'd try it.",
+  "price_too_cheap": 10,
+  "price_cheap": 25,
+  "price_expensive": 50,
+  "price_too_expensive": 99
+}

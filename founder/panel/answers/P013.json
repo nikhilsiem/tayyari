@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "With 40 students that is around Rs 3,000 every month, and I would have to add it to the parents' fee while PW and the centre down the road are cheaper. On top of that I would be checking an inbox and correcting the AI's answers at night, when I already answer doubts on WhatsApp for free.",
+  "objection": "Parents will ask why my fee went up for an AI app, and I have no time to set up another app and keep checking what it tells my students.",
+  "would_change_my_mind": "A small flat monthly fee for my whole batch, say Rs 500-1,000, so I don't have to raise per-student fees, plus seeing it answer my students' JEE doubts correctly for a month without me fixing it.",
+  "price_too_cheap": 10,
+  "price_cheap": 25,
+  "price_expensive": 50,
+  "price_too_expensive": 80
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "With around 150 students, Rs 99 each is about Rs 15,000 a month from my own pocket, because parents will not pay extra for this. I might try the free 10 students, but I would not pay for the whole centre, and putting it in front of my YouTube viewers at per-student pricing would ruin me.",
+  "objection": "Rs 99 per student comes out of my margin, and in exam season I do not have time to sit and correct an AI's answers on top of everything else. If it tells a JEE student something wrong in my name, that is my reputation.",
+  "would_change_my_mind": "A flat monthly price for the whole centre, around Rs 3,000-5,000, or a free tier big enough that my YouTube students can use it and I only pay when it actually brings me paid admissions.",
+  "price_too_cheap": 5,
+  "price_cheap": 20,
+  "price_expensive": 40,
+  "price_too_expensive": 70
+}

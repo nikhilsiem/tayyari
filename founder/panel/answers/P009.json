@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "If this AI tells a JEE kid a wrong method at 10 pm with my face and name on it, the parent calls me, not the company. And Rs 99 a student is more than I can add to my fees without parents asking why when PW is so cheap.",
+  "objection": "A wrong answer in my name damages my reputation, and I don't have time after a 5 to 9 pm teaching day to check every answer it gives.",
+  "would_change_my_mind": "Seeing it on my own private batch for a month, free, with almost no wrong answers and only a few doubts landing in my inbox, so I know it saves me time instead of creating review work.",
+  "price_too_cheap": 10,
+  "price_cheap": 25,
+  "price_expensive": 50,
+  "price_too_expensive": 99
+}

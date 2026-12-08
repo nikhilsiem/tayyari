@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Yes, the 10 pm doubts are killing me, but I'm not going to hand my students a cheaper AI copy of me and teach parents they don't need me. At most I'd quietly try the free 10-student version. I wouldn't pay Rs 99 a head this month.",
+  "objection": "If an AI can answer like me, in my voice and from my own notes, why would a parent keep paying me Rs 2-3 thousand a month? And if it gets one board answer wrong under my name, I'm the one who gets the call after the test.",
+  "would_change_my_mind": "Seeing a month on the free tier where it handles the routine doubts correctly, hands the real ones to me, and the dashboard makes me look better to parents. Then it's my assistant, not my replacement.",
+  "price_too_cheap": 10,
+  "price_cheap": 30,
+  "price_expensive": 80,
+  "price_too_expensive": 150
+}

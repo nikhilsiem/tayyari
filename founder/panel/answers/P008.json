@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "quality",
+  "reason": "My JEE/NEET doubts are blurry photos of numericals and derivations, and if an AI with my name and face gives a wrong method at 11 pm, it's my reputation that takes the hit, not theirs. At most I'd try the free 10-student version quietly; paying Rs 99 for each of my 40-50 kids is around Rs 3,000-4,000 a month, which is a big chunk of what I earn from one batch.",
+  "objection": "Students' phones and internet are poor, so voice calls will not work, and I don't believe it can correctly solve a handwritten physics or maths problem from a bad photo the way I explain it.",
+  "would_change_my_mind": "If I run it free on 10 students for a month and it gets almost all the photo numericals right in my method, and the price is low enough that I can add it into my fees without students complaining (around Rs 30-40 per student).",
+  "price_too_cheap": 10,
+  "price_cheap": 25,
+  "price_expensive": 60,
+  "price_too_expensive": 100
+}

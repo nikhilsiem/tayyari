@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The 10 pm doubt flood is killing me, so I'd try the free tier with a few students and read every answer it gives. But I won't pay for my whole batch until I've seen it go a few weeks without a wrong physics or chemistry answer going out under my name.",
+  "objection": "If it gets a numerical or a concept wrong in my voice, the student believes it, the parent blames me, and my name is what I sell. Checking every answer could take as long as answering them myself.",
+  "would_change_my_mind": "A month on the free tier where it answers correctly from my notes and sends anything it's unsure about to me, plus a setting where I approve answers before students see them.",
+  "price_too_cheap": 15,
+  "price_cheap": 40,
+  "price_expensive": 99,
+  "price_too_expensive": 180
+}

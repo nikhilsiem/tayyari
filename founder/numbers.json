@@ -1,0 +1,22 @@
+{
+  "business": "Brightor: tutor AI replica, billed per active student per month (Rs)",
+  "unit": "paid active student-month",
+  "price": 99,
+  "variable": [
+    {"label": "Speech + LLM for one typical active student (uses it ~1 day in 3), midpoint of Rs 30-75, paid vendors at Sarvam list prices (docs/ARCHITECTURE.md s7)", "cost": 52},
+    {"label": "The tutor's 10 free students, same cost, spread over ~30 paid students per tutor (10 x 52 / 30) - ESTIMATE", "cost": 17},
+    {"label": "Payment gateway fee, ~2% of Rs 99 - ESTIMATE", "cost": 2}
+  ],
+  "fixed_monthly": [
+    {"label": "Founder's minimum pay - ESTIMATE, replace with the real number", "cost": 40000},
+    {"label": "Hosting and tools on paid tiers (Vercel Pro, Neon, domain) - ESTIMATE", "cost": 3500}
+  ],
+  "startup": [
+    {"label": "Trademark filing, 3 classes (9, 41, 42) - ESTIMATE", "cost": 13500},
+    {"label": "DPDP / parental-consent legal review - ESTIMATE", "cost": 25000},
+    {"label": "Paid LLM tier for the finale demo - ESTIMATE", "cost": 2000}
+  ],
+  "days_per_month": 1,
+  "plan_per_day": 300,
+  "ramp_per_day": [0, 0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300]
+}

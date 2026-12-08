@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My whole practice runs on parents trusting me. If something with my face and my name on it tells a Class 12 student a wrong method the night before the board exam, it's me the parent blames, not the app. I am not putting my reputation on that.",
+  "objection": "It will answer in my name when I am not watching. Even with the 'AI replica' label, a parent hears 'Nadia ma'am's AI said this', and one wrong answer or one odd reply in front of a parent can cost me a batch. I also have no time to sit and correct its answers on top of 40 WhatsApp messages every morning.",
+  "would_change_my_mind": "Let me run it without my photo and voice, with every answer held for my approval until I trust it, and let me see it handle a month of my own students' real doubts with no wrong answers first. Another tutor I know using it without parent complaints would also help.",
+  "price_too_cheap": 20,
+  "price_cheap": 40,
+  "price_expensive": 99,
+  "price_too_expensive": 150
+}

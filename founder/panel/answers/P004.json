@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "If my students can ask an AI copy of me at 10 pm, sooner or later the parents will ask why they are paying me Rs 2,000 a month. Besides, I already answer doubts on WhatsApp myself, and I am not going to make a voice clone and upload all my notes onto some new app.",
+  "objection": "I am handing over my notes and my face, and what if it ends up replacing me? On top of that, if it gives a student a wrong answer before the boards, the blame comes to me.",
+  "would_change_my_mind": "If another tutor I know, from my own area, uses it for a few months, his students stay and he takes on more batches, and my nephew sets it up for me, then I would try it on the free 10 students.",
+  "price_too_cheap": 10,
+  "price_cheap": 25,
+  "price_expensive": 60,
+  "price_too_expensive": 99
+}

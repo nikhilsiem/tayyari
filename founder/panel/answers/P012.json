@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I'd set up the free version for 10 students this week because 15 minutes is fine and I already feed my notes to ChatGPT. But paying Rs 99 each for my 40-50 students is Rs 4,000-5,000 a month out of my own pocket, almost a tenth of what I earn, so I'm not paying until I've seen it work.",
+  "objection": "If it gives a wrong answer in my voice and a student loses marks, the parent calls me, not the app. And reviewing all its answers late at night is exactly the extra work I'm trying to get rid of.",
+  "would_change_my_mind": "A month on the free tier where its answers are mostly right and my late-night WhatsApp doubts clearly drop. Even then I'd want a flat batch price of around Rs 1,500 a month, or a way to add it to the fee parents pay.",
+  "price_too_cheap": 10,
+  "price_cheap": 25,
+  "price_expensive": 60,
+  "price_too_expensive": 120
+}

@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Mason",
+  "age": 41,
+  "segment": "Home tutor for Class 9-12 boards, 10-25 students, teaches from home",
+  "income": 481000,
+  "behaviour": "Already pays for a tutor app",
+  "behaviour_how": "Uses Classplus, Teachmint or a similar app for classes, tests and fee receipts, and does not want another app.",
+  "objection": "Students' phones and internet are poor; voice calls will not work",
+  "habit": "your phone has 40 unread WhatsApp messages from students every morning"
+ },
+ {
+  "id": "P002",
+  "name": "Elle",
+  "age": 24,
+  "segment": "Home tutor for Class 9-12 boards, 10-25 students, teaches from home",
+  "income": 353000,
+  "behaviour": "Night-time WhatsApp doubt answerer",
+  "behaviour_how": "Gets 20-50 doubt photos and voice notes a night and answers most of them personally, often after 10 pm.",
+  "objection": "My students will just copy answers instead of learning",
+  "habit": "you collect fees in cash or UPI every month and keep track in a notebook"
+ },
+ {
+  "id": "P003",
+  "name": "Dana",
+  "age": 32,
+  "segment": "Home tutor for Class 9-12 boards, 10-25 students, teaches from home",
+  "income": 436000,
+  "behaviour": "Already pays for a tutor app",
+  "behaviour_how": "Uses Classplus, Teachmint or a similar app for classes, tests and fee receipts, and does not want another app.",
+  "objection": "My students will just copy answers instead of learning",
+  "habit": "exam season (Jan to May) is your busiest time and you sleep five hours a night"
+ },
+ {
+  "id": "P004",
+  "name": "Noah",
+  "age": 32,
+  "segment": "Home tutor for Class 9-12 boards, 10-25 students, teaches from home",
+  "income": 585000,
+  "behaviour": "Tech-wary",
+  "behaviour_how": "Uses WhatsApp and YouTube, avoids new software, and asks a nephew or student to set things up.",
+  "objection": "If an AI can teach like me, why would students keep paying me?",
+  "habit": "you teach two batches in the evening, 5 to 9 pm, six days a week"
+ },
+ {
+  "id": "P005",
+  "name": "Ana",
+  "age": 50,
+  "segment": "Owner-teacher of a small coaching centre with 60-300 students and 2-6 teachers",
+  "income": 2271000,
+  "behaviour": "Building a YouTube following",
+  "behaviour_how": "Posts lectures on YouTube and wants to reach more students than one room can hold.",
+  "objection": "Parents will not pay extra, so Rs 99 per student comes out of my pocket",
+  "habit": "exam season (Jan to May) is your busiest time and you sleep five hours a night"
+ },
+ {
+  "id": "P006",
+  "name": "Nadia",
+  "age": 43,
+  "segment": "Home tutor for Class 9-12 boards, 10-25 students, teaches from home",
+  "income": 423000,
+  "behaviour": "Protective of reputation",
+  "behaviour_how": "Gets students by word of mouth; one bad result or complaint from a parent costs them a batch.",
+  "objection": "I am not comfortable putting my photo and name on an AI",
+  "habit": "your phone has 40 unread WhatsApp messages from students every morning"
+ },
+ {
+  "id": "P007",
+  "name": "Isla",
+  "age": 36,
+  "segment": "Independent JEE/NEET tutor with one or two batches of 20-60 students",
+  "income": 876000,
+  "behaviour": "Night-time WhatsApp doubt answerer",
+  "behaviour_how": "Gets 20-50 doubt photos and voice notes a night and answers most of them personally, often after 10 pm.",
+  "objection": "My students already use ChatGPT, Gemini or PW's free doubt solver",
+  "habit": "parents call you after every test result"
+ },
+ {
+  "id": "P008",
+  "name": "Tariq",
+  "age": 28,
+  "segment": "Independent JEE/NEET tutor with one or two batches of 20-60 students",
+  "income": 551000,
+  "behaviour": "Night-time WhatsApp doubt answerer",
+  "behaviour_how": "Gets 20-50 doubt photos and voice notes a night and answers most of them personally, often after 10 pm.",
+  "objection": "Students' phones and internet are poor; voice calls will not work",
+  "habit": "you collect fees in cash or UPI every month and keep track in a notebook"
+ },
+ {
+  "id": "P009",
+  "name": "Caleb",
+  "age": 46,
+  "segment": "Teacher at a coaching chain or school who also tutors a private batch on the side",
+  "income": 1721000,
+  "behaviour": "Fee-sensitive, passes every cost to parents",
+  "behaviour_how": "Keeps fees competitive with PW and the coaching centre down the road; any new cost has to be justified to parents.",
+  "objection": "If it gives a wrong answer in my name, parents will blame me",
+  "habit": "you teach two batches in the evening, 5 to 9 pm, six days a week"
+ },
+ {
+  "id": "P010",
+  "name": "Freya",
+  "age": 54,
+  "segment": "Independent JEE/NEET tutor with one or two batches of 20-60 students",
+  "income": 828000,
+  "behaviour": "Early adopter of AI tools",
+  "behaviour_how": "Already uses ChatGPT to make worksheets and tests, and is curious about AI for students.",
+  "objection": "If an AI can teach like me, why would students keep paying me?",
+  "habit": "parents call you after every test result"
+ },
+ {
+  "id": "P011",
+  "name": "Sara",
+  "age": 44,
+  "segment": "Independent JEE/NEET tutor with one or two batches of 20-60 students",
+  "income": 1414000,
+  "behaviour": "Fee-sensitive, passes every cost to parents",
+  "behaviour_how": "Keeps fees competitive with PW and the coaching centre down the road; any new cost has to be justified to parents.",
+  "objection": "My students will just copy answers instead of learning",
+  "habit": "parents call you after every test result"
+ },
+ {
+  "id": "P012",
+  "name": "Aria",
+  "age": 34,
+  "segment": "Independent JEE/NEET tutor with one or two batches of 20-60 students",
+  "income": 654000,
+  "behaviour": "Early adopter of AI tools",
+  "behaviour_how": "Already uses ChatGPT to make worksheets and tests, and is curious about AI for students.",
+  "objection": "I have no time to set up another app and check what it says",
+  "habit": "parents call you after every test result"
+ },
+ {
+  "id": "P013",
+  "name": "Jordan",
+  "age": 45,
+  "segment": "Independent JEE/NEET tutor with one or two batches of 20-60 students",
+  "income": 959000,
+  "behaviour": "Fee-sensitive, passes every cost to parents",
+  "behaviour_how": "Keeps fees competitive with PW and the coaching centre down the road; any new cost has to be justified to parents.",
+  "objection": "I have no time to set up another app and check what it says",
+  "habit": "you collect fees in cash or UPI every month and keep track in a notebook"
+ },
+ {
+  "id": "P014",
+  "name": "Rafael",
+  "age": 28,
+  "segment": "Owner-teacher of a small coaching centre with 60-300 students and 2-6 teachers",
+  "income": 2004000,
+  "behaviour": "Protective of reputation",
+  "behaviour_how": "Gets students by word of mouth; one bad result or complaint from a parent costs them a batch.",
+  "objection": "If it gives a wrong answer in my name, parents will blame me",
+  "habit": "your phone has 40 unread WhatsApp messages from students every morning"
+ },
+ {
+  "id": "P015",
+  "name": "Liam",
+  "age": 35,
+  "segment": "Owner-teacher of a small coaching centre with 60-300 students and 2-6 teachers",
+  "income": 900000,
+  "behaviour": "Tech-wary",
+  "behaviour_how": "Uses WhatsApp and YouTube, avoids new software, and asks a nephew or student to set things up.",
+  "objection": "If it gives a wrong answer in my name, parents will blame me",
+  "habit": "parents call you after every test result"
+ },
+ {
+  "id": "P016",
+  "name": "Sofia",
+  "age": 36,
+  "segment": "Teacher at a coaching chain or school who also tutors a private batch on the side",
+  "income": 1181000,
+  "behaviour": "Night-time WhatsApp doubt answerer",
+  "behaviour_how": "Gets 20-50 doubt photos and voice notes a night and answers most of them personally, often after 10 pm.",
+  "objection": "If it gives a wrong answer in my name, parents will blame me",
+  "habit": "your phone has 40 unread WhatsApp messages from students every morning"
+ },
+ {
+  "id": "P017",
+  "name": "Poppy",
+  "age": 37,
+  "segment": "Owner-teacher of a small coaching centre with 60-300 students and 2-6 teachers",
+  "income": 2528000,
+  "behaviour": "Tech-wary",
+  "behaviour_how": "Uses WhatsApp and YouTube, avoids new software, and asks a nephew or student to set things up.",
+  "objection": "Parents will not pay extra, so Rs 99 per student comes out of my pocket",
+  "habit": "your phone has 40 unread WhatsApp messages from students every morning"
+ },
+ {
+  "id": "P018",
+  "name": "Yara",
+  "age": 35,
+  "segment": "Owner-teacher of a small coaching centre with 60-300 students and 2-6 teachers",
+  "income": 1658000,
+  "behaviour": "Building a YouTube following",
+  "behaviour_how": "Posts lectures on YouTube and wants to reach more students than one room can hold.",
+  "objection": "I am not comfortable putting my photo and name on an AI",
+  "habit": "exam season (Jan to May) is your busiest time and you sleep five hours a night"
+ },
+ {
+  "id": "P019",
+  "name": "Lena",
+  "age": 50,
+  "segment": "Independent JEE/NEET tutor with one or two batches of 20-60 students",
+  "income": 1368000,
+  "behaviour": "Protective of reputation",
+  "behaviour_how": "Gets students by word of mouth; one bad result or complaint from a parent costs them a batch.",
+  "objection": "I am not comfortable putting my photo and name on an AI",
+  "habit": "you photocopy your own handwritten notes for each batch"
+ },
+ {
+  "id": "P020",
+  "name": "Pablo",
+  "age": 35,
+  "segment": "Home tutor for Class 9-12 boards, 10-25 students, teaches from home",
+  "income": 364000,
+  "behaviour": "Night-time WhatsApp doubt answerer",
+  "behaviour_how": "Gets 20-50 doubt photos and voice notes a night and answers most of them personally, often after 10 pm.",
+  "objection": "If an AI can teach like me, why would students keep paying me?",
+  "habit": "parents call you after every test result"
+ }
+]

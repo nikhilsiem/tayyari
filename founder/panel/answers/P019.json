@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My whole practice runs on parents trusting me, and I am not putting my photo and name on an AI that might tell a NEET student a wrong answer at 10 pm. One wrong mechanism or formula going around the WhatsApp group with my face on it costs me a batch, and I would rather answer late myself than risk that.",
+  "objection": "I am not comfortable putting my photo and name on an AI. If it gets something wrong, the parents will not blame the software, they will blame me, and I cannot check every answer it gives in the middle of the night.",
+  "would_change_my_mind": "If it worked without my photo or voice and only answered after I approved the answer, or if another tutor I know used it for a full year with no wrong answers or parent complaints.",
+  "price_too_cheap": 20,
+  "price_cheap": 40,
+  "price_expensive": 80,
+  "price_too_expensive": 150
+}

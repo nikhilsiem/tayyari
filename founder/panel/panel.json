@@ -1,0 +1,103 @@
+{
+ "n": 20,
+ "seed": 2026,
+ "customer": {
+  "business": "Brightor: an AI replica of an Indian tutor that answers their own students' doubts by voice, from the tutor's notes, in Indian languages",
+  "target": "Independent private tutors and small coaching-centre teachers in India who teach JEE, NEET or Class 9-12 board students, run one or a few batches, and answer students' doubts on WhatsApp outside class hours. All money amounts, including your yearly income and every price answer, are in Indian rupees (Rs). Price answers mean Rs per active student per month",
+  "where": "India: Hindi belt, Tamil Nadu, Maharashtra (tier-1 to tier-3 cities)",
+  "age": [
+   24,
+   55
+  ],
+  "segments": [
+   {
+    "name": "Home tutor for Class 9-12 boards, 10-25 students, teaches from home",
+    "share": 0.3,
+    "income": [
+     240000,
+     600000
+    ]
+   },
+   {
+    "name": "Independent JEE/NEET tutor with one or two batches of 20-60 students",
+    "share": 0.35,
+    "income": [
+     500000,
+     1500000
+    ]
+   },
+   {
+    "name": "Owner-teacher of a small coaching centre with 60-300 students and 2-6 teachers",
+    "share": 0.25,
+    "income": [
+     800000,
+     3000000
+    ]
+   },
+   {
+    "name": "Teacher at a coaching chain or school who also tutors a private batch on the side",
+    "share": 0.1,
+    "income": [
+     600000,
+     1800000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Night-time WhatsApp doubt answerer",
+    "share": 0.25,
+    "how": "Gets 20-50 doubt photos and voice notes a night and answers most of them personally, often after 10 pm."
+   },
+   {
+    "name": "Fee-sensitive, passes every cost to parents",
+    "share": 0.15,
+    "how": "Keeps fees competitive with PW and the coaching centre down the road; any new cost has to be justified to parents."
+   },
+   {
+    "name": "Protective of reputation",
+    "share": 0.15,
+    "how": "Gets students by word of mouth; one bad result or complaint from a parent costs them a batch."
+   },
+   {
+    "name": "Already pays for a tutor app",
+    "share": 0.12,
+    "how": "Uses Classplus, Teachmint or a similar app for classes, tests and fee receipts, and does not want another app."
+   },
+   {
+    "name": "Tech-wary",
+    "share": 0.13,
+    "how": "Uses WhatsApp and YouTube, avoids new software, and asks a nephew or student to set things up."
+   },
+   {
+    "name": "Early adopter of AI tools",
+    "share": 0.1,
+    "how": "Already uses ChatGPT to make worksheets and tests, and is curious about AI for students."
+   },
+   {
+    "name": "Building a YouTube following",
+    "share": 0.1,
+    "how": "Posts lectures on YouTube and wants to reach more students than one room can hold."
+   }
+  ],
+  "objections": [
+   "If it gives a wrong answer in my name, parents will blame me",
+   "My students already use ChatGPT, Gemini or PW's free doubt solver",
+   "Parents will not pay extra, so Rs 99 per student comes out of my pocket",
+   "I have no time to set up another app and check what it says",
+   "If an AI can teach like me, why would students keep paying me?",
+   "Students' phones and internet are poor; voice calls will not work",
+   "I am not comfortable putting my photo and name on an AI",
+   "My students will just copy answers instead of learning"
+  ],
+  "habits": [
+   "you teach two batches in the evening, 5 to 9 pm, six days a week",
+   "your phone has 40 unread WhatsApp messages from students every morning",
+   "you photocopy your own handwritten notes for each batch",
+   "parents call you after every test result",
+   "exam season (Jan to May) is your busiest time and you sleep five hours a night",
+   "you collect fees in cash or UPI every month and keep track in a notebook"
+  ]
+ },
+ "pitch": "Brightor: your students can call an AI version of you at 10 pm and get their doubt answered by voice or chat, in Hindi, Hinglish, Tamil, Marathi, Telugu, Bengali, Kannada or English, from your own notes.\nYou add a photo, pick one of 8 Indian voices, and upload your notes as a PDF or speak for 2 minutes. Setup takes about 15 minutes. It is always labelled \"AI replica of <your name>\".\nWhen it does not know, it says \"I'll check with your teacher\" and the question goes to your inbox; your reply reaches the student and teaches your AI. You review and correct its answers, and a dashboard shows what your students asked and where they are stuck.\nStudents open one link you share in your WhatsApp group (web app, no install). You can limit it to your batch with a join code, and delete it any time.\nPrice: free for up to 10 students, then Rs 99 per active student per month. Coaching institutes: Rs 69 per student per month (500+ students, yearly)."
+}
