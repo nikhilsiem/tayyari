@@ -20,13 +20,23 @@ const ago = (iso: string) => {
 export default function TwinInbox({ id, editKey, name }: { id: string; editKey: string; name: string }) {
   const [box, setBox] = useState<Box | null>(null);
   const [showAll, setShowAll] = useState(false);
+  /** One line after an action, so the tutor knows where the answer went (the card itself disappears). */
+  const [done, setDone] = useState("");
+  useEffect(() => {
+    if (!done) return;
+    const t = setTimeout(() => setDone(""), 5000);
+    return () => clearTimeout(t);
+  }, [done]);
 
   const load = useCallback(
     () =>
       fetch(`/api/teachers/${id}/inbox`, { headers: { "x-edit-key": editKey }, cache: "no-store" })
         .then((r) => (r.ok ? (r.json() as Promise<Box>) : null))
-        .then((b) => b && setBox(b))
-        .catch(() => {}),
+        .then((b) => {
+          if (b) setBox(b);
+          return b;
+        })
+        .catch(() => null),
     [id, editKey],
   );
   useEffect(() => {
@@ -38,8 +48,11 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
   const act = async (thread: Thread, action: Action, text = "", scope: Scope = "all") => {
     const r = await fetch(`/api/teachers/${id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey, "Content-Type": "application/json" }, body: JSON.stringify({ id: thread.id, action, text, scope }) });
     if (!r.ok) throw new Error(String(r.status));
-    await load();
-    window.dispatchEvent(new Event("brightor:inbox-changed")); // the banner at the top of the page
+    const who = `Student ${labelOf(thread.student)}`;
+    const b = await load();
+    setDone(action === "dismiss" ? "Skipped." : action === "approve" && thread.kind !== "held" ? "Marked right." : `Sent to ${who}. They see it on their home screen.`);
+    // The banner at the top of the page takes the new counts from here, so both change together.
+    window.dispatchEvent(new CustomEvent("brightor:inbox-changed", { detail: b ? { held: b.held?.length ?? 0, asks: b.asks.length } : null }));
     cardsChanged();
   };
 
@@ -51,6 +64,7 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
         <h2 id="twin-inbox" className="scroll-mt-4 font-extrabold">
           Your inbox
         </h2>
+        <p role="status" aria-live="polite" className={done ? "fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-[var(--radius)] bg-success px-4 py-3 text-center text-sm font-bold text-white shadow-[var(--shadow)]" : "sr-only"}>{done && `✓ ${done}`}</p>
         <p className="text-sm text-muted">Students stay anonymous. What you write here reaches the student in the app and teaches your AI for next time.</p>
       </div>
 

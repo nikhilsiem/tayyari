@@ -14,7 +14,11 @@ export default function WaitingBanner({ id, editKey }: { id: string; editKey: st
         .catch(() => {});
     void load();
     const t = setInterval(() => document.hidden || void load(), 30_000);
-    const again = () => void load();
+    const again = (e: Event) => {
+      const d = (e as CustomEvent<{ held: number; asks: number } | null>).detail;
+      if (d) setN(d);
+      else void load();
+    };
     window.addEventListener("brightor:inbox-changed", again);
     return () => {
       live = false;
@@ -39,7 +43,7 @@ export default function WaitingBanner({ id, editKey }: { id: string; editKey: st
         <span className="block font-extrabold">{total === 1 ? "A student is waiting for you" : `${total} students are waiting for you`}</span>
         <span className="block text-sm text-muted">{parts.join(" · ")}</span>
       </span>
-      <span className="shrink-0 text-sm font-bold text-accent">Check now ›</span>
+      <span className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-accent-strong px-4 text-sm font-bold text-on-accent">Check now</span>
     </a>
   );
 }
