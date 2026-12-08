@@ -39,6 +39,7 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
     const r = await fetch(`/api/teachers/${id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey, "Content-Type": "application/json" }, body: JSON.stringify({ id: thread.id, action, text, scope }) });
     if (!r.ok) throw new Error(String(r.status));
     await load();
+    window.dispatchEvent(new Event("brightor:inbox-changed")); // the banner at the top of the page
     cardsChanged();
   };
 
@@ -100,7 +101,7 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
 
       {box.done.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-sm font-bold text-accent">Recently handled ({box.done.length})</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-accent">Recently handled ({box.done.length})</summary>
           <ul className="mt-2 space-y-2 text-sm">
             {box.done.map((t) => (
               <li key={t.id} className="rounded-[var(--radius-sm)] bg-surface-2 p-2">
@@ -140,7 +141,7 @@ function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer
       <p className="mt-1 font-semibold">{t.question}</p>
       {t.answer && (
         <details className="mt-1" open={mode !== "ask"}>
-          <summary className="cursor-pointer text-xs font-bold text-accent">{mode === "ask" ? "What your AI said" : mode === "held" ? "Your AI's answer (not sent yet)" : `${name}'s AI answered`}</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-bold text-accent">{mode === "ask" ? "What your AI said" : mode === "held" ? "Your AI's answer (not sent yet)" : `${name}'s AI answered`}</summary>
           <div className="mt-1 max-h-60 overflow-y-auto rounded-lg bg-card p-2 text-[0.85rem]">
             <Markdown text={t.answer} />
           </div>
@@ -156,11 +157,11 @@ function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer
           <fieldset className="text-xs">
             <legend className="sr-only">Who should your AI remember this for?</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-1">
-              <label className="inline-flex min-h-9 items-center gap-1.5 font-semibold">
+              <label className="inline-flex min-h-11 items-center gap-1.5 font-semibold">
                 <input type="radio" name={`scope-${t.id}`} checked={scope === "all"} onChange={() => setScope("all")} />
                 Teach my AI for every student
               </label>
-              <label className="inline-flex min-h-9 items-center gap-1.5 font-semibold">
+              <label className="inline-flex min-h-11 items-center gap-1.5 font-semibold">
                 <input type="radio" name={`scope-${t.id}`} checked={scope === "student"} onChange={() => setScope("student")} />
                 Only for this student
               </label>
@@ -168,15 +169,15 @@ function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer
             <p className="text-muted">{scope === "all" ? "Use this for facts and explanations." : "Use this for personal advice (\"revise chapter 6 again\"). The student still gets your reply."}</p>
           </fieldset>
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={busy || text.trim().length < 2} onClick={() => void run(mode === "ask" ? "reply" : "correct")} className="press min-h-10 rounded-full bg-accent-strong px-4 text-xs font-bold text-on-accent disabled:opacity-50">
+            <button type="button" disabled={busy || text.trim().length < 2} onClick={() => void run(mode === "ask" ? "reply" : "correct")} className="press min-h-11 rounded-full bg-accent-strong px-4 text-xs font-bold text-on-accent disabled:opacity-50">
               {mode === "ask" ? "Send reply" : "Send correction"}
             </button>
             {mode !== "ask" ? (
-              <button type="button" onClick={() => setWriting(false)} className="press min-h-10 rounded-full border border-border px-4 text-xs font-bold">
+              <button type="button" onClick={() => setWriting(false)} className="press min-h-11 rounded-full border border-border px-4 text-xs font-bold">
                 Cancel
               </button>
             ) : (
-              <button type="button" disabled={busy} onClick={() => void run("dismiss")} className="press min-h-10 rounded-full border border-border px-4 text-xs font-bold">
+              <button type="button" disabled={busy} onClick={() => void run("dismiss")} className="press min-h-11 rounded-full border border-border px-4 text-xs font-bold">
                 No reply needed
               </button>
             )}
@@ -184,14 +185,14 @@ function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => void run("approve")} className="press min-h-10 rounded-full bg-success px-4 text-xs font-bold text-white disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void run("approve")} className="press min-h-11 rounded-full bg-success px-4 text-xs font-bold text-white disabled:opacity-50">
             {mode === "held" ? "✓ Right: send it" : "✓ Right"}
           </button>
-          <button type="button" disabled={busy} onClick={() => setWriting(true)} className="press min-h-10 rounded-full border border-redpen/50 px-4 text-xs font-bold text-redpen">
+          <button type="button" disabled={busy} onClick={() => setWriting(true)} className="press min-h-11 rounded-full border border-redpen/50 px-4 text-xs font-bold text-redpen">
             {mode === "held" ? "Correct, then send" : "Correct it"}
           </button>
           {mode !== "held" && (
-            <button type="button" disabled={busy} onClick={() => void run("dismiss")} className="press min-h-10 rounded-full border border-border px-4 text-xs font-bold">
+            <button type="button" disabled={busy} onClick={() => void run("dismiss")} className="press min-h-11 rounded-full border border-border px-4 text-xs font-bold">
               Skip
             </button>
           )}

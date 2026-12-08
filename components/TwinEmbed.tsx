@@ -7,7 +7,7 @@ export default function TwinEmbed({ id, name, origin, batchOnly }: { id: string;
   const snippet = `<script src="${origin}/embed.js" data-teacher="${id}" data-label="Ask ${name.replace(/"/g, "")}" async></script>`;
   return (
     <details className="card p-4">
-      <summary className="cursor-pointer font-extrabold">Put {name} on your website</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center font-extrabold">Put {name} on your website</summary>
       <p className="mt-2 text-sm text-muted">Paste this line into your coaching website or page builder (before &lt;/body&gt;). A button opens {name}&apos;s AI: students talk or type, as in the app.</p>
       {batchOnly && <p className="mt-1 text-xs font-semibold text-redpen">Your AI is batch-only: on some browsers students must open the link in a new tab to enter the code.</p>}
       <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-[var(--radius-sm)] bg-surface-2 p-3 font-mono text-xs">{snippet}</pre>

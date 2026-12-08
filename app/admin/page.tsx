@@ -7,7 +7,7 @@ import { BATCH_PRICES, PLANS, type TeacherPlan } from "@/lib/teachers";
 import type { CostRow } from "@/lib/server/cost-meter";
 
 type Row = Record<string, string | number | null>;
-interface Summary { today: Row[]; month: Row[]; feedback: Row[] }
+interface Summary { today: Row[]; month: Row[]; feedback: Row[]; db?: boolean }
 interface AdminTeacher { id: string; name: string; tagline: string; portrait: string; approved: boolean; questions7d: number; notesChars?: number; createdAt?: string; planInfo?: TeacherPlan }
 
 /** Created teachers: approve to show them in the public list (they are always reachable by their own link). */
@@ -29,13 +29,13 @@ function TeacherApprovals({ token }: { token: string }) {
   if (!list) return <p className="mt-2 text-muted">Loading teachers…</p>;
   if (!list.length) return <p className="mt-2 text-muted">No teachers created yet.</p>;
   return (
-    <div className="mt-2 grid gap-2">
+    <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
       {list.map((t) => (
-        <div key={t.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 text-sm">
+        <div key={t.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3 text-sm">
           <TeacherFace t={t} alt="" className="h-12 w-12 rounded-xl object-cover object-[50%_28%]" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-48">
             <a href={`/t/${t.id}`} target="_blank" rel="noreferrer" className="font-bold">{t.name}</a>
-            <div className="truncate text-muted">{t.tagline} · {t.questions7d} questions in 7 days · {(t.notesChars ?? 0).toLocaleString()} chars of notes · {String(t.createdAt ?? "").slice(0, 10)}</div>
+            <div className="break-words text-muted">{t.tagline} · {t.questions7d} questions in 7 days · {(t.notesChars ?? 0).toLocaleString()} chars of notes · {String(t.createdAt ?? "").slice(0, 10)}</div>
           </div>
           <PlanEdit t={t} token={token} onSaved={() => void load()} />
           <button type="button" onClick={() => void toggle(t)} className={`min-h-10 rounded-full px-4 font-bold ${t.approved ? "border border-border" : "bg-accent text-on-accent"}`}>
@@ -166,6 +166,7 @@ export default function AdminPage() {
       {err && <p className="mt-3 font-semibold text-danger">{err}</p>}
       {data && (
         <>
+          {data.db === false && <p className="mt-6 rounded-2xl bg-surface-2 p-3 text-sm text-muted">No database is connected, so student usage and reports are not recorded here. Tutors and pilot numbers below come from memory and reset when the server restarts.</p>}
           <h2 className="mt-8 text-lg font-bold">This month</h2>
           <div className="mt-2 overflow-x-auto rounded-2xl border border-border bg-card">
             <table className="w-full min-w-[560px] text-left text-sm">

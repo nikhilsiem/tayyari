@@ -111,7 +111,7 @@ export default function TwinKnowledge({ id, editKey, hasNotes }: { id: string; e
               const n = k === "all" ? cards.length : (counts.get(k) ?? 0);
               if (k !== "all" && !n) return null;
               return (
-                <button key={k} type="button" aria-pressed={filter === k} onClick={() => (setFilter(k), setShown(SHOW_STEP))} className={`min-h-9 rounded-full px-3 text-xs font-bold ${filter === k ? "bg-accent text-white" : "border border-border"}`}>
+                <button key={k} type="button" aria-pressed={filter === k} onClick={() => (setFilter(k), setShown(SHOW_STEP))} className={`min-h-11 rounded-full px-3 text-xs font-bold ${filter === k ? "bg-accent text-white" : "border border-border"}`}>
                   {k === "all" ? "All" : CARD_KIND_LABEL[k]} {n}
                 </button>
               );
@@ -177,7 +177,7 @@ function AddCard({ onAdd, onCancel }: { onAdd: (c: { kind: CardKind; topic: stri
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="text-xs font-bold text-muted">
           Kind
-          <select value={kind} onChange={(e) => setKind(e.target.value as CardKind)} className="mt-1 block min-h-10 w-full rounded-lg border border-border bg-surface px-2 text-sm text-fg">
+          <select value={kind} onChange={(e) => setKind(e.target.value as CardKind)} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-surface px-2 text-sm text-fg">
             {CARD_KINDS.map((k) => (
               <option key={k} value={k}>
                 {CARD_KIND_LABEL[k]}
@@ -188,7 +188,7 @@ function AddCard({ onAdd, onCancel }: { onAdd: (c: { kind: CardKind; topic: stri
         {!always && (
           <label className="text-xs font-bold text-muted">
             Topic
-            <input value={topic} maxLength={80} onChange={(e) => setTopic(e.target.value)} placeholder="Projectile motion" className="mt-1 block min-h-10 w-full rounded-lg border border-border bg-surface px-2 text-sm text-fg" />
+            <input value={topic} maxLength={80} onChange={(e) => setTopic(e.target.value)} placeholder="Projectile motion" className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-surface px-2 text-sm text-fg" />
           </label>
         )}
       </div>
@@ -197,10 +197,10 @@ function AddCard({ onAdd, onCancel }: { onAdd: (c: { kind: CardKind; topic: stri
         <textarea value={body} maxLength={1500} rows={4} onChange={(e) => setBody(e.target.value)} className="mt-1 block w-full rounded-lg border border-border bg-surface p-2 text-sm text-fg" />
       </label>
       <div className="flex gap-2">
-        <button type="submit" disabled={busy || body.trim().length < 3} className="press min-h-10 rounded-full bg-accent-strong px-4 text-xs font-bold text-on-accent disabled:opacity-50">
+        <button type="submit" disabled={busy || body.trim().length < 3} className="press min-h-11 rounded-full bg-accent-strong px-4 text-xs font-bold text-on-accent disabled:opacity-50">
           Add
         </button>
-        <button type="button" onClick={onCancel} className="press min-h-10 rounded-full border border-border px-4 text-xs font-bold">
+        <button type="button" onClick={onCancel} className="press min-h-11 rounded-full border border-border px-4 text-xs font-bold">
           Cancel
         </button>
       </div>

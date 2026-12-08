@@ -68,7 +68,7 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
       <div className="flex items-center gap-2">
         <h2 className="flex-1 font-extrabold">Your students</h2>
         {[7, 30].map((d) => (
-          <button key={d} type="button" onClick={() => setDays(d)} aria-pressed={days === d} className={`min-h-9 rounded-full px-3 text-xs font-bold ${days === d ? "bg-accent text-white" : "border border-border"}`}>
+          <button key={d} type="button" onClick={() => setDays(d)} aria-pressed={days === d} className={`min-h-11 rounded-full px-3 text-xs font-bold ${days === d ? "bg-accent text-white" : "border border-border"}`}>
             {d} days
           </button>
         ))}
@@ -100,16 +100,16 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
                 </p>
                 <p className="mt-1 font-semibold">{f.question || "(question not saved)"}</p>
                 <details className="mt-1">
-                  <summary className="cursor-pointer text-xs font-bold text-accent">Show the answer it gave</summary>
+                  <summary className="flex min-h-11 cursor-pointer items-center text-xs font-bold text-accent">Show the answer it gave</summary>
                   <p className="mt-1 whitespace-pre-wrap text-[0.85rem] text-muted">{f.answer}</p>
                 </details>
                 <div className="mt-2 flex gap-2">
                   {onAddNote && f.question && (
-                    <button type="button" onClick={() => onAddNote(f.question)} className="min-h-9 rounded-full border border-border bg-card px-3 text-xs font-bold">
+                    <button type="button" onClick={() => onAddNote(f.question)} className="min-h-11 rounded-full border border-border bg-card px-3 text-xs font-bold">
                       Add a note
                     </button>
                   )}
-                  <button type="button" onClick={() => review(f.id)} className="min-h-9 rounded-full border border-border bg-card px-3 text-xs font-bold">
+                  <button type="button" onClick={() => review(f.id)} className="min-h-11 rounded-full border border-border bg-card px-3 text-xs font-bold">
                     Reviewed
                   </button>
                 </div>
@@ -176,7 +176,7 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
                   <li key={g.at + g.question} className="flex items-start gap-2 rounded-xl bg-surface-2 p-2 text-sm">
                     <span className="min-w-0 flex-1">{g.question}</span>
                     {onAddNote && (
-                      <button type="button" onClick={() => onAddNote(g.question)} className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-bold">
+                      <button type="button" onClick={() => onAddNote(g.question)} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border bg-card px-3 text-xs font-bold">
                         Add a note
                       </button>
                     )}
@@ -196,11 +196,11 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
 
 function StudentLine({ r }: { r: StudentRow }) {
   return (
-    <li className="py-2">
+    <li className="overflow-hidden py-2">
       <details>
-        <summary className="flex cursor-pointer list-none items-center gap-3 text-sm">
+        <summary className="flex min-h-11 min-w-0 cursor-pointer list-none items-center gap-3 text-sm">
           <span className="inline-flex h-9 w-12 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-surface-2 font-mono text-xs font-bold">{r.label}</span>
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 flex-1 overflow-hidden">
             <span className="block font-semibold">
               {r.questions} question{r.questions === 1 ? "" : "s"} · {when(r.lastAt)}
             </span>

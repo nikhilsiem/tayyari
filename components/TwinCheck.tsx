@@ -123,7 +123,7 @@ function Item({
             <ul>
               <KnowledgeCardView card={r.card} onSave={onSave} onDelete={onDelete} compact />
             </ul>
-            <button type="button" disabled={busy} onClick={() => void onDelete(r.other!.id).then(() => onConfirm(r.card.id))} className="press mt-2 min-h-10 w-full rounded-full bg-success px-3 text-xs font-bold text-white disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={() => void onDelete(r.other!.id).then(() => onConfirm(r.card.id))} className="press mt-2 min-h-11 w-full rounded-full bg-success px-3 text-xs font-bold text-white disabled:opacity-50">
               Keep this one, delete the other
             </button>
           </div>
@@ -132,11 +132,11 @@ function Item({
             <ul>
               <KnowledgeCardView card={r.other} onSave={onSave} onDelete={onDelete} compact />
             </ul>
-            <button type="button" disabled={busy} onClick={() => void onDelete(r.card.id).then(() => onConfirm(r.other!.id))} className="press mt-2 min-h-10 w-full rounded-full bg-success px-3 text-xs font-bold text-white disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={() => void onDelete(r.card.id).then(() => onConfirm(r.other!.id))} className="press mt-2 min-h-11 w-full rounded-full bg-success px-3 text-xs font-bold text-white disabled:opacity-50">
               Keep this one, delete the new one
             </button>
           </div>
-          <button type="button" disabled={busy} onClick={() => void onConfirm(r.card.id)} className="press min-h-10 rounded-full border border-border px-3 text-xs font-bold md:col-span-2">
+          <button type="button" disabled={busy} onClick={() => void onConfirm(r.card.id)} className="press min-h-11 rounded-full border border-border px-3 text-xs font-bold md:col-span-2">
             Both are right
           </button>
         </div>

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import HomeworkEditor from "./HomeworkEditor";
 import ParentReportCard from "./ParentReportCard";
+import WaitingBanner from "./WaitingBanner";
 import TeacherDashboard from "./TeacherDashboard";
 import TwinKnowledge from "./TwinKnowledge";
 import TwinInbox from "./TwinInbox";
@@ -124,11 +125,12 @@ export default function TeacherManage({ id }: { id: string }) {
       >
         <PhoneIcon className="h-5 w-5" /> Try a call with {t.name}
       </button>
+      {key && <WaitingBanner id={id} editKey={key} />}
       <section className="card space-y-3 p-4">
         <h2 className="font-extrabold">Share with your students</h2>
-        <div className="flex items-center gap-2 rounded-xl bg-surface-2 p-2 pl-3 text-sm">
+        <div className="flex items-center gap-2 overflow-hidden rounded-xl bg-surface-2 p-2 pl-3 text-sm">
           <span className="min-w-0 flex-1 truncate font-mono">{link}</span>
-          <button type="button" onClick={() => void copy()} className="press inline-flex min-h-10 items-center gap-1 rounded-full bg-card px-3 text-xs font-bold">
+          <button type="button" onClick={() => void copy()} className="press inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-card px-3 text-xs font-bold">
             {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />} {copied ? "Copied" : "Copy"}
           </button>
         </div>

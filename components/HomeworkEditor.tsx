@@ -48,7 +48,7 @@ export default function HomeworkEditor({ id, editKey }: { id: string; editKey: s
         <div key={h.id} className="flex items-start gap-3 rounded-[var(--radius-sm)] bg-surface-2 p-3">
           <p className="min-w-0 flex-1 text-sm font-semibold">{h.text}</p>
           <span className="shrink-0 text-xs text-muted tabular-nums">{h.done} done</span>
-          <button type="button" onClick={() => close(h.id)} className="shrink-0 text-xs font-bold text-redpen underline">
+          <button type="button" onClick={() => close(h.id)} className="-my-3 inline-flex min-h-11 shrink-0 items-center px-2 text-xs font-bold text-redpen underline">
             Close
           </button>
         </div>

@@ -58,12 +58,12 @@ export default function KnowledgeCardView({
                 await onConfirm(card.id).catch(() => alert("Could not save. Try again."));
                 setBusy(false);
               }}
-              className="press min-h-9 rounded-full bg-success px-3 text-xs font-bold text-white disabled:opacity-50"
+              className="press min-h-11 rounded-full bg-success px-3 text-xs font-bold text-white disabled:opacity-50"
             >
               {stale && card.checked && !card.flag ? `✓ Still true for ${examSession()}` : card.flag?.kind === "conflict" ? "✓ Both are right" : "✓ This is right"}
             </button>
           )}
-          <button type="button" onClick={() => setEditing(true)} className="press min-h-9 rounded-full border border-border bg-card px-3 text-xs font-bold">
+          <button type="button" onClick={() => setEditing(true)} className="press min-h-11 rounded-full border border-border bg-card px-3 text-xs font-bold">
             Edit
           </button>
           <button
@@ -72,7 +72,7 @@ export default function KnowledgeCardView({
             onClick={() => {
               if (confirm("Delete this card? Your AI will stop using it.")) void onDelete(card.id);
             }}
-            className="press inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-card px-3 text-xs font-bold text-danger"
+            className="press inline-flex min-h-11 items-center gap-1 rounded-full border border-border bg-card px-3 text-xs font-bold text-danger"
           >
             <TrashIcon className="h-3.5 w-3.5" /> Delete
           </button>
@@ -85,7 +85,7 @@ export default function KnowledgeCardView({
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="text-xs font-bold text-muted">
           Kind
-          <select value={kind} onChange={(e) => setKind(e.target.value as CardKind)} className="mt-1 block min-h-10 w-full rounded-lg border border-border bg-surface px-2 text-sm text-fg">
+          <select value={kind} onChange={(e) => setKind(e.target.value as CardKind)} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-surface px-2 text-sm text-fg">
             {CARD_KINDS.map((k) => (
               <option key={k} value={k}>
                 {CARD_KIND_LABEL[k]}
@@ -96,7 +96,7 @@ export default function KnowledgeCardView({
         {!(kind === "style" || kind === "boundary") && (
           <label className="text-xs font-bold text-muted">
             Topic
-            <input value={topic} maxLength={CARD_LIMITS.topic} onChange={(e) => setTopic(e.target.value)} className="mt-1 block min-h-10 w-full rounded-lg border border-border bg-surface px-2 text-sm text-fg" />
+            <input value={topic} maxLength={CARD_LIMITS.topic} onChange={(e) => setTopic(e.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-surface px-2 text-sm text-fg" />
           </label>
         )}
       </div>
@@ -115,11 +115,11 @@ export default function KnowledgeCardView({
             setBusy(false);
             setEditing(false);
           }}
-          className="press min-h-10 rounded-full bg-accent-strong px-4 text-xs font-bold text-on-accent disabled:opacity-50"
+          className="press min-h-11 rounded-full bg-accent-strong px-4 text-xs font-bold text-on-accent disabled:opacity-50"
         >
           Save
         </button>
-        <button type="button" onClick={() => (setEditing(false), setKind(card.kind), setTopic(card.topic), setBody(card.body))} className="press min-h-10 rounded-full border border-border px-4 text-xs font-bold">
+        <button type="button" onClick={() => (setEditing(false), setKind(card.kind), setTopic(card.topic), setBody(card.body))} className="press min-h-11 rounded-full border border-border px-4 text-xs font-bold">
           Cancel
         </button>
       </div>

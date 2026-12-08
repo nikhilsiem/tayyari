@@ -18,7 +18,8 @@ export async function GET(req: Request): Promise<Response> {
   const token = process.env.ADMIN_TOKEN;
   const given = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!token || !same(given, token)) return jsonError("unauthorized", 401);
-  if (!dbEnabled()) return jsonError("no_database", 503);
+  // Without a database there is no per-student usage to show; the rest of /admin (tutors, pilot numbers) still works.
+  if (!dbEnabled()) return NextResponse.json({ today: [], month: [], feedback: [], db: false }, { headers: { "Cache-Control": "no-store" } });
   try {
     return NextResponse.json(await adminSummary(), { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
