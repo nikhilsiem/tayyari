@@ -88,3 +88,11 @@ export async function reviewTeacherFlag(teacherId: string, id: string): Promise<
   await ensureTable();
   await sql()`update teacher_flags set reviewed = true where teacher_id = ${teacherId} and id = ${Number(id) || 0}`;
 }
+
+/** Reports since a time (weekly signals). */
+export async function flagsSince(teacherId: string, sinceIso: string): Promise<TeacherFlag[]> {
+  if (!dbEnabled())
+    return mem.filter((f) => f.teacherId === teacherId && f.at >= sinceIso).map(({ teacherId: _t, ...f }) => f);
+  await ensureTable();
+  return (await sql()`select * from teacher_flags where teacher_id = ${teacherId} and at >= ${sinceIso} order by at limit 5000`).map(rowToFlag);
+}

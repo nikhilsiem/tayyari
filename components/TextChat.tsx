@@ -36,8 +36,11 @@ import ReportAnswer from "./ReportAnswer";
 import AskTeacher from "./AskTeacher";
 import TeacherReplies from "./TeacherReplies";
 import PracticeWith from "./PracticeWith";
+import { FULL_ANSWER_REQUEST } from "@/lib/hold";
+import { tw } from "@/lib/ui/i18n-twin";
 import SourceLine from "./SourceLine";
 import LanguageChip from "./LanguageChip";
+import TeacherFace from "./TeacherFace";
 import { tp } from "@/lib/ui/i18n-pilot";
 import ModeSwitch from "./ModeSwitch";
 import { CallTimer } from "./VoiceCall";
@@ -317,7 +320,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
           <ChevronLeftIcon className="h-6 w-6" />
         </button>
         <span className={`relative shrink-0 rounded-full ${vigyaBusy ? "speak-ring" : ""}`}>
-          <img src={teacher.portrait} alt="" width={42} height={42} className="h-[42px] w-[42px] rounded-full object-cover object-[50%_28%]" />
+          <TeacherFace t={teacher} alt="" size={42} className="h-[42px] w-[42px] rounded-full object-cover object-[50%_28%]" />
           {!vigyaBusy && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-bg bg-success" aria-hidden />}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
@@ -359,7 +362,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
             <div className="fade-up flex flex-1 flex-col">
               <div className="flex flex-col items-center pt-4 text-center">
                 <span className="relative">
-                  <img src={teacher.portrait} alt="" width={88} height={88} className="h-[88px] w-[88px] rounded-full object-cover object-[50%_28%] shadow-[var(--shadow)] ring-4 ring-card" />
+                  <TeacherFace t={teacher} alt="" size={88} className="h-[88px] w-[88px] rounded-full object-cover object-[50%_28%] shadow-[var(--shadow)] ring-4 ring-card" />
                   <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-card bg-success" aria-hidden />
                 </span>
                 <h2 className="mt-3 text-[1.35rem] font-extrabold leading-snug tracking-tight">{t(lang, "greeting", { n: name ? `, ${name}` : "" })}</h2>
@@ -410,7 +413,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
             </div>
           )}
 
-          <TeacherReplies lang={lang} teacherId={teacher.id} teacherName={teacher.name} portrait={teacher.portrait} enabled={!teacher.builtin && !teacher.house} />
+          <TeacherReplies lang={lang} teacherId={teacher.id} teacherName={teacher.name} teacher={teacher} enabled={!teacher.builtin && !teacher.house} />
 
           {items.map((m, i) => {
             const prev = items[i - 1];
@@ -436,7 +439,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                   </div>
                 ) : (
                   <div className="bubble-in flex max-w-full gap-2">
-                    <img src={teacher.portrait} alt="" width={28} height={28} className="mt-1 h-7 w-7 shrink-0 rounded-full object-cover object-[50%_28%]" />
+                    <TeacherFace t={teacher} alt="" size={28} className="mt-1 h-7 w-7 shrink-0 rounded-full object-cover object-[50%_28%]" />
                     <div className="min-w-0 flex-1">
                       {m.via === "voice" && <VoiceBadge lang={lang} />}
                       <div className="rounded-[22px] rounded-tl-md border border-border bg-card px-4 py-3 shadow-[var(--shadow-sm)]">
@@ -470,6 +473,12 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                             <ReplayIcon className="h-4 w-4" />
                           </MsgAction>
                         )}
+                        {/* Hints first (the teacher's setting): the full worked solution is one tap away, never forced. */}
+                        {teacher.hintsFirst && m.id === lastAssistant?.id && !pending && m.grounding?.kind !== "held" && !/\*\*Final answer/i.test(m.content) && (
+                          <button type="button" onClick={() => send(FULL_ANSWER_REQUEST)} className="press ml-1 min-h-9 rounded-full border border-border bg-card px-3 text-xs font-bold">
+                            {tw(lang, "showFull")}
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -480,7 +489,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
 
           {pending && (
             <div className="bubble-in flex gap-2">
-              <img src={teacher.portrait} alt="" width={28} height={28} className="mt-1 h-7 w-7 shrink-0 rounded-full object-cover object-[50%_28%]" />
+              <TeacherFace t={teacher} alt="" size={28} className="mt-1 h-7 w-7 shrink-0 rounded-full object-cover object-[50%_28%]" />
               <div className="min-w-0 flex-1 rounded-[22px] rounded-tl-md border border-border bg-card px-4 py-3 shadow-[var(--shadow-sm)]">
                 {pending.content ? (
                   <Markdown text={pending.content} streaming />

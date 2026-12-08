@@ -28,3 +28,64 @@
 1. Collect a parent or guardian consent note for each student (the app's checkbox is not verifiable consent; DPDP Rules apply to under-18s).
 2. Set `PILOT_MODE=1`, redeploy, and open `/join` with `DEMO-VIGYA` to check the whole flow.
 3. Watch `/admin` and the Gnani and Groq dashboards daily for the first week.
+
+# Tutor pilot (from December 2026)
+
+The second pilot sells to tutors, not students: one beachhead (JEE/NEET/board tutors with a batch of up to 40),
+a 30-day free trial for one batch, then a flat monthly price. Vigya is not part of it: a batch tutor's students see
+only their tutor (no "Change teacher", no "Open Brightor"). Voice cloning, video avatars, live takeover and new
+languages wait until 15 January.
+
+## What the product does for it
+- **Trial and plan.** A new teacher gets `plan: trial`, ending 30 days after creation (`teachers.plan` jsonb). The
+  owner sets `batch`, the price (Rs 999 or 1,499) and the paid-until date in `/admin`, next to each teacher, after
+  collecting UPI by hand. Nothing is charged or blocked automatically.
+- **Price arm.** Send each tutor `/for-teachers?p=999` or `?p=1499`; the page shows only that price.
+- **Tutor approval.** The tutor's page, "How your AI answers" (`teachers.settings` jsonb):
+  - *Check every answer*: every doubt is held; the student sees "Waiting for X to check" and gets the answer on their
+    home screen once approved or corrected.
+  - *Check only the unsure ones* (default for new teachers): held unless the answer comes from the tutor's own notes.
+  - *Send every answer*: as before (existing teachers keep this).
+  Greetings and short chat (under 15 characters, no photo) are never held. Held answers are in the inbox, oldest first.
+- **Hints first** (default on): a hint and a question back, the full solution only when the student asks ("Show me
+  the full answer").
+- **Photo optional.** Without a photo the tutor is shown as an initials tile everywhere, and the call uses the still
+  tile.
+- **Parent note.** The tutor's page, "Weekly note for parents": the batch's week (topics, what needs practice, the
+  tutor's checks, homework), copy or send on WhatsApp. About the batch only: students are anonymous to the tutor.
+- **Tutor's numbers.** The dashboard shows this week's "right, of N you checked", answers waiting, and reply time,
+  with four weeks of history.
+- **Cost.** `/admin`, "Tutor pilot: cost and signals": this month's cost per active student at paid-vendor list
+  rates (`COST_RATES`), red above Rs 20. "Download the weekly signals (CSV)" gives one row per tutor per week.
+
+## Go/kill lines (DRAFT: for the CPO and CTO to confirm the numbers)
+Measured weekly from the CSV (`/api/admin/pilot?format=csv`). Each line needs a number for go, for kill, and a rule
+for the space between them; the decision document leaves gaps (see "Open questions").
+
+| Signal | CSV column | How it is measured | Go | Kill |
+|---|---|---|---|---|
+| Tutors who start | `first_question` | the first student question after creation | _confirm_ | _confirm_ |
+| Pre-payment | `plan`, `paid_until` | recorded by hand in `/admin` after UPI | _confirm_ | _confirm_ |
+| Active students per batch | `active_students` | students with at least one answer that week | _confirm_ | _confirm_ |
+| Questions per active student | `questions_per_student` | per week | _confirm_ | _confirm_ |
+| Accuracy | `accuracy`, `reviewed` | approved / (approved + corrected), answers the tutor checked that week | _confirm_ | _confirm_ |
+| Tutor's reply time | `turnaround_hours` | median hours from a held answer or ask to the tutor's action | _confirm_ | _confirm_ |
+| Cost per active student | `cost_per_active_student_rs` | measured usage x `COST_RATES` | Rs 20 or less | _confirm_ |
+
+Proposed rule for results between go and kill: run two more weeks with the same tutors, then decide on that number.
+
+## Open questions
+- **Accuracy is biased.** It counts only answers the tutor checked. With "check only the unsure ones" those are the
+  hard ones, so it reads low; a tutor who approves without reading makes it read high. Read it with `reviewed`.
+- **Five tutors cannot compare two prices.** Two or three per arm will not separate Rs 999 from Rs 1,499; treat the
+  arms as a first read on willingness to pay, not a test.
+- **Rs 999 for 40 students is about Rs 25 a student.** A Rs 20 cost target leaves little margin at a full batch.
+- **The cost is a projection.** Production speech and chat run on free tiers, so the cash cost today is near zero.
+  The meter prices the measured usage at paid list rates. Speech-to-text seconds are estimated from the transcript.
+- **Batch size is not enforced.** Nothing stops a 41st student; check `active_students` in the CSV.
+
+## Settings for the tutor pilot
+| Name | Purpose |
+|---|---|
+| `COST_RATES` | optional JSON of rupees per unit to price the meter, e.g. `{"tts_chars":0.003}` (defaults: Sarvam's card) |
+| `VOICE_CAP_CHARS` | optional monthly paid-speech budget per student, in characters (off by default; turn on with paid speech, e.g. `4000`). Past it, the browser voice speaks, for free |

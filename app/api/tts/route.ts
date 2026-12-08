@@ -4,6 +4,10 @@ import { GnaniError, gnaniSpeak } from "@/lib/server/gnani";
 import { isFreeMode } from "@/lib/server/provider";
 import { concatBytes, chunkText, SarvamError, stripId3, synthesize } from "@/lib/server/sarvam";
 import { requestTeacherId, resolveTeacher } from "@/lib/server/teachers";
+import { meter, overVoiceCap } from "@/lib/server/cost-meter";
+import { later } from "@/lib/server/later";
+import { rawStudentId } from "@/lib/server/student-id";
+import { studentHash } from "@/lib/server/teacher-stats";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
 import { sharedRateLimit } from "@/lib/server/shared-limit";
 
@@ -31,14 +35,23 @@ export async function POST(req: Request): Promise<Response> {
   if (typeof body.text !== "string" || !body.text.trim()) return jsonError("empty_text", 400);
   if (body.text.length > LIMITS.maxTtsChars) return jsonError("text_too_long", 400);
   if (!isLanguage(body.language)) return jsonError("invalid_language", 400);
-  const voiceId = (await resolveTeacher(requestTeacherId(req, (body as { teacherId?: unknown }).teacherId))).voiceId;
+  const speaker = await resolveTeacher(requestTeacherId(req, (body as { teacherId?: unknown }).teacherId));
+  const voiceId = speaker.voiceId;
+  const text = body.text;
+  // Cost per active student (lib/server/cost-meter.ts).
+  const meterTts = (cached: boolean) =>
+    later("meter", async () => meter(speaker.id, studentHash(speaker.id, await rawStudentId(req)), cached ? { tts_cached_chars: text.length } : { tts_chars: text.length }));
   // Short fixed phrases (the call's "hmm, achha" acknowledgements) are cached per voice: Gnani serves one request at
   // a time, so they must not compete with real replies after the first synthesis.
   const cacheKey = body.text.length <= 40 ? `${voiceId}|${body.language}|${body.text}` : null;
   const hit = cacheKey ? SHORT_CACHE.get(cacheKey) : undefined;
+  if (hit) meterTts(true);
   if (hit) return new Response(hit as BodyInit, { headers: { "Content-Type": "audio/mpeg", "Content-Length": String(hit.length), "Cache-Control": "no-store" } });
+  // The month's paid-speech budget (VOICE_CAP_CHARS, off by default): past it the browser voice speaks instead.
+  if (await overVoiceCap(speaker.id, studentHash(speaker.id, await rawStudentId(req)))) return jsonError("voice_cap", 429);
   try {
     const audio = isFreeMode() ? await speakGnani(body.text, body.language, req.signal, voiceId) : await synthesize(body.text, body.language, req.signal, voiceId);
+    meterTts(false);
     if (cacheKey) {
       if (SHORT_CACHE.size > 200) SHORT_CACHE.delete(SHORT_CACHE.keys().next().value!);
       SHORT_CACHE.set(cacheKey, audio);

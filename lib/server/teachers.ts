@@ -14,8 +14,16 @@ import {
   isTeacherId,
   teacherSlug,
   VIGYA_TEACHER,
+  ANSWER_MODES,
+  DEFAULT_ANSWER_MODE,
+  PLANS,
+  TRIAL_DAYS,
+  type AnswerMode,
+  type Plan,
   type Teacher,
   type TeacherInput,
+  type TeacherPlan,
+  type TeacherSettings,
 } from "../teachers";
 
 interface StoredTeacher extends Teacher {
@@ -26,7 +34,11 @@ interface StoredTeacher extends Teacher {
   ownerAccountId?: string | null;
   /** Batch-only teachers: students need this code once (docs/TWIN_PLAN.md phase 6). Null: anyone with the link. */
   joinCode?: string | null;
+  /** Owner and admin only (docs/PILOT.md). */
+  planInfo?: TeacherPlan;
 }
+
+const NO_PLAN: TeacherPlan = { plan: null, trialEndsAt: null, price: null, paidUntil: null };
 
 // One store per process: Next.js can load this module once per route bundle, so keep the Map on globalThis.
 const memory: Map<string, StoredTeacher> = ((globalThis as { __tayyariTeachers?: Map<string, StoredTeacher> }).__tayyariTeachers ??= new Map());
@@ -69,6 +81,9 @@ function ensureTable(): Promise<void> {
     await sql()`alter table teachers add column if not exists join_code text`;
     // "self", or "permission:<name of the person who gave written permission>" (CONSENT_POINTS, version 2).
     await sql()`alter table teachers add column if not exists declaration text`;
+    // Tutor pilot (docs/PILOT.md): { answerMode, hintsFirst } and { plan, trialEndsAt, price, paidUntil }.
+    await sql()`alter table teachers add column if not exists settings jsonb`;
+    await sql()`alter table teachers add column if not exists plan jsonb`;
   })().catch((e) => {
     ready = null;
     throw e;
@@ -86,8 +101,11 @@ function fromRow(r: Row): StoredTeacher {
     subjects: (r.subjects as Teacher["subjects"]) ?? [],
     style: String(r.style ?? ""),
     voiceId: String(r.voice_id),
-    portrait: portraitUrl(id, r.updated_at),
-    portraitData: String(r.portrait),
+    portrait: r.portrait ? portraitUrl(id, r.updated_at) : "",
+    portraitData: String(r.portrait ?? ""),
+    ...(r.portrait ? {} : { noPortrait: true }),
+    ...settingsFrom(r.settings),
+    planInfo: planFrom(r.plan),
     mouth: r.mouth as Teacher["mouth"],
     eyes: (r.eyes as Teacher["eyes"]) ?? undefined,
     notes: String(r.notes ?? ""),
@@ -102,12 +120,32 @@ function fromRow(r: Row): StoredTeacher {
   };
 }
 
+function settingsFrom(v: unknown): Partial<Pick<Teacher, "answerMode" | "hintsFirst">> {
+  const o = (typeof v === "string" ? JSON.parse(v) : v) as Record<string, unknown> | null;
+  if (!o || typeof o !== "object") return {};
+  return {
+    ...(ANSWER_MODES.includes(o.answerMode as AnswerMode) ? { answerMode: o.answerMode as AnswerMode } : {}),
+    ...(o.hintsFirst === true ? { hintsFirst: true } : {}),
+  };
+}
+
+function planFrom(v: unknown): TeacherPlan {
+  const o = (typeof v === "string" ? JSON.parse(v) : v) as Record<string, unknown> | null;
+  if (!o || typeof o !== "object") return NO_PLAN;
+  return {
+    plan: PLANS.includes(o.plan as Plan) ? (o.plan as Plan) : null,
+    trialEndsAt: typeof o.trialEndsAt === "string" ? o.trialEndsAt : null,
+    price: typeof o.price === "number" ? o.price : null,
+    paidUntil: typeof o.paidUntil === "string" ? o.paidUntil : null,
+  };
+}
+
 const portraitUrl = (id: string, version?: unknown) =>
   `/api/teachers/${id}/portrait${version ? `?v=${encodeURIComponent(new Date(version as string).getTime() || String(version))}` : ""}`;
 
 /** Public view: never the notes, the portrait bytes or the key hash. */
 export function publicTeacher(t: Teacher | StoredTeacher): Teacher {
-  const { portraitData: _p, notes: _n, editKeyHash: _k, ownerAccountId: _o, joinCode: _j, ...pub } = t as StoredTeacher;
+  const { portraitData: _p, notes: _n, editKeyHash: _k, ownerAccountId: _o, joinCode: _j, planInfo: _pl, ...pub } = t as StoredTeacher;
   return { ...pub, ...(t as StoredTeacher).joinCode ? { batchOnly: true } : {} };
 }
 
@@ -194,8 +232,13 @@ export async function createTeacher(input: TeacherInput, ownerAccountId: string 
     subjects: input.subjects,
     style: input.style,
     voiceId: input.voiceId,
-    portrait: portraitUrl(id, now),
-    portraitData: input.portrait!,
+    portrait: input.portrait ? portraitUrl(id, now) : "",
+    portraitData: input.portrait ?? "",
+    ...(input.portrait ? {} : { noPortrait: true }),
+    // Month 1 "training wheels" and a 30-day free trial for the whole batch (docs/PILOT.md).
+    answerMode: DEFAULT_ANSWER_MODE,
+    hintsFirst: true,
+    planInfo: { plan: "trial", trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 86_400_000).toISOString(), price: null, paidUntil: null },
     mouth: input.mouth,
     eyes: input.eyes,
     notes: input.notes ?? "",
@@ -209,9 +252,10 @@ export async function createTeacher(input: TeacherInput, ownerAccountId: string 
   if (dbEnabled()) {
     await ensureTable();
     const declaration = input.declaration?.kind === "permission" ? `permission:${input.declaration.from}` : "self";
-    await sql()`insert into teachers (id, name, gender, tagline, subjects, style, voice_id, portrait, mouth, eyes, notes, edit_key_hash, listed, created_at, updated_at, consent_at, consent_version, owner_account_id, declaration)
+    await sql()`insert into teachers (id, name, gender, tagline, subjects, style, voice_id, portrait, mouth, eyes, notes, edit_key_hash, listed, created_at, updated_at, consent_at, consent_version, owner_account_id, declaration, settings, plan)
       values (${t.id}, ${t.name}, ${t.gender}, ${t.tagline}, ${JSON.stringify(t.subjects)}, ${t.style}, ${t.voiceId}, ${t.portraitData},
-        ${JSON.stringify(t.mouth)}, ${t.eyes ? JSON.stringify(t.eyes) : null}, ${t.notes}, ${t.editKeyHash}, ${t.listed}, ${now}, ${now}, ${now}, ${CONSENT_VERSION}, ${ownerAccountId}, ${declaration})`;
+        ${JSON.stringify(t.mouth)}, ${t.eyes ? JSON.stringify(t.eyes) : null}, ${t.notes}, ${t.editKeyHash}, ${t.listed}, ${now}, ${now}, ${now}, ${CONSENT_VERSION}, ${ownerAccountId}, ${declaration},
+        ${JSON.stringify({ answerMode: t.answerMode, hintsFirst: t.hintsFirst })}, ${JSON.stringify(t.planInfo)})`;
   } else memory.set(id, t);
   cache.delete(id);
   return { teacher: publicTeacher(t), editKey };
@@ -274,9 +318,31 @@ export async function releaseTeachers(accountId: string): Promise<void> {
 }
 
 /** Owner view: the public profile plus the notes text, for the edit screen. */
-export async function ownerTeacher(id: string, key: string | null, accountId: string | null = null): Promise<(Teacher & { notes: string; joinCode: string | null }) | null> {
+export async function ownerTeacher(id: string, key: string | null, accountId: string | null = null): Promise<(Teacher & { notes: string; joinCode: string | null; planInfo: TeacherPlan }) | null> {
   const t = await checkEditKey(id, key, accountId);
-  return t ? { ...publicTeacher(t), notes: t.notes, joinCode: t.joinCode ?? null } : null;
+  return t ? { ...publicTeacher(t), notes: t.notes, joinCode: t.joinCode ?? null, planInfo: t.planInfo ?? NO_PLAN } : null;
+}
+
+/** The teacher changes their own settings (answer mode, hints first). */
+export async function updateSettings(id: string, key: string | null, patch: Partial<TeacherSettings>, accountId: string | null = null): Promise<TeacherSettings | null> {
+  const cur = await checkEditKey(id, key, accountId);
+  if (!cur) return null;
+  const next: TeacherSettings = { answerMode: patch.answerMode ?? cur.answerMode ?? "send", hintsFirst: patch.hintsFirst ?? !!cur.hintsFirst };
+  if (dbEnabled()) await sql()`update teachers set settings = ${JSON.stringify(next)} where id = ${id}`;
+  else memory.set(id, { ...cur, ...next });
+  cache.delete(id);
+  return next;
+}
+
+/** The admin records a plan (after a UPI payment, or to extend a trial). Payment itself happens outside the app. */
+export async function setPlan(id: string, patch: Partial<TeacherPlan>): Promise<TeacherPlan | null> {
+  const cur = await load(id).catch(() => null);
+  if (!cur || cur.builtin || cur.house) return null;
+  const next: TeacherPlan = { ...(cur.planInfo ?? NO_PLAN), ...patch };
+  if (dbEnabled()) await sql()`update teachers set plan = ${JSON.stringify(next)} where id = ${id}`;
+  else memory.set(id, { ...cur, planInfo: next });
+  cache.delete(id);
+  return next;
 }
 
 export async function updateTeacher(id: string, key: string | null, patch: Partial<TeacherInput>, accountId: string | null = null): Promise<Teacher | null> {
@@ -295,8 +361,10 @@ export async function updateTeacher(id: string, key: string | null, patch: Parti
     ...(patch.eyes !== undefined && { eyes: patch.eyes }),
     ...(patch.portrait !== undefined && { portraitData: patch.portrait }),
     ...(patch.notes !== undefined && { notes: patch.notes, notesChars: patch.notes.length }),
-    portrait: portraitUrl(id, now),
   };
+  next.portrait = next.portraitData ? portraitUrl(id, now) : "";
+  if (next.portraitData) delete next.noPortrait;
+  else next.noPortrait = true;
   if (dbEnabled()) {
     await sql()`update teachers set name = ${next.name}, gender = ${next.gender}, tagline = ${next.tagline}, subjects = ${JSON.stringify(next.subjects)},
       style = ${next.style}, voice_id = ${next.voiceId}, portrait = ${next.portraitData}, mouth = ${JSON.stringify(next.mouth)},
@@ -323,17 +391,24 @@ export async function deleteTeacher(id: string, key: string | null, accountId: s
   await deleteTeacherThreads(id).catch((e) => console.error("[teachers] inbox not deleted:", (e as Error).message));
   const { deleteTeacherStudentNotes } = await import("./student-memory");
   await deleteTeacherStudentNotes(id).catch((e) => console.error("[teachers] student notes not deleted:", (e as Error).message));
+  const { deleteMeterFor } = await import("./cost-meter");
+  await deleteMeterFor({ teacherId: id }).catch((e) => console.error("[teachers] usage not deleted:", (e as Error).message));
   return true;
 }
 
 /** Admin: every created teacher, newest first, with the real stored `listed` flag (not TEACHERS_AUTO_LIST). */
-export async function allTeachersForAdmin(): Promise<(Teacher & { approved: boolean })[]> {
+export async function allTeachersForAdmin(): Promise<(Teacher & { approved: boolean; planInfo: TeacherPlan })[]> {
   if (dbEnabled()) {
     await ensureTable();
-    const rows = await sql()`select id, name, gender, tagline, subjects, style, voice_id, mouth, eyes, listed, created_at, updated_at, length(notes) as notes_len, '' as portrait, '' as notes, '' as edit_key_hash from teachers order by created_at desc limit 200`;
-    return rows.map((r) => ({ ...publicTeacher({ ...fromRow(r), notesChars: Number(r.notes_len ?? 0) }), approved: !!r.listed }));
+    // The portrait column only as "has one" (the bytes stay in the database).
+    const rows = await sql()`select id, name, gender, tagline, subjects, style, voice_id, mouth, eyes, listed, created_at, updated_at, settings, plan,
+      length(notes) as notes_len, case when portrait = '' then '' else 'x' end as portrait, '' as notes, '' as edit_key_hash from teachers order by created_at desc limit 200`;
+    return rows.map((r) => {
+      const t = fromRow(r);
+      return { ...publicTeacher({ ...t, notesChars: Number(r.notes_len ?? 0) }), approved: !!r.listed, planInfo: t.planInfo ?? NO_PLAN };
+    });
   }
-  return [...memory.values()].reverse().map((t) => ({ ...publicTeacher(t), approved: t.listed }));
+  return [...memory.values()].reverse().map((t) => ({ ...publicTeacher(t), approved: t.listed, planInfo: t.planInfo ?? NO_PLAN }));
 }
 
 /** Admin: show or hide a teacher in the public list. */

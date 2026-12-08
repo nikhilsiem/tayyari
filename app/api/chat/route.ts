@@ -1,5 +1,7 @@
 import { after } from "next/server";
 import { buildMessages, groundingFor, sourceTitles } from "@/lib/prompts";
+import { heldReply, shouldHold } from "@/lib/hold";
+import { IMAGE_CHARS, meter, SPOKEN_CHARS_PER_SEC } from "@/lib/server/cost-meter";
 import { detectLanguage } from "@/lib/language-detect";
 import { checkChatQuota, recordUsage, studentCode } from "@/lib/server/pilot";
 import { getProviderConfig, LLMError, streamChat } from "@/lib/server/llm";
@@ -103,11 +105,14 @@ export async function POST(req: Request): Promise<Response> {
   const citable = own.filter((s) => s.title.startsWith("Teacher's own note: ")).length;
   const grounding = groundingFor(citable, found.confidence.level, !teacher.builtin && !teacher.house);
   const usedCards = own.map((s) => s.id.match(/^teacher-card-(\d+)$/)?.[1]).filter((x): x is string => !!x);
+  // Training wheels (docs/PILOT.md): the teacher checks this answer before the student sees it.
+  const held = twinOn && shouldHold(teacher.answerMode, grounding, lastUser, !!lastMsg.image);
   const sources = sourceTitles(snippets);
   const messages = buildMessages(parsed, snippets, {
     grounding,
     memory: memoryBlock(mem, teacher.name),
     twin: { style: twin.style, rules: twin.rules },
+    hintsFirst: twinOn && !!teacher.hintsFirst,
     retrievalConfidence: confidence,
     teacher: { name: teacher.name, gender: teacher.gender, subjects: teacher.subjects, style: teacher.style, house: teacher.house, tracks: teacher.tracks },
   });
@@ -117,7 +122,8 @@ export async function POST(req: Request): Promise<Response> {
     // x-vigya-student is an opaque id for the per-student daily budget guard (lib/server/router.ts);
     // there are no accounts yet, so it is optional and the default guard allows everything.
     const studentId = req.headers.get("x-vigya-student")?.slice(0, 64) || undefined;
-    result = await streamChat(messages, { signal: req.signal, mode: parsed.mode, studentId });
+    // A held answer is written after the student has had their reply, so it must not stop when they disconnect.
+    result = await streamChat(messages, { signal: held ? undefined : req.signal, mode: parsed.mode, studentId });
   } catch (e) {
     const err = e instanceof LLMError ? e : new LLMError(String(e));
     console.error("[chat]", err.message);
@@ -149,6 +155,42 @@ export async function POST(req: Request): Promise<Response> {
   let full = "";
   let finish: (ok: boolean) => void = () => undefined;
   const finished = new Promise<boolean>((r) => (finish = r));
+  // Cost per active student (lib/server/cost-meter.ts): what went to the model and came back, per answer.
+  const llmIn = messages.reduce((a, m) => a + m.content.length + (m.image ? IMAGE_CHARS : 0), 0);
+  const meterAnswer = (outChars: number) =>
+    meter(teacher.id, student, { answers: 1, llm_in_chars: llmIn, llm_out_chars: outChars, ...(voice ? { stt_seconds: Math.max(1, lastUser.length / SPOKEN_CHARS_PER_SEC) } : {}) });
+
+  if (held) {
+    // The answer is written now and waits in the teacher's inbox; the student is told it is with the teacher.
+    after(async () => {
+      let text = "";
+      try {
+        for await (const v of result.stream) if (text.length < 6000) text += v;
+      } catch (e) {
+        console.error("[chat] held answer", (e as Error).message);
+      }
+      const answer = text.replace(SPEAK_MARKER, "\n").replace(NOTES_MARKER, "\n").trim();
+      await meterAnswer(text.length);
+      await addThread(teacher.id, { kind: "held", student, question: lastUser, answer, topic, language: parsed.language, cards: usedCards }).catch((e) =>
+        console.error("[chat] inbox", (e as Error).message),
+      );
+      console.info("[chat] timing", JSON.stringify({ outcome: "held", mode: parsed.mode, language: parsed.language, grounding, contextMs, totalMs: Math.round(performance.now() - t0), chars: text.length }));
+    });
+    return new Response(heldReply(teacher.name, parsed.language, voice), {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Brightor-Teacher": teacher.id,
+        "X-Brightor-Grounding": "held",
+        "X-Brightor-Sources": "%5B%5D",
+      },
+    });
+  }
+
+  after(async () => {
+    await finished;
+    await meterAnswer(full.length);
+  });
   if (twinOn && lastUser.trim()) {
     after(async () => {
       if (!(await finished) || !full.trim()) return;

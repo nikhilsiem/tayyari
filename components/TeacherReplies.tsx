@@ -5,16 +5,18 @@ import type { LanguageCode } from "@/lib/types";
 import { studentHeaders } from "@/lib/client/simli";
 import { tw } from "@/lib/ui/i18n-twin";
 import Markdown from "./Markdown";
+import TeacherFace from "./TeacherFace";
+import type { Teacher } from "@/lib/teachers";
 
 interface Reply {
   id: string;
   question: string;
   reply: string;
-  kind: "reply" | "correction";
+  kind: "reply" | "correction" | "checked";
   at: string;
 }
 
-export default function TeacherReplies({ lang, teacherId, teacherName, portrait, enabled }: { lang: LanguageCode; teacherId: string; teacherName: string; portrait: string; enabled: boolean }) {
+export default function TeacherReplies({ lang, teacherId, teacherName, teacher, enabled }: { lang: LanguageCode; teacherId: string; teacherName: string; teacher: Pick<Teacher, "name" | "portrait" | "noPortrait">; enabled: boolean }) {
   const [replies, setReplies] = useState<Reply[]>([]);
   useEffect(() => {
     if (!enabled) return setReplies([]);
@@ -41,8 +43,8 @@ export default function TeacherReplies({ lang, teacherId, teacherName, portrait,
       {replies.map((r) => (
         <article key={r.id} className="fade-up rounded-[var(--radius)] border-2 border-success/40 bg-card p-3 shadow-[var(--shadow-sm)]">
           <div className="flex items-center gap-2">
-            <img src={portrait} alt="" className="h-8 w-8 rounded-full object-cover object-[50%_28%]" />
-            <h2 className="text-sm font-extrabold">{tw(lang, r.kind === "correction" ? "correctionTitle" : "replyTitle", teacherName)}</h2>
+            <TeacherFace t={teacher} className="h-8 w-8 rounded-full object-cover object-[50%_28%]" />
+            <h2 className="text-sm font-extrabold">{tw(lang, r.kind === "correction" ? "correctionTitle" : r.kind === "checked" ? "checkedTitle" : "replyTitle", teacherName)}</h2>
           </div>
           <p className="mt-2 text-xs text-muted">
             <span className="font-bold">{tw(lang, "youAsked")}:</span> {r.question}

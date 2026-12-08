@@ -117,7 +117,7 @@ export interface HistoryItem {
   image?: string;
   at: number;
   /** Where the answer came from: the teacher's notes (cited), the syllabus notes, or sent to the teacher to check. */
-  grounding?: { kind: "own" | "syllabus" | "check"; sources: string[] };
+  grounding?: { kind: "own" | "syllabus" | "check" | "held"; sources: string[] };
 }
 
 /* ------------------------------------------------------------------------------------------

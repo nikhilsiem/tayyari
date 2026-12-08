@@ -12,11 +12,13 @@ export default function SourceLine({ g, teacherName, builtin, dark = false }: { 
       ? `From ${teacherName}'s notes${g.sources.length ? `: ${g.sources.join(" · ")}` : ""}`
       : g.kind === "check"
         ? `Not in the notes yet. Sent to ${teacherName} to check.`
+        : g.kind === "held"
+          ? `Waiting for ${teacherName} to check. The answer will appear on your home screen.`
         : `From the Brightor syllabus notes: ${g.sources.join(" · ")}`;
   const tone =
     g.kind === "own"
       ? dark ? "bg-white/12 text-[#7bd88f]" : "bg-accent-2-soft text-success"
-      : g.kind === "check"
+      : g.kind === "check" || g.kind === "held"
         ? dark ? "bg-white/12 text-[#f5c542]" : "bg-highlight-soft text-fg"
         : dark ? "bg-white/12 text-white/80" : "bg-surface-2 text-muted";
   return (

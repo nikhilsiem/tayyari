@@ -27,14 +27,14 @@ export interface AskOptions {
 
 /** Where an answer came from (server headers X-Brightor-Grounding / X-Brightor-Sources). */
 export interface Grounding {
-  kind: "own" | "syllabus" | "check";
+  kind: "own" | "syllabus" | "check" | "held";
   sources: string[];
 }
 
 /** Parse the grounding headers of a /api/chat response (absent on older servers and the on-device fallback). */
 export function groundingFromHeaders(h: Headers): Grounding | undefined {
   const kind = h.get("X-Brightor-Grounding");
-  if (kind !== "own" && kind !== "syllabus" && kind !== "check") return undefined;
+  if (kind !== "own" && kind !== "syllabus" && kind !== "check" && kind !== "held") return undefined;
   let sources: string[] = [];
   try {
     const v = JSON.parse(decodeURIComponent(h.get("X-Brightor-Sources") ?? "%5B%5D")) as unknown;

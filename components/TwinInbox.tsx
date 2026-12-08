@@ -7,7 +7,7 @@ import Markdown from "./Markdown";
 import VoiceInput from "./VoiceInput";
 import { cardsChanged } from "@/lib/ui/twin-api";
 
-type Box = { asks: Thread[]; answers: Thread[]; done: Thread[] };
+type Box = { asks: Thread[]; held?: Thread[]; answers: Thread[]; done: Thread[] };
 type Action = "reply" | "correct" | "approve" | "dismiss";
 /** all: the reply also teaches the AI for every student. student: only this student's AI remembers it. */
 type Scope = "all" | "student";
@@ -52,6 +52,18 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
         </h2>
         <p className="text-sm text-muted">Students stay anonymous. What you write here reaches the student in the app and teaches your AI for next time.</p>
       </div>
+
+      {!!box.held?.length && (
+        <div>
+          <h3 className="font-extrabold text-redpen">Students waiting for your check ({box.held.length})</h3>
+          <p className="mb-2 text-xs text-muted">Your AI wrote these answers; the students have not seen them yet. Send them as they are, or correct them first.</p>
+          <ul className="space-y-3">
+            {box.held.map((t) => (
+              <ThreadItem key={t.id} t={t} mode="held" name={name} onAct={act} />
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div>
         <h3 className={`font-extrabold ${box.asks.length ? "text-redpen" : ""}`}>Needs you ({box.asks.length})</h3>
@@ -103,7 +115,7 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
   );
 }
 
-function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer"; name: string; onAct: (t: Thread, a: Action, text?: string, scope?: Scope) => Promise<void> }) {
+function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer" | "held"; name: string; onAct: (t: Thread, a: Action, text?: string, scope?: Scope) => Promise<void> }) {
   const [writing, setWriting] = useState(mode === "ask");
   const [text, setText] = useState("");
   const [scope, setScope] = useState<Scope>("all");
@@ -127,8 +139,8 @@ function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer
       </p>
       <p className="mt-1 font-semibold">{t.question}</p>
       {t.answer && (
-        <details className="mt-1" open={mode === "answer"}>
-          <summary className="cursor-pointer text-xs font-bold text-accent">{mode === "ask" ? "What your AI said" : `${name}'s AI answered`}</summary>
+        <details className="mt-1" open={mode !== "ask"}>
+          <summary className="cursor-pointer text-xs font-bold text-accent">{mode === "ask" ? "What your AI said" : mode === "held" ? "Your AI's answer (not sent yet)" : `${name}'s AI answered`}</summary>
           <div className="mt-1 max-h-60 overflow-y-auto rounded-lg bg-card p-2 text-[0.85rem]">
             <Markdown text={t.answer} />
           </div>
@@ -159,7 +171,7 @@ function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer
             <button type="button" disabled={busy || text.trim().length < 2} onClick={() => void run(mode === "ask" ? "reply" : "correct")} className="press min-h-10 rounded-full bg-accent-strong px-4 text-xs font-bold text-on-accent disabled:opacity-50">
               {mode === "ask" ? "Send reply" : "Send correction"}
             </button>
-            {mode === "answer" ? (
+            {mode !== "ask" ? (
               <button type="button" onClick={() => setWriting(false)} className="press min-h-10 rounded-full border border-border px-4 text-xs font-bold">
                 Cancel
               </button>
@@ -173,14 +185,16 @@ function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer
       ) : (
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" disabled={busy} onClick={() => void run("approve")} className="press min-h-10 rounded-full bg-success px-4 text-xs font-bold text-white disabled:opacity-50">
-            ✓ Right
+            {mode === "held" ? "✓ Right: send it" : "✓ Right"}
           </button>
           <button type="button" disabled={busy} onClick={() => setWriting(true)} className="press min-h-10 rounded-full border border-redpen/50 px-4 text-xs font-bold text-redpen">
-            Correct it
+            {mode === "held" ? "Correct, then send" : "Correct it"}
           </button>
-          <button type="button" disabled={busy} onClick={() => void run("dismiss")} className="press min-h-10 rounded-full border border-border px-4 text-xs font-bold">
-            Skip
-          </button>
+          {mode !== "held" && (
+            <button type="button" disabled={busy} onClick={() => void run("dismiss")} className="press min-h-10 rounded-full border border-border px-4 text-xs font-bold">
+              Skip
+            </button>
+          )}
         </div>
       )}
       {err && <p className="mt-1 text-xs font-semibold text-redpen">Could not save. Try again.</p>}

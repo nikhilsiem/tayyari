@@ -7,13 +7,14 @@ import AppShell from "./AppShell";
 import { CheckIcon, ChevronLeftIcon, PlusIcon } from "./icons";
 import { TRACK_LABELS, TRACKS, voiceById, type Teacher, type TeacherTrack } from "@/lib/teachers";
 import { fetchTeachers, ownedTeachers, useTeacher } from "@/lib/ui/teacher";
+import TeacherFace from "./TeacherFace";
 
 const SUBJECT_LABEL: Record<string, string> = { physics: "Physics", chemistry: "Chemistry", maths: "Maths", biology: "Biology" };
 
 export function TeacherCard({ t, selected, owned, onPick }: { t: Teacher; selected: boolean; owned: boolean; onPick: () => void }) {
   return (
     <div className={`card flex h-full flex-wrap items-center gap-3 p-3 md:content-start md:p-4 ${selected ? "ring-2 ring-accent" : ""}`}>
-      <img src={t.portrait} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-full object-cover object-[50%_28%] ring-2 ring-border" />
+      <TeacherFace t={t} alt="" size={64} className="h-16 w-16 shrink-0 rounded-full object-cover object-[50%_28%] ring-2 ring-border" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate font-extrabold">{t.name}</span>

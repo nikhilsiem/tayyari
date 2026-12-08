@@ -1,5 +1,6 @@
 // Vigya's system prompt and message assembly. Shared by the server (/api/chat) and the
 // in-browser fallback (lib/client/webllm.ts), so this module must stay isomorphic.
+import { FULL_ANSWER_REQUEST } from "./hold";
 import { LANGUAGES, NOTES_MARKER, SPEAK_MARKER, type ChatMessage, type ChatRequest, type LanguageCode } from "./types";
 import { VIGYA } from "./persona";
 import { TRACK_LABELS, type TeacherGender, type TeacherTrack } from "./teachers";
@@ -143,6 +144,16 @@ export interface PromptOptions {
   grounding?: "own" | "syllabus" | "check";
   /** What the teacher's AI remembers about this student (lib/server/student-memory.ts memoryBlock). */
   memory?: string;
+  /** The teacher wants problems taught hint first (docs/PILOT.md, "training wheels"). */
+  hintsFirst?: boolean;
+}
+
+export { FULL_ANSWER_REQUEST } from "./hold";
+
+/** Hint first, then steps, then the full solution on request: so the AI teaches instead of doing the homework. */
+export function hintsBlock(on: boolean | undefined, teacher: PromptTeacher, voice: boolean): string {
+  if (!on) return "";
+  return `\n\nHINT FIRST (${teacher.name}'s rule, it overrides "solve problems step by step" above): when the student asks you to solve a problem (a numerical, a derivation, an assignment or past-paper question), do NOT give the full working or the final answer in your first reply. Give one hint: the key idea or the first step, and ask them to try the next step and tell you what they get. If they are still stuck, give the next step. Give the complete worked solution and the final answer only when the student asks for it (for example "${FULL_ANSWER_REQUEST}"), or after they have tried twice. Questions about a concept ("what is", "why", "explain") are answered fully as usual.${voice ? "" : " In a hint reply, leave out the **Final answer:** line."}`;
 }
 
 /** Grounding level from what retrieval found. Only a created teacher (a real person behind it) gets "check". */
@@ -320,6 +331,7 @@ export function buildMessages(
   if (ctx) system += `\n\nREFERENCE MATERIAL (${teacher.name === VIGYA.name ? "from the Brightor syllabus notes" : `"Teacher's own note" entries are from ${teacher.name}'s own notes and come first: prefer their method and wording; the rest are Brightor syllabus notes`}; may be partial)\n"""\n${ctx}\n"""`;
   system += twinBlock(opts.twin, teacher);
   system += groundingBlock(opts.grounding, teacher, req.mode === "voice");
+  system += hintsBlock(opts.hintsFirst, teacher, req.mode === "voice");
   if (opts.memory) system += opts.memory;
   const conf = opts.retrievalConfidence;
   if (opts.grounding !== "check" && (conf === "none" || (conf === "low" && ctx)))

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { LANGUAGES } from "@/lib/types";
 import type { StudentRow, TeacherStats } from "@/lib/server/teacher-stats";
 import type { TeacherFlag } from "@/lib/server/teacher-flags";
+import type { WeekSignals } from "@/lib/server/pilot-signals";
 
 const langName = (code: string) => LANGUAGES.find((l) => l.code === code)?.name ?? code;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -26,6 +27,7 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
   const [s, setS] = useState<TeacherStats | null>(null);
   const [err, setErr] = useState(false);
   const [flags, setFlags] = useState<TeacherFlag[]>([]);
+  const [weeks, setWeeks] = useState<WeekSignals[] | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -41,6 +43,10 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
         .catch(() => {});
     void load();
     void loadFlags();
+    fetch(`/api/teachers/${id}/signals?weeks=4`, { headers: { "x-edit-key": editKey }, cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<{ weeks: WeekSignals[] }>) : null))
+      .then((x) => live && x && setWeeks(x.weeks))
+      .catch(() => {});
     const t = setInterval(() => (load(), loadFlags()), 20_000); // live during a demo
     return () => {
       live = false;
@@ -79,6 +85,8 @@ export default function TeacherDashboard({ id, editKey, onAddNote }: { id: strin
           </div>
         ))}
       </div>
+
+      {weeks && weeks.some((w) => w.reviewed || w.held || w.questions) && <WeekStrip weeks={weeks} />}
 
       {open.length > 0 && (
         <div className="rounded-[var(--radius-base)] border-2 border-redpen/40 p-3">
@@ -220,5 +228,51 @@ function StudentLine({ r }: { r: StudentRow }) {
         </ul>
       </details>
     </li>
+  );
+}
+
+const hrs = (h: number | null) => (h === null ? "–" : h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : `${Math.round(h * 10) / 10} h`);
+/** This week's checks and the last four weeks (lib/server/pilot-signals.ts). */
+function WeekStrip({ weeks }: { weeks: WeekSignals[] }) {
+  const w = weeks[0]!;
+  return (
+    <div className="space-y-2">
+      <H3>Your checks this week</H3>
+      <div className="grid grid-cols-3 gap-2 text-center">
+        {[
+          [w.accuracy === null ? "–" : pct(w.accuracy), w.reviewed ? `right, of ${w.reviewed} you checked` : "right (none checked yet)"],
+          [String(w.heldWaiting), "waiting for you"],
+          [hrs(w.turnaroundHours), "your usual reply time"],
+        ].map(([v, l]) => (
+          <div key={l} className="rounded-2xl bg-surface-2 p-3">
+            <div className="text-2xl font-extrabold tabular-nums">{v}</div>
+            <div className="text-xs text-muted">{l}</div>
+          </div>
+        ))}
+      </div>
+      <table className="w-full text-left text-xs tabular-nums">
+        <thead className="text-muted">
+          <tr>
+            <th className="font-semibold">Week of</th>
+            <th className="font-semibold">Students</th>
+            <th className="font-semibold">Questions</th>
+            <th className="font-semibold">Right</th>
+            <th className="font-semibold">Reported</th>
+          </tr>
+        </thead>
+        <tbody>
+          {weeks.map((x) => (
+            <tr key={x.week}>
+              <td>{new Date(`${x.week}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })}</td>
+              <td>{x.activeStudents}</td>
+              <td>{x.questions}</td>
+              <td>{x.accuracy === null ? "–" : `${pct(x.accuracy)} of ${x.reviewed}`}</td>
+              <td>{x.reported}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-xs text-muted">&quot;Right&quot; counts only the answers you checked, so it is not the AI&apos;s accuracy on everything.</p>
+    </div>
   );
 }

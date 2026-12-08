@@ -1,0 +1,123 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { POST as create } from "../../app/api/teachers/route";
+import { POST as settings } from "../../app/api/teachers/[id]/settings/route";
+import { GET as inboxGET, POST as inboxPOST } from "../../app/api/teachers/[id]/inbox/route";
+import { GET as repliesGET } from "../../app/api/teachers/[id]/replies/route";
+import { POST as adminTeachers } from "../../app/api/admin/teachers/route";
+import { addThread, resetInboxForTests } from "./teacher-inbox";
+import { resetKnowledgeForTests, listCards } from "./teacher-knowledge";
+import { getPortrait, getTeacher, ownerTeacher, resetTeacherStoreForTests } from "./teachers";
+import { resetRateLimits } from "./http";
+import { studentHash } from "./teacher-stats";
+import { heldReply, shouldHold } from "../hold";
+import { buildMessages } from "../prompts";
+import { parseTeacherInput, teacherInitials, TRIAL_DAYS } from "../teachers";
+import { SPEAK_MARKER } from "../types";
+
+const body = { name: "Sharma Sir", gender: "male", tagline: "Physics", subjects: ["physics"], style: "", voiceId: "vinod", consent: true, declaration: { kind: "self" } };
+const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
+const req = (url: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } = {}) =>
+  new Request(`http://localhost${url}`, {
+    method: init.method ?? "GET",
+    headers: { "content-type": "application/json", "x-forwarded-for": "10.3.0.1", ...(init.headers ?? {}) },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+
+beforeEach(() => {
+  delete process.env.DATABASE_URL;
+  resetRateLimits();
+  resetTeacherStoreForTests();
+  resetInboxForTests();
+  resetKnowledgeForTests();
+});
+
+describe("photo-optional teachers", () => {
+  it("creates a teacher with no photo, shown by initials", async () => {
+    const r = await create(req("/api/teachers", { method: "POST", body }));
+    expect(r.status).toBe(201);
+    const { teacher } = await r.json();
+    expect(teacher).toMatchObject({ portrait: "", noPortrait: true });
+    expect(await getPortrait(teacher.id)).toBeNull();
+    expect(teacherInitials("Sharma Sir")).toBe("SS");
+    expect(teacherInitials("Dr. Anita Verma")).toBe("AV");
+    expect(teacherInitials("Kavya")).toBe("KA");
+  });
+
+  it("still rejects a bad photo", () => {
+    expect(parseTeacherInput({ ...body, portrait: "http://example.com/x.png" })).toBe("invalid_portrait");
+  });
+});
+
+describe("training wheels and the trial", () => {
+  it("new teachers start with 'check when unsure', hints first and a 30-day trial; the teacher can change it", async () => {
+    const { teacher, editKey } = await (await create(req("/api/teachers", { method: "POST", body }))).json();
+    expect(teacher).toMatchObject({ answerMode: "unsure", hintsFirst: true });
+    expect(teacher.planInfo).toBeUndefined(); // the plan is not public
+    const own = await ownerTeacher(teacher.id, editKey);
+    expect(own!.planInfo.plan).toBe("trial");
+    const days = (Date.parse(own!.planInfo.trialEndsAt!) - Date.now()) / 86_400_000;
+    expect(Math.round(days)).toBe(TRIAL_DAYS);
+
+    expect((await settings(req(`/api/teachers/${teacher.id}/settings`, { method: "POST", body: { answerMode: "all" } }), ctx(teacher.id))).status).toBe(404); // owner only
+    const ok = await settings(req(`/api/teachers/${teacher.id}/settings`, { method: "POST", headers: { "x-edit-key": editKey }, body: { answerMode: "all", hintsFirst: false } }), ctx(teacher.id));
+    expect(await ok.json()).toEqual({ settings: { answerMode: "all", hintsFirst: false } });
+    expect(await getTeacher(teacher.id)).toMatchObject({ answerMode: "all" });
+    expect((await settings(req(`/api/teachers/${teacher.id}/settings`, { method: "POST", headers: { "x-edit-key": editKey }, body: { answerMode: "later" } }), ctx(teacher.id))).status).toBe(400);
+  });
+
+  it("the admin records a batch plan after a UPI payment", async () => {
+    process.env.ADMIN_TOKEN = "admin-secret-123";
+    const { teacher, editKey } = await (await create(req("/api/teachers", { method: "POST", body }))).json();
+    const post = (b: unknown, token = "admin-secret-123") => adminTeachers(req("/api/admin/teachers", { method: "POST", headers: { authorization: `Bearer ${token}` }, body: b }));
+    expect((await post({ id: teacher.id, plan: "batch" }, "wrong")).status).toBe(401);
+    expect((await post({ id: teacher.id, plan: "gold" })).status).toBe(400);
+    const r = await post({ id: teacher.id, plan: "batch", price: 999, paidUntil: "2027-02-15" });
+    expect((await r.json()).plan).toMatchObject({ plan: "batch", price: 999, paidUntil: "2027-02-15T00:00:00.000Z" });
+    expect((await ownerTeacher(teacher.id, editKey))!.planInfo.plan).toBe("batch");
+    delete process.env.ADMIN_TOKEN;
+  });
+
+  it("holds answers by mode; greetings are never held", () => {
+    expect(shouldHold("send", "syllabus", "What is the moment of inertia of a ring?", false)).toBe(false);
+    expect(shouldHold("unsure", "own", "What is the moment of inertia of a ring?", false)).toBe(false);
+    expect(shouldHold("unsure", "syllabus", "What is the moment of inertia of a ring?", false)).toBe(true);
+    expect(shouldHold("unsure", "check", "What is the moment of inertia of a ring?", false)).toBe(true);
+    expect(shouldHold("all", "own", "What is the moment of inertia of a ring?", false)).toBe(true);
+    expect(shouldHold("all", "syllabus", "thanks sir", false)).toBe(false);
+    expect(shouldHold("all", "syllabus", "", true)).toBe(true); // a photo of a question
+    expect(shouldHold(undefined, "check", "What is the moment of inertia of a ring?", false)).toBe(false); // older teachers
+    expect(heldReply("Sharma Sir", "en-IN", false)).toContain(SPEAK_MARKER);
+    expect(heldReply("Sharma Sir", "hi-IN", true)).toMatch(/Sharma Sir को भेज दिया/);
+  });
+
+  it("a held answer reaches the student only when the teacher approves it; a corrected one arrives as the teacher's reply", async () => {
+    const { teacher, editKey } = await (await create(req("/api/teachers", { method: "POST", body }))).json();
+    const student = studentHash(teacher.id, "dev-held");
+    const a = await addThread(teacher.id, { kind: "held", student, question: "Unit of power?", answer: "The watt." });
+    const b = await addThread(teacher.id, { kind: "held", student, question: "Unit of work?", answer: "The watt." });
+    const box = await (await inboxGET(req(`/api/teachers/${teacher.id}/inbox`, { headers: { "x-edit-key": editKey } }), ctx(teacher.id))).json();
+    expect(box.held.map((t: { id: string }) => t.id)).toEqual([a!.id, b!.id]);
+    const mine = async () => (await (await repliesGET(req(`/api/teachers/${teacher.id}/replies?unseen=1`, { headers: { "x-vigya-student": "dev-held" } }), ctx(teacher.id))).json()).replies;
+    expect(await mine()).toEqual([]); // nothing until the teacher acts
+
+    const act = (id: string, action: string, text = "") =>
+      inboxPOST(req(`/api/teachers/${teacher.id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey }, body: { id, action, text } }), ctx(teacher.id));
+    expect((await act(a!.id, "approve")).status).toBe(200);
+    expect((await act(b!.id, "correct", "The joule. The watt is the unit of power.")).status).toBe(200);
+    const got = await mine();
+    expect(got).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ question: "Unit of power?", kind: "checked", reply: "The watt." }),
+        expect.objectContaining({ question: "Unit of work?", kind: "reply", reply: expect.stringMatching(/joule/) }),
+      ]),
+    );
+    expect((await listCards(teacher.id)).map((c) => c.source).sort()).toEqual(["approved", "correction"]);
+  });
+
+  it("puts the hints-first rule in the prompt only when the teacher turned it on", () => {
+    const r = { messages: [{ role: "user", content: "Solve: a ball is thrown at 20 m/s at 30 degrees. Find the range." }], language: "en-IN", mode: "text" } as never;
+    const teacher = { name: "Sharma Sir", gender: "male" as const, subjects: ["physics" as const], style: "" };
+    expect(buildMessages(r, [], { teacher, hintsFirst: true })[0]!.content).toMatch(/HINT FIRST \(Sharma Sir's rule/);
+    expect(buildMessages(r, [], { teacher })[0]!.content).not.toMatch(/HINT FIRST/);
+  });
+});

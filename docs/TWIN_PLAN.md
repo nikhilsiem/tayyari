@@ -78,6 +78,16 @@ Neon tables (all created on first use): `teacher_knowledge` (cards: `checked`, `
 `ref` = the step that made it, so redoing a step replaces its cards), `teacher_interview`, `teacher_threads` (with
 `cards` used), `teacher_student_notes`; the teacher's `join_code` and `declaration` are columns on `teachers`.
 
+## Tutor pilot additions (December 2026, docs/PILOT.md)
+
+- **Answer mode** (`teachers.settings`): check every answer, only the unsure ones (not from the tutor's own notes), or
+  none. A held answer is a `teacher_threads` row of kind `held`; the student gets the approved or corrected answer as a
+  reply (`studentReplies`, kind `checked` or `reply`). `lib/hold.ts`, `app/api/chat/route.ts`, `components/TwinSettings.tsx`.
+- **Hints first**: a prompt block (`lib/prompts.ts` `hintsBlock`); the student's "Show me the full answer" sends
+  `FULL_ANSWER_REQUEST`.
+- **Photo optional**: `components/TeacherFace.tsx` (initials tile).
+- **Weekly signals and parent note**: `lib/server/pilot-signals.ts`, `lib/parent-report.ts`, `components/ParentReportCard.tsx`.
+
 ## Known limits
 
 - The LLM steps (cards from notes and interview, the background check) need an AI provider; with none they fall back

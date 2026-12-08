@@ -15,6 +15,7 @@ import KeysBanner from "./KeysBanner";
 import LanguageChip from "./LanguageChip";
 import TeacherReplies from "./TeacherReplies";
 import { CameraIcon, ChevronRightIcon, FlameIcon, KeyboardIcon, PhoneIcon, SparkleIcon } from "./icons";
+import TeacherFace from "./TeacherFace";
 
 // Subject colours from the notebook palette (ink blue, violet ink, marigold, leaf green).
 const DOT = { physics: "#1f4fb8", chemistry: "#7a3db8", maths: "#d39e00", biology: "#1e7a3e" } as const;
@@ -26,7 +27,7 @@ export default function HomeScreen() {
   const [latest, ...rest] = list;
   const name = profile?.name;
   const { teacher } = useTeacher();
-  const face = teacher.builtin ? "/avatar/vigya-face.jpg" : teacher.portrait;
+  const face = teacher.builtin ? "/avatar/vigya-face.jpg" : teacher.portrait || undefined;
 
   return (
     <AppShell>
@@ -46,14 +47,14 @@ export default function HomeScreen() {
 
           <KeysBanner />
           <div className="mt-3">
-            <TeacherReplies lang={lang} teacherId={teacher.id} teacherName={teacher.name} portrait={teacher.portrait} enabled={!teacher.builtin && !teacher.house} />
+            <TeacherReplies lang={lang} teacherId={teacher.id} teacherName={teacher.name} teacher={teacher} enabled={!teacher.builtin && !teacher.house} />
           </div>
 
           {/* One primary action: call your teacher. Photo and typing sit right under it (PW-style three input modes). */}
           <section className="fade-up card mt-4 overflow-hidden p-4" aria-label={teacher.name}>
             <div className="flex items-center gap-4">
               <span className="relative shrink-0">
-                <img src={face} alt="" width={88} height={88} className="h-[88px] w-[88px] rounded-full object-cover object-[50%_30%] ring-2 ring-border md:h-[112px] md:w-[112px]" />
+                <TeacherFace t={teacher} src={face} size={88} className="h-[88px] w-[88px] rounded-full object-cover object-[50%_30%] ring-2 ring-border md:h-[112px] md:w-[112px]" />
                 <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-card bg-success" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
@@ -62,9 +63,12 @@ export default function HomeScreen() {
                   <span className="shrink-0 rounded-full bg-highlight px-2 py-0.5 text-[0.7rem] font-extrabold text-[#1b2433]">AI</span>
                 </p>
                 <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted">{teacher.builtin ? t(lang, "tagline") : teacher.tagline || t(lang, "tagline")}</p>
-                <Link href="/teachers" className="mt-1 inline-flex min-h-10 items-center gap-0.5 text-sm font-bold text-accent underline-offset-4 hover:underline">
-                  Change teacher <ChevronRightIcon className="h-4 w-4" />
-                </Link>
+                {/* A batch tutor's students stay with their tutor (docs/PILOT.md: Vigya is not part of the tutor pilot). */}
+                {!teacher.batchOnly && (
+                  <Link href="/teachers" className="mt-1 inline-flex min-h-10 items-center gap-0.5 text-sm font-bold text-accent underline-offset-4 hover:underline">
+                    Change teacher <ChevronRightIcon className="h-4 w-4" />
+                  </Link>
+                )}
               </div>
             </div>
             <Link

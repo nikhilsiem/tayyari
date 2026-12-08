@@ -158,9 +158,10 @@ A hands-free loop in the browser. One turn, in order:
 |---|---|---|
 | Neon Postgres | `pilot_students` (code, caps), `usage_events` (one row per answer, avatar minutes), feedback reports | Over the serverless HTTP driver. A student's limits are cached 30 s per instance. If the DB is down the app **fails open** (keeps teaching) |
 | Neon Postgres: accounts | `accounts`, `otp_codes`, `parental_consents`, `account_data` (synced chats, progress, settings) | Phone OTP login; a parent's consent for under-18s |
-| Neon Postgres: teachers | `teachers` (incl. `join_code`, `declaration`), `teacher_events` (dashboard and memory), `teacher_flags` (reported answers), `teacher_homework`, `homework_done`, `teacher_student_notes` | Students are a per-teacher anonymous hash |
+| Neon Postgres: teachers | `teachers` (incl. `join_code`, `declaration`, `settings` answer mode and hints, `plan` trial and price), `teacher_events` (dashboard and memory), `teacher_flags` (reported answers), `teacher_homework`, `homework_done`, `teacher_student_notes` | Students are a per-teacher anonymous hash |
 | Neon Postgres: twins | `teacher_knowledge` (cards), `teacher_interview`, `teacher_threads` (inbox and review) | See `docs/TWIN_PLAN.md` |
 | Neon Postgres: cache | `tts_cache` | Spoken audio for repeated voice replies |
+| Neon Postgres: cost | `usage_meter` (day, teacher, anonymous student, kind, units) | Measured usage per answer and per spoken sentence, priced at `COST_RATES` in `/admin` (`lib/server/cost-meter.ts`, docs/PILOT.md) |
 | `localStorage` | History, progress, preferences (synced to `account_data` when signed in) | Without sign-in: lost on reinstall, not shared between devices |
 | Bundle | Knowledge base, ack audio clips, avatar images | Versioned with each deploy |
 
@@ -472,6 +473,8 @@ tool, not a realtime service.
 | `NEXT_PUBLIC_SENTRY_DSN` | Vercel | Error tracking (Sentry org `fixproof-gr`, project `tayyari`). Privacy filters in `lib/sentry-options.ts`: no bodies, cookies, query strings, IPs or typed text; phone numbers masked |
 | `SENTRY_AUTH_TOKEN` | Vercel (secret, optional) | Uploads source maps at build time so stack traces show the original code |
 | `PILOT_MODE`, `PILOT_SECRET`, `ADMIN_TOKEN`, `DATABASE_URL` | Vercel | Pilot access, admin, Neon |
+| `COST_RATES` | Vercel (optional) | JSON, rupees per metered unit (`llm_in_chars`, `llm_out_chars`, `tts_chars`, `stt_seconds`, ...) for the cost view; defaults to Sarvam's card |
+| `VOICE_CAP_CHARS` | Vercel (optional) | Monthly paid-speech characters per student per teacher; past it the TTS routes answer 429 and the browser voice speaks. Off by default |
 | `VOICE_RELAY_URL`, `VOICE_RELAY_SECRET` | Vercel; secret also on relay | Streaming STT token and endpoint |
 | `NEXT_PUBLIC_STREAMING_STT=1` | Vercel, **build time** | Turns streaming STT on |
 | `NEXT_PUBLIC_VOICE_ACK`, `NEXT_PUBLIC_VOICE_SPECULATE` | Vercel, build time | Acknowledgement clip; speculative replies |

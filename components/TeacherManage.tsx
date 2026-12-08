@@ -5,15 +5,19 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import HomeworkEditor from "./HomeworkEditor";
+import ParentReportCard from "./ParentReportCard";
 import TeacherDashboard from "./TeacherDashboard";
 import TwinKnowledge from "./TwinKnowledge";
 import TwinInbox from "./TwinInbox";
 import TwinCheck from "./TwinCheck";
+import TwinSettings from "./TwinSettings";
+import type { TeacherPlan } from "@/lib/teachers";
 import TwinAccess from "./TwinAccess";
 import TwinEmbed from "./TwinEmbed";
 import TeacherEditor, { type EditorInitial } from "./TeacherEditor";
 import { CheckIcon, ChevronLeftIcon, CopyIcon, PhoneIcon, TrashIcon } from "./icons";
 import { ACCOUNT_KEY, fetchTeacher, forgetTeacher, ownedTeachers, rememberOwned, selectTeacher } from "@/lib/ui/teacher";
+import TeacherFace from "./TeacherFace";
 
 export default function TeacherManage({ id }: { id: string }) {
   const router = useRouter();
@@ -102,7 +106,7 @@ export default function TeacherManage({ id }: { id: string }) {
       </div>
       {created && <p className="rounded-[var(--radius)] bg-accent-2-soft p-3 text-sm font-semibold text-success">Your AI teacher is ready. Try a call first, then share the link with your batch on WhatsApp.</p>}
       <div className="card flex items-center gap-4 p-4">
-        <img src={t.portrait} alt="" className="h-20 w-20 rounded-full object-cover object-[50%_28%] ring-2 ring-border" />
+        <TeacherFace t={t} alt="" className="h-20 w-20 rounded-full object-cover object-[50%_28%] ring-2 ring-border" />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 font-extrabold">{t.name}<span className="rounded-full bg-highlight px-2 py-0.5 text-[0.7rem] font-extrabold text-[#1b2433]">AI</span></p>
           <p className="text-sm text-muted">{t.tagline}</p>
@@ -144,11 +148,15 @@ export default function TeacherManage({ id }: { id: string }) {
       )}
       {key && account === "other" && <p className="text-center text-sm text-muted">This teacher is saved to a different phone account.</p>}
       {key && <TwinAccess id={id} editKey={key} name={t.name ?? ""} initialCode={(t as { joinCode?: string | null }).joinCode ?? null} link={link} />}
+      {key && (
+        <TwinSettings id={id} editKey={key} name={t.name ?? ""} initial={{ answerMode: t.answerMode, hintsFirst: t.hintsFirst }} plan={(t as { planInfo?: TeacherPlan }).planInfo} />
+      )}
       {key && <TwinInbox id={id} editKey={key} name={t.name ?? ""} />}
       {key && <TwinCheck id={id} editKey={key} />}
       {key && <TwinKnowledge id={id} editKey={key} hasNotes={(t.notes?.length ?? t.notesChars ?? 0) > 0} />}
       {key && <TeacherDashboard id={id} editKey={key} onAddNote={addNote} />}
       {key && <HomeworkEditor id={id} editKey={key} />}
+      {key && <ParentReportCard id={id} editKey={key} />}
       {key && <TwinEmbed id={id} name={t.name ?? ""} origin={origin} batchOnly={!!(t as { joinCode?: string | null }).joinCode} />}
       {key && (
         <div className="grid grid-cols-2 gap-3">

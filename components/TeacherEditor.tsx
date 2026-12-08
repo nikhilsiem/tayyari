@@ -258,7 +258,6 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
 
   const submit = async () => {
     setError(null);
-    if (!portrait) return setError("Add a photo first.");
     if (name.trim().length < 2) return setError("Add the name students know you by.");
     if (!editing && !whose) return setError("Say whose AI this is, under \"Your consent\".");
     if (!editing && whose === "permission" && permFrom.trim().length < 2) return setError("Write the name of the person who gave you written permission.");
@@ -319,16 +318,16 @@ export default function TeacherEditor({ initial, editKey }: { initial?: EditorIn
         </Link>
         <h1 className="text-xl font-extrabold tracking-tight">{editing ? `Edit ${initial!.name}` : "Create your AI teacher"}</h1>
       </div>
-      {!editing && <p className="text-sm text-muted">About 2 minutes. Your students will study with an AI version of you: your face and name, a voice you choose, your notes and your way of teaching, in 7 Indian languages.</p>}
+      {!editing && <p className="text-sm text-muted">About 2 minutes. Your students get answers in your way of teaching, from your notes, any time: you check them until you trust it. Your name, a voice you choose, and your photo if you want.</p>}
 
-      <Section n={1} title="Your photo" hint="Front-facing, good light, mouth closed, head and shoulders. It must be your own photo, or used with the person's consent.">
+      <Section n={1} title="Your photo (optional)" hint="Front-facing, good light, mouth closed, head and shoulders. It must be your own photo, or used with the person's consent. You can skip it: students then see your initials, and you can add a photo later.">
         <label className="press flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-surface-2 px-4 text-sm font-bold">
           <CameraIcon className="h-5 w-5" /> {portrait ? "Change photo" : "Upload or take a photo"}
           <input type="file" accept="image/*" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
         </label>
       </Section>
 
-      {!portrait && <Section n={2} title="Line up your lips and eyes" locked="Add a photo first. Then you tap your lips and eyes so the face can talk." />}
+      {!portrait && <Section n={2} title="Line up your lips and eyes" locked="Only with a photo: you tap your lips and eyes so the face can talk. Skip this step if you have no photo." />}
       {portrait && (
         <Section n={2} title="Line up your lips and eyes" hint="Tap the photo: first the middle of your lips, then the centre of each eye. Use the sliders to fit the boxes. The preview on the right moves the lips the way your teacher will when talking.">
           <div className="grid grid-cols-2 gap-3">

@@ -36,6 +36,7 @@ import Markdown from "./Markdown";
 import ModeSwitch from "./ModeSwitch";
 import Sheet from "./Sheet";
 import { CALL_KEYS, callKeyAction, tk } from "@/lib/ui/call-keys";
+import TeacherFace, { hasFace } from "./TeacherFace";
 
 const LABEL: Record<VoiceState, DictKey> = {
   connecting: "vsConnecting",
@@ -314,9 +315,9 @@ export default function VoiceCall({
     >
       <div className="call-backdrop" aria-hidden />
       <div className="call-portrait" aria-hidden={live ? undefined : true}>
-        {lowData ? (
-          // Voice only: a still photo, no canvas animation and no hosted video stream.
-          <img src={teacher.portrait} alt={teacher.name} className="h-full w-full object-cover object-[50%_28%]" />
+        {lowData || !hasFace(teacher) ? (
+          // Voice only: a still photo, no canvas animation and no hosted video stream. No photo: the initials tile.
+          <TeacherFace t={teacher} alt={teacher.name} className="h-full w-full object-cover object-[50%_28%]" />
         ) : (
           <>
             <Avatar
@@ -453,7 +454,7 @@ export default function VoiceCall({
         {!live && summary ? (
           <div className="fade-up rounded-[28px] bg-card p-5 text-fg shadow-[var(--shadow-lg)]" role="status">
             <div className="flex items-center gap-3">
-              <img src={teacher.portrait} alt="" className="h-11 w-11 rounded-full object-cover object-[50%_28%]" />
+              <TeacherFace t={teacher} alt="" className="h-11 w-11 rounded-full object-cover object-[50%_28%]" />
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-extrabold leading-tight">{t(lang, "summaryTitle")}</h2>
                 {title && <p className="truncate text-sm text-muted">{title}</p>}

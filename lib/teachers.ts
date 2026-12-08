@@ -67,7 +67,67 @@ export interface Teacher {
   batchOnly?: boolean;
   /** Characters of uploaded notes (the notes themselves never leave the server). */
   notesChars?: number;
+  /** Created teachers without a photo: an initials tile instead of a portrait (photo-optional replicas). */
+  noPortrait?: boolean;
+  /** When the teacher checks answers before students see them (created teachers; absent = "send"). */
+  answerMode?: AnswerMode;
+  /** Problems get a hint first, then steps, then the full solution on request. */
+  hintsFirst?: boolean;
   createdAt?: string;
+}
+
+/* ------------------------------------------------------------------------------------------ *
+ * Tutor pilot settings (founder decision, Dec 2026): "training wheels" for month 1, and a batch plan.
+ * ------------------------------------------------------------------------------------------ */
+
+/** all: every answer waits for the teacher. unsure: only answers not from the teacher's own checked notes wait.
+ *  send: answers go out at once (the teacher can still approve or correct afterwards). */
+export const ANSWER_MODES = ["all", "unsure", "send"] as const;
+export type AnswerMode = (typeof ANSWER_MODES)[number];
+export const ANSWER_MODE_LABEL: Record<AnswerMode, { title: string; note: string }> = {
+  all: { title: "I check every answer", note: "Students see an answer only after you approve it. Most work for you." },
+  unsure: { title: "I check only when the AI is unsure", note: "Answers from your own notes go out at once; the rest wait for you." },
+  send: { title: "Answers go out at once", note: "You can still approve or correct them afterwards." },
+};
+/** New teachers start here: safe for month 1 without checking everything. */
+export const DEFAULT_ANSWER_MODE: AnswerMode = "unsure";
+
+export const PLANS = ["trial", "batch", "ended"] as const;
+export type Plan = (typeof PLANS)[number];
+export const TRIAL_DAYS = 30;
+/** Batch prices being tested in the pilot (Rs per month, batch of up to 40). */
+export const BATCH_PRICES = [999, 1499] as const;
+export const BATCH_SIZE = 40;
+
+/** What only the owner and the admin see: the plan. Payment is collected by UPI by hand; this only records it. */
+export interface TeacherPlan {
+  plan: Plan | null;
+  trialEndsAt: string | null;
+  /** Rs per month agreed for the batch plan. */
+  price: number | null;
+  /** Paid up to (set by the admin after a UPI payment). */
+  paidUntil: string | null;
+}
+
+/** Settings a teacher can change themselves. */
+export interface TeacherSettings {
+  answerMode: AnswerMode;
+  hintsFirst: boolean;
+}
+
+export function parseSettings(body: unknown): Partial<TeacherSettings> | string {
+  if (!body || typeof body !== "object") return "invalid_body";
+  const b = body as Record<string, unknown>;
+  const out: Partial<TeacherSettings> = {};
+  if (b.answerMode !== undefined) {
+    if (!ANSWER_MODES.includes(b.answerMode as AnswerMode)) return "invalid_answer_mode";
+    out.answerMode = b.answerMode as AnswerMode;
+  }
+  if (b.hintsFirst !== undefined) {
+    if (typeof b.hintsFirst !== "boolean") return "invalid_hints_first";
+    out.hintsFirst = b.hintsFirst;
+  }
+  return Object.keys(out).length ? out : "nothing_to_change";
 }
 
 export const DEFAULT_TEACHER_ID = VIGYA.id;
@@ -136,7 +196,7 @@ export interface TeacherInput {
   voiceId: string;
   mouth: Box;
   eyes?: { left: Box; right: Box };
-  /** data:image/jpeg|png|webp;base64,... (required on create). */
+  /** data:image/jpeg|png|webp;base64,... Optional: without one the teacher shows as an initials tile. "" removes it. */
   portrait?: string;
   notes?: string;
   consent?: boolean;
@@ -183,15 +243,20 @@ export function parseTeacherInput(body: unknown, partial = false): Partial<Teach
     out.voiceId = b.voiceId as string;
   }
   if (b.mouth !== undefined || !partial) {
-    if (!isBox(b.mouth)) return "invalid_mouth";
-    out.mouth = b.mouth;
+    // Without a photo there is no mouth to find: the default box is kept for a photo added later.
+    if (b.mouth === undefined && !partial) out.mouth = DEFAULT_FACE_BOXES.mouth;
+    else if (!isBox(b.mouth)) return "invalid_mouth";
+    else out.mouth = b.mouth;
   }
   if (b.eyes !== undefined && b.eyes !== null) {
     const e = b.eyes as Record<string, unknown>;
     if (!isBox(e.left) || !isBox(e.right)) return "invalid_eyes";
     out.eyes = { left: e.left, right: e.right };
   }
-  if (b.portrait !== undefined || !partial) {
+  if (b.portrait === "" || b.portrait === null || (b.portrait === undefined && !partial)) {
+    // Photo-optional: a tutor can be shown by name only (founder decision, "photo optional").
+    if (b.portrait !== undefined || !partial) out.portrait = "";
+  } else if (b.portrait !== undefined) {
     if (typeof b.portrait !== "string" || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.portrait)) return "invalid_portrait";
     if (Math.floor(((b.portrait.length - b.portrait.indexOf(",") - 1) * 3) / 4) > TEACHER_LIMITS.portraitBytes) return "portrait_too_large";
     out.portrait = b.portrait;
@@ -210,4 +275,10 @@ export function parseTeacherInput(body: unknown, partial = false): Partial<Teach
     else return "declaration_required";
   }
   return out;
+}
+
+/** Up to two initials for a teacher shown without a photo: "Sharma Sir" -> "SS", "Dr. Anita Verma" -> "AV". */
+export function teacherInitials(name: string): string {
+  const words = name.replace(/\b(dr|mr|mrs|ms|prof)\.?\s+/gi, "").split(/\s+/).filter((w) => /\p{L}/u.test(w));
+  return (words.length > 1 ? words[0]![0]! + words[words.length - 1]![0]! : (words[0] ?? "?").slice(0, 2)).toUpperCase();
 }

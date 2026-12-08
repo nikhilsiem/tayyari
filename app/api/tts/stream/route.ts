@@ -3,6 +3,10 @@ import { GnaniError, gnaniSpeak, gnaniSpeakStream, gnaniTtsMode } from "@/lib/se
 import { isFreeMode } from "@/lib/server/provider";
 import { SarvamError, ttsStream } from "@/lib/server/sarvam";
 import { requestTeacherId, resolveTeacher } from "@/lib/server/teachers";
+import { meter, overVoiceCap } from "@/lib/server/cost-meter";
+import { later } from "@/lib/server/later";
+import { rawStudentId } from "@/lib/server/student-id";
+import { studentHash } from "@/lib/server/teacher-stats";
 import { VOICES } from "@/lib/teachers";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
 import { sharedRateLimit } from "@/lib/server/shared-limit";
@@ -32,17 +36,27 @@ export async function GET(req: Request): Promise<Response> {
 
   // ?voice= previews a catalogue voice (the teacher creator); otherwise the request's teacher.
   const preview = url.searchParams.get("voice");
-  const voiceId = VOICES.some((v) => v.id === preview) ? preview! : (await resolveTeacher(requestTeacherId(req))).voiceId;
+  const previewing = VOICES.some((v) => v.id === preview);
+  const speaker = previewing ? null : await resolveTeacher(requestTeacherId(req));
+  const voiceId = previewing ? preview! : speaker!.voiceId;
+  // Cost per active student (lib/server/cost-meter.ts). Voice previews in the teacher creator are not a student's.
+  const meterTts = (cached: boolean) => {
+    if (!speaker) return;
+    later("meter", async () => meter(speaker.id, studentHash(speaker.id, await rawStudentId(req)), cached ? { tts_cached_chars: text.length } : { tts_chars: text.length }));
+  };
   // Audio cache (lib/server/tts-cache.ts): a sentence already spoken in this voice and language plays at once, free.
   const cacheKey = ttsCacheOn() && text.length <= TTS_CACHE_MAX_CHARS ? ttsKey(isFreeMode() ? "gnani" : "sarvam", voiceId, lang, text) : null;
   if (cacheKey) {
     const hit = await ttsCacheGet(cacheKey);
     if (hit) {
+      meterTts(true);
       return new Response(hit.audio as BodyInit, {
         headers: { "Content-Type": hit.contentType, "Content-Length": String(hit.audio.byteLength), "Cache-Control": "private, max-age=86400", "X-Brightor-Tts-Cache": "hit" },
       });
     }
   }
+  // The month's paid-speech budget (VOICE_CAP_CHARS, off by default): past it the browser voice speaks instead.
+  if (speaker && (await overVoiceCap(speaker.id, studentHash(speaker.id, await rawStudentId(req))))) return jsonError("voice_cap", 429);
   let body!: BodyInit;
   let contentType = "audio/mpeg";
   try {
@@ -67,6 +81,7 @@ export async function GET(req: Request): Promise<Response> {
         contentType = out.contentType;
       }
     } else body = await ttsStream(text, lang, req.signal, voiceId);
+    meterTts(false);
   } catch (e) {
     if (req.signal.aborted) return new Response(null, { status: 499 });
     const status = e instanceof SarvamError || e instanceof GnaniError ? e.status : 502;

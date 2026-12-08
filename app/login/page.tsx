@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { usePrefs } from "@/lib/ui/prefs";
 import { authError, ta, type AuthKey } from "@/lib/ui/i18n-auth";
+import TeacherFace from "@/components/TeacherFace";
 
 interface Me {
   signedIn: boolean;
@@ -248,7 +249,7 @@ export default function LoginPage() {
             <p className="font-semibold">{s("yourTeachers")}</p>
             {mine.map((t) => (
               <Link key={t.id} href={`/teach/${t.id}`} className="press flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-card px-3 font-bold">
-                <img src={t.portrait} alt="" className="h-10 w-10 rounded-full object-cover object-[50%_28%]" />
+                <TeacherFace t={t} alt="" className="h-10 w-10 rounded-full object-cover object-[50%_28%]" />
                 <span className="flex-1">{t.name}</span>
               </Link>
             ))}

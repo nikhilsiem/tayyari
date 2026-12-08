@@ -42,7 +42,9 @@ if not exists` for later columns): there is no migration tool.
 | `lib/server/twin-extract.ts`, `twin-review.ts`, `twin-interview.ts` | Words into cards (LLM); background fact and contradiction check; interview answers |
 | `lib/server/teacher-inbox.ts` | Threads: "ask" (handed to the teacher) and "answer" (to review); replies reach the student |
 | `app/api/teachers/[id]/*` | Teacher APIs: knowledge, interview, inbox, ask, replies, join, access, stats, flags, homework |
-| `components/TeacherManage.tsx` | The teacher's page: access, inbox, check list, knowledge, dashboard, homework, embed |
+| `components/TeacherManage.tsx` | The teacher's page: answer settings, access, inbox, check list, knowledge, dashboard, homework, parent note, embed |
+| `lib/hold.ts`, `components/TwinSettings.tsx` | Tutor approval (hold-before-send) and hints-first settings |
+| `lib/server/cost-meter.ts`, `pilot-signals.ts`, `lib/parent-report.ts` | Cost per active student, weekly go/kill signals (CSV in `/admin`), weekly parent note |
 | `components/VoiceCall.tsx`, `lib/client/voice-session.ts` | Live voice call (keyboard keys in `lib/ui/call-keys.ts`) |
 | `components/Avatar.tsx`, `SimliAvatar.tsx` | Canvas photo animation (free); hosted Simli avatar (paid, capped per student) |
 | `public/embed.js` | One-line widget for a teacher's own website |
@@ -56,7 +58,7 @@ if not exists` for later columns): there is no migration tool.
 | `docs/TWIN_PLAN.md` | Teacher twins: phases, status, knowledge checks, where the code is, what is next |
 | `docs/MULTI-TEACHER-PLAN.md` | The earlier multi-teacher plan |
 | `docs/TECH-DEBT.md` | Known debt |
-| `docs/PILOT.md` | Running the pilot |
+| `docs/PILOT.md` | Running the pilot; the tutor pilot, its go/kill lines (draft) and open questions |
 | `docs/AVATAR.md`, `VOICE-VENDOR-COMPARISON.md`, `*-RESEARCH.md` | Research and vendor notes |
 | `docs/pitch/`, `docs/brand/`, `docs/research/` | Pitch, brand, background research |
 
@@ -93,6 +95,11 @@ if not exists` for later columns): there is no migration tool.
 Live on `main`: voice, text and photo tutoring; multi-teacher with house tutors; teacher dashboards; per-student
 memory; phone OTP login and parental consent; synced history; spoken-audio cache; Sentry; keyboard control for live
 calls; teacher twins phases 1-9 and the six knowledge checks (`docs/TWIN_PLAN.md`).
+
+On branch `claude/tutor-pilot-sprint` (not merged): the tutor pilot (docs/PILOT.md): trial and batch plan, tutor
+approval and hints first, photo optional, Vigya hidden from batch students, cost meter and signals CSV in `/admin`,
+tutor's weekly numbers, parent note, rewritten `/for-teachers`. Until 15 January: no voice cloning, video avatar,
+live takeover or new languages.
 
 Next, not started: the teacher's cloned voice and a video avatar from their own video (paid); live takeover by the
 teacher (free, large); learning from links; developer API and webhooks; paid calls (the owner is not ready for
