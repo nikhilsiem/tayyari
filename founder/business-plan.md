@@ -35,6 +35,8 @@
 
 ## Summary
 
+> **Next steps, the CPO and CTO task lists, and the go/kill lines: see `decision.md`.**
+
 **Brightor lets an Indian tutor give their own JEE/NEET/board students an AI replica of themselves that answers doubts by voice, from the tutor's notes, in seven languages, and hands what it cannot answer back to the tutor.** The tutor pays (planned Rs 99 per active student per month); the student uses it.
 
 **Verdict: Not yet** (computed by `compile.py`). Each paid student earns Rs 28 before fixed costs, but year 1 loses about **Rs 4.76 lakh** at the planned ramp, break-even needs **~1,550 paid students a month (~52 tutors)**, and **0 of 20 simulated tutors buy** at Rs 99 (bar: 25%).
