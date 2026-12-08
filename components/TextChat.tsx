@@ -475,7 +475,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                         )}
                         {/* Hints first (the teacher's setting): the full worked solution is one tap away, never forced. */}
                         {teacher.hintsFirst && m.id === lastAssistant?.id && !pending && m.grounding?.kind !== "held" && !/\*\*Final answer/i.test(m.content) && (
-                          <button type="button" onClick={() => send(FULL_ANSWER_REQUEST)} className="press ml-1 min-h-9 rounded-full border border-border bg-card px-3 text-xs font-bold">
+                          <button type="button" onClick={() => send(FULL_ANSWER_REQUEST)} className="press ml-1 min-h-11 rounded-full border border-border bg-card px-3 text-xs font-bold">
                             {tw(lang, "showFull")}
                           </button>
                         )}
