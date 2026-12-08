@@ -1,0 +1,31 @@
+# made by 100x verify mutate
+# command: node --no-warnings verify/thread-flow.check.mjs && npx vitest run lib/thread-flow.test.ts --reporter=dot
+# defect: lib/thread-flow.ts:12 compare: < becomes <=
+# exit: 1
+# digest: 01c0bf8eb3690d79
+FAIL  tutor-actions. a planted defect made the check fail at lib/thread-flow.ts:12: compare: < becomes <= (exit 1)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+<project>/lib/thread-flow.ts:12
+
+export const ACTION_STATUS: Record<=TutorAction, Exclude<ThreadStatus, "new">> = { approve: "approved", correct: "corrected", reply: "replied", dismiss: "dismissed" };
+                                   ^
+export const REPLY_MAX = 3000;
+
+SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Unexpected token `=`. Expected an identifier, void, yield, null, await, break, a string literal, a numeric literal, true, false, `, -, import, this, typeof, {, [, (
+    at parseTypeScript (node:internal/modules/typescript:67:36)
+    at processTypeScriptCode (node:internal/modules/typescript:133:42)
+    at stripTypeScriptModuleTypes (node:internal/modules/typescript:163:10)
+    at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:170:30)
+    at defaultGetFormat (node:internal/modules/esm/get_format:245:36)
+    at defaultLoadSync (node:internal/modules/esm/load:166:16)
+    at ModuleLoader.load (node:internal/modules/esm/loader:831:12)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:609:31)
+    at #createModuleJob (node:internal/modules/esm/loader:640:36)
+    at #getJobFromResolveResult (node:internal/modules/esm/loader:353:34) {
+  code: 'ERR_INVALID_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v22.23.5

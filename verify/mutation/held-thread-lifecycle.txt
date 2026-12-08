@@ -1,0 +1,431 @@
+$ node --no-warnings verify/thread-flow.check.mjs && npx vitest run lib/thread-flow.test.ts --reporter=dot
+mutate held-thread-lifecycle
+files lib/thread-flow.ts
+planted 300 of 326 possible edits (sampled, seed 1, at most 300).
+killed    188. The check failed on a planted defect.
+survived  112. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     188 of 300 caught of the defects that ran, 62.7%.
+
+survivors. Each is a defect the check did not notice.
+  lib/thread-flow.ts:8  word: "ask" becomes "held"
+  lib/thread-flow.ts:8  word: "ask" becomes "new"
+  lib/thread-flow.ts:8  word: "ask" becomes "approved"
+  lib/thread-flow.ts:8  word: "ask" becomes "corrected"
+  lib/thread-flow.ts:8  word: "ask" becomes "replied"
+  lib/thread-flow.ts:8  word: "answer" becomes "ask"
+  lib/thread-flow.ts:8  word: "answer" becomes "held"
+  lib/thread-flow.ts:8  word: "answer" becomes "new"
+  lib/thread-flow.ts:8  word: "answer" becomes "approved"
+  lib/thread-flow.ts:8  word: "answer" becomes "corrected"
+  lib/thread-flow.ts:8  word: "answer" becomes "replied"
+  lib/thread-flow.ts:8  word: "held" becomes "answer"
+  lib/thread-flow.ts:8  word: "held" becomes "new"
+  lib/thread-flow.ts:8  word: "held" becomes "approved"
+  lib/thread-flow.ts:8  word: "held" becomes "corrected"
+  lib/thread-flow.ts:8  word: "held" becomes "replied"
+  lib/thread-flow.ts:9  word: "new" becomes "ask"
+  lib/thread-flow.ts:9  word: "new" becomes "answer"
+  lib/thread-flow.ts:9  word: "new" becomes "approved"
+  lib/thread-flow.ts:9  word: "new" becomes "corrected"
+  lib/thread-flow.ts:9  word: "new" becomes "replied"
+  lib/thread-flow.ts:9  word: "approved" becomes "ask"
+  lib/thread-flow.ts:9  word: "approved" becomes "answer"
+  lib/thread-flow.ts:9  word: "approved" becomes "held"
+  lib/thread-flow.ts:9  word: "approved" becomes "new"
+  lib/thread-flow.ts:9  word: "approved" becomes "corrected"
+  lib/thread-flow.ts:9  word: "approved" becomes "replied"
+  lib/thread-flow.ts:9  word: "corrected" becomes "ask"
+  lib/thread-flow.ts:9  word: "corrected" becomes "answer"
+  lib/thread-flow.ts:9  word: "corrected" becomes "held"
+  lib/thread-flow.ts:9  word: "corrected" becomes "new"
+  lib/thread-flow.ts:9  word: "corrected" becomes "approved"
+  lib/thread-flow.ts:9  word: "corrected" becomes "replied"
+  lib/thread-flow.ts:9  word: "replied" becomes "ask"
+  lib/thread-flow.ts:9  word: "replied" becomes "answer"
+  lib/thread-flow.ts:9  word: "replied" becomes "held"
+  lib/thread-flow.ts:9  word: "replied" becomes "new"
+  lib/thread-flow.ts:9  word: "replied" becomes "approved"
+  lib/thread-flow.ts:9  word: "replied" becomes "corrected"
+  lib/thread-flow.ts:9  word: "dismissed" becomes "ask"
+  lib/thread-flow.ts:9  word: "dismissed" becomes "held"
+  lib/thread-flow.ts:9  word: "dismissed" becomes "new"
+  lib/thread-flow.ts:9  word: "dismissed" becomes "approved"
+  lib/thread-flow.ts:9  word: "dismissed" becomes "corrected"
+  lib/thread-flow.ts:10  word: "approve" becomes "answer"
+  lib/thread-flow.ts:10  word: "approve" becomes "held"
+  lib/thread-flow.ts:10  word: "approve" becomes "new"
+  lib/thread-flow.ts:10  word: "approve" becomes "approved"
+  lib/thread-flow.ts:10  word: "approve" becomes "corrected"
+  lib/thread-flow.ts:10  word: "correct" becomes "ask"
+  lib/thread-flow.ts:10  word: "correct" becomes "answer"
+  lib/thread-flow.ts:10  word: "correct" becomes "held"
+  lib/thread-flow.ts:10  word: "correct" becomes "new"
+  lib/thread-flow.ts:10  word: "correct" becomes "corrected"
+  lib/thread-flow.ts:10  word: "reply" becomes "ask"
+  lib/thread-flow.ts:10  word: "reply" becomes "answer"
+  lib/thread-flow.ts:10  word: "reply" becomes "held"
+  lib/thread-flow.ts:10  word: "reply" becomes "new"
+  lib/thread-flow.ts:10  word: "reply" becomes "approved"
+  lib/thread-flow.ts:10  word: "reply" becomes "corrected"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "ask"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "answer"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "held"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "new"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "approved"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "corrected"
+  lib/thread-flow.ts:12  word: "new" becomes "ask"
+  lib/thread-flow.ts:12  word: "new" becomes "answer"
+  lib/thread-flow.ts:12  word: "new" becomes "held"
+  lib/thread-flow.ts:12  word: "new" becomes "corrected"
+  lib/thread-flow.ts:12  word: "new" becomes "replied"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "ask"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "answer"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "held"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "new"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "approved"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "corrected"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "ask"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "answer"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "held"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "new"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "approved"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "corrected"
+  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "ask"
+  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "answer"
+  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "held"
+  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "approved"
+  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "corrected"
+  lib/thread-flow.ts:25  word: "bad_action" becomes "ask"
+  lib/thread-flow.ts:25  word: "bad_action" becomes "answer"
+  lib/thread-flow.ts:25  word: "bad_action" becomes "new"
+  lib/thread-flow.ts:25  word: "bad_action" becomes "approved"
+  lib/thread-flow.ts:51  word: "checked" becomes "ask"
+  lib/thread-flow.ts:51  word: "checked" becomes "answer"
+  lib/thread-flow.ts:51  word: "checked" becomes "new"
+  lib/thread-flow.ts:51  word: "checked" becomes "approved"
+  lib/thread-flow.ts:51  word: "checked" becomes "corrected"
+  lib/thread-flow.ts:51  word: "correction" becomes "ask"
+  lib/thread-flow.ts:51  word: "correction" becomes "answer"
+  lib/thread-flow.ts:51  word: "correction" becomes "held"
+  lib/thread-flow.ts:51  word: "correction" becomes "new"
+  lib/thread-flow.ts:51  word: "correction" becomes "approved"
+  lib/thread-flow.ts:51  word: "correction" becomes "corrected"
+  lib/thread-flow.ts:51  word: "reply" becomes "ask"
+  lib/thread-flow.ts:51  word: "reply" becomes "answer"
+  lib/thread-flow.ts:51  word: "reply" becomes "held"
+  lib/thread-flow.ts:51  word: "reply" becomes "new"
+  lib/thread-flow.ts:51  word: "reply" becomes "approved"
+  lib/thread-flow.ts:51  word: "reply" becomes "corrected"
+  lib/thread-flow.ts:57  operand: delete (t.status === "corrected" || t.status === "replied") &&
+  lib/thread-flow.ts:57  operand: delete && t.reply.trim()
+  lib/thread-flow.ts:57  logic: && becomes ||
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  lib/thread-flow.ts:8  word: "ask" becomes "held"
+  survived  lib/thread-flow.ts:8  word: "ask" becomes "new"
+  survived  lib/thread-flow.ts:8  word: "ask" becomes "approved"
+  survived  lib/thread-flow.ts:8  word: "ask" becomes "corrected"
+  survived  lib/thread-flow.ts:8  word: "ask" becomes "replied"
+  survived  lib/thread-flow.ts:8  word: "answer" becomes "ask"
+  survived  lib/thread-flow.ts:8  word: "answer" becomes "held"
+  survived  lib/thread-flow.ts:8  word: "answer" becomes "new"
+  survived  lib/thread-flow.ts:8  word: "answer" becomes "approved"
+  survived  lib/thread-flow.ts:8  word: "answer" becomes "corrected"
+  survived  lib/thread-flow.ts:8  word: "answer" becomes "replied"
+  survived  lib/thread-flow.ts:8  word: "held" becomes "answer"
+  survived  lib/thread-flow.ts:8  word: "held" becomes "new"
+  survived  lib/thread-flow.ts:8  word: "held" becomes "approved"
+  survived  lib/thread-flow.ts:8  word: "held" becomes "corrected"
+  survived  lib/thread-flow.ts:8  word: "held" becomes "replied"
+  survived  lib/thread-flow.ts:9  word: "new" becomes "ask"
+  survived  lib/thread-flow.ts:9  word: "new" becomes "answer"
+  survived  lib/thread-flow.ts:9  word: "new" becomes "approved"
+  survived  lib/thread-flow.ts:9  word: "new" becomes "corrected"
+  survived  lib/thread-flow.ts:9  word: "new" becomes "replied"
+  survived  lib/thread-flow.ts:9  word: "approved" becomes "ask"
+  survived  lib/thread-flow.ts:9  word: "approved" becomes "answer"
+  survived  lib/thread-flow.ts:9  word: "approved" becomes "held"
+  survived  lib/thread-flow.ts:9  word: "approved" becomes "new"
+  survived  lib/thread-flow.ts:9  word: "approved" becomes "corrected"
+  survived  lib/thread-flow.ts:9  word: "approved" becomes "replied"
+  survived  lib/thread-flow.ts:9  word: "corrected" becomes "ask"
+  survived  lib/thread-flow.ts:9  word: "corrected" becomes "answer"
+  survived  lib/thread-flow.ts:9  word: "corrected" becomes "held"
+  survived  lib/thread-flow.ts:9  word: "corrected" becomes "new"
+  survived  lib/thread-flow.ts:9  word: "corrected" becomes "approved"
+  survived  lib/thread-flow.ts:9  word: "corrected" becomes "replied"
+  survived  lib/thread-flow.ts:9  word: "replied" becomes "ask"
+  survived  lib/thread-flow.ts:9  word: "replied" becomes "answer"
+  survived  lib/thread-flow.ts:9  word: "replied" becomes "held"
+  survived  lib/thread-flow.ts:9  word: "replied" becomes "new"
+  survived  lib/thread-flow.ts:9  word: "replied" becomes "approved"
+  survived  lib/thread-flow.ts:9  word: "replied" becomes "corrected"
+  survived  lib/thread-flow.ts:9  word: "dismissed" becomes "ask"
+  survived  lib/thread-flow.ts:9  word: "dismissed" becomes "held"
+  survived  lib/thread-flow.ts:9  word: "dismissed" becomes "new"
+  survived  lib/thread-flow.ts:9  word: "dismissed" becomes "approved"
+  survived  lib/thread-flow.ts:9  word: "dismissed" becomes "corrected"
+  survived  lib/thread-flow.ts:10  word: "approve" becomes "answer"
+  survived  lib/thread-flow.ts:10  word: "approve" becomes "held"
+  survived  lib/thread-flow.ts:10  word: "approve" becomes "new"
+  survived  lib/thread-flow.ts:10  word: "approve" becomes "approved"
+  survived  lib/thread-flow.ts:10  word: "approve" becomes "corrected"
+  survived  lib/thread-flow.ts:10  word: "correct" becomes "ask"
+  survived  lib/thread-flow.ts:10  word: "correct" becomes "answer"
+  survived  lib/thread-flow.ts:10  word: "correct" becomes "held"
+  survived  lib/thread-flow.ts:10  word: "correct" becomes "new"
+  survived  lib/thread-flow.ts:10  word: "correct" becomes "corrected"
+  survived  lib/thread-flow.ts:10  word: "reply" becomes "ask"
+  survived  lib/thread-flow.ts:10  word: "reply" becomes "answer"
+  survived  lib/thread-flow.ts:10  word: "reply" becomes "held"
+  survived  lib/thread-flow.ts:10  word: "reply" becomes "new"
+  survived  lib/thread-flow.ts:10  word: "reply" becomes "approved"
+  survived  lib/thread-flow.ts:10  word: "reply" becomes "corrected"
+  survived  lib/thread-flow.ts:10  word: "dismiss" becomes "ask"
+  survived  lib/thread-flow.ts:10  word: "dismiss" becomes "answer"
+  survived  lib/thread-flow.ts:10  word: "dismiss" becomes "held"
+  survived  lib/thread-flow.ts:10  word: "dismiss" becomes "new"
+  survived  lib/thread-flow.ts:10  word: "dismiss" becomes "approved"
+  survived  lib/thread-flow.ts:10  word: "dismiss" becomes "corrected"
+  killed    lib/thread-flow.ts:12  compare: < becomes <=. exit 1
+  killed    lib/thread-flow.ts:12  compare: < becomes <=. exit 1
+  survived  lib/thread-flow.ts:12  word: "new" becomes "ask"
+  survived  lib/thread-flow.ts:12  word: "new" becomes "answer"
+  survived  lib/thread-flow.ts:12  word: "new" becomes "held"
+  survived  lib/thread-flow.ts:12  word: "new" becomes "corrected"
+  survived  lib/thread-flow.ts:12  word: "new" becomes "replied"
+  killed    lib/thread-flow.ts:12  word: "approved" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:12  word: "approved" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:12  word: "approved" becomes "held". exit 1
+  killed    lib/thread-flow.ts:12  word: "approved" becomes "new". exit 1
+  killed    lib/thread-flow.ts:12  word: "approved" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:12  word: "approved" becomes "replied". exit 1
+  killed    lib/thread-flow.ts:12  word: "corrected" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:12  word: "corrected" becomes "held". exit 1
+  killed    lib/thread-flow.ts:12  word: "corrected" becomes "new". exit 1
+  killed    lib/thread-flow.ts:12  word: "corrected" becomes "replied". exit 1
+  killed    lib/thread-flow.ts:12  word: "replied" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:12  word: "replied" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:12  word: "replied" becomes "held". exit 1
+  killed    lib/thread-flow.ts:12  word: "replied" becomes "new". exit 1
+  killed    lib/thread-flow.ts:12  word: "replied" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:12  word: "replied" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:12  word: "dismissed" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:12  word: "dismissed" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:12  word: "dismissed" becomes "held". exit 1
+  killed    lib/thread-flow.ts:12  word: "dismissed" becomes "new". exit 1
+  killed    lib/thread-flow.ts:12  word: "dismissed" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:12  word: "dismissed" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:13  number: 3000 becomes 3001. exit 1
+  killed    lib/thread-flow.ts:14  number: 2 becomes 3. exit 1
+  survived  lib/thread-flow.ts:25  word: "empty_reply" becomes "ask"
+  survived  lib/thread-flow.ts:25  word: "empty_reply" becomes "answer"
+  survived  lib/thread-flow.ts:25  word: "empty_reply" becomes "held"
+  survived  lib/thread-flow.ts:25  word: "empty_reply" becomes "new"
+  survived  lib/thread-flow.ts:25  word: "empty_reply" becomes "approved"
+  survived  lib/thread-flow.ts:25  word: "empty_reply" becomes "corrected"
+  survived  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "ask"
+  survived  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "answer"
+  survived  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "held"
+  survived  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "new"
+  survived  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "approved"
+  survived  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "corrected"
+  survived  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "ask"
+  survived  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "answer"
+  survived  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "held"
+  survived  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "approved"
+  survived  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "corrected"
+  survived  lib/thread-flow.ts:25  word: "bad_action" becomes "ask"
+  survived  lib/thread-flow.ts:25  word: "bad_action" becomes "answer"
+  survived  lib/thread-flow.ts:25  word: "bad_action" becomes "new"
+  survived  lib/thread-flow.ts:25  word: "bad_action" becomes "approved"
+  killed    lib/thread-flow.ts:35  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:35  word: "string" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:35  word: "string" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:35  word: "string" becomes "held". exit 1
+  killed    lib/thread-flow.ts:35  word: "string" becomes "new". exit 1
+  killed    lib/thread-flow.ts:35  word: "string" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:35  logic: && becomes ||. exit 1
+  killed    lib/thread-flow.ts:38  compare: < becomes <=. exit 1
+  killed    lib/thread-flow.ts:38  compare: > becomes >=. exit 1
+  killed    lib/thread-flow.ts:39  condition: !isAction(action) becomes true. exit 1
+  killed    lib/thread-flow.ts:39  condition: !isAction(action) becomes false. exit 1
+  killed    lib/thread-flow.ts:39  throw: delete throw new ThreadRuleError("bad_action", "unknown action");. exit 1
+  killed    lib/thread-flow.ts:39  word: "bad_action" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:39  word: "bad_action" becomes "held". exit 1
+  killed    lib/thread-flow.ts:39  word: "bad_action" becomes "new". exit 1
+  killed    lib/thread-flow.ts:39  word: "bad_action" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:39  word: "bad_action" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:40  number: 0 becomes 1. exit 1
+  killed    lib/thread-flow.ts:41  condition: (action === "correct" || action === "reply") && words.length < REPLY_MIN becomes true. exit 1
+  killed    lib/thread-flow.ts:41  operand: delete (action === "correct" || action === "reply") &&. exit 1
+  killed    lib/thread-flow.ts:41  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:41  word: "correct" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:41  word: "correct" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:41  word: "correct" becomes "held". exit 1
+  killed    lib/thread-flow.ts:41  word: "correct" becomes "new". exit 1
+  killed    lib/thread-flow.ts:41  word: "correct" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:41  word: "correct" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:41  logic: || becomes &&. exit 1
+  killed    lib/thread-flow.ts:41  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:41  word: "reply" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:41  word: "reply" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:41  word: "reply" becomes "held". exit 1
+  killed    lib/thread-flow.ts:41  word: "reply" becomes "new". exit 1
+  killed    lib/thread-flow.ts:41  word: "reply" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:41  word: "reply" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:41  logic: && becomes ||. exit 1
+  killed    lib/thread-flow.ts:41  throw: delete throw new ThreadRuleError("empty_reply", "a correction or reply needs words");. exit 1
+  killed    lib/thread-flow.ts:41  word: "empty_reply" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:41  word: "empty_reply" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:41  word: "empty_reply" becomes "held". exit 1
+  killed    lib/thread-flow.ts:41  word: "empty_reply" becomes "new". exit 1
+  killed    lib/thread-flow.ts:41  word: "empty_reply" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:41  word: "empty_reply" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:42  condition: action === "approve" && !t.answer.trim() becomes false. exit 1
+  killed    lib/thread-flow.ts:42  operand: delete action === "approve" &&. exit 1
+  killed    lib/thread-flow.ts:42  operand: delete && !t.answer.trim(). exit 1
+  killed    lib/thread-flow.ts:42  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:42  word: "approve" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:42  word: "approve" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:42  word: "approve" becomes "held". exit 1
+  killed    lib/thread-flow.ts:42  word: "approve" becomes "new". exit 1
+  killed    lib/thread-flow.ts:42  word: "approve" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:42  word: "approve" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:42  logic: && becomes ||. exit 1
+  killed    lib/thread-flow.ts:42  throw: delete throw new ThreadRuleError("nothing_to_approve", "there is no answer to approve");. exit 1
+  killed    lib/thread-flow.ts:42  word: "nothing_to_approve" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:42  word: "nothing_to_approve" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:42  word: "nothing_to_approve" becomes "held". exit 1
+  killed    lib/thread-flow.ts:42  word: "nothing_to_approve" becomes "new". exit 1
+  killed    lib/thread-flow.ts:42  word: "nothing_to_approve" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:44  condition: action === "dismiss" && t.kind === "held" becomes true. exit 1
+  killed    lib/thread-flow.ts:44  condition: action === "dismiss" && t.kind === "held" becomes false. exit 1
+  killed    lib/thread-flow.ts:44  operand: delete action === "dismiss" &&. exit 1
+  killed    lib/thread-flow.ts:44  operand: delete && t.kind === "held". exit 1
+  killed    lib/thread-flow.ts:44  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:44  word: "dismiss" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:44  word: "dismiss" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:44  word: "dismiss" becomes "new". exit 1
+  killed    lib/thread-flow.ts:44  word: "dismiss" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:44  word: "dismiss" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:44  logic: && becomes ||. exit 1
+  killed    lib/thread-flow.ts:44  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:44  word: "held" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:44  word: "held" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:44  word: "held" becomes "new". exit 1
+  killed    lib/thread-flow.ts:44  word: "held" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:44  word: "held" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:44  word: "held" becomes "replied". exit 1
+  killed    lib/thread-flow.ts:44  throw: delete throw new ThreadRuleError("held_cannot_be_dismissed", "a held answer must be sent or corrected");. exit 1
+  killed    lib/thread-flow.ts:44  word: "held_cannot_be_dismissed" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:44  word: "held_cannot_be_dismissed" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:44  word: "held_cannot_be_dismissed" becomes "held". exit 1
+  killed    lib/thread-flow.ts:44  word: "held_cannot_be_dismissed" becomes "new". exit 1
+  killed    lib/thread-flow.ts:44  word: "held_cannot_be_dismissed" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:44  word: "held_cannot_be_dismissed" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:45  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:45  word: "correct" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:45  word: "correct" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:45  word: "correct" becomes "held". exit 1
+  killed    lib/thread-flow.ts:45  word: "correct" becomes "new". exit 1
+  killed    lib/thread-flow.ts:45  word: "correct" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:45  logic: || becomes &&. exit 1
+  killed    lib/thread-flow.ts:45  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:45  word: "reply" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:45  word: "reply" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:45  word: "reply" becomes "held". exit 1
+  killed    lib/thread-flow.ts:45  word: "reply" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:45  word: "reply" becomes "corrected". exit 1
+  survived  lib/thread-flow.ts:51  word: "checked" becomes "ask"
+  survived  lib/thread-flow.ts:51  word: "checked" becomes "answer"
+  survived  lib/thread-flow.ts:51  word: "checked" becomes "new"
+  survived  lib/thread-flow.ts:51  word: "checked" becomes "approved"
+  survived  lib/thread-flow.ts:51  word: "checked" becomes "corrected"
+  survived  lib/thread-flow.ts:51  word: "correction" becomes "ask"
+  survived  lib/thread-flow.ts:51  word: "correction" becomes "answer"
+  survived  lib/thread-flow.ts:51  word: "correction" becomes "held"
+  survived  lib/thread-flow.ts:51  word: "correction" becomes "new"
+  survived  lib/thread-flow.ts:51  word: "correction" becomes "approved"
+  survived  lib/thread-flow.ts:51  word: "correction" becomes "corrected"
+  survived  lib/thread-flow.ts:51  word: "reply" becomes "ask"
+  survived  lib/thread-flow.ts:51  word: "reply" becomes "answer"
+  survived  lib/thread-flow.ts:51  word: "reply" becomes "held"
+  survived  lib/thread-flow.ts:51  word: "reply" becomes "new"
+  survived  lib/thread-flow.ts:51  word: "reply" becomes "approved"
+  survived  lib/thread-flow.ts:51  word: "reply" becomes "corrected"
+  killed    lib/thread-flow.ts:56  condition: t.status === "approved" becomes true. exit 1
+  killed    lib/thread-flow.ts:56  condition: t.status === "approved" becomes false. exit 1
+  killed    lib/thread-flow.ts:56  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:56  word: "approved" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:56  word: "approved" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:56  word: "approved" becomes "held". exit 1
+  killed    lib/thread-flow.ts:56  word: "approved" becomes "new". exit 1
+  killed    lib/thread-flow.ts:56  word: "approved" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:56  word: "approved" becomes "replied". exit 1
+  killed    lib/thread-flow.ts:56  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:56  word: "held" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:56  word: "held" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:56  word: "held" becomes "new". exit 1
+  killed    lib/thread-flow.ts:56  word: "held" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:56  word: "held" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:56  word: "held" becomes "replied". exit 1
+  killed    lib/thread-flow.ts:56  logic: && becomes ||. exit 1
+  killed    lib/thread-flow.ts:56  word: "checked" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:56  word: "checked" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:56  word: "checked" becomes "held". exit 1
+  killed    lib/thread-flow.ts:56  word: "checked" becomes "new". exit 1
+  killed    lib/thread-flow.ts:56  word: "checked" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:56  word: "checked" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:57  condition: (t.status === "corrected" || t.status === "replied") && t.reply.trim() becomes true. exit 1
+  killed    lib/thread-flow.ts:57  condition: (t.status === "corrected" || t.status === "replied") && t.reply.trim() becomes false. exit 1
+  survived  lib/thread-flow.ts:57  operand: delete (t.status === "corrected" || t.status === "replied") &&
+  survived  lib/thread-flow.ts:57  operand: delete && t.reply.trim()
+  killed    lib/thread-flow.ts:57  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "held". exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "new". exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "replied". exit 1
+  killed    lib/thread-flow.ts:57  logic: || becomes &&. exit 1
+  killed    lib/thread-flow.ts:57  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:57  word: "replied" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:57  word: "replied" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:57  word: "replied" becomes "held". exit 1
+  killed    lib/thread-flow.ts:57  word: "replied" becomes "new". exit 1
+  killed    lib/thread-flow.ts:57  word: "replied" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:57  word: "replied" becomes "corrected". exit 1
+  survived  lib/thread-flow.ts:57  logic: && becomes ||
+  killed    lib/thread-flow.ts:57  compare: === becomes !==. exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "held". exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "new". exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:57  word: "corrected" becomes "replied". exit 1
+  killed    lib/thread-flow.ts:57  logic: && becomes ||. exit 1
+  killed    lib/thread-flow.ts:57  compare: !== becomes ===. exit 1
+  killed    lib/thread-flow.ts:57  word: "held" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:57  word: "held" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:57  word: "held" becomes "new". exit 1
+  killed    lib/thread-flow.ts:57  word: "held" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:57  word: "held" becomes "replied". exit 1
+  killed    lib/thread-flow.ts:57  word: "correction" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:57  word: "correction" becomes "new". exit 1
+  killed    lib/thread-flow.ts:57  word: "correction" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:57  word: "correction" becomes "corrected". exit 1
+  killed    lib/thread-flow.ts:57  word: "reply" becomes "ask". exit 1
+  killed    lib/thread-flow.ts:57  word: "reply" becomes "answer". exit 1
+  killed    lib/thread-flow.ts:57  word: "reply" becomes "held". exit 1
+  killed    lib/thread-flow.ts:57  word: "reply" becomes "new". exit 1
+  killed    lib/thread-flow.ts:57  word: "reply" becomes "approved". exit 1
+  killed    lib/thread-flow.ts:57  word: "reply" becomes "corrected". exit 1

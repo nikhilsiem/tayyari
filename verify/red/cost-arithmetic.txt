@@ -1,0 +1,25 @@
+# made by 100x verify mutate
+# command: node --no-warnings verify/cost.check.mjs && npx vitest run lib/thread-flow.test.ts --reporter=dot
+# defect: lib/usage.ts:5 word: "answers" becomes "llm_in_chars"
+# exit: 1
+# digest: 1fb1a21ad6b65390
+FAIL  cost-arithmetic. a planted defect made the check fail at lib/usage.ts:5: word: "answers" becomes "llm_in_chars" (exit 1)
+Model usage meter and cost summary: 2 teachers, 2 students, 4 kinds and one unknown kind. 12781 states, 14136 transitions, deepest path 3.
+BOUNDED. The exploration stopped at 200000 states or depth 3. A pass means nothing was found in what was visited, not a proof.
+  assumes at most 3 usage records in a row (MAX_DEPTH 3), so the check is bounded, not exhaustive: units grow without limit
+  assumes one day; the day and month filters are in SQL and are not modelled
+  assumes rates are whole rupees (0,1,2,3,0,5) so a hand sum is exact; real rates are fractions and summarizeUsage rounds to paise
+  assumes Infinity and NaN cannot be stored in this model (states are JSON), so non-finite units are tested in lib/server/pilot-metrics.test.ts instead
+  assumes there is no liveness property: the meter only records
+  assumes record is not tried with every kind of value: units are tried as -1, 0, 0.5 and 2 inside an object; the type-level fraction check does not apply to a record of several fields
+pass  inv:only-known-kinds-and-positive-units. 12781 states checked, bounded
+pass  inv:one-row-per-day-teacher-student-kind. 12781 states checked, bounded
+FAIL  inv:cost-is-units-times-rate. *: NaN answers, by hand 0 (and 12780 more).
+pass  inv:teachers-add-up-to-the-total. 12781 states checked, bounded
+pass  guard:record. 47120 enabled and refused cases agree with the implementation, every refusal the state back as it was, bounded
+pass  post:record. 14136 transitions checked, bounded
+pass  pinned:record. every transition was already rejected by a postcondition or an invariant, so no field was asked about
+pass  values:record. tried [{"teacherId":"t1","student":"s1","kind":"answers","v":-1},{"teacherId":"t1","student":"s1","kind":"answers","v":0},{"teacherId":"t1","student":"s1.... Some kinds of value are left out on purpose: units are tried as -1, 0, 0.5 and 2 inside an object; the type-level fraction check does not apply to a record of several fields
+pass  pure. no apply changed its input
+pass  deadlock. every state has a step or is a stopping point, bounded
+pass  coverage. 1 of 1 steps reached so far. Not decided on a bounded search

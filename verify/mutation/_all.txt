@@ -1,0 +1,159 @@
+mutate --all
+3 of 3 properties measured in 2 runs. Properties with the same command, the same covered code and the same level are one run.
+
+From the weakest check to the strongest.
+score  killed  survived  planted  properties
+62.7%     188       112      300  held-thread-lifecycle, tutor-actions
+91.9%     102         9      111  cost-arithmetic
+
+run 1 of 2. 2 properties: held-thread-lifecycle, tutor-actions
+$ node --no-warnings verify/thread-flow.check.mjs && npx vitest run lib/thread-flow.test.ts --reporter=dot
+mutate held-thread-lifecycle
+files lib/thread-flow.ts
+planted 300 of 326 possible edits (sampled, seed 1, at most 300).
+killed    188. The check failed on a planted defect.
+survived  112. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     188 of 300 caught of the defects that ran, 62.7%.
+
+survivors. Each is a defect the check did not notice.
+  lib/thread-flow.ts:8  word: "ask" becomes "held"
+  lib/thread-flow.ts:8  word: "ask" becomes "new"
+  lib/thread-flow.ts:8  word: "ask" becomes "approved"
+  lib/thread-flow.ts:8  word: "ask" becomes "corrected"
+  lib/thread-flow.ts:8  word: "ask" becomes "replied"
+  lib/thread-flow.ts:8  word: "answer" becomes "ask"
+  lib/thread-flow.ts:8  word: "answer" becomes "held"
+  lib/thread-flow.ts:8  word: "answer" becomes "new"
+  lib/thread-flow.ts:8  word: "answer" becomes "approved"
+  lib/thread-flow.ts:8  word: "answer" becomes "corrected"
+  lib/thread-flow.ts:8  word: "answer" becomes "replied"
+  lib/thread-flow.ts:8  word: "held" becomes "answer"
+  lib/thread-flow.ts:8  word: "held" becomes "new"
+  lib/thread-flow.ts:8  word: "held" becomes "approved"
+  lib/thread-flow.ts:8  word: "held" becomes "corrected"
+  lib/thread-flow.ts:8  word: "held" becomes "replied"
+  lib/thread-flow.ts:9  word: "new" becomes "ask"
+  lib/thread-flow.ts:9  word: "new" becomes "answer"
+  lib/thread-flow.ts:9  word: "new" becomes "approved"
+  lib/thread-flow.ts:9  word: "new" becomes "corrected"
+  lib/thread-flow.ts:9  word: "new" becomes "replied"
+  lib/thread-flow.ts:9  word: "approved" becomes "ask"
+  lib/thread-flow.ts:9  word: "approved" becomes "answer"
+  lib/thread-flow.ts:9  word: "approved" becomes "held"
+  lib/thread-flow.ts:9  word: "approved" becomes "new"
+  lib/thread-flow.ts:9  word: "approved" becomes "corrected"
+  lib/thread-flow.ts:9  word: "approved" becomes "replied"
+  lib/thread-flow.ts:9  word: "corrected" becomes "ask"
+  lib/thread-flow.ts:9  word: "corrected" becomes "answer"
+  lib/thread-flow.ts:9  word: "corrected" becomes "held"
+  lib/thread-flow.ts:9  word: "corrected" becomes "new"
+  lib/thread-flow.ts:9  word: "corrected" becomes "approved"
+  lib/thread-flow.ts:9  word: "corrected" becomes "replied"
+  lib/thread-flow.ts:9  word: "replied" becomes "ask"
+  lib/thread-flow.ts:9  word: "replied" becomes "answer"
+  lib/thread-flow.ts:9  word: "replied" becomes "held"
+  lib/thread-flow.ts:9  word: "replied" becomes "new"
+  lib/thread-flow.ts:9  word: "replied" becomes "approved"
+  lib/thread-flow.ts:9  word: "replied" becomes "corrected"
+  lib/thread-flow.ts:9  word: "dismissed" becomes "ask"
+  lib/thread-flow.ts:9  word: "dismissed" becomes "held"
+  lib/thread-flow.ts:9  word: "dismissed" becomes "new"
+  lib/thread-flow.ts:9  word: "dismissed" becomes "approved"
+  lib/thread-flow.ts:9  word: "dismissed" becomes "corrected"
+  lib/thread-flow.ts:10  word: "approve" becomes "answer"
+  lib/thread-flow.ts:10  word: "approve" becomes "held"
+  lib/thread-flow.ts:10  word: "approve" becomes "new"
+  lib/thread-flow.ts:10  word: "approve" becomes "approved"
+  lib/thread-flow.ts:10  word: "approve" becomes "corrected"
+  lib/thread-flow.ts:10  word: "correct" becomes "ask"
+  lib/thread-flow.ts:10  word: "correct" becomes "answer"
+  lib/thread-flow.ts:10  word: "correct" becomes "held"
+  lib/thread-flow.ts:10  word: "correct" becomes "new"
+  lib/thread-flow.ts:10  word: "correct" becomes "corrected"
+  lib/thread-flow.ts:10  word: "reply" becomes "ask"
+  lib/thread-flow.ts:10  word: "reply" becomes "answer"
+  lib/thread-flow.ts:10  word: "reply" becomes "held"
+  lib/thread-flow.ts:10  word: "reply" becomes "new"
+  lib/thread-flow.ts:10  word: "reply" becomes "approved"
+  lib/thread-flow.ts:10  word: "reply" becomes "corrected"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "ask"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "answer"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "held"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "new"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "approved"
+  lib/thread-flow.ts:10  word: "dismiss" becomes "corrected"
+  lib/thread-flow.ts:12  word: "new" becomes "ask"
+  lib/thread-flow.ts:12  word: "new" becomes "answer"
+  lib/thread-flow.ts:12  word: "new" becomes "held"
+  lib/thread-flow.ts:12  word: "new" becomes "corrected"
+  lib/thread-flow.ts:12  word: "new" becomes "replied"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "ask"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "answer"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "held"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "new"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "approved"
+  lib/thread-flow.ts:25  word: "empty_reply" becomes "corrected"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "ask"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "answer"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "held"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "new"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "approved"
+  lib/thread-flow.ts:25  word: "nothing_to_approve" becomes "corrected"
+  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "ask"
+  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "answer"
+  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "held"
+  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "approved"
+  lib/thread-flow.ts:25  word: "held_cannot_be_dismissed" becomes "corrected"
+  lib/thread-flow.ts:25  word: "bad_action" becomes "ask"
+  lib/thread-flow.ts:25  word: "bad_action" becomes "answer"
+  lib/thread-flow.ts:25  word: "bad_action" becomes "new"
+  lib/thread-flow.ts:25  word: "bad_action" becomes "approved"
+  lib/thread-flow.ts:51  word: "checked" becomes "ask"
+  lib/thread-flow.ts:51  word: "checked" becomes "answer"
+  lib/thread-flow.ts:51  word: "checked" becomes "new"
+  lib/thread-flow.ts:51  word: "checked" becomes "approved"
+  lib/thread-flow.ts:51  word: "checked" becomes "corrected"
+  lib/thread-flow.ts:51  word: "correction" becomes "ask"
+  lib/thread-flow.ts:51  word: "correction" becomes "answer"
+  lib/thread-flow.ts:51  word: "correction" becomes "held"
+  lib/thread-flow.ts:51  word: "correction" becomes "new"
+  lib/thread-flow.ts:51  word: "correction" becomes "approved"
+  lib/thread-flow.ts:51  word: "correction" becomes "corrected"
+  lib/thread-flow.ts:51  word: "reply" becomes "ask"
+  lib/thread-flow.ts:51  word: "reply" becomes "answer"
+  lib/thread-flow.ts:51  word: "reply" becomes "held"
+  lib/thread-flow.ts:51  word: "reply" becomes "new"
+  lib/thread-flow.ts:51  word: "reply" becomes "approved"
+  lib/thread-flow.ts:51  word: "reply" becomes "corrected"
+  lib/thread-flow.ts:57  operand: delete (t.status === "corrected" || t.status === "replied") &&
+  lib/thread-flow.ts:57  operand: delete && t.reply.trim()
+  lib/thread-flow.ts:57  logic: && becomes ||
+
+run 2 of 2. 1 property: cost-arithmetic
+$ node --no-warnings verify/cost.check.mjs && npx vitest run lib/thread-flow.test.ts --reporter=dot
+mutate cost-arithmetic
+files lib/usage.ts
+planted 111 edits, every one this command can make here.
+killed    102. The check failed on a planted defect.
+survived  9. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     102 of 111 caught of the defects that ran, 91.9%.
+
+survivors. Each is a defect the check did not notice.
+  lib/usage.ts:5  word: "llm_out_chars" becomes "answers"
+  lib/usage.ts:5  word: "llm_out_chars" becomes "tts_cached_chars"
+  lib/usage.ts:5  word: "llm_out_chars" becomes "stt_seconds"
+  lib/usage.ts:5  word: "stt_seconds" becomes "answers"
+  lib/usage.ts:5  word: "stt_seconds" becomes "llm_out_chars"
+  lib/usage.ts:5  word: "stt_seconds" becomes "tts_cached_chars"
+  lib/usage.ts:34  operand: delete || typeof v !== "number"
+  lib/usage.ts:49  operand: delete && r.units > 0
+  lib/usage.ts:49  compare: > becomes >=
+
+next. Read the survivors, the weakest check first. For each one that is a gap in the check, add a case that fails with that defect in, then run this again. --min <percent> makes a score under it exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.

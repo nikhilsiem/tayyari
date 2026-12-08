@@ -22,12 +22,13 @@ export interface FlowThread {
   reply: string;
 }
 
+export type ThreadRuleCode = "empty_reply" | "nothing_to_approve" | "held_cannot_be_dismissed" | "bad_action";
+
 export class ThreadRuleError extends Error {
-  constructor(
-    readonly code: "empty_reply" | "nothing_to_approve" | "held_cannot_be_dismissed" | "bad_action",
-    message: string,
-  ) {
+  readonly code: ThreadRuleCode;
+  constructor(code: ThreadRuleCode, message: string) {
     super(message);
+    this.code = code;
   }
 }
 

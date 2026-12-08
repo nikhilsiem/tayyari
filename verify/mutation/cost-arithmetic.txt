@@ -1,0 +1,133 @@
+$ node --no-warnings verify/cost.check.mjs && npx vitest run lib/thread-flow.test.ts --reporter=dot
+mutate cost-arithmetic
+files lib/usage.ts
+planted 111 edits, every one this command can make here.
+killed    108. The check failed on a planted defect.
+survived  3. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     108 of 111 caught of the defects that ran, 97.3%.
+
+survivors. Each is a defect the check did not notice.
+  lib/usage.ts:34  operand: delete || typeof v !== "number"
+  lib/usage.ts:49  operand: delete && r.units > 0
+  lib/usage.ts:49  compare: > becomes >=
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/usage.ts:5  word: "answers" becomes "llm_in_chars". exit 1
+  killed    lib/usage.ts:5  word: "answers" becomes "llm_out_chars". exit 1
+  killed    lib/usage.ts:5  word: "answers" becomes "tts_chars". exit 1
+  killed    lib/usage.ts:5  word: "answers" becomes "tts_cached_chars". exit 1
+  killed    lib/usage.ts:5  word: "answers" becomes "stt_seconds". exit 1
+  killed    lib/usage.ts:5  word: "answers" becomes "number". exit 1
+  killed    lib/usage.ts:5  word: "llm_in_chars" becomes "answers". exit 1
+  killed    lib/usage.ts:5  word: "llm_in_chars" becomes "llm_out_chars". exit 1
+  killed    lib/usage.ts:5  word: "llm_in_chars" becomes "tts_chars". exit 1
+  killed    lib/usage.ts:5  word: "llm_in_chars" becomes "tts_cached_chars". exit 1
+  killed    lib/usage.ts:5  word: "llm_in_chars" becomes "stt_seconds". exit 1
+  killed    lib/usage.ts:5  word: "llm_in_chars" becomes "number". exit 1
+  killed    lib/usage.ts:5  word: "llm_out_chars" becomes "answers". exit 1
+  killed    lib/usage.ts:5  word: "llm_out_chars" becomes "llm_in_chars". exit 1
+  killed    lib/usage.ts:5  word: "llm_out_chars" becomes "tts_chars". exit 1
+  killed    lib/usage.ts:5  word: "llm_out_chars" becomes "tts_cached_chars". exit 1
+  killed    lib/usage.ts:5  word: "llm_out_chars" becomes "stt_seconds". exit 1
+  killed    lib/usage.ts:5  word: "llm_out_chars" becomes "number". exit 1
+  killed    lib/usage.ts:5  word: "tts_chars" becomes "answers". exit 1
+  killed    lib/usage.ts:5  word: "tts_chars" becomes "llm_in_chars". exit 1
+  killed    lib/usage.ts:5  word: "tts_chars" becomes "llm_out_chars". exit 1
+  killed    lib/usage.ts:5  word: "tts_chars" becomes "tts_cached_chars". exit 1
+  killed    lib/usage.ts:5  word: "tts_chars" becomes "stt_seconds". exit 1
+  killed    lib/usage.ts:5  word: "tts_chars" becomes "number". exit 1
+  killed    lib/usage.ts:5  word: "tts_cached_chars" becomes "answers". exit 1
+  killed    lib/usage.ts:5  word: "tts_cached_chars" becomes "llm_in_chars". exit 1
+  killed    lib/usage.ts:5  word: "tts_cached_chars" becomes "llm_out_chars". exit 1
+  killed    lib/usage.ts:5  word: "tts_cached_chars" becomes "tts_chars". exit 1
+  killed    lib/usage.ts:5  word: "tts_cached_chars" becomes "stt_seconds". exit 1
+  killed    lib/usage.ts:5  word: "tts_cached_chars" becomes "number". exit 1
+  killed    lib/usage.ts:5  word: "stt_seconds" becomes "answers". exit 1
+  killed    lib/usage.ts:5  word: "stt_seconds" becomes "llm_in_chars". exit 1
+  killed    lib/usage.ts:5  word: "stt_seconds" becomes "llm_out_chars". exit 1
+  killed    lib/usage.ts:5  word: "stt_seconds" becomes "tts_chars". exit 1
+  killed    lib/usage.ts:5  word: "stt_seconds" becomes "tts_cached_chars". exit 1
+  killed    lib/usage.ts:5  word: "stt_seconds" becomes "number". exit 1
+  killed    lib/usage.ts:21  compare: < becomes <=. exit 1
+  killed    lib/usage.ts:21  compare: > becomes >=. exit 1
+  killed    lib/usage.ts:30  compare: < becomes <=. exit 1
+  killed    lib/usage.ts:30  compare: < becomes <=. exit 1
+  killed    lib/usage.ts:32  number: 0 becomes 1. exit 1
+  killed    lib/usage.ts:32  number: 64 becomes 65. exit 1
+  killed    lib/usage.ts:34  condition: !(METER_KINDS as readonly string[]).includes(k) || typeof v !== "number" || !Number.isFinite(v)... becomes true. exit 1
+  killed    lib/usage.ts:34  condition: !(METER_KINDS as readonly string[]).includes(k) || typeof v !== "number" || !Number.isFinite(v)... becomes false. exit 1
+  killed    lib/usage.ts:34  operand: delete !(METER_KINDS as readonly string[]).includes(k) ||. exit 1
+  survived  lib/usage.ts:34  operand: delete || typeof v !== "number"
+  killed    lib/usage.ts:34  operand: delete || !Number.isFinite(v). exit 1
+  killed    lib/usage.ts:34  operand: delete || v <= 0. exit 1
+  killed    lib/usage.ts:34  logic: || becomes &&. exit 1
+  killed    lib/usage.ts:34  compare: !== becomes ===. exit 1
+  killed    lib/usage.ts:34  word: "number" becomes "answers". exit 1
+  killed    lib/usage.ts:34  word: "number" becomes "llm_in_chars". exit 1
+  killed    lib/usage.ts:34  word: "number" becomes "llm_out_chars". exit 1
+  killed    lib/usage.ts:34  word: "number" becomes "tts_chars". exit 1
+  killed    lib/usage.ts:34  word: "number" becomes "tts_cached_chars". exit 1
+  killed    lib/usage.ts:34  word: "number" becomes "stt_seconds". exit 1
+  killed    lib/usage.ts:34  logic: || becomes &&. exit 1
+  killed    lib/usage.ts:34  logic: || becomes &&. exit 1
+  killed    lib/usage.ts:34  compare: <= becomes <. exit 1
+  killed    lib/usage.ts:34  number: 0 becomes 1. exit 1
+  killed    lib/usage.ts:35  compare: === becomes !==. exit 1
+  killed    lib/usage.ts:35  logic: && becomes ||. exit 1
+  killed    lib/usage.ts:35  compare: === becomes !==. exit 1
+  killed    lib/usage.ts:35  logic: && becomes ||. exit 1
+  killed    lib/usage.ts:35  compare: === becomes !==. exit 1
+  killed    lib/usage.ts:35  logic: && becomes ||. exit 1
+  killed    lib/usage.ts:35  compare: === becomes !==. exit 1
+  killed    lib/usage.ts:36  condition: row becomes true. exit 1
+  killed    lib/usage.ts:36  condition: row becomes false. exit 1
+  killed    lib/usage.ts:43  compare: < becomes <=. exit 1
+  killed    lib/usage.ts:43  compare: > becomes >=. exit 1
+  killed    lib/usage.ts:45  number: 0 becomes 1. exit 1
+  killed    lib/usage.ts:45  compare: < becomes <=. exit 1
+  killed    lib/usage.ts:45  compare: > becomes >=. exit 1
+  killed    lib/usage.ts:46  compare: < becomes <=. exit 1
+  killed    lib/usage.ts:46  compare: > becomes >=. exit 1
+  killed    lib/usage.ts:49  condition: r.kind === "answers" && r.units > 0 becomes true. exit 1
+  killed    lib/usage.ts:49  condition: r.kind === "answers" && r.units > 0 becomes false. exit 1
+  killed    lib/usage.ts:49  operand: delete r.kind === "answers" &&. exit 1
+  survived  lib/usage.ts:49  operand: delete && r.units > 0
+  killed    lib/usage.ts:49  compare: === becomes !==. exit 1
+  killed    lib/usage.ts:49  word: "answers" becomes "llm_in_chars". exit 1
+  killed    lib/usage.ts:49  word: "answers" becomes "llm_out_chars". exit 1
+  killed    lib/usage.ts:49  word: "answers" becomes "tts_chars". exit 1
+  killed    lib/usage.ts:49  word: "answers" becomes "tts_cached_chars". exit 1
+  killed    lib/usage.ts:49  word: "answers" becomes "stt_seconds". exit 1
+  killed    lib/usage.ts:49  word: "answers" becomes "number". exit 1
+  killed    lib/usage.ts:49  logic: && becomes ||. exit 1
+  survived  lib/usage.ts:49  compare: > becomes >=
+  killed    lib/usage.ts:49  number: 0 becomes 1. exit 1
+  killed    lib/usage.ts:51  arithmetic: + becomes -. exit 1
+  killed    lib/usage.ts:51  arithmetic: * becomes /. exit 1
+  killed    lib/usage.ts:51  number: 0 becomes 1. exit 1
+  killed    lib/usage.ts:52  arithmetic: + becomes -. exit 1
+  killed    lib/usage.ts:58  arithmetic: * becomes /. exit 1
+  killed    lib/usage.ts:58  number: 100 becomes 101. exit 1
+  killed    lib/usage.ts:58  arithmetic: / becomes *. exit 1
+  killed    lib/usage.ts:58  number: 100 becomes 101. exit 1
+  killed    lib/usage.ts:59  arithmetic: / becomes *. exit 1
+  killed    lib/usage.ts:59  arithmetic: * becomes /. exit 1
+  killed    lib/usage.ts:59  number: 100 becomes 101. exit 1
+  killed    lib/usage.ts:59  arithmetic: / becomes *. exit 1
+  killed    lib/usage.ts:59  number: 100 becomes 101. exit 1
+  killed    lib/usage.ts:60  arithmetic: / becomes *. exit 1
+  killed    lib/usage.ts:60  arithmetic: * becomes /. exit 1
+  killed    lib/usage.ts:60  number: 1000 becomes 1001. exit 1
+  killed    lib/usage.ts:60  arithmetic: / becomes *. exit 1
+  killed    lib/usage.ts:60  number: 1000 becomes 1001. exit 1
+  killed    lib/usage.ts:63  compare: < becomes <=. exit 1
+  killed    lib/usage.ts:63  compare: > becomes >=. exit 1
+  killed    lib/usage.ts:65  arithmetic: - becomes +. exit 1
