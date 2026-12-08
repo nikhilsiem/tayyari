@@ -19,11 +19,11 @@ export function shouldHold(mode: AnswerMode | undefined, grounding: "own" | "syl
 export function heldReply(name: string, language: LanguageCode, voice: boolean): string {
   const hi = language === "hi-IN";
   const spoken = hi
-    ? `मैंने यह सवाल ${name} को भेज दिया है। वो जवाब जाँच लें, फिर आपको यहीं दिखेगा। तब तक कोई और सवाल पूछ सकते हो।`
-    : `I've sent this to ${name} to check. You'll see the answer here once it's checked. Meanwhile, ask me anything else.`;
+    ? `मैंने यह सवाल ${name} को भेज दिया है। वो जवाब जाँच लें, फिर आपको होम स्क्रीन पर दिखेगा। तब तक कोई और सवाल पूछ सकते हो।`
+    : `I've sent this to ${name} to check. You'll see the answer on your home screen once it's checked. Meanwhile, ask me anything else.`;
   if (voice) return `${spoken}\n${NOTES_MARKER}\n`;
   const display = hi
-    ? `**आपका सवाल ${name} के पास है।** ${name} जवाब छात्रों को दिखाने से पहले खुद जाँचते हैं। जाँच होते ही जवाब यहीं और होम स्क्रीन पर दिखेगा।\n\nतब तक कोई और सवाल पूछ सकते हो।`
-    : `**Your question is with ${name}.** ${name} checks answers before students see them. As soon as it's checked, the answer will appear here and on your home screen.\n\nMeanwhile, you can ask me something else.`;
+    ? `**आपका सवाल ${name} के पास है।** ${name} जवाब छात्रों को दिखाने से पहले खुद जाँचते हैं। जाँच होते ही जवाब आपकी होम स्क्रीन पर दिखेगा।\n\nतब तक कोई और सवाल पूछ सकते हो।`
+    : `**Your question is with ${name}.** ${name} checks answers before students see them. As soon as it's checked, the answer will appear on your home screen.\n\nMeanwhile, you can ask me something else.`;
   return `${display}\n${SPEAK_MARKER}\n${spoken}`;
 }

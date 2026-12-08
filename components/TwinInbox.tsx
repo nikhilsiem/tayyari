@@ -21,10 +21,11 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
   const [box, setBox] = useState<Box | null>(null);
   const [showAll, setShowAll] = useState(false);
   /** One line after an action, so the tutor knows where the answer went (the card itself disappears). */
-  const [done, setDone] = useState("");
+  const [done, setDone] = useState<{ text: string; n: number } | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!done) return;
-    const t = setTimeout(() => setDone(""), 5000);
+    const t = setTimeout(() => setDone(null), 5000);
     return () => clearTimeout(t);
   }, [done]);
 
@@ -34,9 +35,13 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
         .then((r) => (r.ok ? (r.json() as Promise<Box>) : null))
         .then((b) => {
           if (b) setBox(b);
+          setFailed(!b);
           return b;
         })
-        .catch(() => null),
+        .catch(() => {
+          setFailed(true);
+          return null;
+        }),
     [id, editKey],
   );
   useEffect(() => {
@@ -48,15 +53,28 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
   const act = async (thread: Thread, action: Action, text = "", scope: Scope = "all") => {
     const r = await fetch(`/api/teachers/${id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey, "Content-Type": "application/json" }, body: JSON.stringify({ id: thread.id, action, text, scope }) });
     if (!r.ok) throw new Error(String(r.status));
-    const who = `Student ${labelOf(thread.student)}`;
+    const who = `student ${labelOf(thread.student)}`;
+    // Take the card away now: the action is saved, even if the reload below fails.
+    setBox((x) => (x ? { ...x, held: x.held?.filter((h) => h.id !== thread.id), asks: x.asks.filter((h) => h.id !== thread.id) } : x));
     const b = await load();
-    setDone(action === "dismiss" ? "Skipped." : action === "approve" && thread.kind !== "held" ? "Marked right." : `Sent to ${who}. They see it on their home screen.`);
+    const msg =
+      action === "dismiss" ? "Skipped." : action === "approve" && thread.kind !== "held" ? "Marked right." : action === "approve" ? `Answer sent to ${who}. It shows on their home screen next time they open the app.` : `Your words were sent to ${who}. They show on their home screen next time they open the app.`;
+    setDone((d) => ({ text: msg, n: (d?.n ?? 0) + 1 }));
     // The banner at the top of the page takes the new counts from here, so both change together.
     window.dispatchEvent(new CustomEvent("brightor:inbox-changed", { detail: b ? { held: b.held?.length ?? 0, asks: b.asks.length } : null }));
     cardsChanged();
   };
 
-  if (!box) return null;
+  if (!box)
+    return failed ? (
+      <section className="card space-y-2 p-4" aria-labelledby="twin-inbox">
+        <h2 id="twin-inbox" className="font-extrabold">Your inbox</h2>
+        <p role="alert" className="text-sm font-semibold text-danger">Could not load your inbox. Check your connection.</p>
+        <button type="button" onClick={() => void load()} className="press min-h-11 rounded-full border border-border px-4 text-sm font-bold">
+          Try again
+        </button>
+      </section>
+    ) : null;
   const answers = showAll ? box.answers : box.answers.slice(0, 3);
   return (
     <section className="card space-y-4 p-4" aria-labelledby="twin-inbox">
@@ -64,7 +82,7 @@ export default function TwinInbox({ id, editKey, name }: { id: string; editKey: 
         <h2 id="twin-inbox" className="scroll-mt-4 font-extrabold">
           Your inbox
         </h2>
-        <p role="status" aria-live="polite" className={done ? "fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-[var(--radius)] bg-success px-4 py-3 text-center text-sm font-bold text-white shadow-[var(--shadow)]" : "sr-only"}>{done && `✓ ${done}`}</p>
+        <p role="status" aria-live="polite" key={done?.n} className={done ? "fixed inset-x-4 top-4 z-50 mx-auto max-w-md rounded-[var(--radius)] bg-success px-4 py-3 text-center text-sm font-bold text-white shadow-[var(--shadow)]" : "sr-only"}>{done && `✓ ${done.text}`}</p>
         <p className="text-sm text-muted">Students stay anonymous. What you write here reaches the student in the app and teaches your AI for next time.</p>
       </div>
 
@@ -212,7 +230,7 @@ function ThreadItem({ t, mode, name, onAct }: { t: Thread; mode: "ask" | "answer
           )}
         </div>
       )}
-      {err && <p className="mt-1 text-xs font-semibold text-redpen">Could not save. Try again.</p>}
+      {err && <p role="alert" className="mt-2 rounded-lg bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">Could not save. Check your connection and try again.</p>}
     </li>
   );
 }

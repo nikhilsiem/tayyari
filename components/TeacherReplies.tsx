@@ -28,9 +28,15 @@ export default function TeacherReplies({ lang, teacherId, teacherName, teacher, 
         .catch(() => {});
     void load();
     const t = setInterval(load, 60_000);
+    // A student who switches back to the app sees a checked answer at once, not up to a minute later.
+    const back = () => document.visibilityState === "visible" && void load();
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("focus", back);
     return () => {
       live = false;
       clearInterval(t);
+      document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("focus", back);
     };
   }, [teacherId, enabled]);
   if (!replies.length) return null;
