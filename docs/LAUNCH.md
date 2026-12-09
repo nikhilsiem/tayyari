@@ -20,7 +20,9 @@ keys and no internet are needed, and the app in memory. It then seeds "Sharma Si
 - two answers waiting for him and two homework tasks.
 
 It prints three links: the student link with its batch code, the tutor link and `/admin` (token `demo`). Everything
-disappears when you stop it with Ctrl+C. Use `--photo me.jpg --consent` to give the tutor your own face.
+disappears when you stop it with Ctrl+C. His photo (`scripts/demo/sharma-sir.jpg`) is an AI-generated person who does not exist, made on 9 December 2026
+with the free Pollinations image service (the same one `scripts/house-teachers/photos.py` uses; check its model's
+licence before any commercial use). Use `--photo me.jpg --consent` to give the tutor your own face, or `--no-photo`.
 
 **Click path (about 4 minutes).** Use two windows side by side, phone-sized (DevTools, iPhone 12 Pro).
 

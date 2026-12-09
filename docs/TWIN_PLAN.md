@@ -88,10 +88,12 @@ Neon tables (all created on first use): `teacher_knowledge` (cards: `checked`, `
 - **Photo optional**: `components/TeacherFace.tsx` (initials tile).
 - **Weekly signals and parent note**: `lib/server/pilot-signals.ts`, `lib/parent-report.ts`, `components/ParentReportCard.tsx`.
 - **Teach what your AI missed**: students' questions of the last 30 days answered without the tutor's own notes,
-  grouped by wording and ranked by how often they were asked (`lib/gaps.ts`, property check `verify/gaps.check.mjs`).
-  The tutor answers one by voice or typing; the answer becomes cards with the student's question on them (ref = the
-  gap's key) and is kept in `teacher_interview` under that key, so the gap leaves the list and is deleted with the
-  teacher. `app/api/teachers/[id]/gaps`, `components/TwinGaps.tsx`.
+  grouped by wording and ranked by how many different students asked (`lib/gaps.ts`, property check
+  `verify/gaps.check.mjs`). One-word messages are not gaps; emails, phone numbers and "my name is X" are taken out of
+  the question before the tutor sees it or it is stored. The tutor answers one by voice or typing; the answer becomes
+  cards with the question on them (ref = the gap's key). A gap is answered while those cards exist (delete them and it
+  comes back). The tutor's words are also kept in `teacher_interview`; both are deleted with the teacher.
+  `app/api/teachers/[id]/gaps`, `components/TwinGaps.tsx`.
 - **Video-call screen**: "Ringing…" while connecting, the student's own camera in a corner tile (local only, off until
   tapped, never sent), a camera button (`components/SelfView.tsx`, `components/VoiceCall.tsx`).
 
