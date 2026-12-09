@@ -36,7 +36,13 @@ export default function TwinGaps({ id, editKey }: { id: string; editKey: string 
       cardsChanged();
       await load();
     } catch (e) {
-      setErr((e as Error).message === "too_long" ? "That is very long: shorten it a little." : "Could not save right now. Try again.");
+      const m = (e as Error).message;
+      setErr(
+        m === "too_long" ? "That is very long: shorten it a little." :
+        m === "nothing_learned" ? "Your AI could not make a note from that. Say a little more: how you would explain it." :
+        m === "too_many_cards" ? "Your AI's notes are full. Delete a few old ones in \"What your AI knows\", then try again." :
+        "Could not save right now. Nothing was lost; try again.",
+      );
     }
     setBusy(false);
   };
@@ -72,7 +78,7 @@ export default function TwinGaps({ id, editKey }: { id: string; editKey: string 
               <div className="min-w-0 flex-1">
                 <p className="font-semibold leading-snug">“{g.question}”</p>
                 <p className="mt-0.5 text-xs text-muted">
-                  {g.count > 1 ? `Asked ${g.count} times` : "Asked once"} · {ago(g.at)}
+                  {g.count > 1 ? `Asked by ${g.count} students` : "Asked by 1 student"} · {ago(g.at)}
                 </p>
               </div>
               {open !== g.key && (

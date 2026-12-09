@@ -198,6 +198,7 @@ export default function VoiceCall({
   const [primer, setPrimer] = useState(false);
   const [typing, setTyping] = useState(false);
   const [camOn, setCamOn] = useState(false);
+  const [camBlocked, setCamBlocked] = useState(false);
   const [captionsOff, setCaptionsOff] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
   const [announce, setAnnounce] = useState("");
@@ -297,7 +298,7 @@ export default function VoiceCall({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   useEffect(() => {
-    if (!live) (setKeysOpen(false), setCamOn(false));
+    if (!live) (setKeysOpen(false), setCamOn(false), setCamBlocked(false));
   }, [live]);
   const label = live ? t(lang, st === "listening" && call.detail === "unclear" ? "vsUnclear" : LABEL[st]) : "";
   const errMsg =
@@ -380,7 +381,7 @@ export default function VoiceCall({
               {/* AI disclosure, always visible during a call. */}
               <span className="rounded bg-highlight px-1.5 text-[0.7rem] font-extrabold text-[#1b2433]">{disclosure}</span>
               <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums text-white">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />
+                {st !== "connecting" && <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />}
                 {st === "connecting" ? <span className="ring-pulse">{t(lang, "ringing")}</span> : <CallTimer since={call.startedAt} />}
                 {demo && <span className="ml-1 rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
               </span>
@@ -424,7 +425,12 @@ export default function VoiceCall({
 
       <div className="pointer-events-none flex-1" />
 
-      {live && <SelfView on={camOn} name={name} note={t(lang, "selfViewNote")} onToggle={() => setCamOn((o) => !o)} />}
+      {live && <SelfView on={camOn} name={name} onFailed={() => (setCamOn(false), setAnnounce(t(lang, "cameraBlocked")), setCamBlocked(true))} />}
+      {live && camBlocked && (
+        <p role="status" className="call-pill absolute right-4 top-[calc(max(0.75rem,env(safe-area-inset-top))+15rem)] z-20 max-w-[12rem] rounded-2xl px-3 py-2 text-xs font-semibold">
+          {t(lang, "cameraBlocked")}
+        </p>
+      )}
 
       {/* Centre states: muted, fatal error */}
       {live && st === "paused" && !fatal && (
@@ -551,13 +557,13 @@ export default function VoiceCall({
             <div className="mt-4 flex items-end justify-between px-1">
               {[
                 { key: "mute", label: call.muted ? t(lang, "unmute") : t(lang, "mute"), Icon: call.muted ? MicOffIcon : MicIcon, onClick: call.toggleMute, pressed: call.muted, keys: CALL_KEYS.mute },
-                { key: "camera", label: t(lang, "camera"), aria: t(lang, "selfViewNote"), Icon: CameraIcon, onClick: () => setCamOn((o) => !o), pressed: camOn },
+                { key: "camera", label: t(lang, "camera"), describedBy: "self-view-note", Icon: CameraIcon, onClick: () => (setCamBlocked(false), setCamOn((o) => !o)), pressed: camOn },
                 { key: "type", label: t(lang, "keyboard"), aria: t(lang, "keyboardLabel"), Icon: KeyboardIcon, onClick: () => setTyping(true), keys: CALL_KEYS.type, ref: typeBtnRef },
                 { key: "chat", label: t(lang, "openChat"), aria: t(lang, "openChatLabel"), Icon: ChatIcon, onClick: () => onMode("text") },
                 { key: "end", label: t(lang, "endCall"), aria: t(lang, "endCallLabel"), Icon: PhoneEndIcon, onClick: call.end, end: true },
               ].map((b) => (
                 <div key={b.key} className="flex flex-col items-center gap-1.5">
-                  <button type="button" ref={"ref" in b ? b.ref : undefined} onClick={b.onClick} aria-label={b.aria ?? b.label} aria-pressed={b.pressed} aria-keyshortcuts={b.keys} className={`call-btn ${b.end ? "end" : ""}`}>
+                  <button type="button" ref={"ref" in b ? b.ref : undefined} onClick={b.onClick} aria-label={b.aria ?? b.label} aria-pressed={b.pressed} aria-keyshortcuts={b.keys} aria-describedby={"describedBy" in b ? b.describedBy : undefined} className={`call-btn ${b.end ? "end" : ""}`}>
                     <b.Icon className={b.end ? "h-7 w-7" : "h-6 w-6"} />
                   </button>
                   <span className="call-label" aria-hidden>
@@ -608,6 +614,9 @@ export default function VoiceCall({
           </div>
         </div>
       )}
+      <p id="self-view-note" className="sr-only">
+        {t(lang, "selfViewNote")}
+      </p>
       <p className="sr-only" aria-live="polite">
         {announce}
       </p>

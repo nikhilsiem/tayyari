@@ -219,6 +219,20 @@ export async function deleteCard(teacherId: string, id: string): Promise<boolean
 }
 
 /** Remove the cards made from one source step (`ref` exactly, or every ref starting with `prefix*`). */
+/** The ids of a teacher's cards whose ref starts with `prefix`, grouped by ref. */
+export async function cardIdsByRef(teacherId: string, prefix: string): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  const put = (ref: string, id: string) => out.set(ref, [...(out.get(ref) ?? []), id]);
+  if (!dbEnabled()) {
+    for (const c of mem) if (c.teacherId === teacherId && c.ref.startsWith(prefix)) put(c.ref, c.id);
+    return out;
+  }
+  await ensureTable();
+  const rows = await sql()`select id, ref from teacher_knowledge where teacher_id = ${teacherId} and starts_with(ref, ${prefix})`;
+  for (const r of rows) put(String(r.ref), String(r.id));
+  return out;
+}
+
 export async function deleteCardsByRef(teacherId: string, ref: string): Promise<void> {
   index.delete(teacherId);
   const prefix = ref.endsWith("*") ? ref.slice(0, -1) : null;

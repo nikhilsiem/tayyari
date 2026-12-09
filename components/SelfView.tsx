@@ -4,7 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import { CameraIcon } from "./icons";
 
-export default function SelfView({ on, name, note, onToggle }: { on: boolean; name?: string; note: string; onToggle: () => void }) {
+// The tile only shows; the Camera button in the call's controls is the one control (one tab stop). If the camera is
+// blocked or missing, onFailed turns it back off and the call shows a short line.
+export default function SelfView({ on, name, onFailed }: { on: boolean; name?: string; onFailed: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -19,7 +21,7 @@ export default function SelfView({ on, name, note, onToggle }: { on: boolean; na
         stream = s;
         if (video.current) video.current.srcObject = s;
       })
-      .catch(() => setFailed(true));
+      .catch(() => (setFailed(true), onFailed()));
     return () => {
       gone = true;
       stream?.getTracks().forEach((t) => t.stop());
@@ -27,7 +29,7 @@ export default function SelfView({ on, name, note, onToggle }: { on: boolean; na
   }, [on]);
   const showVideo = on && !failed;
   return (
-    <button type="button" onClick={onToggle} aria-pressed={on} title={note} className="self-view press" aria-label={note}>
+    <div className="self-view" aria-hidden>
       {showVideo ? (
         <video ref={video} autoPlay playsInline muted className="h-full w-full -scale-x-100 object-cover" />
       ) : (
@@ -36,6 +38,6 @@ export default function SelfView({ on, name, note, onToggle }: { on: boolean; na
           <CameraIcon className="h-4 w-4" />
         </span>
       )}
-    </button>
+    </div>
   );
 }

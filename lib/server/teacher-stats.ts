@@ -270,6 +270,14 @@ export async function recentEventsFor(teacherId: string, student: string, days =
 }
 
 /** A teacher's events since a time, oldest first (weekly signals, parent report). Capped for safety. */
+/** The newest events since a time, newest first (for lists where recent matters more than old). */
+export async function recentEventsSince(teacherId: string, sinceIso: string, limit = 5000): Promise<TeacherEvent[]> {
+  if (!dbEnabled()) return memory.filter((e) => e.teacherId === teacherId && e.at! >= sinceIso).reverse().slice(0, limit);
+  await ensureTable();
+  const rows = await sql()`select * from teacher_events where teacher_id = ${teacherId} and at >= ${sinceIso} order by at desc limit ${limit}`;
+  return rows.map(rowToEvent);
+}
+
 export async function eventsSince(teacherId: string, sinceIso: string, limit = 20_000): Promise<TeacherEvent[]> {
   if (!dbEnabled()) return memory.filter((e) => e.teacherId === teacherId && e.at! >= sinceIso).slice(0, limit);
   await ensureTable();

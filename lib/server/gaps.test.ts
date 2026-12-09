@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { POST as create } from "../../app/api/teachers/route";
 import { GET, POST } from "../../app/api/teachers/[id]/gaps/route";
-import { buildCardIndex, resetKnowledgeForTests, listCards, searchCards } from "./teacher-knowledge";
+import { buildCardIndex, deleteCard, resetKnowledgeForTests, listCards, searchCards } from "./teacher-knowledge";
 import { resetTeacherStoreForTests } from "./teachers";
 import { resetRateLimits } from "./http";
 import { recordTeacherEvent, resetTeacherStatsForTests } from "./teacher-stats";
@@ -67,6 +67,24 @@ describe("teach the gaps", () => {
     expect(cards.map((c) => c.body)).toEqual(["Efficiency 1 - Tc/Th. Never 100%."]);
   });
 
+  it("never shows a student's contact details, counts students not messages, and brings a gap back if its notes are deleted", async () => {
+    const { teacher, editKey } = await (await create(req("/api/teachers", { method: "POST", body }))).json();
+    const id = teacher.id as string;
+    const H = { "x-edit-key": editKey };
+    await ev(id, "I am Rohan, call me on 98765 43210: what is work?", false, "s1");
+    await ev(id, "I am Rohan, call me on 98765 43210: what is work?", false, "s1");
+    await ev(id, "thanks");
+    const g = (await (await GET(req(`/api/teachers/${id}/gaps`, { headers: H }), ctx(id))).json()).gaps;
+    expect(g).toHaveLength(1);
+    expect(g[0].count).toBe(1);
+    expect(g[0].question).not.toMatch(/Rohan|98765/);
+    const r = await (await POST(req(`/api/teachers/${id}/gaps`, { method: "POST", headers: H, body: { question: g[0].question, answer: "Work is force times displacement along the force." } }), ctx(id))).json();
+    expect(JSON.stringify(await listCards(id))).not.toMatch(/Rohan|98765/);
+    expect((await (await GET(req(`/api/teachers/${id}/gaps`, { headers: H }), ctx(id))).json()).gaps).toHaveLength(0);
+    for (const c of r.cards) await deleteCard(id, c.id);
+    expect((await (await GET(req(`/api/teachers/${id}/gaps`, { headers: H }), ctx(id))).json()).gaps).toHaveLength(1);
+  });
+
   it("is for the owner only, and refuses empty or oversized input", async () => {
     const { teacher, editKey } = await (await create(req("/api/teachers", { method: "POST", body }))).json();
     const id = teacher.id as string;
@@ -82,8 +100,8 @@ describe("teach the gaps", () => {
     expect(
       gapQueue(
         [
-          { question: "What is work?", confidence: "none", ownNote: false, at: "2026-12-01" },
-          { question: "what is WORK", confidence: "low", ownNote: false, at: "2026-12-03" },
+          { question: "What is work?", confidence: "none", ownNote: false, at: "2026-12-01", student: "a" },
+          { question: "what is WORK", confidence: "low", ownNote: false, at: "2026-12-03", student: "b" },
           { question: "What is heat?", confidence: "high", ownNote: false, at: "2026-12-04" },
           { question: "What is power?", confidence: "high", ownNote: true, at: "2026-12-05" },
         ],
