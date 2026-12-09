@@ -51,6 +51,7 @@ if not exists` for later columns): there is no migration tool.
 | `scripts/journeys/` | Teacher and student journey scripts with timing |
 | `lib/thread-flow.ts`, `lib/usage.ts` | Pure rules of an inbox thread (settle, studentView) and the usage and cost arithmetic |
 | `verify/` | Property checks of those two (`node --no-warnings verify/*.check.mjs`), the ledger and the planted-defect reports |
+| `scripts/demo/` | `npm run demo`: the app in memory with a stand-in model and a seeded demo tutor (docs/LAUNCH.md) |
 | `scripts/readiness.mjs`, `scripts/peak.mjs` | `npm run readiness -- --url` (read-only check of a deployment); `npm run peak` (local load test) |
 
 ## Docs
@@ -61,6 +62,7 @@ if not exists` for later columns): there is no migration tool.
 | `docs/TWIN_PLAN.md` | Teacher twins: phases, status, knowledge checks, where the code is, what is next |
 | `docs/MULTI-TEACHER-PLAN.md` | The earlier multi-teacher plan |
 | `docs/TECH-DEBT.md` | Known debt |
+| `docs/LAUNCH.md` | The demo runbook, what to integrate (free and paid, with prices) and the UI research |
 | `docs/PILOT.md` | Running the pilot; the tutor pilot, its go/kill lines (draft) and open questions |
 | `docs/AVATAR.md`, `VOICE-VENDOR-COMPARISON.md`, `*-RESEARCH.md` | Research and vendor notes |
 | `docs/pitch/`, `docs/brand/`, `docs/research/` | Pitch, brand, background research |

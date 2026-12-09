@@ -17,7 +17,8 @@ export default function KeysBanner() {
     };
   }, []);
   // A setup note for whoever runs the app: students on a deployment never see it, even one that runs on the browser voice by choice.
-  if (process.env.NODE_ENV === "production" || !cfg || (cfg.serverLLM && cfg.serverSTT)) return null;
+  // NEXT_PUBLIC_DEMO: the local demo (npm run demo) runs without speech keys on purpose.
+  if (process.env.NODE_ENV === "production" || process.env.NEXT_PUBLIC_DEMO === "1" || !cfg || (cfg.serverLLM && cfg.serverSTT)) return null;
   const missing = [!cfg.serverLLM && "AI chat", !cfg.serverSTT && "Indian-language speech"].filter(Boolean).join(" and ");
   return (
     <div role="status" className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-[0.8125rem] leading-snug text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">

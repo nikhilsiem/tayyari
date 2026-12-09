@@ -9,7 +9,7 @@ import { resetKnowledgeForTests, listCards } from "./teacher-knowledge";
 import { getPortrait, getTeacher, ownerTeacher, resetTeacherStoreForTests } from "./teachers";
 import { resetRateLimits } from "./http";
 import { studentHash } from "./teacher-stats";
-import { heldReply, PHOTO_QUESTION, shouldHold } from "../hold";
+import { FULL_ANSWER_REQUEST, heldReply, PHOTO_QUESTION, questionAbout, shouldHold, storedAnswer } from "../hold";
 import { buildMessages } from "../prompts";
 import { parseTeacherInput, teacherInitials, TRIAL_DAYS } from "../teachers";
 import { SPEAK_MARKER } from "../types";
@@ -192,6 +192,19 @@ describe("training wheels and the trial", () => {
     const r = await inboxPOST(req(`/api/teachers/${teacher.id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey }, body: { id: a!.id, action: "correct", text: "B" } }), ctx(teacher.id));
     expect(r.status).toBe(200);
     expect((await getThread(teacher.id, a!.id))!).toMatchObject({ status: "corrected", reply: "B", image: "" });
+  });
+
+  it("reads 'show me the full solution' as the question before it, and stores the written answer without its spoken copy", () => {
+    const msgs = [
+      { role: "user", content: "A ball is thrown at 20 m/s at 30 degrees. Find the range." },
+      { role: "assistant", content: "Hint: R = u² sin 2θ / g" },
+      { role: "user", content: FULL_ANSWER_REQUEST },
+    ];
+    expect(questionAbout(msgs)).toBe(msgs[0]!.content);
+    expect(questionAbout([{ role: "user", content: FULL_ANSWER_REQUEST }])).toBe(FULL_ANSWER_REQUEST);
+    expect(questionAbout(msgs.slice(0, 1))).toBe(msgs[0]!.content);
+    expect(storedAnswer(`**Final answer: 34.6 m**\n${SPEAK_MARKER}\nThirty four point six metres.`, false)).toBe("**Final answer: 34.6 m**");
+    expect(storedAnswer(`Thirty four point six metres.\n${SPEAK_MARKER}`, true)).toBe("Thirty four point six metres.");
   });
 
   it("puts the hints-first rule in the prompt only when the teacher turned it on", () => {

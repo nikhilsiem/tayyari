@@ -290,7 +290,10 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
   const empty = items.length === 0 && !pending;
   const lastAssistant = [...items].reverse().find((h) => h.role === "assistant");
   const vigyaBusy = !!playingId || (onCall && call.state === "speaking");
-  const all = starters(lang, exam);
+  // A tutor's own subjects only: a physics tutor's chat does not suggest chemistry questions.
+  const allStarters = starters(lang, exam);
+  const own = allStarters.filter((s) => teacher.subjects?.includes(s.subject as never));
+  const all = own.length ? own : allStarters;
   const subjects = [...new Set(all.map((s) => s.subject))];
   const shown = subject === "all" ? all : all.filter((s) => s.subject === subject);
 

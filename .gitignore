@@ -17,3 +17,5 @@ scripts/voice-bench/out/*.wav
 scripts/voice-bench/out/*.mp3
 __pycache__/
 *.pyc
+scripts/demo/.links.json
+brag-output/work/

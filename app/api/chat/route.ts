@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { buildMessages, groundingFor, sourceTitles } from "@/lib/prompts";
-import { heldReply, PHOTO_QUESTION, shouldHold } from "@/lib/hold";
+import { heldReply, PHOTO_QUESTION, questionAbout, shouldHold, storedAnswer } from "@/lib/hold";
 import { IMAGE_CHARS, meter, SPOKEN_CHARS_PER_SEC } from "@/lib/server/cost-meter";
 import { detectLanguage } from "@/lib/language-detect";
 import { checkChatQuota, recordUsage, studentCode } from "@/lib/server/pilot";
@@ -77,6 +77,9 @@ export async function POST(req: Request): Promise<Response> {
   if (lastMsg.role === "user") parsed.language = detectLanguage(lastMsg.content, parsed.language);
 
   const lastUser = parsed.messages[parsed.messages.length - 1]!.content;
+  // "Show me the full solution now" (the hints-first button) is about the question before it: look that question up in
+  // the notes, and name it in the tutor's inbox, so a question the notes answer is not held just for its follow-up.
+  const topicText = questionAbout(parsed.messages);
   const voice = parsed.mode === "voice";
   if (voice && !isFreeMode()) preconnectSarvam(1); // the first TTS request follows within ~0.5 s
   // Voice mode: fewer reference snippets keep the prompt short and the first token fast.
@@ -92,9 +95,9 @@ export async function POST(req: Request): Promise<Response> {
   const memory = Promise.race([studentMemory(teacher.id, student), new Promise<typeof EMPTY_MEMORY>((r) => setTimeout(() => r(EMPTY_MEMORY), 300))]);
   const twinOn = !teacher.builtin && !teacher.house;
   const [twin, notes, found, mem] = await Promise.all([
-    twinOn ? twinContext(teacher.id, lastUser, voice ? 1 : 2) : Promise.resolve({ snippets: [], style: "", rules: "" }),
-    teacherNotesFor(teacher.id, lastUser, voice ? 1 : 2),
-    retrieveEx(lastUser, { k: voice ? 2 : 4, rewrite: true, rewriteTimeoutMs: voice ? 1200 : 3000 }),
+    twinOn ? twinContext(teacher.id, topicText, voice ? 1 : 2) : Promise.resolve({ snippets: [], style: "", rules: "" }),
+    teacherNotesFor(teacher.id, topicText, voice ? 1 : 2),
+    retrieveEx(topicText, { k: voice ? 2 : 4, rewrite: true, rewriteTimeoutMs: voice ? 1200 : 3000 }),
     memory,
   ]);
   const contextMs = Math.round(performance.now() - t0);
@@ -114,7 +117,7 @@ export async function POST(req: Request): Promise<Response> {
   const held = twinOn && shouldHold(teacher.answerMode, grounding, lastUser, !!lastMsg.image) && (!lastMsg.image || canKeepImage(lastMsg.image));
   // What the tutor needs to judge the answer: the question (named as a photo when it came with no words), the photo of a
   // held question, and the turns just before it, so "is 45 right?" is not read on its own.
-  const question = lastMsg.image ? (lastUser.trim() ? `${PHOTO_QUESTION} ${lastUser.trim()}` : PHOTO_QUESTION) : lastUser;
+  const question = lastMsg.image ? (lastUser.trim() ? `${PHOTO_QUESTION} ${lastUser.trim()}` : PHOTO_QUESTION) : topicText;
   const before = parsed.messages.slice(0, -1).slice(-2);
   const context = before.map((m) => `${m.role === "user" ? "Student" : "AI"}: ${m.content.replace(SPEAK_MARKER, " ").replace(NOTES_MARKER, " ").trim().slice(0, 700)}`).join("\n");
   const sources = sourceTitles(snippets);
@@ -152,7 +155,7 @@ export async function POST(req: Request): Promise<Response> {
         student,
         mode: voice ? "voice" : "text",
         language: parsed.language,
-        question: lastUser,
+        question: topicText,
         topic,
         confidence: own.length ? "high" : grounding === "check" ? "none" : found.confidence.level,
         ownNote: own.length > 0,
@@ -179,7 +182,7 @@ export async function POST(req: Request): Promise<Response> {
       } catch (e) {
         console.error("[chat] held answer", (e as Error).message);
       }
-      const answer = text.replace(SPEAK_MARKER, "\n").replace(NOTES_MARKER, "\n").trim();
+      const answer = storedAnswer(text, voice);
       await meterAnswer(text.length);
       await addThread(teacher.id, { kind: "held", student, question, answer, topic, language: parsed.language, cards: usedCards, image: lastMsg.image, context }).catch((e) =>
         console.error("[chat] inbox", (e as Error).message),
@@ -204,7 +207,7 @@ export async function POST(req: Request): Promise<Response> {
   if (twinOn && question.trim()) {
     after(async () => {
       if (!(await finished) || !full.trim()) return;
-      const answer = full.replace(SPEAK_MARKER, "\n").replace(NOTES_MARKER, "\n").trim();
+      const answer = storedAnswer(full, voice);
       await addThread(teacher.id, { kind: grounding === "check" ? "ask" : "answer", student, question, context, answer, topic, language: parsed.language, cards: usedCards }).catch((e) =>
         console.error("[chat] inbox", (e as Error).message),
       );
@@ -263,3 +266,4 @@ export async function POST(req: Request): Promise<Response> {
     },
   });
 }
+

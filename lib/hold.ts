@@ -42,3 +42,25 @@ export function heldReply(name: string, language: LanguageCode, voice: boolean):
     : `**Your question is with ${name}.** ${name} checks answers before students see them. As soon as it's checked, the answer will appear on your home screen.\n\nMeanwhile, you can ask me something else.`;
   return `${display}\n${SPEAK_MARKER}\n${spoken}`;
 }
+
+/**
+ * What the student's last message is about. "Show me the full solution now" (the hints-first button) is about the
+ * question before it: that one is looked up in the notes and named in the tutor's inbox, so a question the notes
+ * answer is not held just for its follow-up.
+ */
+export function questionAbout(messages: { role: string; content: string }[]): string {
+  const last = messages[messages.length - 1]?.content ?? "";
+  if (last.trim() !== FULL_ANSWER_REQUEST) return last;
+  const prev = [...messages.slice(0, -1)].reverse().find((m) => m.role === "user")?.content ?? "";
+  return prev.trim() ? prev : last;
+}
+
+/**
+ * The answer as the tutor and the student read it in the inbox: in text mode the written part only (the short spoken
+ * summary after SPEAK_MARKER would repeat it), in voice mode the spoken reply and its notes.
+ */
+export function storedAnswer(full: string, voice: boolean): string {
+  if (voice) return full.replace(SPEAK_MARKER, "\n").replace(NOTES_MARKER, "\n").trim();
+  const i = full.indexOf(SPEAK_MARKER);
+  return (i < 0 ? full : full.slice(0, i)).trim();
+}

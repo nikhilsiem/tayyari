@@ -14,7 +14,8 @@
     "kb:build": "python3 scripts/kb/build_aliases.py && python3 scripts/kb/build_notes.py && vite-node scripts/kb/build-index.ts",
     "kb:eval": "vite-node scripts/kb/eval/hit-at-4.ts",
     "readiness": "node scripts/readiness.mjs",
-    "peak": "node scripts/peak.mjs"
+    "peak": "node scripts/peak.mjs",
+    "demo": "node scripts/demo/run.mjs"
   },
   "engines": {
     "node": ">=20"

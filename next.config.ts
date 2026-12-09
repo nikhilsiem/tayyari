@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
+  // The dev-mode badge in the corner would show in local demos and screenshots.
+  devIndicators: false,
   reactStrictMode: true,
   // Docker builds set NEXT_OUTPUT=standalone (a self-contained server.js); Vercel builds leave it unset.
   ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
