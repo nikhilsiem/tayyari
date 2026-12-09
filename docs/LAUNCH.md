@@ -34,6 +34,7 @@ disappears when you stop it with Ctrl+C. Use `--photo me.jpg --consent` to give 
 | 6 | Tutor | "Correct, then send", type a reply, send | "Your words were sent to student …" |
 | 7 | Student | Go to Home | "Sharma Sir replied" card |
 | 8 | Tutor | Scroll: Your students, checks this week, top topics, homework, parent note → "This week so far" → हिन्दी | Anonymous students; the note is about the batch only |
+| 8b | Tutor | "Teach what your AI missed": Answer the Carnot question (asked twice), Teach my AI | It leaves the list; "Your AI learned 1 note" |
 | 9 | Owner | `/admin`, token `demo` | Cost per active student, signals CSV, plan and trial per tutor |
 
 **Questions with prepared answers:**
@@ -48,7 +49,9 @@ disappears when you stop it with Ctrl+C. Use `--photo me.jpg --consent` to give 
 Anything else gets a polite "which chapter is this from?". With real keys in `.env.local`, plain `npm run dev` uses the
 real model instead.
 
-**The video.** `brag-output/brag.mp4` (27 s, 1080p) shows both journeys from the real screens of this demo. The poster
+**The videos.** `brag-output/explainer.mp4` (62 s, 1080p) is an illustrated walk through the whole teacher and student
+flow, for someone who has never seen the app. `brag-output/brag.mp4` (27 s, 1080p) shows both journeys from the real
+screens of this demo. Both, with the strategy notes, are on the launch page `brag-output/hub/index.html`. The poster
 is `brag-output/brag.jpg` and a post is in `brag-output/share-copy.txt`.
 
 **Known rough edges.**

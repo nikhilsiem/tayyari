@@ -87,6 +87,13 @@ Neon tables (all created on first use): `teacher_knowledge` (cards: `checked`, `
   `FULL_ANSWER_REQUEST`.
 - **Photo optional**: `components/TeacherFace.tsx` (initials tile).
 - **Weekly signals and parent note**: `lib/server/pilot-signals.ts`, `lib/parent-report.ts`, `components/ParentReportCard.tsx`.
+- **Teach what your AI missed**: students' questions of the last 30 days answered without the tutor's own notes,
+  grouped by wording and ranked by how often they were asked (`lib/gaps.ts`, property check `verify/gaps.check.mjs`).
+  The tutor answers one by voice or typing; the answer becomes cards with the student's question on them (ref = the
+  gap's key) and is kept in `teacher_interview` under that key, so the gap leaves the list and is deleted with the
+  teacher. `app/api/teachers/[id]/gaps`, `components/TwinGaps.tsx`.
+- **Video-call screen**: "Ringing…" while connecting, the student's own camera in a corner tile (local only, off until
+  tapped, never sent), a camera button (`components/SelfView.tsx`, `components/VoiceCall.tsx`).
 
 ## Known limits
 
@@ -100,6 +107,9 @@ Neon tables (all created on first use): `teacher_knowledge` (cards: `checked`, `
 
 ## Next
 
+- Mistake radar: the same wrong step across a batch, told to the tutor before the test (free).
+- Explain it back: the student explains aloud; the AI checks it against the tutor's notes (free).
+- Forwarded WhatsApp voice notes and class recordings into cards (transcription exists).
 - Live takeover: the teacher joins a student's chat in real time (free, large).
 - Learning from links (a teacher's website, YouTube transcripts) into cards.
 - Cloned voice and a video avatar from the teacher's own short video (paid; see `docs/AVATAR.md`).

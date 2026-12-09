@@ -19,3 +19,5 @@ __pycache__/
 *.pyc
 scripts/demo/.links.json
 brag-output/work/
+# copies of brag-output/*.mp4 for the launch page artifact
+brag-output/hub/*.mp4

@@ -38,6 +38,7 @@ if not exists` for later columns): there is no migration tool.
 | `lib/server/teachers.ts`, `teacher-auth.ts` | Teacher store, edit key / phone-account ownership (`ownerOnly`), batch join codes |
 | `lib/server/teacher-stats.ts`, `teacher-flags.ts`, `student-memory.ts` | Dashboard events, reported answers, per-student memory (covered, struggles, homework, teacher's notes for one student) |
 | `lib/twin.ts` | Twin vocabulary shared by browser and server: card kinds and sources, interview questions, `reviewList`, `examSession` |
+| `lib/gaps.ts`, `components/TwinGaps.tsx` | Teach what your AI missed: questions answered without the tutor's notes, ranked; the tutor's answer becomes cards |
 | `lib/server/teacher-knowledge.ts` | Knowledge cards: store, BM25 search with source weight x `trust()`, topic expansion, `twinContext` |
 | `lib/server/twin-extract.ts`, `twin-review.ts`, `twin-interview.ts` | Words into cards (LLM); background fact and contradiction check; interview answers |
 | `lib/server/teacher-inbox.ts` | Threads: "ask" (handed to the teacher) and "answer" (to review); replies reach the student |
@@ -110,7 +111,9 @@ student would wait for ever), readiness and peak scripts, vendor quote request (
 tutor's photo, parent note in Hindi, a "students waiting" banner and send confirmation on the tutor page, and the
 property checks in `verify/`. After two review rounds: a tutor acts once per thread, photos and short doubts are
 held (the inbox keeps the photo and the last two chat turns), chat limits per student, and the parent note needs 3
-students. Until 15 January: no voice cloning, video avatar,
+students. Then: "Teach what your AI missed" on the tutor page (`lib/gaps.ts`), a video-call screen with ringing and
+the student's own camera tile, a face for the demo tutor (AI-generated), an illustrated explainer video
+(`brag-output/explainer.mp4`) and a launch page (`brag-output/hub/`). Until 15 January: no voice cloning, video avatar,
 live takeover or new languages.
 
 Next, not started: the teacher's cloned voice and a video avatar from their own video (paid); live takeover by the

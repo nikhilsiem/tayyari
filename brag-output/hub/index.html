@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brightor launch pack</title>
+<meta name="claude:search" content="A launch pack for Brightor, an AI tutor for Indian students that is a replica of their own tutor. It holds an animated explainer video, a screen-recorded journey video, an assessment of how fully the product uses AI, the new video-call screen and the teach-what-your-AI-missed loop, what to integrate with prices, and UI research. Styled like a ruled school notebook with blue ink and a red margin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a co-founder brief, plain and exact
+   IDEA a ruled school notebook, the app's own day look; at night, a blackboard
+   PICTURE the teacher-checked loop drawn as one route, then the two videos
+   COLOUR paper white, ink, notebook blue for routes, red margin rule, green only for "built"
+   TYPE Anek Latin throughout, the app's own face
+   LAYOUT title and verdict over the loop; videos in two columns; tables full width; stacks below 600px */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf7,#17211d);--ink:light-dark(#1b2433,#eef0e8);--muted:light-dark(#566175,#b9c2b6);--blue:light-dark(#1f4fb8,#8fb3ff);--red:light-dark(#b3261e,#ff8a80);--green:light-dark(#1e7a3e,#7fd99b);--rule:light-dark(rgb(31 79 184/.08),rgb(255 255 255/.06));--card:light-dark(#fff,#1f2b26);--line:light-dark(#e2e5ec,#33423b);--amber:light-dark(#7a5600,#f5c542);--amberbg:light-dark(#fff6d8,#3a3320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Anek Latin",system-ui,sans-serif;overflow-x:clip;background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px);position:relative}
+.wrap::before{content:"";position:absolute;top:0;bottom:0;left:max(calc(5vw - 22px),4px);width:2px;background:color-mix(in srgb,var(--red) 28%,transparent)}
+.band{padding-block:clamp(28px,4vw,60px)}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.08;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance;font-weight:800}
+h3{font-size:21px;margin:0 0 6px;font-weight:800;line-height:1.2}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:21px;line-height:1.45;max-width:60ch;margin-top:16px}
+.muted{color:var(--muted)}
+a{color:var(--blue);font-weight:600}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin-top:20px}
+nav.scroll a{flex:none;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;font-size:15px;color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px)}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center}
+@media(min-width:960px){.hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.loop{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px}
+.fig{position:relative;min-height:400px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-family:"Anek Latin",system-ui,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.verdict{border-left:4px solid var(--red);padding:4px 0 4px 16px;margin-top:22px}
+.verdict b{font-size:20px}
+.videos{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media(min-width:820px){.videos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+video{width:100%;border-radius:16px;background:#000;display:block;aspect-ratio:16/9}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:18px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+.card p{font-size:16px;margin:0}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;margin-bottom:8px}
+.built{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.today{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}
+.next{background:var(--amberbg);color:var(--amber)}
+.later{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.shots{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start;margin-top:10px}
+@media(min-width:820px){.shots{grid-template-columns:minmax(0,300px) minmax(0,1fr)}}
+.phone{border:10px solid #11151c;border-radius:36px;overflow:hidden;max-width:300px;box-shadow:0 18px 40px rgb(0 0 0/.18)}
+.phone img{display:block;width:100%}
+.shot{border:1.5px solid var(--line);border-radius:18px;max-width:420px;width:100%;display:block}
+ul.tick{list-style:none;padding:0;margin:0}
+ul.tick li{padding:8px 0 8px 30px;position:relative;border-bottom:1px solid var(--line)}
+ul.tick li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--blue)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800;font-size:14px;color:var(--muted)}
+td.n{white-space:nowrap}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+pre{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font-size:14px}
+footer{padding-block:30px 50px;color:var(--muted);font-size:15px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:7px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--muted);font-weight:700;font-size:12.5px}.stack td:empty{display:none}.fig{min-height:460px}}
+@media(prefers-reduced-motion:reduce){.tok{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header class="band hero">
+  <div>
+    <h1>Brightor: a teacher's own AI that gets better every time it is unsure</h1>
+    <p class="lede">Doubt apps give a student a generic AI, or a stranger behind it. Brightor gives them their own teacher's AI: it answers from the teacher's notes, in the teacher's way of talking, and hands over to the teacher when it is not sure. Each time the teacher answers, the AI learns.</p>
+    <div class="verdict"><b>Are we using AI to its fullest? Not yet.</b><p class="muted" style="margin:4px 0 0">The AI answers well. The new part is the loop in the picture: the AI learns from the teacher every day, and the teacher only spends time where it was unsure. Two pieces of that loop were built today. Six more ideas are below, marked free or paid.</p></div>
+  </div>
+  <figure class="loop" style="margin:0"><div class="fig" id="loopFig" role="img" aria-label="The loop: a student asks; the AI answers from the teacher's notes when it is sure; when it is not, the teacher answers; the teacher's answer becomes a note; the next student gets the teacher's explanation."><svg id="loopSvg"></svg></div></figure>
+</header>
+
+<nav class="scroll" aria-label="Sections"><a href="#videos">Videos</a><a href="#ai">Using AI fully</a><a href="#kb">Better knowledge</a><a href="#call">Video call</a><a href="#integrate">What to integrate</a><a href="#research">UI research</a><a href="#run">Run the demo</a></nav>
+
+<section class="band" id="videos">
+  <h2>Two videos</h2>
+  <div class="videos">
+    <div><video controls preload="metadata" poster="explainer.jpg" src="explainer.mp4"></video><h3 style="margin-top:12px">How it works, end to end (62 s)</h3><p class="muted">Illustrated for someone who has never seen the app. The teacher builds the AI, a student video-calls it, hints come first, an unsure question waits for the teacher, a missed doubt becomes a lesson, and the teacher sees the batch.</p></div>
+    <div><video controls preload="metadata" poster="journey.jpg" src="journey.mp4"></video><h3 style="margin-top:12px">The real screens (27 s)</h3><p class="muted">Recorded from the demo build: a student's held question, the tutor's correction, and the reply on the student's home screen.</p></div>
+  </div>
+  <p class="note">Sharma Sir is a fictional tutor. His photo is an AI-generated person who does not exist.</p>
+</section>
+
+<section class="band" id="ai">
+  <h2>Using AI fully: what is new, and what is built</h2>
+  <p>No other doubt app we found on public pages does the first three together. They are what to show and what to say.</p>
+  <div class="cards" id="ideas"></div>
+</section>
+
+<section class="band" id="kb">
+  <h2>Helping the teacher build a better knowledge base</h2>
+  <p>The fastest way to a better AI is not more notes up front. It is asking the teacher the few questions their students actually asked and their notes did not cover.</p>
+  <div class="shots">
+    <img class="shot" src="gaps.jpg" alt="The tutor page section 'Teach what your AI missed': one question asked twice was answered; a green box says the AI learned one note; a Hindi question remains." width="358" height="422">
+    <ul class="tick" id="kbList"></ul>
+  </div>
+</section>
+
+<section class="band" id="call">
+  <h2>A call that looks like WhatsApp or FaceTime</h2>
+  <div class="shots">
+    <div class="phone"><img src="call.jpg" alt="The call screen: Sharma Sir's face fills the screen, his name and an 'AI replica of Sharma Sir' label at the top, 'Ringing…' under it, the student's own camera tile in the corner, and round buttons for mute, camera, type, chat and a red end button." width="390" height="844"></div>
+    <div>
+      <ul class="tick" id="callList"></ul>
+      <h3 style="margin-top:22px">His style, in the avatar's words</h3>
+      <p>Style comes from the teacher, not from a template. The setup interview asks "How do you talk to your students? Which words and phrases do you use all the time?" and the answer becomes style cards ("beta", "samjhe?", cricket examples, Hinglish). The prompt then says "sound like this: their phrases, their mix of languages, how they open and close". The style never overrides the language rules or the safety rules.</p>
+      <p class="muted">Paused until 15 January by the owner's rule: the teacher's cloned voice and a video avatar made from the teacher's own video. Today the face is the teacher's photo animated in the browser (free) and the voice is a stock Indian voice.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="integrate">
+  <h2>What to integrate before real students</h2>
+  <h3>Free or open source</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>What</th><th>Why it blocks launch</th><th>How</th><th>Cost</th></tr></thead><tbody id="free"></tbody></table></div>
+  <h3 style="margin-top:26px">Paid, later, in this order</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>What</th><th>Why</th><th>Vendor and list price</th><th>At the pilot (200 students)</th></tr></thead><tbody id="paid"></tbody></table></div>
+  <p class="note">List prices from public pages on 9 December 2026; not quotes. GST extra. Cost per active student at list prices: Rs 21.05, or Rs 16.85 with the speech cap (docs/VENDOR-QUOTES.md).</p>
+</section>
+
+<section class="band" id="research">
+  <h2>What the UI research says</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Finding</th><th>Source</th><th>What we do</th></tr></thead><tbody id="res"></tbody></table></div>
+</section>
+
+<section class="band" id="run">
+  <h2>Run the demo on a laptop</h2>
+  <p>No keys and no internet: a stand-in AI with prepared answers from Sharma Sir's JEE notes, and the app in memory. It prints a student link with a batch code, a tutor link and the owner page.</p>
+  <pre>git checkout claude/tutor-pilot-sprint
+npm install
+npm run demo</pre>
+  <p class="muted">Click path and known rough edges: docs/LAUNCH.md. The tutor pilot is on the branch above and not merged to main yet.</p>
+</section>
+<footer>Brightor · launch pack, 9 December 2026 · no user numbers on this page are real traction: the demo data is seeded on a laptop.</footer>
+</div>
+
+<script>
+{
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const T = { built: "Built", today: "Built today", next: "Next, free", later: "Later, paid" };
+const ideas = [
+  ["built", "The student's own teacher, checked by the teacher", "The AI answers from the teacher's notes and says so. When it is not sure, the answer waits for the teacher, who approves, corrects or replies from their phone. Other apps have an AI, or a stranger behind it."],
+  ["today", "Teach what your AI missed", "Every question the AI answered without the teacher's notes is grouped and ranked by how often it was asked. The teacher answers once, by voice; the answer becomes notes. The next student hears the teacher's explanation."],
+  ["built", "The teacher's way of talking", "The interview captures phrases, language mix and examples, and every answer follows them. Corrections the teacher makes become notes too."],
+  ["today", "A video call, not a chatbot", "The teacher's face fills the screen, it rings, it listens and talks, the student sees themselves in the corner. Captions and a 'from Sir's notes' line under each spoken answer."],
+  ["next", "Mistake radar for the batch", "Group the same wrong step across students (\"a sign error in relative velocity\") and tell the teacher before the test: what to reteach on Monday."],
+  ["next", "Explain it back", "The student explains a concept aloud; the AI checks understanding against the teacher's notes and asks one follow-up. Speech-to-text and the chat model we already use: free tier."],
+  ["next", "First wrong line", "From a photo of a worked solution, point to the first line that goes wrong, with the teacher's own rule for it. Photo questions already work; this narrows the answer."],
+  ["next", "Viva call before the test", "A 10-minute oral quiz in the teacher's style, on what the student found hard this week. Uses the per-student memory and the call screen."],
+  ["later", "The teacher's own voice and video", "Voice cloning and a video avatar from the teacher's own recording, with written consent. Paid vendors; paused until 15 January."],
+];
+document.getElementById("ideas").innerHTML = ideas.map(([s, h, p]) => `<div class="card"><span class="tag ${s}">${T[s]}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("");
+
+const kb = [
+  ["today", "Teach what your AI missed: the questions students asked that the notes did not cover, most asked first, answered by voice in about 20 seconds each."],
+  ["built", "Notes and PDFs become knowledge cards, each with a topic; search weighs the teacher's own words above the AI's summaries."],
+  ["built", "A 10-question voice interview: how they explain a hard topic, common mistakes, examples, exam advice, what the AI must never do."],
+  ["built", "Corrections and replies in the inbox become cards, so the same mistake is not made twice."],
+  ["built", "A check list: cards a background check disagrees with, cards that contradict each other, cards behind a corrected answer, and facts from last year's exam."],
+  ["next", "Forward a WhatsApp voice note or a class recording: transcribed into cards (the transcription already exists for setup)."],
+  ["next", "Previous years' papers: the teacher's own solutions become cards linked to the topic."],
+];
+document.getElementById("kbList").innerHTML = kb.map(([s, t]) => `<li><span class="tag ${s}">${T[s]}</span><br>${esc(t)}</li>`).join("");
+
+const call = [
+  ["today", "It rings first, then a timer, like a real call."],
+  ["today", "The student's own camera in a corner tile. Off until they tap it; the video never leaves the phone."],
+  ["built", "Full-screen face with blinking and lip movement while it speaks; captions; interrupt by tapping or with the space bar."],
+  ["built", "\"AI replica of Sharma Sir\" is always on screen."],
+  ["built", "Voice-only mode for weak connections; any Indian language the student speaks."],
+];
+document.getElementById("callList").innerHTML = call.map(([s, t]) => `<li><span class="tag ${s}">${T[s]}</span><br>${esc(t)}</li>`).join("");
+
+const free = [
+  ["AUTH_SECRET", "Phone sign-in is refused without it; parental consent needs sign-in", "The owner sets a random 32+ character value in Vercel", "Free"],
+  ["Shared rate limits (Upstash Redis)", "Each server counts on its own", "Upstash Redis", "Free to 500K commands a month"],
+  ["Grievance contact", "Shown in the parent consent notice; required before public launch (DPDP)", "An email or phone you answer", "Free"],
+  ["Merge the tutor pilot branch", "Tutor approval, parent note, cost meter, demo kit and today's work are only on the branch", "Owner says \"merge\"", "Free"],
+  ["Sentry source maps", "Stack traces show built code", "SENTRY_AUTH_TOKEN in Vercel", "Free"],
+  ["Uptime check", "Nobody is told when the site is down", "UptimeRobot or Better Stack on /api/health", "Free"],
+];
+const paid = [
+  ["SMS login codes", "No sign-in, no parental consent on production; DLT registration takes about a week", "MSG91: about Rs 0.15–0.25 per OTP", "About Rs 100–150 a month"],
+  ["Chat model past the free tier", "Groq free is about 200K tokens a day, below pilot use", "Groq: $0.15–0.33 per 1M input, $0.60–0.71 output", "About Rs 4 per student a month"],
+  ["Indian-language speech at volume", "Gnani's free credits run out", "Gnani (on request) or Sarvam Bulbul, about Rs 1–3 per 1,000 characters", "About Rs 16 of Rs 21 per student; Rs 12 with the cap"],
+  ["Payments", "UPI by hand for the pilot; automate later", "Razorpay: 2% on UPI + GST", "Rs 20–30 on a Rs 999 plan"],
+  ["WhatsApp Business API", "Send the parent note and reminders from the platform", "Gupshup, Interakt or AiSensy; per-message fees", "Later: tutors share by hand today"],
+  ["Cloned voice, video avatar", "The teacher's own voice and face moving", "ElevenLabs or Sarvam voice; Simli or HeyGen video", "Not before 15 January"],
+];
+const row = (r) => `<tr>${r.map((c, i) => `<td${i === 3 ? ' class="n"' : ""}>${esc(c)}</td>`).join("")}</tr>`;
+document.getElementById("free").innerHTML = free.map(row).join("");
+document.getElementById("paid").innerHTML = paid.map(row).join("");
+
+const res = [
+  ["Students drop a tutor that only withholds answers; in an 18-school trial the median student used it on a third of practice days", "Chalkbeat, NBER", "https://www.chalkbeat.org/2026/08/25/ai-tutoring-students-khanmigo-khan-academy-engagement-study/", "Hints first, with a one-tap full answer"],
+  ["Help in the moment beats a tab the student must open", "Khan Academy blog", "https://blog.khanacademy.org/?p=21314", "Homework and the teacher's reply on the home screen"],
+  ["Indian users on budget Androids weigh speed, storage and data cost above all", "Nielsen Norman Group", "https://www.nngroup.com/articles/mobile-behavior-india/", "Small web app, no install; voice-only mode; photos downscaled"],
+  ["Fewer than 30% of underserved students use any edtech", "Dell Foundation", "https://www.dell.org/ideas/boosting-the-impact-of-edtech-india", "Reach through the tutor the family already pays"],
+  ["Indian doubt apps: camera first, step-by-step answer, some with an expert behind it", "SATHEE (IIT Kanpur)", "https://sathee.iitk.ac.in/doubt-clearing", "Our expert behind it is the student's own tutor"],
+];
+document.getElementById("res").innerHTML = res.map(([f, s, u, d]) => `<tr><td>${esc(f)}</td><td><a href="${esc(u)}">${esc(s)}</a></td><td>${esc(d)}</td></tr>`).join("");
+
+// The loop: one route through five stations, a token travelling it.
+const svg = document.getElementById("loopSvg"), box = document.getElementById("loopFig");
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const draw = () => {
+  const W = box.clientWidth, H = box.clientHeight, narrow = W < 520;
+  // Narrow: a tall loop on the left, every label to its right. Wide: an ellipse with labels around it.
+  const cx = narrow ? 70 : W / 2, cy = H / 2 + 6, rx = narrow ? 50 : Math.min(W * 0.22, 200), ry = narrow ? H * 0.4 : Math.min(H * 0.33, 140);
+  const ANG = narrow ? [-90, -45, 0, 45, 90] : [-90, -20, 45, 125, 200];
+  const PLACE = narrow ? ['right', 'right', 'right', 'right', 'right'] : ['above', 'right', 'right', 'below', 'left'];
+  const st = [
+    ["Student asks", "by voice, text or photo", -90],
+    ["AI replica", "searches Sir's notes", -18],
+    ["Sure? Answers", "“from Sir's notes”", 54],
+    ["Not sure? Sir answers", "from his phone", 126],
+    ["Becomes a note", "the AI learned it", 198],
+  ];
+  const pt = (deg) => [cx + rx * Math.cos((deg * Math.PI) / 180), cy + ry * Math.sin((deg * Math.PI) / 180)];
+  const col = [css("--blue"), css("--blue"), css("--green"), css("--red"), css("--green")];
+  let s = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${css("--blue")}" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" opacity=".55"/>`;
+  if (!narrow) s += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="${narrow ? 17 : 20}" font-weight="800" fill="${css("--ink")}">Every unsure answer</text><text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="${narrow ? 17 : 20}" font-weight="800" fill="${css("--ink")}">makes the next one Sir's</text>`;
+  st.forEach(([a, b, d0], i) => {
+    const d = ANG[i], pl = PLACE[i];
+    const [x, y] = pt(d), r = narrow ? 13 : 16;
+    const right = pl === 'right', left = pl === 'left';
+    const anchor = right ? "start" : left ? "end" : "middle", dx = right ? r + 8 : left ? -(r + 8) : 0;
+    const dy = pl === 'above' ? -r - 26 : pl === 'below' ? r + 22 : -4;
+    s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${col[i]}"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" style="stroke:none">${i + 1}</text>`;
+    s += `<text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}" font-size="${narrow ? 15 : 17}" font-weight="800" fill="${css("--ink")}">${esc(a)}</text><text x="${x + dx}" y="${y + dy + 19}" text-anchor="${anchor}" font-size="${narrow ? 13.5 : 15}" fill="${css("--muted")}">${esc(b)}</text>`;
+  });
+  s += `<circle class="tok" r="7" fill="${css("--red")}"><animateMotion dur="9s" repeatCount="indefinite" path="M ${cx} ${cy - ry} A ${rx} ${ry} 0 1 1 ${cx - 0.01} ${cy - ry}"/></circle>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+};
+const loopRO = new ResizeObserver(draw);
+loopRO.observe(box);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+}
+</script>
+</body>
+</html>
