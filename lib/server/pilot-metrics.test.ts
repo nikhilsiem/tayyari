@@ -118,12 +118,12 @@ describe("parent report", () => {
     expect(r.text).not.toMatch(/s1|s2/);
   });
 
-  it("leaves out topics and counts when fewer than 3 students used it, so the note cannot point at one child", () => {
+  it("leaves out topics, counts and checks when fewer than 3 students used it, so the note cannot point at one child", () => {
     const events = [ev("s1", "2026-12-08T04:00:00Z", "Vectors"), ev("s2", "2026-12-08T05:00:00Z", "Projectile motion")];
     const r = parentReport({ teacherName: "Sharma Sir", week: "2026-12-07", events, reviewed: 1, approved: 1, homework: [{ text: "NCERT ch 4", done: 1 }] });
     expect(r.text).toContain("Fewer than 3 students");
     expect(r.text).not.toMatch(/Vectors|Projectile|asked 2|of 2 marked/);
-    expect(r.text).toContain("1 was right as given.");
+    expect(r.text).not.toContain("checked"); // the tutor's checks of one or two children's answers stay out too
   });
 
   it("says so when nobody asked", () => {

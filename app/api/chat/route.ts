@@ -12,7 +12,7 @@ import { preconnectSarvam } from "@/lib/server/sarvam";
 import { batchAllowed, requestTeacherId, resolveTeacher, teacherNotesFor } from "@/lib/server/teachers";
 import { teacherAccountId } from "@/lib/server/teacher-auth";
 import { twinContext } from "@/lib/server/teacher-knowledge";
-import { addThread } from "@/lib/server/teacher-inbox";
+import { addThread, canKeepImage } from "@/lib/server/teacher-inbox";
 import { NOTES_MARKER, SPEAK_MARKER } from "@/lib/types";
 import { recordTeacherEvent, studentHash, topicFromTitle } from "@/lib/server/teacher-stats";
 import { EMPTY_MEMORY, memoryBlock, studentMemory } from "@/lib/server/student-memory";
@@ -110,7 +110,8 @@ export async function POST(req: Request): Promise<Response> {
   const grounding = groundingFor(citable, found.confidence.level, !teacher.builtin && !teacher.house);
   const usedCards = own.map((s) => s.id.match(/^teacher-card-(\d+)$/)?.[1]).filter((x): x is string => !!x);
   // Training wheels (docs/PILOT.md): the teacher checks this answer before the student sees it.
-  const held = twinOn && shouldHold(teacher.answerMode, grounding, lastUser, !!lastMsg.image);
+  // A photo the inbox cannot keep is not held: the tutor would approve an answer to a picture they cannot see.
+  const held = twinOn && shouldHold(teacher.answerMode, grounding, lastUser, !!lastMsg.image) && (!lastMsg.image || canKeepImage(lastMsg.image));
   // What the tutor needs to judge the answer: the question (named as a photo when it came with no words), the photo of a
   // held question, and the turns just before it, so "is 45 right?" is not read on its own.
   const question = lastMsg.image ? (lastUser.trim() ? `${PHOTO_QUESTION} ${lastUser.trim()}` : PHOTO_QUESTION) : lastUser;

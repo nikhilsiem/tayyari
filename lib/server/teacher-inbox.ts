@@ -45,7 +45,9 @@ export interface StudentReply {
 
 const LIMIT = { question: 800, answer: 3000, reply: 3000, keepDays: 60, image: 1_200_000, context: 1500 };
 /** Only a photo the chat route already checked (a JPEG or PNG data URL), and not a huge one. */
-const keepImage = (s: string | undefined) => (s && /^data:image\/(jpeg|png);base64,/.test(s) && s.length <= LIMIT.image ? s : "");
+/** Whether the inbox can keep this photo for the tutor (JPEG or PNG, up to about 1.2 MB). A question whose photo cannot be kept is not held. */
+export const canKeepImage = (s: string | undefined): s is string => !!s && /^data:image\/(jpeg|png);base64,/.test(s) && s.length <= LIMIT.image;
+const keepImage = (s: string | undefined) => (canKeepImage(s) ? s : "");
 
 interface MemThread extends Thread {
   teacherId: string;
@@ -127,7 +129,8 @@ export async function addThread(
   if (!dbEnabled()) {
     // The same question asked again (a retry, a barge-in resend) within a minute is one thread.
     // Only into a thread the tutor has not acted on yet: a settled one keeps what the student was shown.
-    const dup = mem.find((x) => x.teacherId === teacherId && x.student === v.student && x.question === v.question && x.status === "new" && Date.now() - Date.parse(x.at) < 60_000);
+    // Never with a photo: two photos with the same words are two questions, and the tutor must see the one they approve.
+    const dup = !v.image && mem.find((x) => x.teacherId === teacherId && x.student === v.student && x.question === v.question && x.status === "new" && !x.image && Date.now() - Date.parse(x.at) < 60_000);
     if (dup) {
       if (v.kind !== "answer" && dup.kind === "answer") dup.kind = v.kind;
       if (v.answer) dup.answer = v.answer;
@@ -139,8 +142,8 @@ export async function addThread(
     return strip(row);
   }
   await ensureTable();
-  const dup = await sql()`select id from teacher_threads where teacher_id = ${teacherId} and student = ${v.student} and question = ${v.question}
-    and status = 'new' and at > now() - interval '1 minute' limit 1`;
+  const dup = v.image ? [] : await sql()`select id from teacher_threads where teacher_id = ${teacherId} and student = ${v.student} and question = ${v.question}
+    and status = 'new' and image = '' and at > now() - interval '1 minute' limit 1`;
   if (dup[0]) {
     const rows = await sql()`update teacher_threads set answer = case when ${v.answer} = '' then answer else ${v.answer} end,
       cards = case when ${v.cards.join(",")} = '' then cards else ${v.cards.join(",")} end,
@@ -202,12 +205,13 @@ export async function settleThread(teacherId: string, id: string, action: TutorA
     const t = mem.find((x) => x.teacherId === teacherId && x.id === id);
     if (!t) return null;
     if (t.status !== cur.status) throw new ThreadRuleError("already_settled", "the tutor already acted on this thread");
-    Object.assign(t, { status: next.status, reply: next.reply, replyAt: new Date().toISOString(), seen: false });
+    // The photo was for the tutor's check; once they acted it is not kept.
+    Object.assign(t, { status: next.status, reply: next.reply, replyAt: new Date().toISOString(), seen: false, image: "" });
     return strip(t);
   }
   await ensureTable();
   // "and status = <what settle saw>": two taps or two tabs at once settle it once; the second is refused like any repeat.
-  const rows = await sql()`update teacher_threads set status = ${ACTION_STATUS[action]}, reply = ${next.reply}, reply_at = now(), seen = false
+  const rows = await sql()`update teacher_threads set status = ${ACTION_STATUS[action]}, reply = ${next.reply}, reply_at = now(), seen = false, image = ''
     where teacher_id = ${teacherId} and id = ${Number(id) || 0} and status = ${cur.status} returning *`;
   if (!rows[0]) throw new ThreadRuleError("already_settled", "the tutor already acted on this thread");
   return fromRow(rows[0]);

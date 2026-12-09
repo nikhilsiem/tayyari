@@ -23,9 +23,11 @@ const teacher = arg("teacher");
 const token = process.env.ADMIN_TOKEN ?? "";
 const SLOW_MS = Number(arg("slow-ms") ?? 3000);
 const noSpeech = args.includes("--no-speech");
+// A local run (localhost, 127.x) has no database and no shared limits by design: those two lines are INFO there, not FAIL.
+const local = /^https?:\/\/(localhost|127\.\d+\.\d+\.\d+|\[::1\])(:\d+)?$/.test(base);
 
 const results = [];
-async function check(name, path, test, headers = {}) {
+async function check(name, path, test, headers = {}, { deployOnly = false } = {}) {
   const t0 = performance.now();
   let line;
   try {
@@ -38,8 +40,10 @@ async function check(name, path, test, headers = {}) {
   } catch (e) {
     line = { name, ok: false, ms: Math.round(performance.now() - t0), note: e.name === "TimeoutError" ? "no answer in 20 s" : e.message };
   }
+  const info = !line.ok && deployOnly && local;
+  if (info) line = { ...line, ok: true, note: `${line.note}; local run, needed on a deployment` };
   results.push(line);
-  console.log(`${line.ok ? "PASS" : "FAIL"}  ${String(line.ms).padStart(5)} ms  ${line.name}  (${line.note})`);
+  console.log(`${info ? "INFO" : line.ok ? "PASS" : "FAIL"}  ${String(line.ms).padStart(5)} ms  ${line.name}  (${line.note})`);
 }
 const status200 = (r) => r.status === 200 || `expected 200`;
 // React separates text pieces with <!-- --> in the HTML; read the page as a person would.
@@ -55,8 +59,9 @@ const json = (fn) => (r, body) => {
 
 console.log(`Readiness of ${base}${token ? " (with owner checks)" : " (no ADMIN_TOKEN: owner checks skipped)"}\n`);
 // A deployment without its database keeps held answers in one server's memory, where they vanish: that is a failure.
-await check("health: AI configured and database up", "/api/health", json((j) => (j.ok && j.ai && j.db === "ok" ? true : `ok=${j.ok} ai=${j.ai} db=${j.db}${j.db === "off" ? " (no DATABASE_URL: held answers would live in memory and vanish)" : ""}`)));
-await check("health: rate limits shared across servers", "/api/health", json((j) => (j.sharedLimits ? true : "sharedLimits=false: each server counts on its own (set the shared store, docs/ARCHITECTURE.md section 12)")));
+await check("health: AI configured", "/api/health", json((j) => (j.ok && j.ai ? true : `ok=${j.ok} ai=${j.ai}`)));
+await check("health: database up", "/api/health", json((j) => (j.db === "ok" ? true : `db=${j.db}${j.db === "off" ? " (no DATABASE_URL: held answers would live in memory and vanish)" : ""}`)), {}, { deployOnly: true });
+await check("health: rate limits shared across servers", "/api/health", json((j) => (j.sharedLimits ? true : "sharedLimits=false: each server counts on its own (set the shared store, docs/ARCHITECTURE.md section 12)")), {}, { deployOnly: true });
 if (noSpeech) {
   const r = await fetch(base + "/api/config").then((x) => x.json()).catch(() => null);
   console.log(`INFO  speech: tts=${r?.serverTTS} stt=${r?.serverSTT} (--no-speech: not a failure)`);

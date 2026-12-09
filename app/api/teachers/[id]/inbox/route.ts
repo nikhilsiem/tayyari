@@ -1,5 +1,5 @@
 // The teacher's inbox (lib/server/teacher-inbox.ts). Owner only.
-//   GET -> { asks, answers, done }
+//   GET -> { asks, held, answers, done }; GET ?counts=1 -> { held, asks } as numbers (the banner polls this: no photos)
 //   POST { id, action: "reply" | "correct" | "approve" | "dismiss", text?, scope?: "all" | "student" } -> { thread }
 //   A reply or correction reaches the student. With scope "all" (the default) reply, correct and approve also teach
 //   the AI for everyone (a Q&A card, checked in the background); with "student" the words go into that student's
@@ -23,7 +23,10 @@ export async function GET(req: Request, ctx: Ctx): Promise<Response> {
   const id = await ownerOnly(req, ctx, "inbox");
   if (id instanceof Response) return id;
   try {
-    return Response.json(await inbox(id), { headers: { "Cache-Control": "no-store" } });
+    const box = await inbox(id);
+    if (new URL(req.url).searchParams.get("counts") === "1") return Response.json({ held: box.held.length, asks: box.asks.length }, { headers: { "Cache-Control": "no-store" } });
+    // Sent and checked threads carry no photo (cleared when settled); the lists the tutor acts on do.
+    return Response.json(box, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("[inbox]", (e as Error).message);
     return jsonError("unavailable", 503);
@@ -38,7 +41,7 @@ export async function POST(req: Request, ctx: Ctx): Promise<Response> {
   if (typeof b?.id !== "string" || !action) return jsonError("bad_request", 400);
   const text = typeof b.text === "string" ? b.text.trim().slice(0, 3000) : "";
   const onlyStudent = b.scope === "student" && (action === "reply" || action === "correct");
-  if ((action === "reply" || action === "correct") && text.length < 2) return jsonError("empty_reply", 400);
+  if ((action === "reply" || action === "correct") && !text) return jsonError("empty_reply", 400);
   try {
     const cur = await getThread(id, b.id);
     if (!cur) return jsonError("not_found", 404);

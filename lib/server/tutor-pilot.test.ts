@@ -4,7 +4,7 @@ import { POST as settings } from "../../app/api/teachers/[id]/settings/route";
 import { GET as inboxGET, POST as inboxPOST } from "../../app/api/teachers/[id]/inbox/route";
 import { GET as repliesGET } from "../../app/api/teachers/[id]/replies/route";
 import { POST as adminTeachers } from "../../app/api/admin/teachers/route";
-import { addThread, getThread, resetInboxForTests } from "./teacher-inbox";
+import { addThread, canKeepImage, getThread, resetInboxForTests } from "./teacher-inbox";
 import { resetKnowledgeForTests, listCards } from "./teacher-knowledge";
 import { getPortrait, getTeacher, ownerTeacher, resetTeacherStoreForTests } from "./teachers";
 import { resetRateLimits } from "./http";
@@ -170,6 +170,28 @@ describe("training wheels and the trial", () => {
     const box = await (await inboxGET(req(`/api/teachers/${teacher.id}/inbox`, { headers: { "x-edit-key": editKey } }), ctx(teacher.id))).json();
     expect(box.held[0]).toMatchObject({ question: PHOTO_QUESTION, image: photo, context: expect.stringContaining("Hint: R") });
     expect(box.held[1].image).toBe(""); // only a JPEG or PNG data URL is kept
+  });
+
+  it("never merges two photo questions, clears the photo once the tutor acts, and the banner's count call carries no photos", async () => {
+    const { teacher, editKey } = await (await create(req("/api/teachers", { method: "POST", body }))).json();
+    const student = studentHash(teacher.id, "dev-two-photos");
+    const p1 = "data:image/jpeg;base64," + "A".repeat(500);
+    const p2 = "data:image/jpeg;base64," + "B".repeat(500);
+    const a = await addThread(teacher.id, { kind: "held", student, question: PHOTO_QUESTION, answer: "Answer to photo 1", image: p1 });
+    const b = await addThread(teacher.id, { kind: "held", student, question: PHOTO_QUESTION, answer: "Answer to photo 2", image: p2 });
+    expect(b!.id).not.toBe(a!.id);
+    // The chat route holds a photo only when the inbox can keep it (else it is answered at once and listed for review).
+    expect(canKeepImage(p1)).toBe(true);
+    expect(canKeepImage("data:image/jpeg;base64," + "A".repeat(1_300_000))).toBe(false);
+    expect(canKeepImage("data:image/gif;base64,AAAA")).toBe(false);
+    expect((await getThread(teacher.id, a!.id))!).toMatchObject({ image: p1, answer: "Answer to photo 1" });
+    expect((await getThread(teacher.id, b!.id))!).toMatchObject({ image: p2, answer: "Answer to photo 2" });
+    const counts = await (await inboxGET(req(`/api/teachers/${teacher.id}/inbox?counts=1`, { headers: { "x-edit-key": editKey } }), ctx(teacher.id))).json();
+    expect(counts).toEqual({ held: 2, asks: 0 });
+    // A one-character correction is a whole answer ("B"), and settling drops the photo.
+    const r = await inboxPOST(req(`/api/teachers/${teacher.id}/inbox`, { method: "POST", headers: { "x-edit-key": editKey }, body: { id: a!.id, action: "correct", text: "B" } }), ctx(teacher.id));
+    expect(r.status).toBe(200);
+    expect((await getThread(teacher.id, a!.id))!).toMatchObject({ status: "corrected", reply: "B", image: "" });
   });
 
   it("puts the hints-first rule in the prompt only when the teacher turned it on", () => {

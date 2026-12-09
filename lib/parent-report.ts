@@ -102,7 +102,8 @@ export function parentReport(i: ParentReportInput): ParentReport {
     if (worked.length) lines.push("", c.worked, ...worked.map((t) => `• ${t}`));
     if (hard.length) lines.push("", c.practice, ...hard.map((t) => `• ${t}`), c.willCover(i.teacherName, hard.length));
   }
-  if (i.reviewed) lines.push("", c.checked(i.teacherName, i.reviewed, i.approved));
+  // Below MIN_STUDENTS the tutor's checks are about one or two children too.
+  if (i.reviewed && !few) lines.push("", c.checked(i.teacherName, i.reviewed, i.approved));
   const hw = i.homework.filter((h) => h.text);
   if (hw.length) lines.push("", c.homework, ...hw.slice(0, 3).map((h) => `• ${h.text}${students.size && !few ? c.done(h.done, students.size) : ""}`));
   lines.push("", c.footer);

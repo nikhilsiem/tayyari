@@ -19,7 +19,7 @@ describe("thread rules", () => {
   it("refuses with the code the inbox API returns", () => {
     expect(code(() => settle(held, "dismiss"))).toBe("held_cannot_be_dismissed");
     expect(code(() => settle(ask, "approve"))).toBe("nothing_to_approve");
-    expect(code(() => settle(held, "correct", " x "))).toBe("empty_reply");
+    expect(code(() => settle(held, "correct", "   "))).toBe("empty_reply");
     expect(code(() => settle(held, "reply", ""))).toBe("empty_reply");
     expect(code(() => settle(held, "bogus" as never))).toBe("bad_action");
   });

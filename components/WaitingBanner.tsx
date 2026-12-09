@@ -8,9 +8,9 @@ export default function WaitingBanner({ id, editKey }: { id: string; editKey: st
   useEffect(() => {
     let live = true;
     const load = () =>
-      fetch(`/api/teachers/${id}/inbox`, { headers: { "x-edit-key": editKey }, cache: "no-store" })
-        .then((r) => (r.ok ? (r.json() as Promise<{ held?: unknown[]; asks?: unknown[] }>) : null))
-        .then((j) => live && j && setN({ held: j.held?.length ?? 0, asks: j.asks?.length ?? 0 }))
+      fetch(`/api/teachers/${id}/inbox?counts=1`, { headers: { "x-edit-key": editKey }, cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<{ held?: number; asks?: number }>) : null))
+        .then((j) => live && j && setN({ held: Number(j.held) || 0, asks: Number(j.asks) || 0 }))
         .catch(() => {});
     void load();
     const t = setInterval(() => document.hidden || void load(), 30_000);

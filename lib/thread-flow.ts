@@ -12,7 +12,7 @@ export type TutorAction = "approve" | "correct" | "reply" | "dismiss";
 
 export const ACTION_STATUS: Record<TutorAction, Exclude<ThreadStatus, "new">> = { approve: "approved", correct: "corrected", reply: "replied", dismiss: "dismissed" };
 export const REPLY_MAX = 3000;
-export const REPLY_MIN = 2;
+export const REPLY_MIN = 1; // "5" or "B" is a whole correction
 
 export interface FlowThread {
   kind: ThreadKind;

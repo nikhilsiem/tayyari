@@ -49,7 +49,9 @@ languages wait until 15 January.
   Greetings and thanks ("hi", "ok thank you ma'am", "धन्यवाद") are never held; any other message is, however short
   ("F=ma?" is a doubt). Held answers are in the inbox, oldest first, with the last two turns of the chat
   ("Earlier in the chat") so a follow-up makes sense. A question sent as a photo is held too, and the inbox keeps the
-  photo (JPEG or PNG, up to about 1.2 MB) so the tutor checks against it; it is deleted with the thread.
+  photo (JPEG or PNG, up to about 1.2 MB) so the tutor checks against it, and drops it once the tutor has acted. Two
+  photo questions are never merged into one thread. A photo the inbox cannot keep (too large, another format) is not
+  held: it is answered at once and listed for review. A correction can be one character ("B", "5").
   The tutor acts once on each thread (a second tap or tab gets "Already handled"); the one exception is correcting a
   sent answer they had marked right. A held answer cannot be skipped, and the old-row cleanup never deletes one.
 - **Hints first** (default on): a hint and a question back, the full solution only when the student asks ("Show me
@@ -58,8 +60,8 @@ languages wait until 15 January.
   tile.
 - **Parent note.** The tutor's page, "Weekly note for parents": the batch's week (topics, what needs practice, the
   tutor's checks, homework), copy or send on WhatsApp. About the batch only: students are anonymous to the tutor.
-  With fewer than 3 students that week, the note leaves out topics and counts and says why: they would point at one
-  child.
+  With fewer than 3 students that week, the note leaves out topics, counts and the tutor's checks, and says why: they
+  would point at one child.
 - **Tutor's numbers.** The dashboard shows this week's "right, of N you checked", answers waiting, and reply time,
   with four weeks of history.
 - **Cost.** `/admin`, "Tutor pilot: cost and signals": this month's cost per active student at paid-vendor list
@@ -103,7 +105,8 @@ Proposed rule for results between go and kill: run two more weeks with the same 
   One PASS or FAIL line per check with its time (health, speech configured, pages, the trial and price arm, embed
   script, the admin numbers and CSV, and that admin refuses without a token). Exit 1 on any failure, 2 without `--url`.
   Health fails unless the database answers, and a check fails unless rate limits are shared across servers: a local
-  run with `DATABASE_URL` empty fails those two by design. `--no-speech` skips the speech check.
+  run (localhost or 127.x) prints those two as INFO, not FAIL, since it has no database by design. `--no-speech`
+  skips the speech check.
 - **Peak test.** `npm run peak -- --url http://localhost:3100 --users 40 --seconds 60`. Local addresses only: it
   refuses previews and production. Run the app with `DATABASE_URL` empty and, to measure the app and not a vendor's
   free-tier limit, point `REASONING_API_BASE` at a stand-in model. Prints first-byte and full-answer p50, p95 and p99,

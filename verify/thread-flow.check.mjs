@@ -50,8 +50,8 @@ const model = {
   }),
   actions: [
     tutorStep('approve', (s, p) => open(s, p) && s.threads[p.i].answer.trim() !== '', (b, a, p) => a.threads[p.i].reply === '' || 'approving leaves no tutor words'),
-    tutorStep('correct', (s, p) => (open(s, p) || laterFix(s, p)) && p.text.trim().length >= 2, (b, a, p) => a.threads[p.i].reply === words(p.text) || 'the correction is the trimmed text, at most 3000 characters'),
-    tutorStep('reply', (s, p) => open(s, p) && p.text.trim().length >= 2, (b, a, p) => a.threads[p.i].reply === words(p.text) || 'the reply is the trimmed text, at most 3000 characters'),
+    tutorStep('correct', (s, p) => (open(s, p) || laterFix(s, p)) && p.text.trim().length >= 1, (b, a, p) => a.threads[p.i].reply === words(p.text) || 'the correction is the trimmed text, at most 3000 characters'),
+    tutorStep('reply', (s, p) => open(s, p) && p.text.trim().length >= 1, (b, a, p) => a.threads[p.i].reply === words(p.text) || 'the reply is the trimmed text, at most 3000 characters'),
     tutorStep('dismiss', (s, p) => open(s, p) && s.threads[p.i].kind !== 'held', (b, a, p) => a.threads[p.i].reply === '' || 'dismissing leaves no tutor words'),
     {
       name: 'unknown-action',

@@ -91,3 +91,10 @@ ts	id	event	commit	hash	note	result
 2026-12-08T18:14:18Z	held-thread-lifecycle	run	e2ea7ce	11e2ebb073d78367	exit 0, 1.7 s	holds
 2026-12-08T18:14:20Z	tutor-actions	run	e2ea7ce	11e2ebb073d78367	exit 0, 1.6 s	holds
 2026-12-08T18:14:21Z	cost-arithmetic	run	e2ea7ce	4a63eb8a21fdd74a	exit 0, 2.3 s	holds
+2026-12-09T10:44:06Z	held-thread-lifecycle	run	d687d85	da4dd811921a5ba5	exit 1, 1.7 s	broken
+2026-12-09T10:44:07Z	tutor-actions	run	d687d85	da4dd811921a5ba5	exit 1, 1.5 s	broken
+2026-12-09T10:44:09Z	cost-arithmetic	run	d687d85	4a63eb8a21fdd74a	exit 0, 2.3 s	holds
+2026-12-09T10:44:20Z	held-thread-lifecycle	run	d687d85	da4dd811921a5ba5	exit 0, 2.3 s	holds
+2026-12-09T10:44:22Z	tutor-actions	run	d687d85	da4dd811921a5ba5	exit 0, 2.3 s	holds
+2026-12-09T10:44:24Z	cost-arithmetic	run	d687d85	4a63eb8a21fdd74a	exit 0, 2.4 s	holds
+2026-12-09T10:44:31Z	tutor-actions	amend	d687d85	da4dd811921a5ba5	was {"property":"settle refuses a correction or reply under 2 characters, an approve with no answer, a dismiss of a held thread and an unknown action, all by throwing; otherwise it sets the status of the action, stores the trimmed text (at most 3000 characters) only for correct and reply, and never changes kind, answer or another thread","covers":"lib/thread-flow.ts","command":"node --no-warnings verify/thread-flow.check.mjs && npx vitest run lib/pilot-rules.test.ts --reporter=dot","level":"exhaustive"} evidence: A one-character correction ("5", "B") is now allowed: review round 2, finding F6	unchecked
