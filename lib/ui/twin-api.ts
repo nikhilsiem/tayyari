@@ -1,5 +1,6 @@
 "use client";
 // Browser calls for a teacher's twin (knowledge cards, interview, notes). `key` is the edit key, or ACCOUNT_KEY.
+import type { GapItem } from "@/lib/gaps";
 import type { CardInput, KnowledgeCard } from "@/lib/twin";
 
 const h = (key: string) => ({ "x-edit-key": key, "Content-Type": "application/json" });
@@ -18,6 +19,9 @@ export const onCardsChanged = (f: () => void) => {
 };
 
 export const twinApi = {
+  gaps: (id: string, key: string) => fetch(`/api/teachers/${id}/gaps`, { headers: h(key), cache: "no-store" }).then((r) => json<{ gaps: GapItem[] }>(r)).then((j) => j.gaps),
+  teachGap: (id: string, key: string, question: string, answer: string) =>
+    fetch(`/api/teachers/${id}/gaps`, { method: "POST", headers: h(key), body: JSON.stringify({ question, answer }) }).then((r) => json<{ key: string; cards: KnowledgeCard[]; usedModel: boolean }>(r)),
   confirm: (id: string, key: string, ids: string[]) =>
     fetch(`/api/teachers/${id}/knowledge`, { method: "PATCH", headers: h(key), body: JSON.stringify({ confirm: ids }) }).then((r) => json<{ confirmed: number }>(r)).then((j) => j.confirmed),
   cards: (id: string, key: string) => fetch(`/api/teachers/${id}/knowledge`, { headers: h(key), cache: "no-store" }).then((r) => json<{ cards: KnowledgeCard[] }>(r)).then((j) => j.cards),

@@ -11,6 +11,7 @@ import TeacherDashboard from "./TeacherDashboard";
 import TwinKnowledge from "./TwinKnowledge";
 import TwinInbox from "./TwinInbox";
 import TwinCheck from "./TwinCheck";
+import TwinGaps from "./TwinGaps";
 import TwinSettings from "./TwinSettings";
 import type { TeacherPlan } from "@/lib/teachers";
 import TwinAccess from "./TwinAccess";
@@ -155,6 +156,7 @@ export default function TeacherManage({ id }: { id: string }) {
       {key && (
         <TwinSettings id={id} editKey={key} name={t.name ?? ""} initial={{ answerMode: t.answerMode, hintsFirst: t.hintsFirst }} plan={(t as { planInfo?: TeacherPlan }).planInfo} />
       )}
+      {key && <TwinGaps id={id} editKey={key} />}
       {key && <TwinCheck id={id} editKey={key} />}
       {key && <TwinKnowledge id={id} editKey={key} hasNotes={(t.notes?.length ?? t.notesChars ?? 0) > 0} />}
       {key && <TeacherDashboard id={id} editKey={key} onAddNote={addNote} />}

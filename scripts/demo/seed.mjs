@@ -45,6 +45,9 @@ if (arg("photo")) {
   }
   const mime = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" }[extname(arg("photo")).toLowerCase()];
   portrait = `data:${mime};base64,${readFileSync(arg("photo")).toString("base64")}`;
+} else if (!args.includes("--no-photo")) {
+  // Default: sharma-sir.jpg, an AI-generated person who does not exist (free generator, like the house tutors' photos).
+  portrait = `data:image/jpeg;base64,${readFileSync(join(HERE, "sharma-sir.jpg")).toString("base64")}`;
 }
 const created = await j(
   await post("/api/teachers", {
@@ -113,6 +116,8 @@ const asked = [
   ["kabir", "Is the velocity zero at the highest point of a projectile?"],
   ["meera", "Why is the range of a projectile maximum at 45 degrees on level ground?"],
   ["zoya", "Explain entropy in simple words for JEE"],
+  // Asked twice and not in his notes: the top of "Teach what your AI missed" on the tutor page.
+  ["kabir", "What is the efficiency of a Carnot engine?"],
 ];
 const outcomes = [];
 for (const [s, q] of asked) {

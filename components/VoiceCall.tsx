@@ -4,6 +4,7 @@
 // from a single rAF loop, so React renders only on state changes.
 import SourceLine from "./SourceLine";
 import LanguageChip from "./LanguageChip";
+import SelfView from "./SelfView";
 import { useEffect, useRef, useState } from "react";
 import { VIGYA } from "@/lib/persona";
 import { useTeacher } from "@/lib/ui/teacher";
@@ -19,6 +20,7 @@ import { getSimliLink } from "@/lib/client/simli";
 import { useSimliSnapshot } from "@/lib/ui/use-simli";
 import { useLowData } from "@/lib/ui/low-data";
 import {
+  CameraIcon,
   CaptionsIcon,
   ChatIcon,
   GlobeIcon,
@@ -195,6 +197,7 @@ export default function VoiceCall({
   const stageRef = useRef<HTMLDivElement>(null);
   const [primer, setPrimer] = useState(false);
   const [typing, setTyping] = useState(false);
+  const [camOn, setCamOn] = useState(false);
   const [captionsOff, setCaptionsOff] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
   const [announce, setAnnounce] = useState("");
@@ -294,7 +297,7 @@ export default function VoiceCall({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   useEffect(() => {
-    if (!live) setKeysOpen(false);
+    if (!live) (setKeysOpen(false), setCamOn(false));
   }, [live]);
   const label = live ? t(lang, st === "listening" && call.detail === "unclear" ? "vsUnclear" : LABEL[st]) : "";
   const errMsg =
@@ -378,7 +381,7 @@ export default function VoiceCall({
               <span className="rounded bg-highlight px-1.5 text-[0.7rem] font-extrabold text-[#1b2433]">{disclosure}</span>
               <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums text-white">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />
-                <CallTimer since={call.startedAt} />
+                {st === "connecting" ? <span className="ring-pulse">{t(lang, "ringing")}</span> : <CallTimer since={call.startedAt} />}
                 {demo && <span className="ml-1 rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
               </span>
               <SimliMeter lang={lang} live={live} />
@@ -420,6 +423,8 @@ export default function VoiceCall({
       </div>
 
       <div className="pointer-events-none flex-1" />
+
+      {live && <SelfView on={camOn} name={name} note={t(lang, "selfViewNote")} onToggle={() => setCamOn((o) => !o)} />}
 
       {/* Centre states: muted, fatal error */}
       {live && st === "paused" && !fatal && (
@@ -546,6 +551,7 @@ export default function VoiceCall({
             <div className="mt-4 flex items-end justify-between px-1">
               {[
                 { key: "mute", label: call.muted ? t(lang, "unmute") : t(lang, "mute"), Icon: call.muted ? MicOffIcon : MicIcon, onClick: call.toggleMute, pressed: call.muted, keys: CALL_KEYS.mute },
+                { key: "camera", label: t(lang, "camera"), aria: t(lang, "selfViewNote"), Icon: CameraIcon, onClick: () => setCamOn((o) => !o), pressed: camOn },
                 { key: "type", label: t(lang, "keyboard"), aria: t(lang, "keyboardLabel"), Icon: KeyboardIcon, onClick: () => setTyping(true), keys: CALL_KEYS.type, ref: typeBtnRef },
                 { key: "chat", label: t(lang, "openChat"), aria: t(lang, "openChatLabel"), Icon: ChatIcon, onClick: () => onMode("text") },
                 { key: "end", label: t(lang, "endCall"), aria: t(lang, "endCallLabel"), Icon: PhoneEndIcon, onClick: call.end, end: true },

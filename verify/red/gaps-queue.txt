@@ -1,0 +1,7 @@
+# made by 100x verify mutate
+# command: node --no-warnings verify/gaps.check.mjs
+# defect: lib/gaps.ts:31 number: 240 becomes 241
+# exit: 1
+# digest: 9dba0910e73f7c1b
+FAIL  gaps-queue. a planted defect made the check fail at lib/gaps.ts:31: number: 240 becomes 241 (exit 1)
+FAIL question is not a wording asked at the newest time, cut to 240 letters {"evs":[{"question":"Why really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really does it fall?","confidence":"high","ownNote":false,"at":"2026-12-01T10:00:00Z"}],"answered":[],"limit":1,"out":[{"key":"gap:1ulqt8j","question":"Why really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really","count":1,"at":"2026-12-01T10:00:00Z"}]}

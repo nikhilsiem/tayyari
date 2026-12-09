@@ -686,3 +686,24 @@ textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: el
   .call-keys-hint { display: none; }
 }
 .call-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* The student's own camera, a corner tile during a call (components/SelfView.tsx). */
+.self-view {
+  position: absolute;
+  z-index: 15;
+  right: 1rem;
+  top: calc(max(0.75rem, env(safe-area-inset-top)) + 6.5rem);
+  width: 92px;
+  height: 128px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: rgb(20 24 32 / 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+@media (min-width: 1024px) { .self-view { width: 150px; height: 200px; right: 1.5rem; } .call-stage[data-panel="true"] .self-view { right: calc(380px + 1.5rem); } }
+.ring-pulse { animation: ring-pulse 1.4s ease-in-out infinite; }
+@keyframes ring-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .ring-pulse { animation: none; } }

@@ -54,9 +54,9 @@ export default function TwinCheck({ id, editKey }: { id: string; editKey: string
   if (!cards || !items.length) return null;
   const urgent = items.length - unchecked.length;
   return (
-    <section className="card space-y-3 p-4" aria-labelledby="twin-check" id="twin-check">
+    <section className="card space-y-3 p-4" aria-labelledby="twin-check-title" id="twin-check">
       <div>
-        <h2 id="twin-check" className={`font-extrabold ${urgent ? "text-redpen" : ""}`}>
+        <h2 id="twin-check-title" className={`font-extrabold ${urgent ? "text-redpen" : ""}`}>
           Check what your AI knows ({items.length})
         </h2>
         <p className="text-sm text-muted">
