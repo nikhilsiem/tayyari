@@ -26,6 +26,7 @@ const TEXTS = {
   mixed: 'Robin Uthappa نے کیول اکتالیس',
   tamil: 'விசை என்ன',
   gujarati: 'બળ શું છે',
+  gurmukhi: 'ਉਪ ਸਭਿਆਚਾਰ ਦੇ ਮੈਂਬਰ',
   latin: 'what is force',
   empty: '',
   // One stray Arabic letter in English or Tamil text (a Whisper glitch): not Hindi heard as Urdu.
@@ -37,6 +38,18 @@ const TEXTS = {
   hindiShared: 'मां घर पर थी और पछी',
   // Exactly half the letters Arabic: counts as mostly Arabic.
   halfArabic: 'abcd \u0627\u0628\u062C\u062F',
+};
+
+// Which languages each text may be marked with, written out by hand: its own script's languages, and every language
+// for Latin text (English words are mixed into every language). A stray letter of another script is allowed.
+const ALL = APP;
+const DEVA = ['hi-IN', 'mr-IN'];
+const FITS = {
+  hindi: DEVA, gujDev: DEVA, hindiShared: DEVA,
+  tamil: ['ta-IN'], strayTamil: ['ta-IN'],
+  gujarati: [], gurmukhi: [],
+  latin: ALL, strayLatin: ALL, empty: ALL,
+  urdu: [], mixed: [], halfArabic: [],
 };
 
 let cases = 0;
@@ -61,9 +74,12 @@ for (const d of [...Object.keys(OURS), ...URDU, ...FOREIGN, ...NONE]) {
     if (arabic && (label === null || label === 'hi-IN' || label === 'urdu' || mostlyArabic)) want = { language: 'hi-IN', retry: 'hi-IN' };
     else if (label === 'urdu') want = { language: 'hi-IN', retry: 'hi-IN' };
     else if (label === 'hi-IN' && name === 'gujDev') want = { language: 'en-IN', retry: 'en-IN' };
-    else if (label === null) want = { language: 'en-IN', retry: null };
     else if (label === 'foreign') want = { language: 'en-IN', retry: 'en-IN' };
-    else want = { language: label, retry: null };
+    else {
+      // The text must be in the script of its language (Latin is allowed everywhere); no label means English.
+      const lang = label ?? 'en-IN';
+      want = FITS[name].includes(lang) ? { language: lang, retry: null } : { language: 'en-IN', retry: 'en-IN' };
+    }
     if (v.language !== want.language || v.retry !== want.retry) fail('verdict differs from the rule', { ...ctx, want });
   }
 }
@@ -74,7 +90,7 @@ cases++;
 // At most one retry: a forced retry that comes back in a script the app writes, labelled as forced, is kept.
 for (const r of ['hi-IN', 'en-IN']) {
   const text = r === 'hi-IN' ? TEXTS.hindi : TEXTS.latin;
-  for (const d of [r, r.slice(0, 2), undefined]) {
+  for (const d of [r, r.slice(0, 2), ...(r === 'en-IN' ? [undefined] : [])]) {
     cases++;
     if (sttVerdict(d, text).retry !== null) fail('a forced retry asks for another retry', { r, d });
   }

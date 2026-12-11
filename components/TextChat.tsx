@@ -107,6 +107,8 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
   const abortRef = useRef<AbortController | null>(null);
   const genRef = useRef(0);
   const listenRef = useRef<ListenSession | null>(null);
+  /** What the mic heard last and in which language, so the reply follows the language spoken (lib/stt-language.ts). */
+  const heardRef = useRef<{ text: string; language: LanguageCode } | null>(null);
   const itemsRef = useRef(items);
   itemsRef.current = items;
   const onCall = call.phase === "live";
@@ -187,6 +189,11 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
       setFailed(null);
       setNotice(null);
       stick.current = true;
+      // A message the mic heard keeps the language it was heard in; a typed one follows the picker.
+      const said = convo[convo.length - 1];
+      const heard = heardRef.current;
+      heardRef.current = null;
+      const language = heard && said?.role === "user" && said.content.includes(heard.text) ? detectLanguage(said.content, lang, heard.language) : lang;
       const messages: ChatMessage[] = convo.slice(-12).map((m, i, arr) => ({
         role: m.role,
         content: m.content,
@@ -197,7 +204,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
         const res = demo
           ? await demoAsk(onToken, ac.signal)
           : await askVigya(
-              { messages, language: lang, exam, level, mode: "text" },
+              { messages, language, exam, level, mode: "text" },
               {
                 onToken: (_d, display) => onToken(display),
                 onModelProgress: (p) => setModel(p.progress >= 1 ? null : { progress: p.progress }),
@@ -262,10 +269,12 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
     setNotice(null);
     setDictating(true);
     const base = input;
-    const s = startListening(lang, { onInterim: (x) => setInput((base ? base + " " : "") + x) });
+    let heard: LanguageCode | null = null;
+    const s = startListening(lang, { onInterim: (x) => setInput((base ? base + " " : "") + x), onLanguage: (l) => (heard = l) });
     listenRef.current = s;
     try {
       const text = await s.result;
+      heardRef.current = text && heard ? { text, language: heard } : null;
       if (text) setInput((base ? base + " " : "") + text);
       else setInput(base);
       inputRef.current?.focus();

@@ -50,6 +50,31 @@ function arabicShare(text: string): number {
   return letters ? arabic / letters : 0;
 }
 
+/** The script each language is written in (Latin is allowed alongside: English words and formulae are mixed in). */
+const SCRIPT: Record<LanguageCode, RegExp | null> = {
+  "en-IN": null,
+  "hi-IN": /[\u0900-\u097F]/gu,
+  "mr-IN": /[\u0900-\u097F]/gu,
+  "bn-IN": /[\u0980-\u09FF]/gu,
+  "ta-IN": /[\u0B80-\u0BFF]/gu,
+  "te-IN": /[\u0C00-\u0C7F]/gu,
+  "kn-IN": /[\u0C80-\u0CFF]/gu,
+};
+
+/**
+ * Is the text written in the script of `language`? Letters in any other script than Latin and the language's own may
+ * be at most a tenth of the letters, or, for an Indian language, a third of its own letters (a stray letter in a long
+ * Tamil sentence). Gurmukhi or Gujarati script marked English, or Gurmukhi marked Hindi, is not.
+ */
+export function scriptFits(text: string, language: LanguageCode): boolean {
+  const letters = text.match(/\p{L}/gu)?.length ?? 0;
+  if (!letters) return true;
+  const latin = text.match(/[A-Za-z\u00C0-\u024F]/g)?.length ?? 0;
+  const own = SCRIPT[language] ? (text.match(SCRIPT[language]!)?.filter((c) => /\p{L}/u.test(c)).length ?? 0) : 0;
+  const other = letters - latin - own;
+  return other <= letters * 0.1 || other * 3 <= own;
+}
+
 /**
  * Verdict on a transcript the recogniser made with the language left open. `detected` is its detected language
  * (Whisper name/code or a Gnani code like "gu-IN"), absent when it gave none.
@@ -64,7 +89,9 @@ export function sttVerdict(detected: string | null | undefined, text: string): S
   if (hasArabicScript(text) && (lang === null || lang === "hi-IN" || lang === "urdu" || arabicShare(text) >= 0.5)) return { language: "hi-IN", retry: "hi-IN" };
   if (lang === "urdu") return { language: "hi-IN", retry: "hi-IN" };
   if (lang === "hi-IN" && looksGujarati(text)) return { language: "en-IN", retry: "en-IN" };
-  if (lang === null) return { language: "en-IN", retry: null };
   if (lang === "foreign") return { language: "en-IN", retry: "en-IN" };
-  return { language: lang, retry: null };
+  // A label the text does not match (Gurmukhi called Hindi, Gujarati script called English, or a missing label taken
+  // from an English hint) is a language the app does not speak: English.
+  const language = lang ?? "en-IN";
+  return scriptFits(text, language) ? { language, retry: null } : { language: "en-IN", retry: "en-IN" };
 }

@@ -81,6 +81,11 @@ async function groqOnce(audio: Blob, lang: string | null, filename: string, sign
     const detail = await res.text().catch(() => "");
     throw new GnaniError(`groq stt failed: ${res.status} ${detail.slice(0, 160)}`, res.status === 429 ? 429 : 502);
   }
-  const json = (await res.json()) as { text?: string; language?: string };
-  return { text: cleanWhisperText(json.text ?? ""), detected: json.language };
+  const json = (await res.json()) as { text?: string; language?: string; segments?: { no_speech_prob?: number; avg_logprob?: number }[] };
+  return { text: noSpeech(json.segments) ? "" : cleanWhisperText(json.text ?? ""), detected: json.language };
+}
+
+/** Whisper's own silence rule, on every segment: likely no speech and a low-confidence text (noise, not words). */
+export function noSpeech(segments?: { no_speech_prob?: number; avg_logprob?: number }[]): boolean {
+  return !!segments?.length && segments.every((g) => (g.no_speech_prob ?? 0) > 0.6 && (g.avg_logprob ?? 0) < -1);
 }

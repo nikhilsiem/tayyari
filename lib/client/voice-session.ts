@@ -1331,7 +1331,7 @@ class Session implements VoiceSession {
     form.append("language", this.opts.language);
     let text = "";
     try {
-      const res = await fetch("/api/stt", { method: "POST", body: form, signal: anySignal([turn.ctl.signal, timeoutSignal(15_000)]) });
+      const res = await fetch("/api/stt", { method: "POST", body: form, signal: anySignal([turn.ctl.signal, timeoutSignal(25_000)]) });
       if (!res.ok) throw new Error(`stt ${res.status}`);
       const j = (await res.json()) as { text?: string; language?: string };
       text = j.text?.trim() ?? "";

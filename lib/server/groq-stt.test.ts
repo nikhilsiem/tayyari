@@ -88,3 +88,15 @@ describe("teacher recordings (groqTranscribe)", () => {
     expect(f).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("noise", () => {
+  it("Whisper's silence rule: every segment likely silent and unsure", async () => {
+    const { noSpeech } = await import("./groq-stt");
+    expect(noSpeech([{ no_speech_prob: 0.9, avg_logprob: -1.4 }])).toBe(true);
+    expect(noSpeech([{ no_speech_prob: 0.9, avg_logprob: -1.4 }, { no_speech_prob: 0.1, avg_logprob: -0.2 }])).toBe(false);
+    expect(noSpeech([{ no_speech_prob: 0.9, avg_logprob: -0.3 }])).toBe(false);
+    expect(noSpeech([{ no_speech_prob: 0.4, avg_logprob: -1.4 }])).toBe(false);
+    expect(noSpeech([])).toBe(false);
+    expect(noSpeech(undefined)).toBe(false);
+  });
+});
