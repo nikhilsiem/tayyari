@@ -6,8 +6,8 @@
 //   3. Hindi written in Urdu script: Gnani with a Hindi hint (Whisper keeps the Urdu script even with Hindi forced).
 //   4. A language the app does not speak: a second opinion from the other recogniser, and if it agrees, English.
 //   5. Last check: the text must be in the script of the language it is marked with (scriptFits). If it is not
-//      (Gurmukhi marked English, Urdu script marked Hindi), English is asked for (Whisper's translation, then Whisper
-//      with English forced, then Gnani), and failing that the
+//      (Gurmukhi marked English, Urdu script marked Hindi), English is asked for (Whisper's translation, then Gnani's
+//      English), and failing that the
 //      answer is empty text: the student is asked to say it again, never shown a script they did not ask for.
 //      Speech in a language the app does not speak must also read as English (looksEnglish), not romanised Gujarati.
 // Steps after the first share one deadline (10 s, inside the client's 25 s) and return the best text so far when it
@@ -34,10 +34,10 @@ export async function freeTranscribe(audio: Blob, language: LanguageCode, name: 
   console.info(`[stt] ${out.language} text in another script or language; asking for english`);
   const deadline = AbortSignal.timeout(fallbackMs());
   const later = signal ? AbortSignal.any([signal, deadline]) : deadline;
-  // Whisper's translation to English first (made for this), then Whisper with English forced, then Gnani's English.
+  // Whisper's translation to English first (made for this), then Gnani's English. One Whisper call only: the free
+  // tier allows 20 a minute, and a second one in the same second adds little.
   type Try = readonly [string, () => Promise<STTResponse>];
-  const whisper: Try[] = [["translate", () => groqTranslate(audio, name, later)], ["whisper en", () => groqForced(audio, "en-IN", name, later)]];
-  const tries: Try[] = [...(hasWhisper() ? whisper : []), ["gnani en", () => gnaniEnglish(audio, name, later)]];
+  const tries: Try[] = [...(hasWhisper() ? [["translate", () => groqTranslate(audio, name, later)] as Try] : []), ["gnani en", () => gnaniEnglish(audio, name, later)]];
   for (const [what, t] of tries) {
     const en = await t().catch((e: Error) => (console.warn(`[stt] ${what} failed:`, e.message), null));
     if (en?.text && english({ ...en, foreign: true })) return { text: en.text, language: "en-IN" };

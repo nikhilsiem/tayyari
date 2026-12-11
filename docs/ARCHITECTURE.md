@@ -132,7 +132,7 @@ Tamil or English speech come back as Hindi-letter nonsense. Whisper reports the 
 (Arabic) script, which Whisper does for real Hindi voices and keeps even with Hindi forced, goes to Gnani with a Hindi
 hint. A language the app does not speak gets a second opinion from the other recogniser, then English. Last, the text
 must be in its language's script (`scriptFits`): Gurmukhi or Gujarati script marked English, or Urdu script marked Hindi,
-is asked for in English (Whisper's translation to English, then Whisper with English forced, then Gnani), and failing that the answer is empty text. Speech in a language the app does not speak must also read as English (`looksEnglish`: English function words), not romanised Gujarati or Punjabi
+is asked for in English (Whisper's translation to English, then Gnani; one Whisper call, as the free tier allows 20 a minute), and failing that the answer is empty text. Speech in a language the app does not speak must also read as English (`looksEnglish`: English function words), not romanised Gujarati or Punjabi
 so the student is asked to repeat. Hindi with another picker, which Gnani writes with English words in Latin, is taken
 from Whisper. Normal speech costs one call; the live call waits 25 s for a transcript. Known limits: the English
 fallback is a translation, so its wording can be rough; Gujarati with fewer than two Gujarati-only words can stay in

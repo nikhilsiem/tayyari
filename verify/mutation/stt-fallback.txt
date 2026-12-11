@@ -1,11 +1,11 @@
 $ npx vitest run lib/server/stt-language.test.ts lib/server/gnani.test.ts lib/server/groq-stt.test.ts --reporter=dot
 mutate stt-fallback
 files lib/server/stt-free.ts
-planted 263 edits, every one this command can make here.
-killed    214 (2 by a timeout). The check failed on a planted defect.
+planted 257 edits, every one this command can make here.
+killed    208 (2 by a timeout). The check failed on a planted defect.
 survived  49. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     214 of 263 caught of the defects that ran, 81.4%. Without the 2 that only ran out of time: 212 of 263, 80.6%.
+score     208 of 257 caught of the defects that ran, 80.9%. Without the 2 that only ran out of time: 206 of 257, 80.2%.
 
 survivors. Each is a defect the check did not notice.
   lib/server/stt-free.ts:27  word: "en-IN" becomes "ta-IN"
@@ -20,12 +20,12 @@ survivors. Each is a defect the check did not notice.
   lib/server/stt-free.ts:33  word: "en-IN" becomes "bn-IN"
   lib/server/stt-free.ts:33  word: "en-IN" becomes "mr-IN"
   lib/server/stt-free.ts:33  word: "en-IN" becomes "translate"
-  lib/server/stt-free.ts:39  word: "translate" becomes "en-IN"
-  lib/server/stt-free.ts:39  word: "translate" becomes "ta-IN"
-  lib/server/stt-free.ts:39  word: "translate" becomes "te-IN"
-  lib/server/stt-free.ts:39  word: "translate" becomes "kn-IN"
-  lib/server/stt-free.ts:39  word: "translate" becomes "bn-IN"
-  lib/server/stt-free.ts:39  word: "translate" becomes "mr-IN"
+  lib/server/stt-free.ts:40  word: "translate" becomes "en-IN"
+  lib/server/stt-free.ts:40  word: "translate" becomes "ta-IN"
+  lib/server/stt-free.ts:40  word: "translate" becomes "te-IN"
+  lib/server/stt-free.ts:40  word: "translate" becomes "kn-IN"
+  lib/server/stt-free.ts:40  word: "translate" becomes "bn-IN"
+  lib/server/stt-free.ts:40  word: "translate" becomes "mr-IN"
   lib/server/stt-free.ts:44  condition: en becomes false
   lib/server/stt-free.ts:45  condition: later.aborted becomes false
   lib/server/stt-free.ts:83  word: "en-IN" becomes "ta-IN"
@@ -137,20 +137,14 @@ every defect
   survived  lib/server/stt-free.ts:33  word: "en-IN" becomes "bn-IN"
   survived  lib/server/stt-free.ts:33  word: "en-IN" becomes "mr-IN"
   survived  lib/server/stt-free.ts:33  word: "en-IN" becomes "translate"
-  killed    lib/server/stt-free.ts:38  compare: < becomes <=. exit 1
-  killed    lib/server/stt-free.ts:38  compare: > becomes >=. exit 1
-  survived  lib/server/stt-free.ts:39  word: "translate" becomes "en-IN"
-  survived  lib/server/stt-free.ts:39  word: "translate" becomes "ta-IN"
-  survived  lib/server/stt-free.ts:39  word: "translate" becomes "te-IN"
-  survived  lib/server/stt-free.ts:39  word: "translate" becomes "kn-IN"
-  survived  lib/server/stt-free.ts:39  word: "translate" becomes "bn-IN"
-  survived  lib/server/stt-free.ts:39  word: "translate" becomes "mr-IN"
-  killed    lib/server/stt-free.ts:39  word: "en-IN" becomes "ta-IN". exit 1
-  killed    lib/server/stt-free.ts:39  word: "en-IN" becomes "te-IN". exit 1
-  killed    lib/server/stt-free.ts:39  word: "en-IN" becomes "kn-IN". exit 1
-  killed    lib/server/stt-free.ts:39  word: "en-IN" becomes "bn-IN". exit 1
-  killed    lib/server/stt-free.ts:39  word: "en-IN" becomes "mr-IN". exit 1
-  killed    lib/server/stt-free.ts:39  word: "en-IN" becomes "translate". exit 1
+  killed    lib/server/stt-free.ts:39  compare: < becomes <=. exit 1
+  killed    lib/server/stt-free.ts:39  compare: > becomes >=. exit 1
+  survived  lib/server/stt-free.ts:40  word: "translate" becomes "en-IN"
+  survived  lib/server/stt-free.ts:40  word: "translate" becomes "ta-IN"
+  survived  lib/server/stt-free.ts:40  word: "translate" becomes "te-IN"
+  survived  lib/server/stt-free.ts:40  word: "translate" becomes "kn-IN"
+  survived  lib/server/stt-free.ts:40  word: "translate" becomes "bn-IN"
+  survived  lib/server/stt-free.ts:40  word: "translate" becomes "mr-IN"
   killed    lib/server/stt-free.ts:43  condition: en?.text && english({ ...en, foreign: true }) becomes true. exit 1
   killed    lib/server/stt-free.ts:43  condition: en?.text && english({ ...en, foreign: true }) becomes false. exit 1
   killed    lib/server/stt-free.ts:43  operand: delete en?.text &&. exit 1

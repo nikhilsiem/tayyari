@@ -2,7 +2,7 @@
 # command: npx vitest run lib/server/stt-language.test.ts lib/server/gnani.test.ts lib/server/groq-stt.test.ts --reporter=dot
 # defect: lib/server/stt-free.ts:20 word: "en-IN" becomes "ta-IN"
 # exit: 1
-# digest: d38317ad91c803cb
+# digest: db4c4dd79e6eb738
 FAIL  stt-fallback. a planted defect made the check fail at lib/server/stt-free.ts:20: word: "en-IN" becomes "ta-IN" (exit 1)
  FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Gnani path: Urdu script again as Hindi; Gujarati falls back to English (Whisper agrees it is not ours)
 AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { text: 'what is force', …(1) }
@@ -40,7 +40,7 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { …(2
 [2m  }[22m
 
  ❯ lib/server/stt-language.test.ts:126:60
-    124|       return Response.json((init.body as FormData).get("language") ===…
+    124|       return Response.json(u.includes("/translations") ? { text: "what…
     125|     }));
     126|     expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ t…
        |                                                            ^
@@ -62,7 +62,7 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { text:
 [2m  }[22m
 
  ❯ lib/server/stt-language.test.ts:137:60
-    135|       return Response.json((init.body as FormData).get("language") ===…
+    135|       return Response.json(u.includes("/translations") ? { text: "what…
     136|     }));
     137|     expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ t…
        |                                                            ^
@@ -84,7 +84,7 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { …(2
 [2m  }[22m
 
  ❯ lib/server/stt-language.test.ts:218:60
-    216|       return Response.json((init.body as FormData).get("language") ===…
+    216|       return Response.json(u.includes("/translations") ? { text: "afte…
     217|     }));
     218|     expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ t…
        |                                                            ^
@@ -115,7 +115,7 @@ AssertionError: expected { …(2) } to deeply equal { text: 'महासाग�
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
 
- FAIL  lib/server/stt-language.test.ts > judge round 2: the script must match the language > the English try is Whisper with English forced, then Gnani's English; Hindi letters from it are not English
+ FAIL  lib/server/stt-language.test.ts > judge round 2: the script must match the language > the English try is Whisper's translation, then Gnani's English; Hindi letters from it are not English
 AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { Object (text, language) }
 
 [32m- Expected[39m
@@ -178,7 +178,7 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { …(2
     388|     expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ t…
        |                                                            ^
     389|     expect(calls).toEqual(["whisper:", "gnani:indic-auto", "whisper:tr…
-    390|     // Whisper forced to English romanises too: Gnani's English; roman…
+    390|     // Whisper's translation romanises too: Gnani's English; romanised…
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
 
@@ -202,5 +202,5 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { …(2
 
  Test Files  1 failed | 2 passed (3)
       Tests  10 failed | 55 passed (65)
-   Start at  14:55:55
-   Duration  1.33s (transform 714ms, setup 0ms, collect 1.20s, tests 302ms, environment 0ms, prepare 446ms)
+   Start at  15:06:58
+   Duration  1.38s (transform 910ms, setup 0ms, collect 1.42s, tests 304ms, environment 0ms, prepare 401ms)
