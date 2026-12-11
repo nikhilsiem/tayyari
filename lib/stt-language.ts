@@ -76,6 +76,22 @@ export function scriptFits(text: string, language: LanguageCode): boolean {
 }
 
 /**
+ * English function words that are not also common romanised Hindi, Punjabi or Gujarati words (so not "to", "me", "do",
+ * "is", "the", "he", "so", "in", "a", "i").
+ */
+const ENGLISH = new Set("are was were be been being of on at for and or but with that this it its as by from you your we our they their his her my not have has had will would can could what which who how why when where there if than also into about an".split(" "));
+
+/**
+ * Does Latin text read as English, not as romanised Gujarati or Punjabi? At least a tenth of its words are English
+ * function words. Under four words is too short to judge, and counts as English.
+ */
+export function looksEnglish(text: string): boolean {
+  const words = text.toLowerCase().match(/[a-z']+/g) ?? [];
+  if (words.length < 4) return true;
+  return words.filter((w) => ENGLISH.has(w)).length >= words.length * 0.1;
+}
+
+/**
  * Verdict on a transcript the recogniser made with the language left open. `detected` is its detected language
  * (Whisper name/code or a Gnani code like "gu-IN"), absent when it gave none.
  */

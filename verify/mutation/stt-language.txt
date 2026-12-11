@@ -1,7 +1,7 @@
 $ node --no-warnings verify/stt-language.check.mjs && npx vitest run lib/language-detect.test.ts --reporter=dot
 mutate stt-language
 files lib/stt-language.ts
-planted 300 of 337 possible edits (sampled, seed 1, at most 300).
+planted 300 of 345 possible edits (sampled, seed 1, at most 300).
 killed    285. The check failed on a planted defect.
 survived  15. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
@@ -15,14 +15,14 @@ survivors. Each is a defect the check did not notice.
   lib/stt-language.ts:15  word: "urdu" becomes "mr-IN"
   lib/stt-language.ts:15  word: "urdu" becomes "bn-IN"
   lib/stt-language.ts:49  number: 0 becomes 1
-  lib/stt-language.ts:50  number: 0 becomes 1
-  lib/stt-language.ts:55  word: "en-IN" becomes "hi-IN"
+  lib/stt-language.ts:55  word: "en-IN" becomes "urdu"
   lib/stt-language.ts:55  word: "en-IN" becomes "ta-IN"
-  lib/stt-language.ts:55  word: "en-IN" becomes "te-IN"
   lib/stt-language.ts:55  word: "en-IN" becomes "mr-IN"
   lib/stt-language.ts:55  word: "en-IN" becomes "bn-IN"
+  lib/stt-language.ts:71  condition: !letters becomes false
   lib/stt-language.ts:73  number: 0 becomes 1
   lib/stt-language.ts:73  number: 0 becomes 1
+  lib/stt-language.ts:105  word: "urdu" becomes "hi-IN"
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -51,7 +51,7 @@ every defect
   killed    lib/stt-language.ts:16  word: "en-IN" becomes "te-IN". exit 1
   killed    lib/stt-language.ts:16  word: "en-IN" becomes "mr-IN". exit 1
   killed    lib/stt-language.ts:16  word: "en-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:17  word: "hi-IN" becomes "en-IN". exit 1
+  killed    lib/stt-language.ts:17  word: "hi-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:17  word: "hi-IN" becomes "ta-IN". exit 1
   killed    lib/stt-language.ts:17  word: "hi-IN" becomes "te-IN". exit 1
   killed    lib/stt-language.ts:17  word: "hi-IN" becomes "mr-IN". exit 1
@@ -74,10 +74,9 @@ every defect
   killed    lib/stt-language.ts:19  word: "hi-IN" becomes "te-IN". exit 1
   killed    lib/stt-language.ts:19  word: "hi-IN" becomes "mr-IN". exit 1
   killed    lib/stt-language.ts:19  word: "hi-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:19  word: "hi-IN" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:19  word: "hi-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:19  word: "hi-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:19  word: "hi-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:19  word: "hi-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:19  word: "hi-IN" becomes "mr-IN". exit 1
   killed    lib/stt-language.ts:19  word: "hi-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:19  word: "hi-IN" becomes "en-IN". exit 1
   killed    lib/stt-language.ts:19  word: "hi-IN" becomes "ta-IN". exit 1
@@ -86,24 +85,23 @@ every defect
   killed    lib/stt-language.ts:19  word: "hi-IN" becomes "bn-IN". exit 1
   killed    lib/stt-language.ts:20  word: "urdu" becomes "en-IN". exit 1
   killed    lib/stt-language.ts:20  word: "urdu" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:20  word: "urdu" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:20  word: "urdu" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:20  word: "urdu" becomes "hi-IN". exit 1
   killed    lib/stt-language.ts:20  word: "urdu" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:20  word: "urdu" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:20  word: "urdu" becomes "en-IN". exit 1
+  killed    lib/stt-language.ts:20  word: "urdu" becomes "hi-IN". exit 1
   killed    lib/stt-language.ts:20  word: "urdu" becomes "te-IN". exit 1
   killed    lib/stt-language.ts:20  word: "urdu" becomes "mr-IN". exit 1
   killed    lib/stt-language.ts:20  word: "urdu" becomes "bn-IN". exit 1
   killed    lib/stt-language.ts:21  word: "ta-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:21  word: "ta-IN" becomes "en-IN". exit 1
   killed    lib/stt-language.ts:21  word: "ta-IN" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:21  word: "ta-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:21  word: "ta-IN" becomes "te-IN". exit 1
   killed    lib/stt-language.ts:21  word: "ta-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:21  word: "ta-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:21  word: "ta-IN" becomes "en-IN". exit 1
   killed    lib/stt-language.ts:21  word: "ta-IN" becomes "hi-IN". exit 1
   killed    lib/stt-language.ts:21  word: "ta-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:21  word: "ta-IN" becomes "mr-IN". exit 1
   killed    lib/stt-language.ts:21  word: "ta-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:22  word: "te-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:22  word: "te-IN" becomes "en-IN". exit 1
   killed    lib/stt-language.ts:22  word: "te-IN" becomes "hi-IN". exit 1
   killed    lib/stt-language.ts:22  word: "te-IN" becomes "ta-IN". exit 1
@@ -112,12 +110,11 @@ every defect
   killed    lib/stt-language.ts:22  word: "te-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:22  word: "te-IN" becomes "en-IN". exit 1
   killed    lib/stt-language.ts:22  word: "te-IN" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:22  word: "te-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:23  word: "mr-IN" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:23  word: "mr-IN" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:22  word: "te-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:22  word: "te-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:23  word: "mr-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:23  word: "mr-IN" becomes "ta-IN". exit 1
   killed    lib/stt-language.ts:23  word: "mr-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:23  word: "mr-IN" becomes "bn-IN". exit 1
   killed    lib/stt-language.ts:23  word: "mr-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:23  word: "mr-IN" becomes "en-IN". exit 1
   killed    lib/stt-language.ts:23  word: "mr-IN" becomes "hi-IN". exit 1
@@ -144,60 +141,58 @@ every defect
   killed    lib/stt-language.ts:25  word: "kn-IN" becomes "mr-IN". exit 1
   killed    lib/stt-language.ts:25  word: "kn-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:25  word: "kn-IN" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:25  word: "kn-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:25  word: "kn-IN" becomes "hi-IN". exit 1
   killed    lib/stt-language.ts:25  word: "kn-IN" becomes "te-IN". exit 1
   killed    lib/stt-language.ts:25  word: "kn-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:41  number: 0 becomes 1. exit 1
+  killed    lib/stt-language.ts:42  condition: GUJARATI.has(w) becomes true. exit 1
   killed    lib/stt-language.ts:42  condition: GUJARATI.has(w) becomes false. exit 1
   killed    lib/stt-language.ts:43  compare: >= becomes >. exit 1
   killed    lib/stt-language.ts:43  number: 2 becomes 3. exit 1
   survived  lib/stt-language.ts:49  number: 0 becomes 1
   killed    lib/stt-language.ts:50  arithmetic: / becomes *. exit 1
-  survived  lib/stt-language.ts:50  number: 0 becomes 1
+  killed    lib/stt-language.ts:54  compare: < becomes <=. exit 1
   killed    lib/stt-language.ts:54  compare: > becomes >=. exit 1
-  survived  lib/stt-language.ts:55  word: "en-IN" becomes "hi-IN"
+  survived  lib/stt-language.ts:55  word: "en-IN" becomes "urdu"
   survived  lib/stt-language.ts:55  word: "en-IN" becomes "ta-IN"
-  survived  lib/stt-language.ts:55  word: "en-IN" becomes "te-IN"
   survived  lib/stt-language.ts:55  word: "en-IN" becomes "mr-IN"
   survived  lib/stt-language.ts:55  word: "en-IN" becomes "bn-IN"
   killed    lib/stt-language.ts:56  word: "hi-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:56  word: "hi-IN" becomes "en-IN". exit 1
+  killed    lib/stt-language.ts:56  word: "hi-IN" becomes "ta-IN". exit 1
   killed    lib/stt-language.ts:56  word: "hi-IN" becomes "te-IN". exit 1
   killed    lib/stt-language.ts:56  word: "hi-IN" becomes "mr-IN". exit 1
   killed    lib/stt-language.ts:56  word: "hi-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:57  word: "mr-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:57  word: "mr-IN" becomes "en-IN". exit 1
   killed    lib/stt-language.ts:57  word: "mr-IN" becomes "hi-IN". exit 1
   killed    lib/stt-language.ts:57  word: "mr-IN" becomes "ta-IN". exit 1
   killed    lib/stt-language.ts:57  word: "mr-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:57  word: "mr-IN" becomes "bn-IN". exit 1
   killed    lib/stt-language.ts:58  word: "bn-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:58  word: "bn-IN" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:58  word: "bn-IN" becomes "en-IN". exit 1
   killed    lib/stt-language.ts:58  word: "bn-IN" becomes "ta-IN". exit 1
   killed    lib/stt-language.ts:58  word: "bn-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:58  word: "bn-IN" becomes "mr-IN". exit 1
   killed    lib/stt-language.ts:59  word: "ta-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:59  word: "ta-IN" becomes "en-IN". exit 1
   killed    lib/stt-language.ts:59  word: "ta-IN" becomes "hi-IN". exit 1
   killed    lib/stt-language.ts:59  word: "ta-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:59  word: "ta-IN" becomes "mr-IN". exit 1
   killed    lib/stt-language.ts:59  word: "ta-IN" becomes "bn-IN". exit 1
   killed    lib/stt-language.ts:60  word: "te-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:60  word: "te-IN" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:60  word: "te-IN" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:60  word: "te-IN" becomes "ta-IN". exit 1
   killed    lib/stt-language.ts:60  word: "te-IN" becomes "mr-IN". exit 1
   killed    lib/stt-language.ts:60  word: "te-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:61  word: "kn-IN" becomes "urdu". exit 1
   killed    lib/stt-language.ts:61  word: "kn-IN" becomes "en-IN". exit 1
   killed    lib/stt-language.ts:61  word: "kn-IN" becomes "hi-IN". exit 1
   killed    lib/stt-language.ts:61  word: "kn-IN" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:61  word: "kn-IN" becomes "te-IN". exit 1
   killed    lib/stt-language.ts:61  word: "kn-IN" becomes "mr-IN". exit 1
   killed    lib/stt-language.ts:70  number: 0 becomes 1. exit 1
   killed    lib/stt-language.ts:71  condition: !letters becomes true. exit 1
+  survived  lib/stt-language.ts:71  condition: !letters becomes false
   killed    lib/stt-language.ts:71  boolean: true becomes false. exit 1
   killed    lib/stt-language.ts:72  number: 0 becomes 1. exit 1
   survived  lib/stt-language.ts:73  number: 0 becomes 1
   survived  lib/stt-language.ts:73  number: 0 becomes 1
-  killed    lib/stt-language.ts:74  arithmetic: - becomes +. exit 1
   killed    lib/stt-language.ts:74  arithmetic: - becomes +. exit 1
   killed    lib/stt-language.ts:75  compare: <= becomes <. exit 1
   killed    lib/stt-language.ts:75  arithmetic: * becomes /. exit 1
@@ -206,129 +201,134 @@ every defect
   killed    lib/stt-language.ts:75  arithmetic: * becomes /. exit 1
   killed    lib/stt-language.ts:75  number: 3 becomes 4. exit 1
   killed    lib/stt-language.ts:75  compare: <= becomes <. exit 1
-  killed    lib/stt-language.ts:86  word: "ur-" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:86  word: "ur-" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "ur-" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "ur-" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "urdu" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "urdu" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "urdu" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "urdu" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "urdu" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "urdu" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "foreign" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:86  word: "foreign" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "foreign" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "foreign" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:86  word: "foreign" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:89  condition: hasArabicScript(text) && (lang === null || lang === "hi-IN" || lang === "urdu" ||... becomes true. exit 1
-  killed    lib/stt-language.ts:89  condition: hasArabicScript(text) && (lang === null || lang === "hi-IN" || lang === "urdu" ||... becomes false. exit 1
-  killed    lib/stt-language.ts:89  operand: delete hasArabicScript(text) &&. exit 1
-  killed    lib/stt-language.ts:89  logic: && becomes ||. exit 1
-  killed    lib/stt-language.ts:89  compare: === becomes !==. exit 1
-  killed    lib/stt-language.ts:89  logic: || becomes &&. exit 1
-  killed    lib/stt-language.ts:89  compare: === becomes !==. exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:89  logic: || becomes &&. exit 1
-  killed    lib/stt-language.ts:89  compare: === becomes !==. exit 1
-  killed    lib/stt-language.ts:89  word: "urdu" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "urdu" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "urdu" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:89  logic: || becomes &&. exit 1
-  killed    lib/stt-language.ts:89  compare: >= becomes >. exit 1
-  killed    lib/stt-language.ts:89  number: 0.5 becomes 1.5. exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:89  word: "hi-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:90  condition: lang === "urdu" becomes true. exit 1
-  killed    lib/stt-language.ts:90  condition: lang === "urdu" becomes false. exit 1
-  killed    lib/stt-language.ts:90  compare: === becomes !==. exit 1
-  killed    lib/stt-language.ts:90  word: "urdu" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "urdu" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "urdu" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "urdu" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "urdu" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "urdu" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:90  word: "hi-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:91  condition: lang === "hi-IN" && looksGujarati(text) becomes true. exit 1
-  killed    lib/stt-language.ts:91  condition: lang === "hi-IN" && looksGujarati(text) becomes false. exit 1
-  killed    lib/stt-language.ts:91  operand: delete lang === "hi-IN" &&. exit 1
-  killed    lib/stt-language.ts:91  operand: delete && looksGujarati(text). exit 1
-  killed    lib/stt-language.ts:91  compare: === becomes !==. exit 1
-  killed    lib/stt-language.ts:91  word: "hi-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:91  word: "hi-IN" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "hi-IN" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "hi-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "hi-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "hi-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:91  logic: && becomes ||. exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:91  word: "en-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:92  condition: lang === "foreign" becomes true. exit 1
-  killed    lib/stt-language.ts:92  condition: lang === "foreign" becomes false. exit 1
-  killed    lib/stt-language.ts:92  word: "foreign" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:92  word: "foreign" becomes "en-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "foreign" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "foreign" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "foreign" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "foreign" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:92  word: "en-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:95  word: "en-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:95  word: "en-IN" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:95  word: "en-IN" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:95  word: "en-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:95  word: "en-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:96  word: "en-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:96  word: "en-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:96  word: "en-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:96  word: "en-IN" becomes "bn-IN". exit 1
-  killed    lib/stt-language.ts:96  word: "en-IN" becomes "urdu". exit 1
-  killed    lib/stt-language.ts:96  word: "en-IN" becomes "hi-IN". exit 1
-  killed    lib/stt-language.ts:96  word: "en-IN" becomes "ta-IN". exit 1
-  killed    lib/stt-language.ts:96  word: "en-IN" becomes "te-IN". exit 1
-  killed    lib/stt-language.ts:96  word: "en-IN" becomes "mr-IN". exit 1
-  killed    lib/stt-language.ts:96  word: "en-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:90  condition: words.length < 4 becomes true. exit 1
+  killed    lib/stt-language.ts:90  condition: words.length < 4 becomes false. exit 1
+  killed    lib/stt-language.ts:90  compare: < becomes <=. exit 1
+  killed    lib/stt-language.ts:90  number: 4 becomes 5. exit 1
+  killed    lib/stt-language.ts:90  boolean: true becomes false. exit 1
+  killed    lib/stt-language.ts:91  compare: >= becomes >. exit 1
+  killed    lib/stt-language.ts:91  arithmetic: * becomes /. exit 1
+  killed    lib/stt-language.ts:91  number: 0.1 becomes 1.1. exit 1
+  killed    lib/stt-language.ts:102  word: "ur-" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:102  word: "ur-" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:102  word: "ur-" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:102  word: "ur-" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:102  word: "urdu" becomes "en-IN". exit 1
+  killed    lib/stt-language.ts:102  word: "urdu" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:102  word: "urdu" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:102  word: "urdu" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:102  word: "urdu" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:102  word: "foreign" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:102  word: "foreign" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:102  word: "foreign" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:102  word: "foreign" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:102  word: "foreign" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:105  condition: hasArabicScript(text) && (lang === null || lang === "hi-IN" || lang === "urdu" ||... becomes true. exit 1
+  killed    lib/stt-language.ts:105  operand: delete hasArabicScript(text) &&. exit 1
+  killed    lib/stt-language.ts:105  operand: delete && (lang === null || lang === "hi-IN" || lang === "urdu" || arabicShare(text) >= 0.5). exit 1
+  killed    lib/stt-language.ts:105  logic: && becomes ||. exit 1
+  killed    lib/stt-language.ts:105  compare: === becomes !==. exit 1
+  killed    lib/stt-language.ts:105  logic: || becomes &&. exit 1
+  killed    lib/stt-language.ts:105  compare: === becomes !==. exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "urdu" becomes "en-IN". exit 1
+  survived  lib/stt-language.ts:105  word: "urdu" becomes "hi-IN"
+  killed    lib/stt-language.ts:105  word: "urdu" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "urdu" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "urdu" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:105  logic: || becomes &&. exit 1
+  killed    lib/stt-language.ts:105  compare: >= becomes >. exit 1
+  killed    lib/stt-language.ts:105  number: 0.5 becomes 1.5. exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "en-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:105  word: "hi-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:106  condition: lang === "urdu" becomes true. exit 1
+  killed    lib/stt-language.ts:106  condition: lang === "urdu" becomes false. exit 1
+  killed    lib/stt-language.ts:106  compare: === becomes !==. exit 1
+  killed    lib/stt-language.ts:106  word: "urdu" becomes "en-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "urdu" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "urdu" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "urdu" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "urdu" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "urdu" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "en-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "en-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:106  word: "hi-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:107  condition: lang === "hi-IN" && looksGujarati(text) becomes true. exit 1
+  killed    lib/stt-language.ts:107  condition: lang === "hi-IN" && looksGujarati(text) becomes false. exit 1
+  killed    lib/stt-language.ts:107  operand: delete lang === "hi-IN" &&. exit 1
+  killed    lib/stt-language.ts:107  operand: delete && looksGujarati(text). exit 1
+  killed    lib/stt-language.ts:107  compare: === becomes !==. exit 1
+  killed    lib/stt-language.ts:107  word: "hi-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:107  word: "hi-IN" becomes "en-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "hi-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "hi-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "hi-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "hi-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:107  logic: && becomes ||. exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:107  word: "en-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:108  condition: lang === "foreign" becomes true. exit 1
+  killed    lib/stt-language.ts:108  condition: lang === "foreign" becomes false. exit 1
+  killed    lib/stt-language.ts:108  word: "foreign" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:108  word: "foreign" becomes "en-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "foreign" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "foreign" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "foreign" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "foreign" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:108  word: "en-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:111  word: "en-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:111  word: "en-IN" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:111  word: "en-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:111  word: "en-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:112  word: "en-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:112  word: "en-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:112  word: "en-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:112  word: "en-IN" becomes "bn-IN". exit 1
+  killed    lib/stt-language.ts:112  word: "en-IN" becomes "urdu". exit 1
+  killed    lib/stt-language.ts:112  word: "en-IN" becomes "hi-IN". exit 1
+  killed    lib/stt-language.ts:112  word: "en-IN" becomes "ta-IN". exit 1
+  killed    lib/stt-language.ts:112  word: "en-IN" becomes "te-IN". exit 1
+  killed    lib/stt-language.ts:112  word: "en-IN" becomes "mr-IN". exit 1
+  killed    lib/stt-language.ts:112  word: "en-IN" becomes "bn-IN". exit 1

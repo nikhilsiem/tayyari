@@ -8,9 +8,10 @@
 //   5. Last check: the text must be in the script of the language it is marked with (scriptFits). If it is not
 //      (Gurmukhi marked English, Urdu script marked Hindi), English is asked for once more, and failing that the
 //      answer is empty text: the student is asked to say it again, never shown a script they did not ask for.
+//      Speech in a language the app does not speak must also read as English (looksEnglish), not romanised Gujarati.
 // Steps after the first share one deadline (10 s, inside the client's 25 s) and return the best text so far when it
 // passes. Any Whisper error on the first step falls back to Gnani, as before.
-import { hasArabicScript, scriptFits } from "../stt-language";
+import { hasArabicScript, looksEnglish, scriptFits } from "../stt-language";
 import type { LanguageCode, STTResponse } from "../types";
 import { gnaniEnglish, gnaniTranscribe } from "./gnani";
 import { groqDetect, groqForced, useGroqStt } from "./groq-stt";
@@ -21,22 +22,28 @@ const GNANI_BETTER: readonly LanguageCode[] = ["ta-IN", "te-IN", "kn-IN", "bn-IN
 /** Time for every step after the first, together (STT_FALLBACK_MS overrides, for tests). */
 const fallbackMs = (): number => Number(process.env.STT_FALLBACK_MS) || 10_000;
 
+type Heard = STTResponse & { foreign?: boolean };
+const english = (h: Heard): boolean => scriptFits(h.text, "en-IN") && (!h.foreign || looksEnglish(h.text));
+
 export async function freeTranscribe(audio: Blob, language: LanguageCode, name: string, signal?: AbortSignal): Promise<STTResponse> {
-  const out = await heard(audio, language, name, signal);
-  if (!out.text || scriptFits(out.text, (out.language ?? "en-IN") as LanguageCode)) return out;
-  console.info(`[stt] ${out.language} text in another script; asking for english`);
+  const { foreign, ...out } = await heard(audio, language, name, signal);
+  if (!out.text) return out;
+  if (foreign && english({ ...out, foreign })) return { text: out.text, language: "en-IN" };
+  if (!foreign && scriptFits(out.text, (out.language ?? "en-IN") as LanguageCode)) return out;
+  console.info(`[stt] ${out.language} text in another script or language; asking for english`);
   const deadline = AbortSignal.timeout(fallbackMs());
   const later = signal ? AbortSignal.any([signal, deadline]) : deadline;
   const tries = hasWhisper() ? [() => groqForced(audio, "en-IN", name, later), () => gnaniEnglish(audio, name, later)] : [() => gnaniEnglish(audio, name, later)];
   for (const t of tries) {
     const en = await t().catch(() => null);
-    if (en?.text && scriptFits(en.text, "en-IN")) return { text: en.text, language: "en-IN" };
+    if (en?.text && english({ ...en, foreign: true })) return { text: en.text, language: "en-IN" };
     if (later.aborted) break;
   }
   return { text: "", language: "en-IN" };
 }
 
-async function heard(audio: Blob, language: LanguageCode, name: string, signal?: AbortSignal): Promise<STTResponse> {
+/** What was said, before the last check; `foreign` when it is a language the app does not speak (English expected). */
+async function heard(audio: Blob, language: LanguageCode, name: string, signal?: AbortSignal): Promise<Heard> {
   const later = (): AbortSignal => (signal ? AbortSignal.any([signal, deadline]) : deadline);
   let deadline = AbortSignal.timeout(60_000);
   if (useGroqStt(language)) {
@@ -66,13 +73,14 @@ async function heard(audio: Blob, language: LanguageCode, name: string, signal?:
     }
     console.info(`[stt] whisper heard ${w.detected ?? "?"}, not ours; asking gnani`);
     const g = await gnaniTranscribe(audio, "en-IN", name, later()).catch(() => null);
-    if (g?.supported && g.text) return { text: g.text, language: g.language };
-    return { text: w.text, language: "en-IN" }; // not Latin script: freeTranscribe asks for English
+    // Gnani heard one of the app's Indian languages: that is the language. Anything else is English, checked last.
+    if (g?.supported && g.text && g.language !== "en-IN") return { text: g.text, language: g.language };
+    return { text: w.text, language: "en-IN", foreign: true };
   }
   return gnaniPath(audio, language, name, signal);
 }
 
-async function gnaniPath(audio: Blob, language: LanguageCode, name: string, signal?: AbortSignal): Promise<STTResponse> {
+async function gnaniPath(audio: Blob, language: LanguageCode, name: string, signal?: AbortSignal): Promise<Heard> {
   const g = await gnaniTranscribe(audio, language, name, signal);
   if (g.supported && g.language === "hi-IN" && language !== "hi-IN" && /[A-Za-z]/.test(g.text) && hasWhisper()) {
     // Hindi heard with another picker: Gnani's hint was wrong and it writes English words in Latin; Whisper writes Hindi.
@@ -83,7 +91,8 @@ async function gnaniPath(audio: Blob, language: LanguageCode, name: string, sign
   console.info(`[stt] gnani heard ${g.language ?? "?"}, not ours; a second opinion`);
   if (hasWhisper()) {
     const w = await groqDetect(audio, name, AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(fallbackMs())])).catch(() => null);
-    if (w?.text && !w.retry) return { text: w.text, language: w.language };
+    if (w?.text && !w.retry && w.language !== "en-IN") return { text: w.text, language: w.language };
+    if (w?.text && !w.retry) return { text: w.text, language: "en-IN", foreign: true };
   }
-  return { text: g.text, language: "en-IN" }; // not Latin script: freeTranscribe asks for English
+  return { text: g.text, language: "en-IN", foreign: true };
 }

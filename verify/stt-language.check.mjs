@@ -6,7 +6,7 @@
 // The TypeScript sources import each other without extensions, so load them through jiti (a dependency already).
 import { createJiti } from 'jiti';
 const jiti = createJiti(import.meta.url);
-const { sttVerdict, hasArabicScript, looksGujarati } = await jiti.import('../lib/stt-language.ts');
+const { sttVerdict, hasArabicScript, looksGujarati, looksEnglish } = await jiti.import('../lib/stt-language.ts');
 const { detectLanguage } = await jiti.import('../lib/language-detect.ts');
 
 const APP = ['en-IN', 'hi-IN', 'ta-IN', 'te-IN', 'mr-IN', 'bn-IN', 'kn-IN'];
@@ -96,6 +96,25 @@ for (const d of [...Object.keys(OURS), ...URDU, ...FOREIGN, ...NONE]) {
 
 if (!looksGujarati(TEXTS.gujDev) || looksGujarati(TEXTS.hindiShared) || looksGujarati(TEXTS.hindi)) fail('Gujarati word test is wrong', {});
 cases++;
+
+// English, or romanised Gujarati or Punjabi (written out by hand): only real English reads as English; short text is
+// not judged.
+for (const [text, want] of [
+  ['It is not difficult to do so if you come out of the air', true],
+  ["Upasabhyacharya's members often give a special and symbolic expression of their friendship", true],
+  ['Tame pravahmathi bahar aavo, pachi pachaatarvu e samanyarite hoy', false],
+  ['up sabhyachar de member aksar shali di ik khas ate sanketk varto raahi apni', false],
+  ['force ka matlab kya hai to me do is the', false],
+  ['what is force', true],
+  ['tame bahar aavo', true],
+  ['tame bahar aavo pachi', false],
+  ['tame bahar aavo pachi e samanyarite hoy tena kartta and', true],
+  ['tame bahar aavo pachi e samanyarite hoy tena kartta vadhare and', false],
+  ['', true],
+]) {
+  cases++;
+  if (looksEnglish(text) !== want) fail('English test is wrong', { text, want });
+}
 
 // At most one retry: a forced retry that comes back in a script the app writes, labelled as forced, is kept.
 for (const r of ['hi-IN', 'en-IN']) {

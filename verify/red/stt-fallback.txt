@@ -1,31 +1,9 @@
 # made by 100x verify mutate
 # command: npx vitest run lib/server/stt-language.test.ts lib/server/gnani.test.ts lib/server/groq-stt.test.ts --reporter=dot
-# defect: lib/server/stt-free.ts:18 word: "en-IN" becomes "ta-IN"
+# defect: lib/server/stt-free.ts:19 word: "en-IN" becomes "ta-IN"
 # exit: 1
-# digest: a3011f57170ad393
-FAIL  stt-fallback. a planted defect made the check fail at lib/server/stt-free.ts:18: word: "en-IN" becomes "ta-IN" (exit 1)
-
-stdout | lib/server/stt-language.test.ts > judge round 2: the script must match the language > Gnani hears Punjabi, Whisper's second opinion is Hindi: Whisper's Hindi
-[stt] en-IN text in another script; asking for english
-
-··x··x·xstdout | lib/server/gnani.test.ts > Gnani requests > /api/tts/stream returns the Gnani audio with its content type, and 503 without a key
-[tts/stream] request
-
-stdout | lib/server/gnani.test.ts > Gnani requests > /api/tts/stream returns the Gnani audio with its content type, and 503 without a key
-[tts/stream] request
-
-stderr | lib/server/gnani.test.ts > Gnani requests > /api/tts/stream returns the Gnani audio with its content type, and 503 without a key
-[tts/stream] sse failed, using rest: gnani tts stream returned no audio
-
-·················
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Whisper hears Gujarati, Gnani agrees: English
-AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { text: 'what is force', …(1) }
-
-[32m- Expected[39m
-[31m+ Received[39m
+# digest: 4a3ddd4dbd32c6b7
+FAIL  stt-fallback. a planted defect made the check fail at lib/server/stt-free.ts:19: word: "en-IN" becomes "ta-IN" (exit 1)
 
 [2m  {[22m
 [2m    "language": "en-IN",[22m
@@ -41,7 +19,7 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { text:
      81|   });
      82|   it("Whisper hears Punjabi, Gnani hears Hindi: Gnani's Hindi wins", a…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
 
  FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Gnani path: Urdu script again as Hindi; Gujarati falls back to English (Whisper agrees it is not ours)
 AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { text: 'what is force', …(1) }
@@ -63,7 +41,7 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { text:
     104|   });
     105|   it("Gnani only (no Whisper): Gujarati falls back to Gnani with an En…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
 
  FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Gnani hears Gujarati, Whisper hears Hindi: Whisper's Hindi wins; an empty second opinion does not
 AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { …(2) }
@@ -86,7 +64,7 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { …(2
     127|     whisper = { text: "", language: "hindi" };
     128|     expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ t…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
 
  FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Whisper hears Gujarati and Gnani returns nothing: English, not an empty transcript
 AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { text: 'what is force', …(1) }
@@ -108,7 +86,7 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { text:
     138|   });
     139|   it("a Whisper error falls back to Gnani, but a cancelled request sto…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
 
  FAIL  lib/server/stt-language.test.ts > judge round 1: Gujarati in Hindi letters, Tamil via Gnani, one deadline > Gujarati both recognisers call Hindi: English
 AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { …(2) }
@@ -130,7 +108,7 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { …(2
     219|     expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ t…
     220|   });
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
 
  FAIL  lib/server/stt-language.test.ts > judge round 2: the script must match the language > Hindi with the Tamil picker: Gnani's Latin-mixed Hindi is replaced by Whisper's Devanagari
 AssertionError: expected { …(2) } to deeply equal { text: 'महासागर गंध के द्वारा', …(1) }
@@ -152,7 +130,7 @@ AssertionError: expected { …(2) } to deeply equal { text: 'महासाग�
     313|   });
     314|   // A fake of both recognisers: Gnani answers by hint (code -> transc…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
 
  FAIL  lib/server/stt-language.test.ts > judge round 2: the script must match the language > the English try is Whisper with English forced, then Gnani's English; Hindi letters from it are not English
 AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { Object (text, language) }
@@ -174,7 +152,7 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { Objec
     363|     expect(calls).toEqual(["whisper:", "gnani:indic-auto", "whisper:en…
     364|     calls = fake({ "*": { transcript: GURMUKHI }, "en-IN": { transcrip…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
 
  FAIL  lib/server/stt-language.test.ts > judge round 2: the script must match the language > Gnani hears Punjabi, Whisper's second opinion is Hindi: Whisper's Hindi
 AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { …(2) }
@@ -197,10 +175,32 @@ AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { …(2
     379|     fake({ "*": { transcript: GURMUKHI, detected_language_code: "pa-IN…
     380|     expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ t…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  lib/server/stt-language.test.ts > judge round 2: the script must match the language > a language the app does not speak must come back as English, not romanised Gujarati or Punjabi
+AssertionError: expected { text: '', language: 'en-IN' } to deeply equal { …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "language": "en-IN",[22m
+[32m-   "text": "it is not difficult if you come out of the stream",[39m
+[31m+   "text": "",[39m
+[2m  }[22m
+
+ ❯ lib/server/stt-language.test.ts:388:60
+    386|     const EN = "it is not difficult if you come out of the stream";
+    387|     let calls = fake({ "*": { transcript: ROMAN } }, { "": { text: "તમ…
+    388|     expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ t…
+       |                                                            ^
+    389|     expect(calls).toEqual(["whisper:", "gnani:indic-auto", "whisper:en…
+    390|     // Whisper forced to English romanises too: Gnani's English; roman…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
 
 
  Test Files  1 failed | 2 passed (3)
-      Tests  8 failed | 51 passed (59)
-   Start at  14:08:00
-   Duration  1.86s (transform 1.06s, setup 0ms, collect 1.85s, tests 441ms, environment 1ms, prepare 459ms)
+      Tests  9 failed | 54 passed (63)
+   Start at  14:35:22
+   Duration  2.10s (transform 1.29s, setup 0ms, collect 2.15s, tests 594ms, environment 0ms, prepare 636ms)
