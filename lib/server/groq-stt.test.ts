@@ -100,3 +100,21 @@ describe("noise", () => {
     expect(noSpeech(undefined)).toBe(false);
   });
 });
+
+describe("translation", () => {
+  it("posts to /audio/translations with whisper-large-v3 and no language, whatever the transcription model", async () => {
+    process.env.REASONING_API_BASE = "https://api.groq.com/openai/v1";
+    process.env.REASONING_API_KEY = "k";
+    process.env.GROQ_STT_MODEL = "whisper-large-v3-turbo";
+    const f = vi.fn(async (_u: string, _i: RequestInit) => Response.json({ text: "the members" }));
+    vi.stubGlobal("fetch", f);
+    const { groqTranslate } = await import("./groq-stt");
+    expect(await groqTranslate(new Blob(["RIFF"]), "s.wav")).toEqual({ text: "the members", language: "en-IN" });
+    const [u, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(u).toBe("https://api.groq.com/openai/v1/audio/translations");
+    const form = init.body as FormData;
+    expect(form.get("model")).toBe("whisper-large-v3");
+    expect(form.get("language")).toBeNull();
+    expect(form.get("response_format")).toBe("json");
+  });
+});

@@ -59,19 +59,27 @@ export async function groqForced(audio: Blob, language: "en-IN" | "hi-IN", filen
   return { text: r.text, language };
 }
 
+/** Whisper's translation to English, from any language it hears: the English fallback (whisper-large-v3 only). */
+export async function groqTranslate(audio: Blob, filename = "speech.wav", signal?: AbortSignal, timeoutMs = 12_000): Promise<STTResponse> {
+  const r = await groqOnce(audio, "translate", filename, signal, timeoutMs);
+  return { text: r.text, language: "en-IN" };
+}
+
 async function groqOnce(audio: Blob, lang: string | null, filename: string, signal: AbortSignal | undefined, timeoutMs: number): Promise<{ text: string; detected?: string }> {
   const b = base();
   const k = key();
   if (!b || !k) throw new GnaniError("groq_stt_not_configured", 503);
+  const translate = lang === "translate";
+  if (translate) lang = "en";
   const form = new FormData();
   form.append("file", audio, filename);
-  form.append("model", groqSttModel());
-  if (lang) form.append("language", lang);
+  form.append("model", translate ? "whisper-large-v3" : groqSttModel());
+  if (lang && !translate) form.append("language", lang);
   // verbose_json carries the detected language when none was forced.
   form.append("response_format", lang ? "json" : "verbose_json");
   form.append("temperature", "0");
   const timeout = AbortSignal.timeout(timeoutMs);
-  const res = await fetch(`${b}/audio/transcriptions`, {
+  const res = await fetch(`${b}/audio/${translate ? "translations" : "transcriptions"}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${k}` },
     body: form,
