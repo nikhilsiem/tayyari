@@ -175,7 +175,7 @@ button {
   background: var(--bg);
   overflow: hidden;
 }
-.app-brand { display: none; }
+.app-brand { display: none; min-height: 44px; }
 .app-brand-name { display: none; }
 
 .card {
@@ -307,6 +307,8 @@ button {
   background: #0d0b0a;
   color: #fff;
 }
+/* In a call, hidden still lets focus scroll the stage down to the glow that hangs below it: clip cannot scroll. */
+.call-stage[data-panel="true"] { overflow: clip; }
 .call-stage[data-tone="speak"] { --tone: 255 138 84; }
 .call-stage[data-tone="think"] { --tone: 242 200 125; }
 .call-stage[data-tone="off"] { --tone: 170 160 150; }
@@ -707,3 +709,35 @@ textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: el
 .ring-pulse { animation: ring-pulse 1.4s ease-in-out infinite; }
 @keyframes ring-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .ring-pulse { animation: none; } }
+
+/* "Translated to English": a language the app does not speak yet; the student's words are a translation. */
+.translated-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #f2c87d;
+  color: #2a1c05;
+}
+
+/* Landscape phone call: the face on the left, status and controls in a column on the right. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .call-stage { padding-left: 44%; }
+  .call-stage .call-portrait { right: auto; width: 44%; }
+  .call-stage .voice-ring { left: 22%; width: min(38%, 300px); }
+  .call-stage .aura { left: -40%; right: 40%; }
+  .call-stage .call-vignette {
+    background: linear-gradient(to right, rgb(8 6 5 / 0) 0%, rgb(8 6 5 / 0) 40%, rgb(8 6 5 / 0.55) 44%, rgb(8 6 5 / 0.7) 100%);
+  }
+  .call-stage .self-view { width: 72px; height: 96px; }
+  .call-stage .call-caption { min-height: 3.5rem; }
+  .call-stage .call-perks, .call-stage .call-intro-body { display: none; }
+}
+/* Desktop call: the student's camera tile sits in the corner of the tutor's picture, not out in the blur. */
+@media (min-width: 1024px) {
+  .call-stage[data-panel="true"] .self-view {
+    right: calc(100% - (100% - 380px) / 2 - min(calc(100% - 380px), 560px) / 2 + 1rem);
+  }
+}

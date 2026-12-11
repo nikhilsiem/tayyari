@@ -35,6 +35,7 @@ export function useVoiceCall(o: Opts) {
   /** The same sentence as state (changes once per sentence, not per frame) for on-screen captions, and the student's last line. */
   const [caption, setCaption] = useState("");
   const [heard, setHeard] = useState("");
+  const [heardOther, setHeardOther] = useState(false);
   /** Source of the reply being spoken (cited note / sent to the teacher), cleared when the student speaks again. */
   const [grounding, setGrounding] = useState<NonNullable<HistoryItem["grounding"]> | null>(null);
   /** Last reply time (student stopped speaking -> first audio), shown in the call. */
@@ -95,6 +96,7 @@ export function useVoiceCall(o: Opts) {
             if (item.role === "user") {
               exchangesRef.current++;
               setHeard(item.content);
+              setHeardOther(item.heardOther === true);
               setGrounding(null);
             }
             optsRef.current.onTurn(item);
@@ -135,6 +137,7 @@ export function useVoiceCall(o: Opts) {
   }, []);
 
   const interrupt = useCallback(() => sessionRef.current?.interrupt(), []);
+  const sendNow = useCallback(() => sessionRef.current?.sendNow(), []);
   const sendText = useCallback((text: string) => sessionRef.current?.sendText(text), []);
   const toggleMute = useCallback(() => {
     setMutedState((m) => {
@@ -183,7 +186,7 @@ export function useVoiceCall(o: Opts) {
     [],
   );
 
-  return { phase, state, detail, muted, startedAt, caption, heard, grounding, latencyMs, vigyaLevelRef, userLevelRef, captionRef, preload, start, end, retry, interrupt, sendText, toggleMute };
+  return { phase, state, detail, muted, startedAt, caption, heard, heardOther, grounding, latencyMs, vigyaLevelRef, userLevelRef, captionRef, preload, start, end, retry, interrupt, sendNow, sendText, toggleMute };
 }
 
 export type VoiceCall = ReturnType<typeof useVoiceCall>;

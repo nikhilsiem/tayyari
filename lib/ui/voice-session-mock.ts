@@ -105,6 +105,7 @@ export async function startVoiceSession(opts: VoiceSessionOptions): Promise<Voic
     interrupt() {
       if (state === "speaking" || state === "thinking") listen();
     },
+    sendNow() {},
     setMuted(m: boolean) {
       muted = m;
       if (pinned) return set(m ? "paused" : pinned);

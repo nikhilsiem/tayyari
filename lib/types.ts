@@ -167,6 +167,8 @@ export interface VoiceSession {
   end(): void;
   /** Stop Vigya mid-sentence and go back to listening. */
   interrupt(): void;
+  /** End the student's turn now instead of waiting for silence. */
+  sendNow(): void;
   setMuted(muted: boolean): void;
   /** Send typed text into the voice conversation (e.g. a hard-to-say formula). */
   sendText(text: string): void;

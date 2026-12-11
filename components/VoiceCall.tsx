@@ -219,7 +219,14 @@ export default function VoiceCall({
   const frame = vigya ? vigyaFrame : { src: null as string | null };
   const videoBoxes = frameBoxes(VIGYA);
   const st = call.state;
-  const { caption, heard } = call;
+  const { caption, heard, heardOther } = call;
+  // A long turn: after 4 s of speech the student can end it by tapping instead of waiting for silence.
+  const [longTurn, setLongTurn] = useState(false);
+  useEffect(() => {
+    if (st !== "hearing") return setLongTurn(false);
+    const id = setTimeout(() => setLongTurn(true), 4000);
+    return () => clearTimeout(id);
+  }, [st]);
   const fatal = live && st === "error" && FATAL_VOICE_ERRORS.has(call.detail ?? "");
   const micProblem = call.detail === "mic_denied" || call.detail === "no_microphone";
 
@@ -501,8 +508,8 @@ export default function VoiceCall({
           <div className="fade-up text-center">
             <p className="truncate text-sm font-semibold text-white/80">{title ? t(lang, "liveIn", { t: title }) : t(lang, "greeting", { n: name ? `, ${name}` : "" })}</p>
             <h1 className="mt-1 text-[1.75rem] font-extrabold leading-tight tracking-tight">{t(lang, "callTitle")}</h1>
-            <p className="mx-auto mt-2 max-w-sm text-[0.95rem] leading-relaxed text-white/85">{t(lang, "callBody")}</p>
-            <ul className="mt-4 flex flex-wrap justify-center gap-2 text-xs font-semibold">
+            <p className="call-intro-body mx-auto mt-2 max-w-sm text-[0.95rem] leading-relaxed text-white/85">{t(lang, "callBody")}</p>
+            <ul className="call-perks mt-4 flex flex-wrap justify-center gap-2 text-xs font-semibold">
               {(["callPerk1", "callPerk2", "callPerk3"] as DictKey[]).map((k) => (
                 <li key={k} className="call-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1.5">
                   <SparkleIcon className="h-3.5 w-3.5 text-[#f5c542]" />
@@ -526,11 +533,15 @@ export default function VoiceCall({
           </div>
         ) : (
           <>
-            <div className="flex min-h-[8.5rem] flex-col items-center justify-end gap-2 text-center">
+            <div className="call-caption flex min-h-[8.5rem] flex-col items-center justify-end gap-2 text-center">
               {!captionsOff && heard && (st === "transcribing" || st === "thinking" || st === "speaking") && (
-                <p className="line-clamp-2 max-w-sm text-sm text-white/75 [text-shadow:0_1px_6px_rgb(0_0_0/0.6)]">
-                  <span className="font-bold text-white/90">{t(lang, "youSaid")}:</span> {heard}
-                </p>
+                <div className="flex max-w-sm flex-col items-center gap-1">
+                  {heardOther && <span className="translated-chip">{t(lang, "translated")}</span>}
+                  <p className="line-clamp-3 text-base font-medium text-white [text-shadow:0_1px_8px_rgb(0_0_0/0.7)]">
+                    <span className="font-bold">{t(lang, "youSaid")}:</span> {heard}
+                  </p>
+                  {heardOther && <p className="text-xs text-white/80 [text-shadow:0_1px_6px_rgb(0_0_0/0.6)]">{t(lang, "heardOther")}</p>}
+                </div>
               )}
               {!captionsOff && speaking && caption && (
                 <p className="line-clamp-4 max-w-sm text-[1.15rem] font-semibold leading-snug text-white [text-shadow:0_1px_10px_rgb(0_0_0/0.75)]">{caption}</p>
@@ -546,6 +557,11 @@ export default function VoiceCall({
                   <span className="status-dot" aria-hidden />
                   <span className={st === "thinking" || st === "transcribing" || st === "connecting" ? "shimmer-text" : "text-white/95"}>{label}</span>
                 </div>
+                {st === "hearing" && longTurn && (
+                  <button type="button" onClick={call.sendNow} className="fade-up call-pill press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold">
+                    {t(lang, "sendNow")}
+                  </button>
+                )}
                 {speaking && (
                   <button type="button" onClick={call.interrupt} aria-keyshortcuts={CALL_KEYS.interrupt} className="fade-up call-pill press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold">
                     <HandIcon className="h-4 w-4" />
@@ -626,11 +642,12 @@ export default function VoiceCall({
         <aside className="call-panel" aria-label={t(lang, "transcriptTitle")}>
           <h2 className="px-5 pb-3 pt-5 text-lg font-extrabold tracking-tight">{t(lang, "transcriptTitle")}</h2>
           <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-5">
-            {turns.length === 0 && <p className="text-sm text-white/70">{t(lang, "transcriptEmpty")}</p>}
+            {turns.length === 0 && st !== "hearing" && st !== "transcribing" && <p className="text-sm text-white/70">{t(lang, "transcriptEmpty")}</p>}
             {turns.map((m) =>
               m.role === "user" ? (
-                <div key={m.id} className="ml-8">
-                  <div className="rounded-2xl rounded-br-md bg-white/15 px-3.5 py-2.5 text-[0.95rem]">{m.content}</div>
+                <div key={m.id} className="ml-8 flex flex-col items-end">
+                  {m.heardOther && <span className="translated-chip mb-1">{t(lang, "translated")}</span>}
+                  <div className={`w-full rounded-2xl rounded-br-md px-3.5 py-2.5 text-[0.95rem] ${m.heardOther ? "border border-dashed border-white/50 bg-white/5" : "bg-white/15"}`}>{m.content}</div>
                   {m.heardOther && <p className="mt-1 text-right text-xs text-white/75">{t(lang, "heardOther")}</p>}
                 </div>
               ) : (
@@ -638,6 +655,11 @@ export default function VoiceCall({
                   <Markdown text={m.content} />
                 </div>
               ),
+            )}
+            {(st === "hearing" || st === "transcribing") && (
+              <div className="ml-8 rounded-2xl rounded-br-md border border-dashed border-white/35 px-3.5 py-2.5 text-[0.95rem] text-white/80" aria-hidden>
+                <span className="shimmer-text">{label}</span>
+              </div>
             )}
           </div>
         </aside>

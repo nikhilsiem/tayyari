@@ -446,11 +446,12 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                 {m.role === "user" ? (
                   <div className="bubble-in ml-auto flex max-w-[86%] flex-col items-end">
                     {m.via === "voice" && <VoiceBadge lang={lang} />}
-                    <div className="rounded-[22px] rounded-br-md bg-bubble-user px-4 py-2.5 text-bubble-user-fg">
+                    {m.heardOther && <span className="translated-chip mb-1">{t(lang, "translated")}</span>}
+                    <div className={`rounded-[22px] rounded-br-md px-4 py-2.5 ${m.heardOther ? "border-2 border-dashed border-accent bg-surface text-fg" : "bg-bubble-user text-bubble-user-fg"}`}>
                       {m.image && <img src={m.image} alt={t(lang, "photo")} className="mb-2 max-h-56 rounded-2xl" />}
                       <div className="whitespace-pre-wrap break-words">{m.content}</div>
                     </div>
-                    {m.heardOther && <p className="mt-1 max-w-[30ch] text-right text-xs text-muted">{t(lang, "heardOther")}</p>}
+                    {m.heardOther && <p className="mt-1 max-w-[30ch] text-right text-sm text-muted">{t(lang, "heardOther")}</p>}
                   </div>
                 ) : (
                   <div className="bubble-in flex max-w-full gap-2">

@@ -891,6 +891,14 @@ class Session implements VoiceSession {
 
   /* ---------- public controls ---------- */
 
+  /** The student taps Send now while speaking: end the turn here instead of waiting for silence (REST path only). */
+  sendNow(): void {
+    if (this.ended || !this.utter || this.streamTurn || !this.vad) return;
+    const voiced = this.vad.voicedMs;
+    this.vad.reset();
+    this.endUtterance(0, voiced);
+  }
+
   interrupt(): void {
     if (this.ended) return;
     this.cancelTurn(true);
@@ -1000,35 +1008,39 @@ class Session implements VoiceSession {
       dlog("client-vad:end", `voiced=${Math.round(this.vad.voicedMs)}ms srvStarted=${this.srvStarted}`);
       this.checkStopSending();
     } else if (ev === "end" && this.utter) {
-      const vad = this.vad;
-      const now = performance.now();
-      const speechEnd = now - vad.silenceMs;
-      const dropFrames = Math.max(0, Math.floor((vad.silenceMs - TRAILING_KEEP_MS) / this.frameMs));
-      let frames = this.utter.slice(0, Math.max(0, this.utter.length - dropFrames));
-      if (this.streamTurn) {
-        // The socket died mid-turn: transcribe everything captured for this turn over REST.
-        frames = this.turnFrames.slice(0, Math.max(0, this.turnFrames.length - dropFrames));
-        this.endSend();
-        this.resetStreamTurn();
-      }
-      const voicedMs = vad.voicedMs;
-      this.utter = null;
-      if (voicedMs < MIN_UTTERANCE_MS) {
-        console.debug("[voice] discarded short utterance", Math.round(voicedMs), "ms");
-        this.carry = null;
-        this.toIdle();
-        if (this.held) this.armHold(400); // a cough or click after a held fragment: carry on towards the commit
-        return;
-      }
-      if (this.carry) {
-        frames = [...this.carry, ...frames];
-        this.carry = null;
-      }
-      const turn = this.newTurn({ speechEnd, vadEnd: now }, "speech");
-      turn.frames = frames;
-      // No acknowledgement yet: a pause is not the end of the turn. It is armed once the turn is committed.
-      void this.transcribe(turn, frames);
+      this.endUtterance(this.vad.silenceMs, this.vad.voicedMs);
     }
+  }
+
+  /** The utterance is over (the detector heard enough silence, or the student tapped Send now): transcribe it. */
+  private endUtterance(silenceMs: number, voicedMs: number): void {
+    if (!this.utter) return;
+    const now = performance.now();
+    const speechEnd = now - silenceMs;
+    const dropFrames = Math.max(0, Math.floor((silenceMs - TRAILING_KEEP_MS) / this.frameMs));
+    let frames = this.utter.slice(0, Math.max(0, this.utter.length - dropFrames));
+    if (this.streamTurn) {
+      // The socket died mid-turn: transcribe everything captured for this turn over REST.
+      frames = this.turnFrames.slice(0, Math.max(0, this.turnFrames.length - dropFrames));
+      this.endSend();
+      this.resetStreamTurn();
+    }
+    this.utter = null;
+    if (voicedMs < MIN_UTTERANCE_MS) {
+      console.debug("[voice] discarded short utterance", Math.round(voicedMs), "ms");
+      this.carry = null;
+      this.toIdle();
+      if (this.held) this.armHold(400); // a cough or click after a held fragment: carry on towards the commit
+      return;
+    }
+    if (this.carry) {
+      frames = [...this.carry, ...frames];
+      this.carry = null;
+    }
+    const turn = this.newTurn({ speechEnd, vadEnd: now }, "speech");
+    turn.frames = frames;
+    // No acknowledgement yet: a pause is not the end of the turn. It is armed once the turn is committed.
+    void this.transcribe(turn, frames);
   }
 
 

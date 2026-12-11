@@ -65,7 +65,7 @@ export default function HomeScreen() {
                 <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted">{teacher.builtin ? t(lang, "tagline") : teacher.tagline || t(lang, "tagline")}</p>
                 {/* A batch tutor's students stay with their tutor (docs/PILOT.md: Vigya is not part of the tutor pilot). */}
                 {!teacher.batchOnly && (
-                  <Link href="/teachers" className="mt-1 inline-flex min-h-10 items-center gap-0.5 text-sm font-bold text-accent underline-offset-4 hover:underline">
+                  <Link href="/teachers" className="mt-1 inline-flex min-h-11 items-center gap-0.5 text-sm font-bold text-accent underline-offset-4 hover:underline">
                     Change teacher <ChevronRightIcon className="h-4 w-4" />
                   </Link>
                 )}
