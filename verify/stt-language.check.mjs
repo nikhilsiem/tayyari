@@ -3,8 +3,11 @@
 //   node --no-warnings verify/stt-language.check.mjs
 // Every detected label below (Whisper names and codes, Gnani codes, unknowns, none) against every sample text (each
 // script the app speaks, Urdu script, Gujarati, Latin, empty). Exhaustive over that space; other labels are untested.
-import { sttVerdict, hasArabicScript } from '../lib/stt-language.ts';
-import { detectLanguage } from '../lib/language-detect.ts';
+// The TypeScript sources import each other without extensions, so load them through jiti (a dependency already).
+import { createJiti } from 'jiti';
+const jiti = createJiti(import.meta.url);
+const { sttVerdict, hasArabicScript, looksGujarati } = await jiti.import('../lib/stt-language.ts');
+const { detectLanguage } = await jiti.import('../lib/language-detect.ts');
 
 const APP = ['en-IN', 'hi-IN', 'ta-IN', 'te-IN', 'mr-IN', 'bn-IN', 'kn-IN'];
 // The expected meaning of each label, written out here by hand (not taken from the code under test).
@@ -25,6 +28,15 @@ const TEXTS = {
   gujarati: 'બળ શું છે',
   latin: 'what is force',
   empty: '',
+  // One stray Arabic letter in English or Tamil text (a Whisper glitch): not Hindi heard as Urdu.
+  strayLatin: 'what is force \u0627',
+  strayTamil: 'விசை என்ன \u0627',
+  // Gujarati written in Hindi letters (both recognisers label it Hindi).
+  gujDev: 'तमे प्रवाह मां थी बाहर आओ पछी 75 रूप',
+  // Hindi that shares single words with Gujarati (मां, थी) but not two Gujarati-only words.
+  hindiShared: 'मां घर पर थी और पछी',
+  // Exactly half the letters Arabic: counts as mostly Arabic.
+  halfArabic: 'abcd \u0627\u0628\u062C\u062F',
 };
 
 let cases = 0;
@@ -42,15 +54,22 @@ for (const d of [...Object.keys(OURS), ...URDU, ...FOREIGN, ...NONE]) {
     if (![null, 'hi-IN', 'en-IN'].includes(v.retry)) fail('retry is not Hindi, English or none', ctx);
     if (v.retry && v.language !== v.retry) fail('a retry must return the retry language', ctx);
     const arabic = hasArabicScript(text);
-    if (arabic !== (name === 'urdu' || name === 'mixed')) fail('Arabic script test is wrong', ctx);
+    if (arabic !== ['urdu', 'mixed', 'strayLatin', 'strayTamil', 'halfArabic'].includes(name)) fail('Arabic script test is wrong', ctx);
+    const mostlyArabic = name === 'urdu' || name === 'mixed' || name === 'halfArabic';
+    const label = NONE.includes(d) ? null : URDU.includes(d) ? 'urdu' : d in OURS ? OURS[d] : 'foreign';
     let want;
-    if (arabic || URDU.includes(d)) want = { language: 'hi-IN', retry: 'hi-IN' };
-    else if (d in OURS) want = { language: OURS[d], retry: null };
-    else if (FOREIGN.includes(d)) want = { language: 'en-IN', retry: 'en-IN' };
-    else want = { language: 'en-IN', retry: null };
+    if (arabic && (label === null || label === 'hi-IN' || label === 'urdu' || mostlyArabic)) want = { language: 'hi-IN', retry: 'hi-IN' };
+    else if (label === 'urdu') want = { language: 'hi-IN', retry: 'hi-IN' };
+    else if (label === 'hi-IN' && name === 'gujDev') want = { language: 'en-IN', retry: 'en-IN' };
+    else if (label === null) want = { language: 'en-IN', retry: null };
+    else if (label === 'foreign') want = { language: 'en-IN', retry: 'en-IN' };
+    else want = { language: label, retry: null };
     if (v.language !== want.language || v.retry !== want.retry) fail('verdict differs from the rule', { ...ctx, want });
   }
 }
+
+if (!looksGujarati(TEXTS.gujDev) || looksGujarati(TEXTS.hindiShared) || looksGujarati(TEXTS.hindi)) fail('Gujarati word test is wrong', {});
+cases++;
 
 // At most one retry: a forced retry that comes back in a script the app writes, labelled as forced, is kept.
 for (const r of ['hi-IN', 'en-IN']) {

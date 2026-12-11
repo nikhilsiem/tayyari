@@ -1,11 +1,17 @@
 $ npx vitest run lib/server/stt-language.test.ts lib/server/gnani.test.ts lib/server/groq-stt.test.ts --reporter=dot
 mutate stt-fallback
-files lib/server/groq-stt.ts (lines 25 to 30)
-planted 25 edits, every one this command can make here.
-killed    25. The check failed on a planted defect.
-survived  0. The check passed with the defect in place.
+files lib/server/stt-free.ts
+planted 126 edits, every one this command can make here.
+killed    124 (2 by a timeout). The check failed on a planted defect.
+survived  2. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     25 of 25 caught of the defects that ran, 100%.
+score     124 of 126 caught of the defects that ran, 98.4%. Without the 2 that only ran out of time: 122 of 126, 96.8%.
+
+survivors. Each is a defect the check did not notice.
+  lib/server/stt-free.ts:15  word: "en-IN" becomes "hi-IN"
+  lib/server/stt-free.ts:65  condition: hasWhisper() becomes true
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
 What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
 A count is about the defects planted and says nothing about the ones that were not.
@@ -13,28 +19,129 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    lib/server/groq-stt.ts:28  condition: !base() || !key() becomes true. exit 1
-  killed    lib/server/groq-stt.ts:28  condition: !base() || !key() becomes false. exit 1
-  killed    lib/server/groq-stt.ts:28  operand: delete !base() ||. exit 1
-  killed    lib/server/groq-stt.ts:28  operand: delete || !key(). exit 1
-  killed    lib/server/groq-stt.ts:28  logic: || becomes &&. exit 1
-  killed    lib/server/groq-stt.ts:28  boolean: false becomes true. exit 1
-  killed    lib/server/groq-stt.ts:30  compare: === becomes !==. exit 1
-  killed    lib/server/groq-stt.ts:30  word: "groq" becomes "auto". exit 1
-  killed    lib/server/groq-stt.ts:30  word: "groq" becomes "hi-IN". exit 1
-  killed    lib/server/groq-stt.ts:30  word: "groq" becomes "en-IN". exit 1
-  killed    lib/server/groq-stt.ts:30  logic: || becomes &&. exit 1
-  killed    lib/server/groq-stt.ts:30  compare: === becomes !==. exit 1
-  killed    lib/server/groq-stt.ts:30  word: "auto" becomes "groq". exit 1
-  killed    lib/server/groq-stt.ts:30  word: "auto" becomes "hi-IN". exit 1
-  killed    lib/server/groq-stt.ts:30  word: "auto" becomes "en-IN". exit 1
-  killed    lib/server/groq-stt.ts:30  logic: && becomes ||. exit 1
-  killed    lib/server/groq-stt.ts:30  compare: === becomes !==. exit 1
-  killed    lib/server/groq-stt.ts:30  word: "hi-IN" becomes "groq". exit 1
-  killed    lib/server/groq-stt.ts:30  word: "hi-IN" becomes "auto". exit 1
-  killed    lib/server/groq-stt.ts:30  word: "hi-IN" becomes "en-IN". exit 1
-  killed    lib/server/groq-stt.ts:30  logic: || becomes &&. exit 1
-  killed    lib/server/groq-stt.ts:30  compare: === becomes !==. exit 1
-  killed    lib/server/groq-stt.ts:30  word: "en-IN" becomes "groq". exit 1
-  killed    lib/server/groq-stt.ts:30  word: "en-IN" becomes "auto". exit 1
-  killed    lib/server/groq-stt.ts:30  word: "en-IN" becomes "hi-IN". exit 1
+  killed    lib/server/stt-free.ts:15  word: "en-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:15  word: "en-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:15  word: "en-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:15  word: "en-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:15  word: "en-IN" becomes "mr-IN". exit 1
+  survived  lib/server/stt-free.ts:15  word: "en-IN" becomes "hi-IN"
+  killed    lib/server/stt-free.ts:17  word: "ta-IN" becomes "en-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "ta-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "ta-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "ta-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "ta-IN" becomes "mr-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "ta-IN" becomes "hi-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "te-IN" becomes "en-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "te-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "te-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "te-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "te-IN" becomes "mr-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "te-IN" becomes "hi-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "kn-IN" becomes "en-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "kn-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "kn-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "kn-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "kn-IN" becomes "mr-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "kn-IN" becomes "hi-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "bn-IN" becomes "en-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "bn-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "bn-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "bn-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "bn-IN" becomes "mr-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "bn-IN" becomes "hi-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "mr-IN" becomes "en-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "mr-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "mr-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "mr-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "mr-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:17  word: "mr-IN" becomes "hi-IN". exit 1
+  killed    lib/server/stt-free.ts:19  logic: || becomes &&. timed out after 10 s
+  killed    lib/server/stt-free.ts:21  compare: < becomes <=. exit 1
+  killed    lib/server/stt-free.ts:21  compare: > becomes >=. exit 1
+  killed    lib/server/stt-free.ts:24  condition: useGroqStt(language) becomes true. exit 1
+  killed    lib/server/stt-free.ts:24  condition: useGroqStt(language) becomes false. timed out after 10 s
+  killed    lib/server/stt-free.ts:25  compare: < becomes <=. exit 1
+  killed    lib/server/stt-free.ts:25  compare: < becomes <=. exit 1
+  killed    lib/server/stt-free.ts:29  condition: signal?.aborted becomes true. exit 1
+  killed    lib/server/stt-free.ts:29  condition: signal?.aborted becomes false. exit 1
+  killed    lib/server/stt-free.ts:29  throw: delete throw e;. exit 1
+  killed    lib/server/stt-free.ts:35  condition: !w.text becomes true. exit 1
+  killed    lib/server/stt-free.ts:35  condition: !w.text becomes false. exit 1
+  killed    lib/server/stt-free.ts:36  condition: !w.retry becomes true. exit 1
+  killed    lib/server/stt-free.ts:36  condition: !w.retry becomes false. exit 1
+  killed    lib/server/stt-free.ts:37  condition: !GNANI_BETTER.includes(w.language) becomes true. exit 1
+  killed    lib/server/stt-free.ts:37  condition: !GNANI_BETTER.includes(w.language) becomes false. exit 1
+  killed    lib/server/stt-free.ts:39  logic: && becomes ||. exit 1
+  killed    lib/server/stt-free.ts:41  condition: w.retry === "hi-IN" becomes true. exit 1
+  killed    lib/server/stt-free.ts:41  condition: w.retry === "hi-IN" becomes false. exit 1
+  killed    lib/server/stt-free.ts:41  compare: === becomes !==. exit 1
+  killed    lib/server/stt-free.ts:41  word: "hi-IN" becomes "en-IN". exit 1
+  killed    lib/server/stt-free.ts:41  word: "hi-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:41  word: "hi-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:41  word: "hi-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:41  word: "hi-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:41  word: "hi-IN" becomes "mr-IN". exit 1
+  killed    lib/server/stt-free.ts:43  word: "hi-IN" becomes "en-IN". exit 1
+  killed    lib/server/stt-free.ts:43  word: "hi-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:43  word: "hi-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:43  word: "hi-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:43  word: "hi-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:43  word: "hi-IN" becomes "mr-IN". exit 1
+  killed    lib/server/stt-free.ts:44  condition: g?.supported && g.text && !hasArabicScript(g.text) becomes true. exit 1
+  killed    lib/server/stt-free.ts:44  condition: g?.supported && g.text && !hasArabicScript(g.text) becomes false. exit 1
+  killed    lib/server/stt-free.ts:44  operand: delete g?.supported &&. exit 1
+  killed    lib/server/stt-free.ts:44  operand: delete && g.text. exit 1
+  killed    lib/server/stt-free.ts:44  operand: delete && !hasArabicScript(g.text). exit 1
+  killed    lib/server/stt-free.ts:44  logic: && becomes ||. exit 1
+  killed    lib/server/stt-free.ts:44  logic: && becomes ||. exit 1
+  killed    lib/server/stt-free.ts:46  word: "hi-IN" becomes "en-IN". exit 1
+  killed    lib/server/stt-free.ts:46  word: "hi-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:46  word: "hi-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:46  word: "hi-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:46  word: "hi-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:46  word: "hi-IN" becomes "mr-IN". exit 1
+  killed    lib/server/stt-free.ts:47  logic: && becomes ||. exit 1
+  killed    lib/server/stt-free.ts:50  word: "en-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:50  word: "en-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:50  word: "en-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:50  word: "en-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:50  word: "en-IN" becomes "mr-IN". exit 1
+  killed    lib/server/stt-free.ts:50  word: "en-IN" becomes "hi-IN". exit 1
+  killed    lib/server/stt-free.ts:51  condition: g?.supported && g.text becomes true. exit 1
+  killed    lib/server/stt-free.ts:51  condition: g?.supported && g.text becomes false. exit 1
+  killed    lib/server/stt-free.ts:51  operand: delete g?.supported &&. exit 1
+  killed    lib/server/stt-free.ts:51  operand: delete && g.text. exit 1
+  killed    lib/server/stt-free.ts:51  logic: && becomes ||. exit 1
+  killed    lib/server/stt-free.ts:52  word: "en-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:52  word: "en-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:52  word: "en-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:52  word: "en-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:52  word: "en-IN" becomes "mr-IN". exit 1
+  killed    lib/server/stt-free.ts:52  word: "en-IN" becomes "hi-IN". exit 1
+  killed    lib/server/stt-free.ts:58  compare: < becomes <=. exit 1
+  killed    lib/server/stt-free.ts:58  compare: > becomes >=. exit 1
+  killed    lib/server/stt-free.ts:60  condition: g.supported becomes true. exit 1
+  killed    lib/server/stt-free.ts:60  condition: g.supported becomes false. exit 1
+  killed    lib/server/stt-free.ts:64  word: "en-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:64  word: "en-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:64  word: "en-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:64  word: "en-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:64  word: "en-IN" becomes "mr-IN". exit 1
+  killed    lib/server/stt-free.ts:64  word: "en-IN" becomes "hi-IN". exit 1
+  survived  lib/server/stt-free.ts:65  condition: hasWhisper() becomes true
+  killed    lib/server/stt-free.ts:65  condition: hasWhisper() becomes false. exit 1
+  killed    lib/server/stt-free.ts:67  condition: w && w.text && !w.retry becomes true. exit 1
+  killed    lib/server/stt-free.ts:67  condition: w && w.text && !w.retry becomes false. exit 1
+  killed    lib/server/stt-free.ts:67  operand: delete w &&. exit 1
+  killed    lib/server/stt-free.ts:67  operand: delete && w.text. exit 1
+  killed    lib/server/stt-free.ts:67  operand: delete && !w.retry. exit 1
+  killed    lib/server/stt-free.ts:67  logic: && becomes ||. exit 1
+  killed    lib/server/stt-free.ts:67  logic: && becomes ||. exit 1
+  killed    lib/server/stt-free.ts:68  word: "en-IN" becomes "ta-IN". exit 1
+  killed    lib/server/stt-free.ts:68  word: "en-IN" becomes "te-IN". exit 1
+  killed    lib/server/stt-free.ts:68  word: "en-IN" becomes "kn-IN". exit 1
+  killed    lib/server/stt-free.ts:68  word: "en-IN" becomes "bn-IN". exit 1
+  killed    lib/server/stt-free.ts:68  word: "en-IN" becomes "mr-IN". exit 1
+  killed    lib/server/stt-free.ts:68  word: "en-IN" becomes "hi-IN". exit 1
+  killed    lib/server/stt-free.ts:69  condition: en?.text becomes true. exit 1
+  killed    lib/server/stt-free.ts:69  condition: en?.text becomes false. exit 1
