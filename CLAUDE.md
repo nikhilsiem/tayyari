@@ -47,6 +47,7 @@ if not exists` for later columns): there is no migration tool.
 | `lib/hold.ts`, `components/TwinSettings.tsx` | Tutor approval (hold-before-send) and hints-first settings |
 | `lib/server/cost-meter.ts`, `pilot-signals.ts`, `lib/parent-report.ts` | Cost per active student, weekly go/kill signals (CSV in `/admin`), weekly parent note |
 | `components/VoiceCall.tsx`, `lib/client/voice-session.ts` | Live voice call (keyboard keys in `lib/ui/call-keys.ts`) |
+| `lib/stt-language.ts`, `lib/server/stt-free.ts` | Speech in the language spoken: picker is a hint; Urdu script becomes Hindi (via Gnani); unsupported languages become English |
 | `components/Avatar.tsx`, `SimliAvatar.tsx` | Canvas photo animation (free); hosted Simli avatar (paid, capped per student) |
 | `public/embed.js` | One-line widget for a teacher's own website |
 | `scripts/journeys/` | Teacher and student journey scripts with timing |
@@ -115,6 +116,9 @@ students. Then: "Teach what your AI missed" on the tutor page (`lib/gaps.ts`), a
 the student's own camera tile, a face for the demo tutor (AI-generated), an illustrated explainer video
 (`brag-output/explainer.mp4`) and a launch page (`brag-output/hub/`). Until 15 January: no voice cloning, video avatar,
 live takeover or new languages.
+
+On branch `claude/happy-feynman-zal8y1` (not merged): speech is transcribed in the language spoken, Hindi never in Urdu
+script, English for languages the app does not speak (docs/ARCHITECTURE.md, "Speech language").
 
 Next, not started: the teacher's cloned voice and a video avatar from their own video (paid); live takeover by the
 teacher (free, large); learning from links; developer API and webhooks; paid calls (the owner is not ready for

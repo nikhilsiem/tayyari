@@ -120,12 +120,19 @@ A hands-free loop in the browser. One turn, in order:
 | Route | Job | Vendor call | Limit today |
 |---|---|---|---|
 | `POST /api/chat` | Stream the tutor answer; retrieves notes first; detects the turn's language | Groq (free mode) or Sarvam | 20 req/min per IP (in memory), 120 s max, daily answer cap per student |
-| `POST /api/stt` | One utterance to text | Gnani, or Groq Whisper first if `STT_PROVIDER` says so | 40 req/min per IP, 60 s max |
+| `POST /api/stt` | One utterance to text, in the language spoken (`lib/server/stt-free.ts`) | Gnani, or Groq Whisper first if `STT_PROVIDER` says so | 40 req/min per IP, 60 s max |
 | `GET /api/tts/stream` | One sentence to MP3 | Gnani SSE, REST fallback | 120 req/min per IP |
 | `POST /api/voice-token` | Mint a 60 s HMAC token for the relay | none | 30 req/min per IP |
 | `GET /api/config` | Which server features exist (so the client picks fallbacks) | none | none |
 | `/api/pilot/*`, `/api/admin/*`, `/api/feedback` | Access codes, admin dashboard, "report this answer" | Neon | per IP |
 | `/api/simli/*`, `/api/avatar-frame` | Hosted avatar session and usage | Simli | per IP, monthly minutes per student |
+
+**Speech language** (`lib/stt-language.ts`, `lib/server/stt-free.ts`). The picker is a hint, never forced: forcing it made
+Tamil or English speech come back as Hindi-letter nonsense. Whisper reports the language it heard. Hindi written in Urdu
+(Arabic) script, which Whisper does for real Hindi voices and keeps even with Hindi forced, goes to Gnani with a Hindi
+hint. A language the app does not speak gets a second opinion from the other recogniser, then English. Normal speech costs
+one call. Known limit: speech both recognisers hear as Hindi (some Gujarati) stays in Devanagari. Checked by `verify/`
+rows `stt-language` and `stt-fallback`, and by real FLEURS clips (`.100x/run.sh`).
 
 `middleware.ts` checks a signed cookie on the paid routes when `PILOT_MODE=1`.
 
