@@ -133,3 +133,16 @@ describe("grounding and citations", () => {
     expect(s.syllabus).toEqual(["Projectile motion"]);
   });
 });
+
+describe("voice prompt: English asked, English answered", () => {
+  it("an English call has an English example and no permission to drift into Hindi", () => {
+    const p = buildVoiceSystemPrompt({ language: "en-IN" });
+    expect(p).toContain("a question asked in English gets an answer in English only");
+    expect(p).toContain("Sure, it is a quick one.");
+    expect(p).not.toContain("Haan, seedha sa hisaab hai");
+    expect(p).not.toContain("you may do the same lightly");
+  });
+  it("a Hindi call keeps its Hindi example", () => {
+    expect(buildVoiceSystemPrompt({ language: "hi-IN" })).toContain("Haan, seedha sa hisaab hai");
+  });
+});

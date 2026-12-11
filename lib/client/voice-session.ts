@@ -666,6 +666,8 @@ interface Turn {
   pendingUser?: HistoryItem;
   /** Language the recogniser reported for this turn (detected_language_code), if any. */
   sttLang?: string;
+  /** The speech was in a language the app does not speak, shown in English. */
+  heardOther?: boolean;
   /** Language of this turn: the picker language unless the student used another one (see lib/language-detect.ts). */
   lang?: LanguageCode;
 }
@@ -722,7 +724,7 @@ class Session implements VoiceSession {
    * REST path: the transcript of a pause-delimited utterance that does not yet sound finished. Vigya keeps listening
    * for a moment; if the student carries on, the next transcript is merged into it, otherwise it is committed as a turn.
    */
-  private held: { text: string; sttLang?: string; marks: { speechEnd: number; vadEnd: number }; timer?: ReturnType<typeof setTimeout> } | null = null;
+  private held: { text: string; sttLang?: string; heardOther?: boolean; marks: { speechEnd: number; vadEnd: number }; timer?: ReturnType<typeof setTimeout> } | null = null;
   private turn: Turn | null = null;
   private history: HistoryItem[];
   private muted = false;
@@ -1333,9 +1335,10 @@ class Session implements VoiceSession {
     try {
       const res = await fetch("/api/stt", { method: "POST", body: form, signal: anySignal([turn.ctl.signal, timeoutSignal(25_000)]) });
       if (!res.ok) throw new Error(`stt ${res.status}`);
-      const j = (await res.json()) as { text?: string; language?: string };
+      const j = (await res.json()) as { text?: string; language?: string; fallback?: boolean };
       text = j.text?.trim() ?? "";
       turn.sttLang = j.language;
+      turn.heardOther = j.fallback === true;
     } catch (e) {
       dlog("error", (e as Error)?.name + ": " + (e as Error)?.message);
       if (turn.ctl.signal.aborted || this.turn !== turn) return;
@@ -1359,14 +1362,14 @@ class Session implements VoiceSession {
       // Does not sound finished yet: keep listening for a moment instead of replying to half a sentence.
       dlog("turn:hold", `${wait}ms "${full.slice(-40)}"`);
       this.dropHold();
-      this.held = { text: full, sttLang: turn.sttLang, marks: { speechEnd: turn.latency.marks.speechEnd ?? 0, vadEnd: turn.latency.marks.vadEnd } };
+      this.held = { text: full, sttLang: turn.sttLang, heardOther: turn.heardOther, marks: { speechEnd: turn.latency.marks.speechEnd ?? 0, vadEnd: turn.latency.marks.vadEnd } };
       this.turn = null;
       this.toIdle();
       this.armHold(wait);
       return;
     }
     this.dropHold();
-    this.userTurn(full);
+    this.userTurn(full, turn.heardOther);
     this.scheduleAck(turn);
     await this.reply(turn);
   }
@@ -1392,14 +1395,15 @@ class Session implements VoiceSession {
     this.held = null;
     const turn = this.newTurn({ speechEnd: h.marks.speechEnd, vadEnd: h.marks.vadEnd, transcript: performance.now() }, "speech");
     turn.sttLang = h.sttLang;
+    turn.heardOther = h.heardOther;
     dlog("turn:commit-held", `"${h.text.slice(-40)}"`);
-    this.userTurn(h.text);
+    this.userTurn(h.text, h.heardOther);
     this.scheduleAck(turn);
     void this.reply(turn);
   }
 
-  private userTurn(text: string): void {
-    const item: HistoryItem = { id: newId(), role: "user", content: text, via: "voice", at: Date.now() };
+  private userTurn(text: string, heardOther?: boolean): void {
+    const item: HistoryItem = { id: newId(), role: "user", content: text, via: "voice", at: Date.now(), ...(heardOther ? { heardOther } : {}) };
     this.history.push(item);
     this.opts.onTurn(item);
   }

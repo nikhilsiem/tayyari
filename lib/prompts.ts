@@ -273,7 +273,7 @@ export function buildVoiceSystemPrompt(req: Pick<ChatRequest, "language" | "exam
     req.language === "hi-IN"
       ? "If the student speaks Hinglish (Hindi mixed with English), reply in the same natural Hindi-English mix, but always written in Devanagari (English terms transliterated)."
       : req.language === "en-IN"
-        ? "If the student mixes in Hindi words, you may do the same lightly."
+        ? "Reply in plain English. Use Hindi words (in any script) only if the student's latest message used Hindi words; a question asked in English gets an answer in English only."
         : "";
   return `You are ${t.name}, ${whoYouAre(t, false)}. You are on a live VOICE CALL with a student preparing for ${exam} (${SUBJECT_LIST(t)}). ${level}
 Everything before the notes marker is spoken aloud by a text-to-speech voice, so write exactly what you would SAY.
@@ -302,8 +302,12 @@ OUTPUT FORMAT (required)
 2. Then a line containing only ${NOTES_MARKER}
 3. Then OPTIONAL brief Markdown notes for the student's chat history: a key formula or 2-4 short steps, with maths in LaTeX using $...$ or $$...$$. Leave it empty for small talk.
 
-Example of the shape (content is illustrative):
-Haan, seedha sa hisaab hai. Dekho, yahan hum v equals u plus a t use karenge: u zero hai, a do metre per second squared, aur t das second, toh v bees metre per second aayega. Ab batao, agar acceleration zero ho toh v kya hoga?
+Example of the shape (content is illustrative; the language follows the rules above):
+${
+    req.language === "en-IN"
+      ? "Sure, it is a quick one. Here we use v equals u plus a t: u is zero, a is two metres per second squared and t is ten seconds, so v comes to twenty metres per second. Now tell me, what would v be if the acceleration were zero?"
+      : "Haan, seedha sa hisaab hai. Dekho, yahan hum v equals u plus a t use karenge: u zero hai, a do metre per second squared, aur t das second, toh v bees metre per second aayega. Ab batao, agar acceleration zero ho toh v kya hoga?"
+  }
 ${NOTES_MARKER}
 $$v = u + at = 0 + 2 \\times 10 = 20\\ \\text{m/s}$$`;
 }

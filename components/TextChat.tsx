@@ -270,11 +270,13 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
     setDictating(true);
     const base = input;
     let heard: LanguageCode | null = null;
-    const s = startListening(lang, { onInterim: (x) => setInput((base ? base + " " : "") + x), onLanguage: (l) => (heard = l) });
+    let other = false;
+    const s = startListening(lang, { onInterim: (x) => setInput((base ? base + " " : "") + x), onLanguage: (l, fallback) => ((heard = l), (other = !!fallback)) });
     listenRef.current = s;
     try {
       const text = await s.result;
       heardRef.current = text && heard ? { text, language: heard } : null;
+      if (text && other) setNotice(t(lang, "heardOther"));
       if (text) setInput((base ? base + " " : "") + text);
       else setInput(base);
       inputRef.current?.focus();
@@ -448,6 +450,7 @@ export default function TextChat({ lang, exam, onExam, name, level, readAloud, i
                       {m.image && <img src={m.image} alt={t(lang, "photo")} className="mb-2 max-h-56 rounded-2xl" />}
                       <div className="whitespace-pre-wrap break-words">{m.content}</div>
                     </div>
+                    {m.heardOther && <p className="mt-1 max-w-[30ch] text-right text-xs text-muted">{t(lang, "heardOther")}</p>}
                   </div>
                 ) : (
                   <div className="bubble-in flex max-w-full gap-2">

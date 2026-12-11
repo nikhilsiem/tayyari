@@ -629,8 +629,9 @@ export default function VoiceCall({
             {turns.length === 0 && <p className="text-sm text-white/70">{t(lang, "transcriptEmpty")}</p>}
             {turns.map((m) =>
               m.role === "user" ? (
-                <div key={m.id} className="ml-8 rounded-2xl rounded-br-md bg-white/15 px-3.5 py-2.5 text-[0.95rem]">
-                  {m.content}
+                <div key={m.id} className="ml-8">
+                  <div className="rounded-2xl rounded-br-md bg-white/15 px-3.5 py-2.5 text-[0.95rem]">{m.content}</div>
+                  {m.heardOther && <p className="mt-1 text-right text-xs text-white/75">{t(lang, "heardOther")}</p>}
                 </div>
               ) : (
                 <div key={m.id} className="mr-4 rounded-2xl rounded-bl-md bg-black/30 px-3.5 py-2.5 text-[0.95rem]">

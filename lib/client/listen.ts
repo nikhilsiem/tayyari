@@ -19,7 +19,7 @@ export interface ListenOptions {
   /** "listening" when the mic is open, "processing" while transcribing. */
   onState?: (state: "listening" | "processing") => void;
   /** The language the server heard (server recognition only; lib/stt-language.ts). */
-  onLanguage?: (language: LanguageCode) => void;
+  onLanguage?: (language: LanguageCode, fallback?: boolean) => void;
   signal?: AbortSignal;
 }
 
@@ -228,7 +228,7 @@ async function listenServer(
   }
   if (!res.ok) throw new ListenError("stt_failed", `HTTP ${res.status}`);
   const json = (await res.json()) as STTResponse;
-  if (json.language) opts.onLanguage?.(json.language as LanguageCode);
+  if (json.language) opts.onLanguage?.(json.language as LanguageCode, json.fallback);
   return (json.text ?? "").trim();
 }
 

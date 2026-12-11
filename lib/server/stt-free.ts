@@ -29,7 +29,7 @@ const english = (h: Heard): boolean => scriptFits(h.text, "en-IN") && (!h.foreig
 export async function freeTranscribe(audio: Blob, language: LanguageCode, name: string, signal?: AbortSignal): Promise<STTResponse> {
   const { foreign, ...out } = await heard(audio, language, name, signal);
   if (!out.text) return out;
-  if (foreign && english({ ...out, foreign })) return { text: out.text, language: "en-IN" };
+  if (foreign && english({ ...out, foreign })) return { text: out.text, language: "en-IN", fallback: true };
   if (!foreign && scriptFits(out.text, (out.language ?? "en-IN") as LanguageCode)) return out;
   console.info(`[stt] ${out.language} text in another script or language; asking for english`);
   const deadline = AbortSignal.timeout(fallbackMs());
@@ -40,7 +40,7 @@ export async function freeTranscribe(audio: Blob, language: LanguageCode, name: 
   const tries: Try[] = [...(hasWhisper() ? [["translate", () => groqTranslate(audio, name, later)] as Try] : []), ["gnani en", () => gnaniEnglish(audio, name, later)]];
   for (const [what, t] of tries) {
     const en = await t().catch((e: Error) => (console.warn(`[stt] ${what} failed:`, e.message), null));
-    if (en?.text && english({ ...en, foreign: true })) return { text: en.text, language: "en-IN" };
+    if (en?.text && english({ ...en, foreign: true })) return { text: en.text, language: "en-IN", fallback: true };
     if (en) console.info(`[stt] ${what} gave ${en.text ? "text that is not English" : "nothing"}`);
     if (later.aborted) break;
   }

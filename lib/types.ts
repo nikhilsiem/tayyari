@@ -70,6 +70,8 @@ export interface TTSRequest {
 export interface STTResponse {
   text: string;
   language?: string;
+  /** The student spoke a language the app does not speak; `text` is the English fallback (lib/server/stt-free.ts). */
+  fallback?: boolean;
 }
 
 /** Content: see content/*.json (produced by curriculum research). */
@@ -118,6 +120,8 @@ export interface HistoryItem {
   at: number;
   /** Where the answer came from: the teacher's notes (cited), the syllabus notes, or sent to the teacher to check. */
   grounding?: { kind: "own" | "syllabus" | "check" | "held"; sources: string[] };
+  /** A spoken turn in a language the app does not speak, shown in English (STTResponse.fallback). */
+  heardOther?: boolean;
 }
 
 /* ------------------------------------------------------------------------------------------

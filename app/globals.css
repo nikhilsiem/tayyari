@@ -682,7 +682,7 @@ textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: el
 
 /* The keyboard-shortcut hint in a call: only where there is likely a keyboard (not phones and tablets). */
 .call-keys-hint { display: block; background: rgb(0 0 0 / 0.25); }
-@media (hover: none), (pointer: coarse) {
+@media (hover: none), (pointer: coarse), (max-height: 500px) {
   .call-keys-hint { display: none; }
 }
 .call-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
