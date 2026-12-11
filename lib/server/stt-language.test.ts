@@ -311,4 +311,72 @@ describe("judge round 2: the script must match the language", () => {
     ));
     expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ text: "महासागर गंध के द्वारा", language: "hi-IN" });
   });
+  // A fake of both recognisers: Gnani answers by hint (code -> transcript), Whisper by forced language ("" = detect).
+  const fake = (gnani: Record<string, { transcript: string; detected_language_code?: string }>, whisper: Record<string, { text: string; language?: string }>) => {
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (u: string, init: RequestInit) => {
+      const f = init.body as FormData;
+      if (u.includes("vachana")) {
+        const code = String(f.get("language_code"));
+        calls.push("gnani:" + code);
+        return Response.json(gnani[code] ?? gnani["*"] ?? { transcript: "" });
+      }
+      const lang = String(f.get("language") ?? "");
+      calls.push("whisper:" + lang);
+      return Response.json(whisper[lang] ?? { text: "" });
+    }));
+    return calls;
+  };
+  it("Hindi with the Tamil picker goes to Whisper only when Gnani's Hindi has Latin words and Whisper hears plain Hindi", async () => {
+    groq();
+    process.env.GNANI_API_KEY = "g";
+    let calls = fake({ "*": { transcript: "விசை என்ன", detected_language_code: "ta-IN" } }, { "": { text: HINDI, language: "hindi" } });
+    expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ text: "விசை என்ன", language: "ta-IN" });
+    expect(calls).toEqual(["gnani:ta-IN"]);
+    calls = fake({ "*": { transcript: HINDI, detected_language_code: "hi-IN" } }, { "": { text: "महासागर", language: "hindi" } });
+    expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ text: HINDI, language: "hi-IN" });
+    expect(calls).toEqual(["gnani:ta-IN"]);
+    calls = fake({ "*": { transcript: "what is force", detected_language_code: "en-IN" } }, { "": { text: HINDI, language: "hindi" } });
+    expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ text: "what is force", language: "en-IN" });
+    expect(calls).toEqual(["gnani:ta-IN"]);
+    for (const w of [{ text: URDU, language: "urdu" }, { text: "" }, { text: "", language: "hindi" }, { text: "விசை", language: "tamil" }]) {
+      fake({ "*": { transcript: "Ocean Lords गंध", detected_language_code: "hi-IN" } }, { "": w });
+      expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ text: "Ocean Lords गंध", language: "hi-IN" });
+    }
+    delete process.env.REASONING_API_BASE;
+    calls = fake({ "*": { transcript: "Ocean Lords गंध", detected_language_code: "hi-IN" } }, {});
+    expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ text: "Ocean Lords गंध", language: "hi-IN" });
+    expect(calls).toEqual(["gnani:ta-IN"]);
+  });
+  it("Hindi picker on Gnani alone: Latin words in Hindi are kept, no second call", async () => {
+    process.env.GNANI_API_KEY = "g";
+    process.env.STT_PROVIDER = "gnani";
+    const calls = fake({ "*": { transcript: "force का मतलब", detected_language_code: "hi-IN" } }, {});
+    expect(await freeTranscribe(blob(), "hi-IN", "s.wav")).toEqual({ text: "force का मतलब", language: "hi-IN" });
+    expect(calls).toEqual(["gnani:hi-IN,en-IN"]);
+  });
+  it("the English try is Whisper with English forced, then Gnani's English; Hindi letters from it are not English", async () => {
+    groq();
+    process.env.GNANI_API_KEY = "g";
+    let calls = fake({ "*": { transcript: GURMUKHI } }, { "": { text: GURMUKHI, language: "punjabi" }, en: { text: "members of the culture" } });
+    expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ text: "members of the culture", language: "en-IN" });
+    expect(calls).toEqual(["whisper:", "gnani:indic-auto", "whisper:en"]);
+    calls = fake({ "*": { transcript: GURMUKHI }, "en-IN": { transcript: "the members" } }, { "": { text: GURMUKHI, language: "punjabi" }, en: { text: HINDI } });
+    expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ text: "the members", language: "en-IN" });
+    expect(calls).toEqual(["whisper:", "gnani:indic-auto", "whisper:en", "gnani:en-IN"]);
+  });
+  it("Gnani alone hears Punjabi: Gnani's English, never Gurmukhi", async () => {
+    process.env.GNANI_API_KEY = "g";
+    const calls = fake({ "*": { transcript: GURMUKHI, detected_language_code: "pa-IN" }, "en-IN": { transcript: "the members" } }, {});
+    expect(await freeTranscribe(blob(), "hi-IN", "s.wav")).toEqual({ text: "the members", language: "en-IN" });
+    expect(calls).toEqual(["gnani:hi-IN,en-IN", "gnani:en-IN"]);
+  });
+  it("Gnani hears Punjabi, Whisper's second opinion is Hindi: Whisper's Hindi", async () => {
+    groq();
+    process.env.GNANI_API_KEY = "g";
+    fake({ "*": { transcript: GURMUKHI, detected_language_code: "pa-IN" } }, { "": { text: HINDI, language: "hindi" } });
+    expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ text: HINDI, language: "hi-IN" });
+    fake({ "*": { transcript: GURMUKHI, detected_language_code: "pa-IN" } }, { "": { text: URDU, language: "urdu" }, en: { text: "the members" } });
+    expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ text: "the members", language: "en-IN" });
+  });
 });

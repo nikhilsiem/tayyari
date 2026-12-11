@@ -67,8 +67,7 @@ async function heard(audio: Blob, language: LanguageCode, name: string, signal?:
     console.info(`[stt] whisper heard ${w.detected ?? "?"}, not ours; asking gnani`);
     const g = await gnaniTranscribe(audio, "en-IN", name, later()).catch(() => null);
     if (g?.supported && g.text) return { text: g.text, language: g.language };
-    const en = await groqForced(audio, "en-IN", name, later()).catch(() => null);
-    return en?.text ? en : best;
+    return { text: w.text, language: "en-IN" }; // not Latin script: freeTranscribe asks for English
   }
   return gnaniPath(audio, language, name, signal);
 }
@@ -81,16 +80,10 @@ async function gnaniPath(audio: Blob, language: LanguageCode, name: string, sign
     if (w?.text && w.language === "hi-IN" && !w.retry) return { text: w.text, language: "hi-IN" };
   }
   if (g.supported) return { text: g.text, language: g.language };
-  console.info(`[stt] gnani heard ${g.language ?? "?"}, not ours; english`);
-  const deadline = AbortSignal.timeout(fallbackMs());
-  const later = signal ? AbortSignal.any([signal, deadline]) : deadline;
-  const best: STTResponse = { text: g.text, language: "en-IN" };
+  console.info(`[stt] gnani heard ${g.language ?? "?"}, not ours; a second opinion`);
   if (hasWhisper()) {
-    const w = await groqDetect(audio, name, later).catch(() => null);
-    if (w && w.text && !w.retry) return { text: w.text, language: w.language };
-    const en = await groqForced(audio, "en-IN", name, later).catch(() => null);
-    if (en?.text) return en;
+    const w = await groqDetect(audio, name, AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(fallbackMs())])).catch(() => null);
+    if (w?.text && !w.retry) return { text: w.text, language: w.language };
   }
-  const en = await gnaniEnglish(audio, name, later).catch(() => null);
-  return en?.text ? en : best;
+  return { text: g.text, language: "en-IN" }; // not Latin script: freeTranscribe asks for English
 }

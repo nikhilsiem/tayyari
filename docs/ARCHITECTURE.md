@@ -130,9 +130,13 @@ A hands-free loop in the browser. One turn, in order:
 **Speech language** (`lib/stt-language.ts`, `lib/server/stt-free.ts`). The picker is a hint, never forced: forcing it made
 Tamil or English speech come back as Hindi-letter nonsense. Whisper reports the language it heard. Hindi written in Urdu
 (Arabic) script, which Whisper does for real Hindi voices and keeps even with Hindi forced, goes to Gnani with a Hindi
-hint. A language the app does not speak gets a second opinion from the other recogniser, then English. Normal speech costs
-one call. Known limit: speech both recognisers hear as Hindi (some Gujarati) stays in Devanagari. Checked by `verify/`
-rows `stt-language` and `stt-fallback`, and by real FLEURS clips (`.100x/run.sh`).
+hint. A language the app does not speak gets a second opinion from the other recogniser, then English. Last, the text
+must be in its language's script (`scriptFits`): Gurmukhi or Gujarati script marked English, or Urdu script marked Hindi,
+is asked for once more in English (Whisper with English forced, then Gnani), and failing that the answer is empty text
+so the student is asked to repeat. Hindi with another picker, which Gnani writes with English words in Latin, is taken
+from Whisper. Normal speech costs one call; the live call waits 25 s for a transcript. Known limits: the English
+fallback is a translation, so its wording can be rough; Gujarati with fewer than two Gujarati-only words can stay in
+Devanagari. Checked by `verify/` rows `stt-language` and `stt-fallback`, and by real FLEURS clips (`.100x/run.sh`).
 
 `middleware.ts` checks a signed cookie on the paid routes when `PILOT_MODE=1`.
 

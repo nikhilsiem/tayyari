@@ -27,6 +27,14 @@ const TEXTS = {
   tamil: 'விசை என்ன',
   gujarati: 'બળ શું છે',
   gurmukhi: 'ਉਪ ਸਭਿਆਚਾਰ ਦੇ ਮੈਂਬਰ',
+  bengali: 'বল কী',
+  telugu: 'బలం అంటే ఏమిటి',
+  kannada: 'ಬಲ ಎಂದರೇನು',
+  // Boundaries of the stray-letter rule: one other letter in ten (fits), one Greek letter with three Tamil letters
+  // (fits Tamil), one with two (does not).
+  tenth: 'abcdefghi\u0A09',
+  tamil3: '\u0B95\u0B9A\u0B9F \u03B1',
+  tamil2: '\u0B95\u0B9A \u03B1',
   latin: 'what is force',
   empty: '',
   // One stray Arabic letter in English or Tamil text (a Whisper glitch): not Hindi heard as Urdu.
@@ -48,6 +56,8 @@ const FITS = {
   hindi: DEVA, gujDev: DEVA, hindiShared: DEVA,
   tamil: ['ta-IN'], strayTamil: ['ta-IN'],
   gujarati: [], gurmukhi: [],
+  bengali: ['bn-IN'], telugu: ['te-IN'], kannada: ['kn-IN'],
+  tenth: ALL, tamil3: ['ta-IN'], tamil2: [],
   latin: ALL, strayLatin: ALL, empty: ALL,
   urdu: [], mixed: [], halfArabic: [],
 };
