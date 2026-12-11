@@ -20,7 +20,7 @@ function publish(src: string | null): void {
 async function load(): Promise<void> {
   try {
     const res = await fetch("/api/avatar-frame");
-    publish(res.ok ? URL.createObjectURL(await res.blob()) : null);
+    publish(res.status === 200 ? URL.createObjectURL(await res.blob()) : null);
   } catch {
     publish(null);
   }

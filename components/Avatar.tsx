@@ -300,7 +300,7 @@ export default function Avatar(props: AvatarProps) {
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
     const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3); // 3x phones get a sharp face; the frame is one drawImage
       const r = wrap.getBoundingClientRect();
       canvas.width = Math.max(1, Math.round(r.width * dpr));
       canvas.height = Math.max(1, Math.round(r.height * dpr));

@@ -26,7 +26,7 @@ export default function ModeSwitch({ lang, mode, onMode, tone = "light" }: { lan
         }`}
       >
         <Icon className="h-4 w-4" />
-        {label}
+        <span className={on ? undefined : "mode-label-off"}>{label}</span>
       </button>
     );
   };

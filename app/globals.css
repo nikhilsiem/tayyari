@@ -741,3 +741,12 @@ textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: el
     right: calc(100% - (100% - 380px) / 2 - min(calc(100% - 380px), 560px) / 2 + 1rem);
   }
 }
+
+/* The smallest phones (320 px): nothing in the call bars may run off the screen. */
+@media (max-width: 359px) {
+  .call-topbar { grid-template-columns: auto 1fr auto; }
+  .call-lang-name, .call-demo-badge { display: none; }
+  .mode-label-off { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .call-btn { width: 52px; height: 52px; }
+  .call-btn.end { width: 64px; height: 64px; }
+}

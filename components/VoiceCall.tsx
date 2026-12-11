@@ -375,13 +375,13 @@ export default function VoiceCall({
       {/* Top bar */}
       <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-xl items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
         {live ? (
-          <div className="pointer-events-auto grid w-full grid-cols-[1fr_auto_1fr] items-start gap-2">
+          <div className="call-topbar pointer-events-auto grid w-full grid-cols-[1fr_auto_1fr] items-start gap-2">
             <span
               className="call-pill inline-flex min-h-9 items-center gap-1.5 justify-self-start rounded-full px-3 text-xs font-semibold"
               aria-label={`${t(lang, "callLanguage")}: ${LANGUAGES.find((l) => l.code === lang)?.native ?? ""}`}
             >
               <GlobeIcon className="h-3.5 w-3.5" />
-              <span lang={lang.slice(0, 2)}>{LANGUAGES.find((l) => l.code === lang)?.native}</span>
+              <span className="call-lang-name" lang={lang.slice(0, 2)}>{LANGUAGES.find((l) => l.code === lang)?.native}</span>
             </span>
             <div className="flex flex-col items-center text-center">
               <span className="text-lg font-extrabold tracking-tight [text-shadow:0_1px_8px_rgb(0_0_0/0.55)]">{teacher.name}</span>
@@ -423,7 +423,7 @@ export default function VoiceCall({
               <span className="h-2 w-2 rounded-full bg-[#4ade80]" aria-hidden />
               {teacher.name}
               <span className="rounded bg-highlight px-1.5 text-[0.65rem] font-extrabold text-[#1b2433]">{disclosure}</span>
-              {demo && <span className="rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
+              {demo && <span className="call-demo-badge rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
             </span>
             <ModeSwitch lang={lang} mode="voice" onMode={onMode} tone="dark" />
           </div>

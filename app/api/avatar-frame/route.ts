@@ -28,11 +28,11 @@ async function read(): Promise<Buffer | null> {
   return typeof b64 === "string" ? Buffer.from(b64, "base64") : null;
 }
 
-/** GET -> the stored JPEG, or 404 when nobody has captured one yet. */
+/** GET -> the stored JPEG, or 204 (no content) when nobody has captured one yet: not an error, so no console noise. */
 export async function GET(): Promise<Response> {
   try {
     const buf = await read();
-    if (!buf) return jsonError("none", 404);
+    if (!buf) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
     return new Response(new Uint8Array(buf), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=300" } });
   } catch (e) {
     console.error("[avatar-frame]", (e as Error).message);
