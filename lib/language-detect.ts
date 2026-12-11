@@ -54,5 +54,7 @@ export function detectLanguage(text: string, picker: LanguageCode, sttCode?: str
   // Latin letters only: trust a recogniser that heard another Indic language (it romanised it), then Hinglish.
   if (isLang(sttCode) && sttCode !== "en-IN" && /[A-Za-z]/.test(text) && sttCode !== picker && picker === "en-IN") return sttCode;
   if (looksLikeHinglish(text) && (picker === "en-IN" || picker === "hi-IN" || picker === "mr-IN")) return "hi-IN";
+  // The recogniser heard English (lib/stt-language.ts), and the words are not Hinglish: answer in English.
+  if (sttCode === "en-IN" && /[A-Za-z]/.test(text)) return "en-IN";
   return picker;
 }

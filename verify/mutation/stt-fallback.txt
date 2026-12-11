@@ -1,0 +1,69 @@
+$ npx vitest run lib/server/stt-language.test.ts lib/server/gnani.test.ts --reporter=dot
+mutate stt-fallback
+files lib/server/gnani.ts (lines 255 to 285)
+planted 45 edits, every one this command can make here.
+killed    40. The check failed on a planted defect.
+survived  5. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     40 of 45 caught of the defects that ran, 88.9%.
+
+survivors. Each is a defect the check did not notice.
+  lib/server/gnani.ts:264  operand: delete !first.text ||
+  lib/server/gnani.ts:280  word: "stt" becomes "en-IN"
+  lib/server/gnani.ts:280  word: "stt" becomes "transcribe"
+  lib/server/gnani.ts:280  word: "stt" becomes "audio_file"
+  lib/server/gnani.ts:280  word: "stt" becomes "language_code"
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/server/gnani.ts:260  compare: < becomes <=. exit 1
+  killed    lib/server/gnani.ts:260  compare: > becomes >=. exit 1
+  killed    lib/server/gnani.ts:264  condition: !first.text || !v.retry becomes true. exit 1
+  killed    lib/server/gnani.ts:264  condition: !first.text || !v.retry becomes false. exit 1
+  survived  lib/server/gnani.ts:264  operand: delete !first.text ||
+  killed    lib/server/gnani.ts:264  operand: delete || !v.retry. exit 1
+  killed    lib/server/gnani.ts:264  logic: || becomes &&. exit 1
+  killed    lib/server/gnani.ts:264  boolean: true becomes false. exit 1
+  killed    lib/server/gnani.ts:265  condition: v.retry === "en-IN" becomes true. exit 1
+  killed    lib/server/gnani.ts:265  condition: v.retry === "en-IN" becomes false. exit 1
+  killed    lib/server/gnani.ts:265  compare: === becomes !==. exit 1
+  killed    lib/server/gnani.ts:265  word: "en-IN" becomes "transcribe". exit 1
+  killed    lib/server/gnani.ts:265  word: "en-IN" becomes "stt". exit 1
+  killed    lib/server/gnani.ts:265  word: "en-IN" becomes "audio_file". exit 1
+  killed    lib/server/gnani.ts:265  word: "en-IN" becomes "language_code". exit 1
+  killed    lib/server/gnani.ts:265  boolean: false becomes true. exit 1
+  killed    lib/server/gnani.ts:268  boolean: true becomes false. exit 1
+  killed    lib/server/gnani.ts:272  compare: < becomes <=. exit 1
+  killed    lib/server/gnani.ts:272  compare: > becomes >=. exit 1
+  killed    lib/server/gnani.ts:273  word: "en-IN" becomes "transcribe". exit 1
+  killed    lib/server/gnani.ts:273  word: "en-IN" becomes "stt". exit 1
+  killed    lib/server/gnani.ts:273  word: "en-IN" becomes "audio_file". exit 1
+  killed    lib/server/gnani.ts:273  word: "en-IN" becomes "language_code". exit 1
+  killed    lib/server/gnani.ts:273  word: "transcribe" becomes "en-IN". exit 1
+  killed    lib/server/gnani.ts:273  word: "transcribe" becomes "stt". exit 1
+  killed    lib/server/gnani.ts:273  word: "transcribe" becomes "audio_file". exit 1
+  killed    lib/server/gnani.ts:273  word: "transcribe" becomes "language_code". exit 1
+  killed    lib/server/gnani.ts:274  word: "en-IN" becomes "transcribe". exit 1
+  killed    lib/server/gnani.ts:274  word: "en-IN" becomes "stt". exit 1
+  killed    lib/server/gnani.ts:274  word: "en-IN" becomes "audio_file". exit 1
+  killed    lib/server/gnani.ts:274  word: "en-IN" becomes "language_code". exit 1
+  killed    lib/server/gnani.ts:277  compare: < becomes <=. exit 1
+  killed    lib/server/gnani.ts:277  compare: > becomes >=. exit 1
+  survived  lib/server/gnani.ts:280  word: "stt" becomes "en-IN"
+  survived  lib/server/gnani.ts:280  word: "stt" becomes "transcribe"
+  survived  lib/server/gnani.ts:280  word: "stt" becomes "audio_file"
+  survived  lib/server/gnani.ts:280  word: "stt" becomes "language_code"
+  killed    lib/server/gnani.ts:284  word: "audio_file" becomes "en-IN". exit 1
+  killed    lib/server/gnani.ts:284  word: "audio_file" becomes "transcribe". exit 1
+  killed    lib/server/gnani.ts:284  word: "audio_file" becomes "stt". exit 1
+  killed    lib/server/gnani.ts:284  word: "audio_file" becomes "language_code". exit 1
+  killed    lib/server/gnani.ts:285  word: "language_code" becomes "en-IN". exit 1
+  killed    lib/server/gnani.ts:285  word: "language_code" becomes "transcribe". exit 1
+  killed    lib/server/gnani.ts:285  word: "language_code" becomes "stt". exit 1
+  killed    lib/server/gnani.ts:285  word: "language_code" becomes "audio_file". exit 1

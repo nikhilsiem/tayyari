@@ -8,6 +8,7 @@
 import type { LanguageCode, STTResponse } from "../types";
 import { VIGYA } from "../persona";
 import { DEFAULT_VOICE_ID, voiceById } from "../teachers";
+import { sttVerdict } from "../stt-language";
 
 /** GNANI_BASE_URL only exists so scripts/voice-bench/mock-gnani.mjs can stand in for the vendor in latency tests. */
 export const GNANI_BASE = process.env.GNANI_BASE_URL?.trim() || "https://api.vachana.ai";
@@ -251,7 +252,29 @@ export async function gnaniSpeakStream(text: string, language: LanguageCode, sig
   }
 }
 
-export async function gnaniTranscribe(audio: Blob, language: LanguageCode, filename = "speech.wav", signal?: AbortSignal): Promise<STTResponse> {
+/**
+ * Gnani transcript. The picker's language is only a hint to Gnani, which follows the language actually spoken. The
+ * verdict (lib/stt-language.ts) then fixes the rest: Urdu script is transcribed again as Hindi. `supported` is false
+ * when Gnani heard a language the app does not speak (gu-IN, pa-IN...); the caller decides the fallback.
+ */
+export async function gnaniTranscribe(audio: Blob, language: LanguageCode, filename = "speech.wav", signal?: AbortSignal): Promise<STTResponse & { supported: boolean }> {
+  const first = await gnaniOnce(audio, gnaniSttLanguage(language), gnaniSttFormat(language), filename, signal);
+  // No detected code: the hint stands in for it.
+  const v = sttVerdict(first.detected ?? language, first.text);
+  if (!first.text || !v.retry) return { text: first.text, language: v.language, supported: true };
+  if (v.retry === "en-IN") return { text: first.text, language: first.detected ?? undefined, supported: false };
+  console.info(`[stt] gnani heard ${first.detected ?? "?"}; again as ${v.retry}`);
+  const again = await gnaniOnce(audio, gnaniSttLanguage(v.retry), gnaniSttFormat(v.retry), filename, signal);
+  return { text: again.text, language: v.retry, supported: true };
+}
+
+/** Gnani with an English hint: the fallback for a language the app does not speak when Whisper is not configured. */
+export async function gnaniEnglish(audio: Blob, filename = "speech.wav", signal?: AbortSignal): Promise<STTResponse> {
+  const r = await gnaniOnce(audio, "en-IN", "transcribe", filename, signal);
+  return { text: r.text, language: "en-IN" };
+}
+
+async function gnaniOnce(audio: Blob, code: string, format: string, filename: string, signal?: AbortSignal): Promise<{ text: string; detected?: string | null }> {
   const k = key();
   const res = await call(
     "stt",
@@ -259,13 +282,13 @@ export async function gnaniTranscribe(audio: Blob, language: LanguageCode, filen
     () => {
       const form = new FormData();
       form.append("audio_file", audio, filename);
-      form.append("language_code", gnaniSttLanguage(language));
+      form.append("language_code", code);
       form.append("model", STT_MODEL);
-      form.append("format", gnaniSttFormat(language));
+      form.append("format", format);
       return { method: "POST", headers: { "X-API-Key-ID": k }, body: form };
     },
     signal,
   );
   const json = (await res.json()) as { transcript?: string; detected_language_code?: string | null };
-  return { text: (json.transcript ?? "").trim(), language: json.detected_language_code ?? undefined };
+  return { text: (json.transcript ?? "").trim(), detected: json.detected_language_code };
 }

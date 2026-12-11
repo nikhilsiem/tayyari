@@ -1,0 +1,40 @@
+# made by 100x verify mutate
+# command: npx vitest run lib/server/stt-language.test.ts lib/server/gnani.test.ts --reporter=dot
+# defect: lib/server/gnani.ts:260 compare: < becomes <=
+# exit: 1
+# digest: 76a44583a39c98e3
+FAIL  stt-fallback. a planted defect made the check fail at lib/server/gnani.ts:260: compare: < becomes <= (exit 1)
+RUN  v3.2.7 <project>
+
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  lib/server/gnani.test.ts [ lib/server/gnani.test.ts ]
+ FAIL  lib/server/stt-language.test.ts [ lib/server/stt-language.test.ts ]
+Error: Transform failed with 1 error:
+<project>/lib/server/gnani.ts:260:131: ERROR: Unexpected "="
+  Plugin: vite:esbuild
+  File: <project>/lib/server/gnani.ts:260:131
+  
+  Unexpected "="
+  258 |   * when Gnani heard a language the app does not speak (gu-IN, pa-IN...); the caller decides the fallback.
+  259 |   */
+  260 |  ...de, filename = "speech.wav", signal?: AbortSignal): Promise<=STTResponse & { supported: boolean }> {
+      |                                                                 ^
+  261 |    const first = await gnaniOnce(audio, gnaniSttLanguage(language), gnaniSttFormat(language), filename, signal);
+  262 |    // No detected code: the hint stands in for it.
+  
+ ❯ failureErrorWithLog ../../..<project>/node_modules/esbuild/lib/main.js:1752:15
+ ❯ ../../..<project>/node_modules/esbuild/lib/main.js:1019:50
+ ❯ responseCallbacks.<computed> ../../..<project>/node_modules/esbuild/lib/main.js:886:9
+ ❯ handleIncomingPacket ../../..<project>/node_modules/esbuild/lib/main.js:941:12
+ ❯ Socket.readFromStdout ../../..<project>/node_modules/esbuild/lib/main.js:864:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  no tests
+   Start at  12:52:17
+   Duration  765ms (transform 157ms, setup 0ms, collect 0ms, tests 0ms, environment 0ms, prepare 295ms)

@@ -1,7 +1,7 @@
 import type { STTResponse } from "@/lib/types";
 import { getProviderConfig } from "@/lib/server/llm";
-import { GnaniError, gnaniTranscribe } from "@/lib/server/gnani";
-import { groqTranscribe, useGroqStt } from "@/lib/server/groq-stt";
+import { GnaniError } from "@/lib/server/gnani";
+import { freeTranscribe } from "@/lib/server/stt-free";
 import { isFreeMode } from "@/lib/server/provider";
 import { preconnectSarvam, SarvamError, transcribe } from "@/lib/server/sarvam";
 import { clientIp, isLanguage, jsonError, LIMITS, rateLimit, tooManyRequests } from "@/lib/server/http";
@@ -33,17 +33,7 @@ export async function POST(req: Request): Promise<Response> {
   const ext = type.includes("wav") ? "wav" : type.includes("ogg") ? "ogg" : type.includes("mp4") || type.includes("m4a") ? "m4a" : type.includes("mpeg") ? "mp3" : "webm";
   const name = (audio as File).name && (audio as File).name !== "blob" ? (audio as File).name : `speech.${ext}`;
   try {
-    let out: STTResponse | null = null;
-    if (isFreeMode() && useGroqStt(language)) {
-      // STT_PROVIDER=groq|auto: Whisper first (faster, and Gnani's single request slot stays free); any failure -> Gnani.
-      try {
-        out = await groqTranscribe(audio, language, name, req.signal);
-      } catch (e) {
-        if (req.signal.aborted) throw e;
-        console.warn("[stt] groq failed, using gnani:", (e as Error).message);
-      }
-    }
-    out ??= isFreeMode() ? await gnaniTranscribe(audio, language, name, req.signal) : await transcribe(audio, name, language, req.signal);
+    const out: STTResponse = isFreeMode() ? await freeTranscribe(audio, language, name, req.signal) : await transcribe(audio, name, language, req.signal);
     return Response.json(out, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     const status = e instanceof SarvamError || e instanceof GnaniError ? e.status : 502;

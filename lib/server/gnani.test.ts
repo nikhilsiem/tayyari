@@ -111,7 +111,7 @@ describe("Gnani requests", () => {
     const f = vi.fn(async () => Response.json({ success: true, transcript: " hello ", detected_language_code: "hi-IN" }));
     vi.stubGlobal("fetch", f);
     const out = await gnaniTranscribe(new Blob(["RIFF"], { type: "audio/wav" }), "hi-IN", "speech.wav");
-    expect(out).toEqual({ text: "hello", language: "hi-IN" });
+    expect(out).toEqual({ text: "hello", language: "hi-IN", supported: true });
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.vachana.ai/stt/v3");
     expect((init.headers as Record<string, string>)["X-API-Key-ID"]).toBe("gn-key");

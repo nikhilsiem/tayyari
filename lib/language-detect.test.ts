@@ -51,4 +51,11 @@ describe("detectLanguage", () => {
     expect(detectLanguage("hello", "en-IN", "en-IN")).toBe("en-IN");
     expect(detectLanguage("hello", "ta-IN", "bn-IN")).toBe("ta-IN");
   });
+
+  it("English heard by the recogniser is answered in English, whatever the picker; Hinglish stays Hindi", () => {
+    expect(detectLanguage("what is the second law of motion", "hi-IN", "en-IN")).toBe("en-IN");
+    expect(detectLanguage("what is the second law of motion", "ta-IN", "en-IN")).toBe("en-IN");
+    expect(detectLanguage("force ka matlab kya hai", "hi-IN", "en-IN")).toBe("hi-IN");
+    expect(detectLanguage("what is force", "hi-IN")).toBe("hi-IN"); // typed text: no recogniser, picker stays
+  });
 });

@@ -1,0 +1,7 @@
+# made by 100x verify mutate
+# command: NODE_NO_WARNINGS=1 npx jiti verify/stt-language.check.mjs && npx vitest run lib/language-detect.test.ts --reporter=dot
+# defect: lib/stt-language.ts:9 compare: === becomes !==
+# exit: 1
+# digest: 651db4c96ab2e552
+FAIL  stt-language. a planted defect made the check fail at lib/stt-language.ts:9: compare: === becomes !== (exit 1)
+FAIL language is not one the app speaks {"d":"english","name":"hindi","v":{"language":"english","retry":null}}
