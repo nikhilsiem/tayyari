@@ -253,3 +253,12 @@ ts	id	event	commit	hash	note	result
 2026-12-11T17:00:52Z	gaps-queue	run	735b132	c5210d5368ab85aa	exit 0, 15.6 s	holds
 2026-12-11T17:01:07Z	stt-language	run	735b132	091961fa6804e232	exit 0, 0.9 s	holds
 2026-12-11T17:01:08Z	stt-fallback	run	735b132	1e95622c71e51c4f	exit 0, 1.3 s	holds
+2026-12-11T17:07:00Z	waived-components-avatar-tsx	waive	8774544		layout and drawing only: canvas size cap (3x), a label hidden on narrow screens, a no-op sendNow on the demo mock; checked by the final screen matrix	waived
+2026-12-11T17:07:00Z	waived-components-modeswitch-tsx	waive	8774544		layout and drawing only: canvas size cap (3x), a label hidden on narrow screens, a no-op sendNow on the demo mock; checked by the final screen matrix	waived
+2026-12-11T17:07:00Z	waived-lib-ui-voice-session-mock-ts	waive	8774544		layout and drawing only: canvas size cap (3x), a label hidden on narrow screens, a no-op sendNow on the demo mock; checked by the final screen matrix	waived
+2026-12-11T17:07:00Z	waived-app-api-avatar-frame-route-ts	waive	8774544		one status code (204 instead of 404 when no frame is stored) and its client read; covered by the route's unit test app/api/avatar-frame/avatar-frame.test.ts	waived
+2026-12-11T17:07:00Z	waived-lib-client-avatar-frame-ts	waive	8774544		one status code (204 instead of 404 when no frame is stored) and its client read; covered by the route's unit test app/api/avatar-frame/avatar-frame.test.ts	waived
+2026-12-11T17:07:00Z	waived-lib-ui-use-voice-call-ts	waive	8774544		wiring: passes the recogniser's language and fallback flag through to the screen; the language rule itself is stt-language and stt-fallback	waived
+2026-12-11T17:07:00Z	waived-lib-client-listen-ts	waive	8774544		wiring: passes the recogniser's language and fallback flag through to the screen; the language rule itself is stt-language and stt-fallback	waived
+2026-12-11T17:07:00Z	waived-app-api-teachers-transcribe-route-ts	waive	8774544		wiring: passes the recogniser's language and fallback flag through to the screen; the language rule itself is stt-language and stt-fallback	waived
+2026-12-11T17:07:00Z	waived-lib-client-voice-session-ts	waive	8774544		Send now ends the current utterance through the same path as the silence detector (endUtterance); the session needs a microphone and an audio worklet, so it was checked live on the preview: a 16 s Hindi clip with Send now tapped came back as one Devanagari turn (.100x/send-live.txt)	waived
