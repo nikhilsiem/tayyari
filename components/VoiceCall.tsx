@@ -390,7 +390,7 @@ export default function VoiceCall({
               <span className="call-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums text-white">
                 {st !== "connecting" && <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden />}
                 {st === "connecting" ? <span className="ring-pulse">{t(lang, "ringing")}</span> : <CallTimer since={call.startedAt} />}
-                {demo && <span className="ml-1 rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
+                {demo && <span className="call-demo-badge ml-1 rounded bg-white/20 px-1 text-[0.65rem] uppercase">{t(lang, "demoMode")}</span>}
               </span>
               <SimliMeter lang={lang} live={live} />
             </div>
