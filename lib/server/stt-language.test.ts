@@ -190,8 +190,9 @@ describe("free-mode speech: the language spoken, Hindi never in Urdu script, Eng
     f = vi.fn(async (u: string) => (u.includes("vachana") ? Response.json({ transcript: HINDI, detected_language_code: "hi-IN" }) : Response.json({ text: "ਬਲ", language: "punjabi" })));
     vi.stubGlobal("fetch", f);
     await freeTranscribe(blob(), "en-IN", "s.wav");
-    const gn = f.mock.calls.find((c) => String(c[0]).includes("vachana"))!;
-    expect((gn[1] as RequestInit).body instanceof FormData && ((gn[1] as RequestInit).body as FormData).get("language_code")).toBe("indic-auto");
+    const calls = f.mock.calls as unknown as [string, RequestInit][];
+    const gn = calls.find((c) => c[0].includes("vachana"))!;
+    expect((gn[1].body as FormData).get("language_code")).toBe("indic-auto");
   });
   it("Gnani hears Gujarati and Whisper is down: Gnani with an English hint", async () => {
     groq();
