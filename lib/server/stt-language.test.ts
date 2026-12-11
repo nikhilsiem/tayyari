@@ -148,4 +148,58 @@ describe("free-mode speech: the language spoken, Hindi never in Urdu script, Eng
     await expect(freeTranscribe(blob(), "hi-IN", "s.wav", ctl.signal)).rejects.toBeTruthy();
     expect(f.mock.calls.some((c) => String(c[0]).includes("vachana"))).toBe(false);
   });
+  it("Whisper writes Hindi in Urdu script: Gnani with a Hindi hint gives Devanagari (Whisper keeps Urdu even when forced)", async () => {
+    groq();
+    process.env.GNANI_API_KEY = "g";
+    const f = vi.fn(async (u: string, init: RequestInit) => {
+      if (u.includes("vachana")) {
+        expect((init.body as FormData).get("language_code")).toBe("hi-IN,en-IN");
+        return Response.json({ transcript: HINDI, detected_language_code: "hi-IN" });
+      }
+      return Response.json({ text: URDU, language: "urdu" });
+    });
+    vi.stubGlobal("fetch", f);
+    expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ text: HINDI, language: "hi-IN" });
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+  it("Urdu script everywhere: Gnani gives Urdu or nothing, so Whisper with Hindi forced; if that is Urdu too, keep the text as Hindi", async () => {
+    groq();
+    process.env.GNANI_API_KEY = "g";
+    let gnani = URDU;
+    let forced = HINDI;
+    const f = vi.fn(async (u: string, init: RequestInit) => {
+      if (u.includes("vachana")) return Response.json({ transcript: gnani, detected_language_code: "hi-IN" });
+      return Response.json((init.body as FormData).get("language") === "hi" ? { text: forced } : { text: URDU, language: "urdu" });
+    });
+    vi.stubGlobal("fetch", f);
+    expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ text: HINDI, language: "hi-IN" });
+    gnani = "";
+    expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ text: HINDI, language: "hi-IN" });
+    forced = URDU;
+    expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ text: URDU, language: "hi-IN" });
+    forced = "";
+    expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ text: URDU, language: "hi-IN" });
+  });
+  it("silence costs one call; the second opinion listens for every Indian language", async () => {
+    groq();
+    process.env.GNANI_API_KEY = "g";
+    let f = vi.fn(async () => Response.json({ text: "", language: "gujarati" }));
+    vi.stubGlobal("fetch", f);
+    expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ text: "", language: "en-IN" });
+    expect(f).toHaveBeenCalledTimes(1);
+    f = vi.fn(async (u: string) => (u.includes("vachana") ? Response.json({ transcript: HINDI, detected_language_code: "hi-IN" }) : Response.json({ text: "ਬਲ", language: "punjabi" })));
+    vi.stubGlobal("fetch", f);
+    await freeTranscribe(blob(), "en-IN", "s.wav");
+    const gn = f.mock.calls.find((c) => String(c[0]).includes("vachana"))!;
+    expect((gn[1] as RequestInit).body instanceof FormData && ((gn[1] as RequestInit).body as FormData).get("language_code")).toBe("indic-auto");
+  });
+  it("Gnani hears Gujarati and Whisper is down: Gnani with an English hint", async () => {
+    groq();
+    process.env.GNANI_API_KEY = "g";
+    vi.stubGlobal("fetch", vi.fn(async (u: string, init: RequestInit) => {
+      if (!u.includes("vachana")) return new Response("down", { status: 500 });
+      return Response.json((init.body as FormData).get("language_code") === "en-IN" ? { transcript: "what is force", detected_language_code: "en-IN" } : { transcript: "બળ", detected_language_code: "gu-IN" });
+    }));
+    expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ text: "what is force", language: "en-IN" });
+  });
 });

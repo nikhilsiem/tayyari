@@ -7,7 +7,7 @@
 // Any Whisper error falls back to Gnani (see app/api/stt/route.ts). Needs REASONING_API_BASE to be Groq.
 import type { LanguageCode, STTResponse } from "../types";
 import { GnaniError } from "./gnani";
-import { sttVerdict } from "../stt-language";
+import { hasArabicScript, sttVerdict, type SttVerdict } from "../stt-language";
 
 export type SttProvider = "gnani" | "groq" | "auto";
 
@@ -36,24 +36,27 @@ export const cleanWhisperText = (t: string): string => (HALLUCINATIONS.test(t) ?
 
 /**
  * Whisper with the language left open, whatever the picker says: forcing the picker's language turned Tamil or English
- * speech into Hindi-letter nonsense. The verdict (lib/stt-language.ts) then fixes what Whisper gets wrong: Hindi
- * written in Urdu script is transcribed again as Hindi. `supported` is false when Whisper heard a language the app does
- * not speak; the caller decides the fallback (see lib/server/stt-free.ts). The picker is unused here on purpose.
+ * speech into Hindi-letter nonsense. One call. The verdict (lib/stt-language.ts) says whether the text is usable:
+ * `retry` hi-IN means Hindi came back in Urdu script (Whisper keeps the Urdu script even with Hindi forced, so the caller
+ * asks Gnani), en-IN means a language the app does not speak. See lib/server/stt-free.ts.
  */
-export async function groqTranscribe(audio: Blob, _picker: LanguageCode, filename = "speech.wav", signal?: AbortSignal, timeoutMs = 12_000): Promise<STTResponse & { supported: boolean }> {
+export async function groqDetect(audio: Blob, filename = "speech.wav", signal?: AbortSignal, timeoutMs = 12_000): Promise<{ text: string; detected?: string } & SttVerdict> {
   const first = await groqOnce(audio, null, filename, signal, timeoutMs);
-  const v = sttVerdict(first.detected, first.text);
-  if (!first.text || !v.retry) return { text: first.text, language: v.language, supported: true };
-  if (v.retry === "en-IN") return { text: first.text, language: first.detected, supported: false };
-  console.info(`[stt] whisper heard ${first.detected ?? "?"}; again as ${v.retry}`);
-  const again = await groqOnce(audio, v.retry.slice(0, 2), filename, signal, timeoutMs);
-  return { text: again.text, language: v.retry, supported: true };
+  return { ...first, ...sttVerdict(first.detected, first.text) };
 }
 
-/** Whisper with English forced: the fallback for a language the app does not speak. */
-export async function groqEnglish(audio: Blob, filename = "speech.wav", signal?: AbortSignal, timeoutMs = 12_000): Promise<STTResponse> {
-  const r = await groqOnce(audio, "en", filename, signal, timeoutMs);
-  return { text: r.text, language: "en-IN" };
+/** Whisper for long teacher recordings: detected language, and Hindi forced once when it wrote Urdu script. */
+export async function groqTranscribe(audio: Blob, filename = "speech.wav", signal?: AbortSignal, timeoutMs = 12_000): Promise<STTResponse> {
+  const d = await groqDetect(audio, filename, signal, timeoutMs);
+  if (d.retry !== "hi-IN" || !d.text) return { text: d.text, language: d.language };
+  const again = await groqOnce(audio, "hi", filename, signal, timeoutMs);
+  return { text: hasArabicScript(again.text) ? d.text : again.text, language: "hi-IN" };
+}
+
+/** Whisper with one language forced: English is the fallback for a language the app does not speak; Hindi is a last try. */
+export async function groqForced(audio: Blob, language: "en-IN" | "hi-IN", filename = "speech.wav", signal?: AbortSignal, timeoutMs = 12_000): Promise<STTResponse> {
+  const r = await groqOnce(audio, language.slice(0, 2), filename, signal, timeoutMs);
+  return { text: r.text, language };
 }
 
 async function groqOnce(audio: Blob, lang: string | null, filename: string, signal: AbortSignal | undefined, timeoutMs: number): Promise<{ text: string; detected?: string }> {

@@ -21,7 +21,7 @@ export async function POST(req: Request): Promise<Response> {
   if (file.size > TRANSCRIBE_MAX_BYTES) return jsonError("too_large", 413);
   const name = file instanceof File && file.name ? file.name : "recording.webm";
   try {
-    const r = await groqTranscribe(file, "en-IN", name, req.signal, 55_000); // en-IN: let Whisper detect the language
+    const r = await groqTranscribe(file, name, req.signal, 55_000); // Whisper detects the language
     if (!r.text) return jsonError("no_speech", 422);
     return Response.json({ text: r.text });
   } catch (e) {

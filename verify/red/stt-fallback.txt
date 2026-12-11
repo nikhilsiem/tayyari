@@ -1,40 +1,206 @@
 # made by 100x verify mutate
-# command: npx vitest run lib/server/stt-language.test.ts lib/server/gnani.test.ts --reporter=dot
-# defect: lib/server/gnani.ts:260 compare: < becomes <=
+# command: npx vitest run lib/server/stt-language.test.ts lib/server/gnani.test.ts lib/server/groq-stt.test.ts --reporter=dot
+# defect: lib/server/groq-stt.ts:28 condition: !base() || !key() becomes true
 # exit: 1
-# digest: 76a44583a39c98e3
-FAIL  stt-fallback. a planted defect made the check fail at lib/server/gnani.ts:260: compare: < becomes <= (exit 1)
-RUN  v3.2.7 <project>
+# digest: 1f2b6e8fbe9fdef5
+FAIL  stt-fallback. a planted defect made the check fail at lib/server/groq-stt.ts:28: condition: !base() || !key() becomes true (exit 1)
+       |                                                                             ^
+     61|     process.env.STT_PROVIDER = "groq";
+     62|     expect(useGroqStt("ta-IN")).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Whisper never forces the picker: Tamil with the Hindi picker stays Tamil, in one call
+Error: not_configured
+ ❯ key lib/server/gnani.ts:63:17
+     61| function key(): string {
+     62|   const k = process.env.GNANI_API_KEY?.trim();
+     63|   if (!k) throw new GnaniError("not_configured", 503);
+       |                 ^
+     64|   return k;
+     65| }
+ ❯ gnaniOnce lib/server/gnani.ts:278:13
+ ❯ gnaniTranscribe lib/server/gnani.ts:261:23
+ ❯ freeTranscribe lib/server/stt-free.ts:35:19
+ ❯ lib/server/stt-language.test.ts:59:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Whisper: Hindi heard as Urdu is transcribed again with Hindi forced
+Error: not_configured
+ ❯ key lib/server/gnani.ts:63:17
+     61| function key(): string {
+     62|   const k = process.env.GNANI_API_KEY?.trim();
+     63|   if (!k) throw new GnaniError("not_configured", 503);
+       |                 ^
+     64|   return k;
+     65| }
+ ❯ gnaniOnce lib/server/gnani.ts:278:13
+ ❯ gnaniTranscribe lib/server/gnani.ts:261:23
+ ❯ freeTranscribe lib/server/stt-free.ts:35:19
+ ❯ lib/server/stt-language.test.ts:69:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Whisper hears Gujarati, Gnani agrees: English
+AssertionError: expected { Object (text, language) } to deeply equal { text: 'what is force', …(1) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "language": "en-IN",[22m
+[32m-   "text": "what is force",[39m
+[31m+   "text": "બળ શું છે",[39m
+[2m  }[22m
+
+ ❯ lib/server/stt-language.test.ts:80:60
+     78|     });
+     79|     vi.stubGlobal("fetch", f);
+     80|     expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ t…
+       |                                                            ^
+     81|   });
+     82|   it("Whisper hears Punjabi, Gnani hears Hindi: Gnani's Hindi wins", a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Gnani path: Urdu script again as Hindi; Gujarati falls back to English (Whisper agrees it is not ours)
+AssertionError: expected { text: 'બળ', language: 'en-IN' } to deeply equal { text: 'what is force', …(1) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "language": "en-IN",[22m
+[32m-   "text": "what is force",[39m
+[31m+   "text": "બળ",[39m
+[2m  }[22m
+
+ ❯ lib/server/stt-language.test.ts:103:60
+    101|     vi.stubGlobal("fetch", f);
+    102|     expect(await freeTranscribe(blob(), "bn-IN", "s.wav")).toEqual({ t…
+    103|     expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ t…
+       |                                                            ^
+    104|   });
+    105|   it("Gnani only (no Whisper): Gujarati falls back to Gnani with an En…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Gnani hears Gujarati, Whisper hears Hindi: Whisper's Hindi wins; an empty second opinion does not
+AssertionError: expected { text: 'બળ', language: 'en-IN' } to deeply equal { …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "language": "hi-IN",[39m
+[32m-   "text": "न्यूटन का दूसरा नियम क्या है",[39m
+[31m+   "language": "en-IN",[39m
+[31m+   "text": "બળ",[39m
+[2m  }[22m
+
+ ❯ lib/server/stt-language.test.ts:126:60
+    124|       return Response.json((init.body as FormData).get("language") ===…
+    125|     }));
+    126|     expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ t…
+       |                                                            ^
+    127|     whisper = { text: "", language: "hindi" };
+    128|     expect(await freeTranscribe(blob(), "ta-IN", "s.wav")).toEqual({ t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Whisper hears Gujarati and Gnani returns nothing: English, not an empty transcript
+AssertionError: expected { text: '', language: 'hi-IN' } to deeply equal { text: 'what is force', …(1) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "language": "en-IN",[39m
+[32m-   "text": "what is force",[39m
+[31m+   "language": "hi-IN",[39m
+[31m+   "text": "",[39m
+[2m  }[22m
+
+ ❯ lib/server/stt-language.test.ts:137:60
+    135|       return Response.json((init.body as FormData).get("language") ===…
+    136|     }));
+    137|     expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ t…
+       |                                                            ^
+    138|   });
+    139|   it("a Whisper error falls back to Gnani, but a cancelled request sto…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > a Whisper error falls back to Gnani, but a cancelled request stops
+AssertionError: promise resolved "{ …(2) }" instead of rejecting
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "language": "hi-IN",[39m
+[31m+   "text": "न्यूटन का दूसरा नियम क्या है",[39m
+[2m  }[22m
+
+ ❯ lib/server/stt-language.test.ts:148:70
+    146|     ctl.abort();
+    147|     f.mockClear();
+    148|     await expect(freeTranscribe(blob(), "hi-IN", "s.wav", ctl.signal))…
+       |                                                                      ^
+    149|     expect(f.mock.calls.some((c) => String(c[0]).includes("vachana")))…
+    150|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Whisper writes Hindi in Urdu script: Gnani with a Hindi hint gives Devanagari (Whisper keeps Urdu even when forced)
+AssertionError: expected 'indic-auto' to be 'hi-IN,en-IN' // Object.is equality
+
+Expected: [32m"hi-IN,en-IN"[39m
+Received: [31m"indic-auto"[39m
+
+ ❯ lib/server/stt-language.test.ts:156:62
+    154|     const f = vi.fn(async (u: string, init: RequestInit) => {
+    155|       if (u.includes("vachana")) {
+    156|         expect((init.body as FormData).get("language_code")).toBe("hi-…
+       |                                                              ^
+    157|         return Response.json({ transcript: HINDI, detected_language_co…
+    158|       }
+ ❯ lib/server/gnani.ts:105:25
+ ❯ serial lib/server/gnani.ts:95:18
+ ❯ gnaniOnce lib/server/gnani.ts:279:15
+ ❯ gnaniTranscribe lib/server/gnani.ts:261:17
+ ❯ freeTranscribe lib/server/stt-free.ts:35:13
+ ❯ lib/server/stt-language.test.ts:162:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  lib/server/stt-language.test.ts > free-mode speech: the language spoken, Hindi never in Urdu script, English as the fallback > Urdu script everywhere: Gnani gives Urdu or nothing, so Whisper with Hindi forced; if that is Urdu too, keep the text as Hindi
+AssertionError: expected { …(2) } to deeply equal { …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "language": "hi-IN",[22m
+[32m-   "text": "न्यूटन का दूसरा नियम क्या है",[39m
+[31m+   "text": "نیوٹن کا دوسرا قانون کیا ہے",[39m
+[2m  }[22m
+
+ ❯ lib/server/stt-language.test.ts:175:60
+    173|     });
+    174|     vi.stubGlobal("fetch", f);
+    175|     expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ t…
+       |                                                            ^
+    176|     gnani = "";
+    177|     expect(await freeTranscribe(blob(), "en-IN", "s.wav")).toEqual({ t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
 
 
-
-⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  lib/server/gnani.test.ts [ lib/server/gnani.test.ts ]
- FAIL  lib/server/stt-language.test.ts [ lib/server/stt-language.test.ts ]
-Error: Transform failed with 1 error:
-<project>/lib/server/gnani.ts:260:131: ERROR: Unexpected "="
-  Plugin: vite:esbuild
-  File: <project>/lib/server/gnani.ts:260:131
-  
-  Unexpected "="
-  258 |   * when Gnani heard a language the app does not speak (gu-IN, pa-IN...); the caller decides the fallback.
-  259 |   */
-  260 |  ...de, filename = "speech.wav", signal?: AbortSignal): Promise<=STTResponse & { supported: boolean }> {
-      |                                                                 ^
-  261 |    const first = await gnaniOnce(audio, gnaniSttLanguage(language), gnaniSttFormat(language), filename, signal);
-  262 |    // No detected code: the hint stands in for it.
-  
- ❯ failureErrorWithLog ../../..<project>/node_modules/esbuild/lib/main.js:1752:15
- ❯ ../../..<project>/node_modules/esbuild/lib/main.js:1019:50
- ❯ responseCallbacks.<computed> ../../..<project>/node_modules/esbuild/lib/main.js:886:9
- ❯ handleIncomingPacket ../../..<project>/node_modules/esbuild/lib/main.js:941:12
- ❯ Socket.readFromStdout ../../..<project>/node_modules/esbuild/lib/main.js:864:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
-
- Test Files  2 failed (2)
-      Tests  no tests
-   Start at  12:52:17
-   Duration  765ms (transform 157ms, setup 0ms, collect 0ms, tests 0ms, environment 0ms, prepare 295ms)
+ Test Files  3 failed (3)
+      Tests  11 failed | 28 passed (39)
+   Start at  13:07:01
+   Duration  1.94s (transform 982ms, setup 0ms, collect 1.69s, tests 241ms, environment 0ms, prepare 596ms)

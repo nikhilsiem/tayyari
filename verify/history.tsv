@@ -152,3 +152,21 @@ ts	id	event	commit	hash	note	result
 2026-12-11T12:52:47Z	stt-fallback	run	4b61d90	53615f002f5c04af	exit 0, 1.2 s	holds
 2026-12-11T12:52:48Z	stt-fallback	sync	4b61d90	53615f002f5c04af	gnani.ts survivors: 'stt' is the label in Gnani error messages only; deleting '!first.text ||' sends an empty transcript with a foreign label to the English fallback, which returns text or empty: no wrong-language text either way. stt-free.ts: hasWhisper() forced true is equivalent (see earlier note)	holds
 2026-12-11T12:53:03Z	stt-fallback	run	4b61d90	53615f002f5c04af	exit 0, 1.1 s	holds
+2026-12-11T12:59:56Z	stt-fallback	run	8c9eb0c	8d98de3c094e40fd	exit 0, 1.2 s	holds
+2026-12-11T13:00:30Z	stt-fallback	mutate	8c9eb0c	8d98de3c094e40fd	killed 38, survived 9, invalid 0. 47 planted. Report in verify/mutation/stt-fallback.txt	killed 38 of 47
+2026-12-11T13:00:51Z	stt-fallback	amend	8c9eb0c	8d98de3c094e40fd	was {"property":"Free-mode speech never forces the picker on Whisper, transcribes Urdu script again as Hindi, asks the other recogniser before giving up on a language the app does not speak, ends in English when both agree it is not ours, and always ends with one transcript (a Whisper error falls back to Gnani)","covers":"lib/server/stt-free.ts,lib/server/groq-stt.ts,lib/server/gnani.ts","command":"npx vitest run lib/server/stt-language.test.ts lib/server/gnani.test.ts --reporter=dot","level":"sampled"} evidence: live preview showed Whisper keeps Urdu script even with Hindi forced; Urdu script now goes to Gnani with a Hindi hint	unchecked
+2026-12-11T13:00:51Z	stt-fallback	run	8c9eb0c	8d98de3c094e40fd	exit 0, 1.4 s	holds
+2026-12-11T13:01:26Z	stt-fallback	mutate	8c9eb0c	8d98de3c094e40fd	killed 45, survived 2, invalid 0. 47 planted. Report in verify/mutation/stt-fallback.txt	killed 45 of 47
+2026-12-11T13:03:49Z	stt-fallback	mutate	8c9eb0c	8d98de3c094e40fd	killed 98, survived 109, invalid 0. 207 planted. Report in verify/mutation/stt-fallback.txt	killed 98 of 207
+2026-12-11T13:04:14Z	stt-fallback	amend	8c9eb0c	8d98de3c094e40fd	was {"property":"Free-mode speech never forces the picker on Whisper; Hindi in Urdu script goes to Gnani with a Hindi hint, then Whisper with Hindi forced, and is returned as Hindi; a language the app does not speak gets a second opinion from the other recogniser (listening for every Indian language) and ends in English when both agree; silence costs one call; and every request ends with one transcript (a Whisper error falls back to Gnani)","covers":"lib/server/stt-free.ts,lib/server/groq-stt.ts,lib/server/gnani.ts","command":"npx vitest run lib/server/stt-language.test.ts lib/server/gnani.test.ts --reporter=dot","level":"sampled"} evidence: Whisper request shape, errors, provider switch and the teacher path now tested in groq-stt.test.ts	unchecked
+2026-12-11T13:04:14Z	stt-fallback	run	8c9eb0c	8d98de3c094e40fd	exit 0, 1.5 s	holds
+2026-12-11T13:06:53Z	stt-fallback	mutate	8c9eb0c	8d98de3c094e40fd	killed 176, survived 31, invalid 0. 207 planted. Report in verify/mutation/stt-fallback.txt	killed 176 of 207
+2026-12-11T13:06:57Z	stt-fallback	run	8c9eb0c	8d98de3c094e40fd	exit 0, 1.3 s	holds
+2026-12-11T13:07:19Z	stt-fallback	mutate	8c9eb0c	8d98de3c094e40fd	killed 25, survived 0, invalid 0. 25 planted. Report in verify/mutation/stt-fallback.txt	killed 25 of 25
+2026-12-11T13:07:26Z	stt-fallback	sync	8c9eb0c	8d98de3c094e40fd	survivors: groq-stt.ts lines 12 and 57 are type annotations (no runtime); stt-free.ts line 11 (useGroqStt('hi-IN') equals 'en-IN' under every provider) and line 38 (hasWhisper true lands on gnaniEnglish via the catches): equivalent	holds
+2026-12-11T13:07:26Z	held-thread-lifecycle	run	8c9eb0c	da4dd811921a5ba5	exit 0, 2.4 s	holds
+2026-12-11T13:07:28Z	tutor-actions	run	8c9eb0c	da4dd811921a5ba5	exit 0, 2.5 s	holds
+2026-12-11T13:07:31Z	cost-arithmetic	run	8c9eb0c	4a63eb8a21fdd74a	exit 0, 2.5 s	holds
+2026-12-11T13:07:33Z	gaps-queue	run	8c9eb0c	c5210d5368ab85aa	exit 0, 18.3 s	holds
+2026-12-11T13:07:52Z	stt-language	run	8c9eb0c	f36336e62ee506e4	exit 0, 1.1 s	holds
+2026-12-11T13:07:53Z	stt-fallback	run	8c9eb0c	8d98de3c094e40fd	exit 0, 1.3 s	holds
