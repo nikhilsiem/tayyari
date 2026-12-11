@@ -118,7 +118,9 @@ the student's own camera tile, a face for the demo tutor (AI-generated), an illu
 live takeover or new languages.
 
 On branch `claude/happy-feynman-zal8y1` (not merged): speech is transcribed in the language spoken, Hindi never in Urdu
-script, English for languages the app does not speak (docs/ARCHITECTURE.md, "Speech language").
+script, English for languages the app does not speak, marked "Translated to English" (docs/ARCHITECTURE.md, "Speech
+language"). The call screen also got a landscape layout (face beside the controls), a "Send now" button after 4 s of
+speech, and fits 320 px phones.
 
 Next, not started: the teacher's cloned voice and a video avatar from their own video (paid); live takeover by the
 teacher (free, large); learning from links; developer API and webhooks; paid calls (the owner is not ready for
