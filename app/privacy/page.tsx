@@ -17,6 +17,13 @@ export default function Privacy() {
         <li>You can delete everything at any time by clearing this site&apos;s data in your browser settings.</li>
       </ul>
 
+      <h2 className="mt-6 text-lg font-bold">If you join the beta waitlist</h2>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        <li>On <Link href="/beta" className="underline">/beta</Link> we store what you enter (your role, exam, language, WhatsApp number or email, city, the price you chose and your note) on our server, along with the link you came from and who invited you.</li>
+        <li>We use it only to invite you to the beta and to decide pricing. We do not sell it or use it for ads. Ask us and we delete it.</li>
+        <li>Only adults (parents, teachers, students 18+) can join the waitlist. Students under 18 are asked to send a parent instead; we store nothing about them.</li>
+      </ul>
+
       <h2 className="mt-6 text-lg font-bold">What is sent to online services</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5">
         <li><strong>Your questions</strong> (text, and a photo if you attach one) are sent to an AI service to produce Vigya&apos;s answer.</li>

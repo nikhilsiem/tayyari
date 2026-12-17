@@ -4,7 +4,8 @@
 import { useEffect, useState } from "react";
 
 type Row = Record<string, string | number | null>;
-interface Summary { today: Row[]; month: Row[]; feedback: Row[] }
+interface Waitlist { total: number; bySource: Row[]; byPrice: Row[]; latest: Row[] }
+interface Summary { today: Row[]; month: Row[]; feedback: Row[]; waitlist: Waitlist | null }
 
 export default function AdminPage() {
   const [token, setToken] = useState("");
@@ -38,6 +39,38 @@ export default function AdminPage() {
         <button className="press min-h-11 rounded-xl bg-accent px-5 font-bold text-on-accent">Load</button>
       </form>
       {err && <p className="mt-3 font-semibold text-danger">{err}</p>}
+      {data?.waitlist && (
+        <>
+          <h2 className="mt-8 text-lg font-bold">Beta waitlist ({data.waitlist.total})</h2>
+          <p className="text-sm text-muted">Would pay = chose a paid price. Pre-order clicks = opened the ₹99 deposit page (check payments in Razorpay).</p>
+          <div className="mt-2 overflow-x-auto rounded-2xl border border-border bg-card">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="bg-surface-2 text-muted"><tr><th className="p-2">Source</th><th>Signups</th><th>Would pay</th><th>Pre-order clicks</th><th>Referred</th></tr></thead>
+              <tbody>
+                {data.waitlist.bySource.map((r) => (
+                  <tr key={String(r.src)} className="border-t border-border"><td className="p-2 font-semibold">{r.src}</td><td>{r.signups}</td><td>{r.would_pay}</td><td>{r.preorder_clicks}</td><td>{r.referred}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {data.waitlist.byPrice.map((r) => (
+              <span key={String(r.price)} className="rounded-full bg-surface-2 px-3 py-1 text-sm font-semibold">{r.price}: {r.n}</span>
+            ))}
+          </div>
+          <details className="mt-3 rounded-2xl border border-border bg-card p-3 text-sm">
+            <summary className="cursor-pointer font-semibold">Latest 50 signups</summary>
+            <div className="mt-2 grid gap-2">
+              {data.waitlist.latest.map((r) => (
+                <p key={String(r.ref_code)}>
+                  <b>{String(r.created_at ?? "").slice(0, 10)}</b> · {r.role} · {r.exam} · {r.language} · {r.city ?? "-"} · {r.price} · {r.src ?? "direct"} · referrals {r.referrals}
+                  {r.pain ? <span className="block text-muted">“{r.pain}”</span> : null}
+                </p>
+              ))}
+            </div>
+          </details>
+        </>
+      )}
       {data && (
         <>
           <h2 className="mt-8 text-lg font-bold">This month</h2>

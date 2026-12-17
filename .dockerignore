@@ -8,3 +8,6 @@ research_notes
 reports
 tsconfig.tsbuildinfo
 **/*.log
+.agents
+.claude
+skills-lock.json
