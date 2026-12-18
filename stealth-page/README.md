@@ -10,3 +10,8 @@ Static `index.html` plus one function, `api/signup.js`, which stores emails in t
 4. Share links with `?src=linkedin`, `?src=x` etc. to see where signups came from.
 
 Read signups in Neon: `select created_at, email, note, src from stealth_waitlist order by created_at desc;`
+
+## Live setup (created 2026-12-18)
+- Vercel project `quietly-building` (not linked to Git; redeploy by uploading this folder, e.g. `vercel --prod` from here), functions in Singapore (`sin1`).
+- Public URL: https://quietly-building.vercel.app
+- Neon project `early-access` (Singapore), separate from the pilot database. `DATABASE_URL` is set in the Vercel project, encrypted.
